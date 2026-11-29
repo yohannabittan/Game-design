@@ -64,3 +64,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-29,Ronin sketch: night bullet time and the ronin's sword,sketch,claude-sonnet-5-5,30,yes,,,bullet time stays night; the ronin swings along each cut
 2026-11-29,Ronin sketch: blades and metal,sketch,claude-sonnet-5-5,35,yes,,,katana; kunai, halberds, armoured elites; metal bounces your sword; more directions and crowds
 2026-11-29,Ronin sketch: hitting metal costs,sketch,claude-sonnet-5-5,20,yes,,,your blade bounces off enemy steel and you are exposed; a timed parry is the exception
+2026-11-29,Ronin v0.2: the rooftop duel milestone,build,claude-opus-5-5,150,,,,rebuild Ronin landscape from round 8 sketch (prd-v0.2)
