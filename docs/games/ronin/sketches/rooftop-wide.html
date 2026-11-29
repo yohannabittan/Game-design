@@ -8,6 +8,12 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 </style></head>
 <body><canvas id="c"></canvas>
 <script>
+// ROUND 4 (the designer: one straight line through the middle cuts 90% of them, too easy): the bullet-time stroke must FIND A PATH. Four switches, each on its own (URL #blades=0|1&spread=0|1&reach=0|1&drift=0|1):
+//  BLADES (on): every fighter's weapon (sword, spear shaft, the brute's armoured fists) is a hard edge in bullet time; the stroke stops there with a clang and a spark; what it cut before still counts. A clang with nothing cut lets you draw again; after a cut it ends the swipe.
+//  SPREAD (on): the wave is caught at different heights and depths (one high mid-hop, one crouched low, the spearman in the back rank, the brute tall, ...) and the cut radius is tighter (20 instead of 33), so no straight line gets more than two or three.
+//  REACH (on): the stroke has a length (the blade's reach); the trail dims and thins as it runs out and a ring round the fingertip shrinks; past it the stroke ends. Shared by all strokes of the same bullet time.
+//  DRIFT (off): the frozen fighters still move at a fifth of speed (they sway about their spots), so the path changes while you draw.
+// The count "6/8" (cut out of the wave) shows during the stroke and on the fall. PEAK button: another bullet time at once. Rule switches restart with a bullet time ready.
 // Ronin rooftop WIDE (concept-v2), throwaway sketch, round 3: landscape 874x402, the whole screen is the scene, bigger fighters, six kinds of soldier.
 // Soldiers: brawler (red: punch, kick), swordsman (teal: slash, parry him on the blade), acrobat (ochre: hop attack), spearman (green, straw hat: long thrust from the second rank, cut the shaft to knock it aside),
 // brute (iron armour, 1.3x: overhead slam, the FIRST cut knocks his armour off and he reels, the SECOND kills), masked elite (white mask: shows a blow, steps back, then comes again quicker).
@@ -30,7 +36,8 @@ const BANDITS=[['normal',{gap:1,tell:1}],['slower',{gap:1.45,tell:1.35}]];
 const BULLET=[['3 s',3],['5 s',5]];
 const CUT=[['generous',{rb:25,rs:15,speed:0}],['precise',{rb:12,rs:7,speed:380}]];
 const LOOK=[['shuriken',0],['moon',1],['blade',2]];
-const opt={focus:0,bandits:0,cut:0,peak:0,bullet:1,look:0};
+const opt={focus:0,bandits:0,cut:0,peak:0,bullet:1,look:0,blades:1,spread:1,reach:1,drift:0};
+const REACH_LEN=1350; // px of stroke the blade can run in one bullet time (tuned against the designed route)
 let demo=0;location.hash.slice(1).split('&').forEach(kv=>{const [k,v]=kv.split('=');if(k==='demo')demo=+v;if(k in opt&&!isNaN(+v))opt[k]=+v;});
 const RUN_SECS=45, GRAV=900, PEAK_LIMIT=5, SEED=11;
 
@@ -90,7 +97,7 @@ function makeWaves(seed){
 
 // ---- state
 let ents,halves,parts,decals,floats,slashes,waves,wi,wtimer,pending;
-let score,best=0,bestPeak=0,lives,chain,bestChain,focus,clock,over,overAt,peaksDone,lastPeak;
+let lastTotal=8,score,best=0,bestPeak=0,lives,chain,bestChain,focus,clock,over,overAt,peaksDone,lastPeak;
 let shake,flash,redFlash,hs,inv,hurtT,heartPop,idc,peakHeard,parryAt=-9,rstep=0,rlean=0,rcut=0,rcutDir=1;
 let armAt=-9,now=0,rec=false,auto=false,ts=1,quiet=0,pk=null;
 let down=false,pid=null,trail=[],strokeId=0,strokeHit=false,strokeLen=0,spd=0,missDust=0;
@@ -134,6 +141,7 @@ function tone(freq,dur,vol,type,o){o=o||{};if(!AC)return;const t=AC.currentTime+
   const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);os.connect(g);g.connect(out(o.solo));os.start(t);os.stop(t+dur+0.02);}
 const sndCut=c=>{burst(3200,0.1,0.55);burst(6000,0.05,0.25);tone(150,0.14,0.45,'sine',{slide:60});tone(520*Math.pow(1.06,Math.min(c,12)),0.14,0.12,'triangle');};
 const sndClang=()=>{tone(1900,0.45,0.22,'triangle');tone(2720,0.5,0.12,'sine');tone(3380,0.3,0.08,'sine');burst(4500,0.07,0.35,'bandpass');};
+const sndClangSolo=()=>{tone(1900,0.5,0.26,'triangle',{solo:true});tone(2720,0.55,0.14,'sine',{solo:true});tone(3380,0.35,0.1,'sine',{solo:true});burst(4500,0.08,0.4,'bandpass',{solo:true});};
 const sndHurt=()=>{tone(120,0.35,0.6,'sine',{slide:45});burst(500,0.25,0.5,'lowpass');tone(70,0.4,0.4,'sawtooth',{slide:40});};
 const sndWhiff=()=>{burst(700,0.14,0.14,'bandpass',{to:300});};
 const sndTell=k=>{if(k==='slash'){tone(2600,0.12,0.06,'sine');burst(7000,0.05,0.07);}else if(k==='hop'){tone(110,0.2,0.2,'sine',{slide:70});burst(300,0.12,0.12,'lowpass');}
@@ -176,7 +184,7 @@ function bpose(b,ov){
   else if(st==='hold'){tp=0.72+0.08*Math.sin(b.hp*1.7);mode=b.atk;}
   else if(st==='feint'){tp=lerp(0.62,0,ease(clamp(b.st/0.42,0,1)));mode='slash';}
   else if(st==='stagger')mode='stagger';
-  else if(st==='fly')mode='fly';
+  else if(st==='fly'||(st==='hold'&&b.air))mode='fly';
   else if(st==='knock')mode='knock';
   else if(st==='climb')mode='climb';
   const air=b.y<GY-4||st==='fly'||st==='knock'||st==='climb';
@@ -231,7 +239,7 @@ const toW=(b,p)=>[b.x+b.f*p[0]*b.sc,b.y+p[1]*b.sc];
 function bodySeg(b){const P=bpose(b),a=toW(b,[P.hip[0],P.hip[1]+16]),h=toW(b,[P.head[0],P.head[1]-6]);return [a[0],a[1],h[0],h[1]];}
 function limbSeg(b){if(b.state!=='tell'&&b.state!=='strike'&&b.state!=='hold')return null;const P=bpose(b);if(!P.limb)return null;const a=toW(b,P.limb[0]),c=toW(b,P.limb[1]);return [a[0],a[1],c[0],c[1]];}
 function swordWorld(b){const P=bpose(b);if(!P.sword||b.state==='climb')return null;const a=toW(b,P.sword[0]),c=toW(b,P.sword[1]);return [a[0],a[1],c[0],c[1]];}
-const hopY=e=>GY-e.amp*Math.abs(Math.sin(e.hp));
+const hopY=e=>(e.y1||GY)-e.amp*Math.abs(Math.sin(e.hp));
 
 // ---- ronin hurt
 function hurt(side){
@@ -277,7 +285,7 @@ function strokeTest(ax,ay,bx,by,fast){
   const C=CUT[opt.cut][1],peakMode=pk&&pk.ph==='draw',ok=fast||!C.speed;
   for(const e of ents){
     if(e.dead||e.state==='climb'||(e.state==='stagger'&&e.parry===strokeId))continue;
-    const bs=bodySeg(e),rb=C.rb+(peakMode?8:0)+(e.kit==='brute'?10:0);
+    const bs=bodySeg(e),rb=peakMode?(opt.spread?20:C.rb+8)+(e.kit==='brute'?(opt.spread?6:10):0):C.rb+(e.kit==='brute'?10:0);
     const dB=segDist(ax,ay,bx,by,bs[0],bs[1],bs[2],bs[3]);
     const ls=limbSeg(e),dL=ls?segDist(ax,ay,bx,by,ls[0],ls[1],ls[2],ls[3]):1e9;
     if((dB<=rb||dL<=C.rs+6)&&ok){
@@ -305,18 +313,31 @@ function parry(e,sw){
 }
 
 // ---- focus and the peak: the next group rushes in along the roof, hopping, and time slows to a fifth around them
+// SPREAD: [kit, side, dx from the ronin, feet y, size, held in the air]. Heights and depths, so no straight line gets more than two or three.
+const SPREAD_PLAN=[
+  ['brawl',-1,-272,GY+6,1,0],
+  ['spear',-1,-205,GY-46,0.9,0],
+  ['hop',-1,-140,GY-132,1,1],
+  ['elite',-1,-76,GY+4,1,0],
+  ['hop',1,84,GY+10,1,0],
+  ['slash',1,152,GY-70,1,0],
+  ['brute',1,228,GY,1,0],
+  ['brawl',1,296,GY-104,1,1]];
 function startPeak(){
   const r=makeRng(SEED*7+peaksDone),n=8,kits=['slash','spear','brute','brawl','hop','elite','brawl','spear'];
   const AT={slash:'slash',spear:'thrust',brute:'slam',hop:'hop',elite:'slash'};
   const dist=[70,135,200,265];
   for(let i=0;i<n;i++){
-    const s=i%2?1:-1,slot=i>>1,kit=kits[i],x1=RX+s*(dist[slot]+(r()-0.5)*10);
+    let kit,s,x1,fy=GY,sm=1,air=0,slot=0;
+    if(opt.spread){const p=SPREAD_PLAN[i];kit=p[0];s=p[1];x1=RX+p[2];fy=p[3];sm=p[4];air=p[5];slot=Math.floor(i/2);}
+    else{s=i%2?1:-1;slot=i>>1;kit=kits[i];x1=RX+s*(dist[slot]+(r()-0.5)*10);}
     const b={t:'b',id:idc++,kit,atk:kit==='brawl'?(r()<0.5?'punch':'kick'):AT[kit],s,f:-s,x:s<0?VL-30-slot*40:VR+30+slot*40,y:GY,vx:0,vy:0,state:'rush',peak:true,st:0,wt:1,
-      sc:K*(kit==='brute'?1.28:1),armor:kit==='brute',feint:kit==='elite'?1:0,
-      ph:r()*6,hp:r()*6,amp:8+r()*52,x1,speed:480+r()*90,done:false,parry:-1,hopping:false,bt:1};
+      sc:K*(kit==='brute'?1.28:1)*sm,armor:kit==='brute',feint:kit==='elite'?1:0,
+      ph:r()*6,hp:r()*6,amp:opt.spread?(air?5:2):8+r()*52,x1,y1:fy,air,speed:480+r()*90,done:false,parry:-1,hopping:false,bt:1,
+      dax:30+r()*22,day:14+r()*14,dph:r()*6.28};
     ents.push(b);
   }
-  pk={ph:'in',t:0,marks:[],acc:[],m0:0,limit:BULLET[opt.bullet][1]};peakHeard=false;
+  pk={ph:'in',t:0,marks:[],acc:[],m0:0,limit:BULLET[opt.bullet][1],total:n,reach:REACH_LEN,used:0,used0:0,clangs:[]};peakHeard=false;
   sndPeakIn();buzz(30);
   setQuiet(0.9);
 }
@@ -337,7 +358,7 @@ function execute(){
   flash=1;shake=6;sndZip();setQuiet(1,true);buzz(40);
 }
 function releaseFall(){
-  const m=pk.marks,n=m.length;
+  const m=pk.marks,n=m.filter(k=>k.e.peak).length;
   for(const k of m){const e=k.e;
     killBandit(e,k.px,k.py,k.dx,k.dy,true);
   }
@@ -346,8 +367,9 @@ function releaseFall(){
   }
   const bonus=n*50+n*(n-1)*10;score+=bonus;chain+=n;bestChain=Math.max(bestChain,chain);lastPeak=n;bestPeak=Math.max(bestPeak,n);peaksDone++;
   try{localStorage.setItem('ronin-rooftop-peak',String(bestPeak));}catch(e){}
-  floats.push({x:RX,y:150,txt:'x'+n,age:0,max:2.4,size:150,big:true});
-  floats.push({x:RX,y:235,txt:'+'+bonus,age:0,max:2.0,size:30,col:PAPER,delay:0.25});
+  const tot=pk.total,perfect=n>=tot,bonus2=perfect?300:0;score+=bonus2;lastTotal=tot;
+  floats.push({x:RX,y:150,txt:n+'/'+tot,age:0,max:2.4,size:perfect?130:120,big:true,gold:perfect});
+  floats.push({x:RX,y:235,txt:'+'+(bonus+bonus2),age:0,max:2.0,size:30,col:perfect?'#ffd88a':PAPER,delay:0.25});
   flash=1;shake=26;focus=0;sndFall(n);setQuiet(0.0);buzz(120);
   pk.ph='fall';pk.t=0;
   for(let i=0;i<3;i++)addDecal(RX+(Math.random()-0.5)*260,GY-140+(Math.random()-0.5)*200,70+Math.random()*50,2.2,true);
@@ -442,10 +464,12 @@ function updBandit(b,dt){
   else if(st==='knock'){b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=Math.pow(0.05,dt);
     if(b.vy>0&&b.y>=GY){b.y=GY;b.vx=0;b.vy=0;b.state='recover';b.st=0;b.rec=0.7;}}
   else if(st==='rush'){
-    b.ph+=dt*5;b.x+=b.f*b.speed*dt;b.y=GY-15*Math.abs(Math.sin(b.ph*1.3));
-    if(Math.abs(b.x-RX)<=Math.abs(b.x1-RX)){b.state='hold';b.x=b.x1;}
+    b.ph+=dt*5;b.x+=b.f*b.speed*dt;const rem=Math.abs(b.x-RX)-Math.abs(b.x1-RX);
+    b.y=lerp(GY,b.y1,ease(1-rem/300))-15*Math.abs(Math.sin(b.ph*1.3))*(b.air?0.3:1); // they rise toward their spots over the last stretch
+    if(rem<=0){b.state='hold';b.x=b.x1;}
   }
-  else if(st==='hold'){b.hp+=dt*3.2;b.y=hopY(b);}
+  else if(st==='hold'){b.hp+=dt*3.2;b.y=hopY(b);
+    if(opt.drift){b.x=b.x1+b.dax*Math.sin(b.hp*0.7+b.dph);b.y+=b.day*Math.sin(b.hp*0.9+b.dph*1.7);}} // DRIFT: the frozen ones sway at a fifth of speed
 }
 function aheadDist(b){let m=-1e3;const d=Math.abs(b.x-RX);
   for(const o of ents){if(o===b||o.dead||o.t!=='b'||o.s!==b.s||o.peak)continue;const od=Math.abs(o.x-RX);if(od<d)m=m<0?od:Math.min(m,od);}return m;}
@@ -463,24 +487,63 @@ function fx(dt){
 
 // ---- input
 function pt(e){return{x:(e.clientX-OX)/S,y:(e.clientY-OY)/S};}
-const SWW=76,SWX=(W-(5*76+4*6))/2;
-function switchAt(x,y){if(y>2&&y<46)for(let i=0;i<5;i++)if(x>=SWX+i*(SWW+6)&&x<=SWX+i*(SWW+6)+SWW)return i;return -1;}
-function cycle(i){if(i===0)opt.focus=(opt.focus+1)%3;if(i===1)opt.bandits=(opt.bandits+1)%2;if(i===2)opt.cut=(opt.cut+1)%2;if(i===3)opt.bullet=(opt.bullet+1)%2;if(i===4){opt.look=(opt.look+1)%3;return;}reset();}
+const SWW=62,SWG=4,NSW=10,SWX=106,SWY=2,SWH=46; // ten switches, 62 x 46 (at least 44 tall)
+function switchAt(x,y){if(y>SWY&&y<SWY+SWH)for(let i=0;i<NSW;i++)if(x>=SWX+i*(SWW+SWG)&&x<=SWX+i*(SWW+SWG)+SWW)return i;return -1;}
+const RULES=['blades','spread','reach','drift'];
+function cycle(i){
+  if(i===0)opt.focus=(opt.focus+1)%3;if(i===1)opt.bandits=(opt.bandits+1)%2;if(i===2)opt.cut=(opt.cut+1)%2;if(i===3)opt.bullet=(opt.bullet+1)%2;if(i===4){opt.look=(opt.look+1)%3;return;}
+  if(i>=5&&i<=8)opt[RULES[i-5]]^=1;
+  reset();if(i>=5)focus=0.999,gainFocus(1); // the peak rules restart with a bullet time ready (the PEAK button, i=9, does the same without a change)
+}
 function pdown(x,y){
   audio();
   if(over){if(now-overAt>0.45){reset();}return true;}
   const sw=switchAt(x,y);if(sw>=0){cycle(sw);return false;}
   down=true;strokeId++;strokeHit=false;strokeLen=0;spd=0;trail=[{x,y,t:now}];
-  if(pk&&pk.ph==='draw')pk.m0=pk.marks.length;
+  if(pk&&pk.ph==='draw'){pk.m0=pk.marks.length;pk.used0=pk.used;}
   return true;
 }
+function weaponCaps(e){ // the hard edges: sword or spear shaft, the brute's armoured fists
+  const out=[];if(e.dead||e.state==='climb')return out;
+  const sw=swordWorld(e);if(sw)out.push({s:sw,r:5,e});
+  if(e.kit==='brute'){const P=bpose(e),a=toW(e,P.fh),c=toW(e,P.rh);out.push({s:[a[0],a[1],c[0],c[1]],r:13*e.sc/K,e});}
+  return out;
+}
+function bladeStop(ax,ay,bx,by){ // the first point along the stroke that touches a weapon, or null
+  const caps=[];for(const e of ents)for(const c of weaponCaps(e))caps.push(c);
+  if(!caps.length)return null;
+  const L=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(L/2));
+  for(let i=0;i<=n;i++){const x=lerp(ax,bx,i/n),y=lerp(ay,by,i/n);
+    for(const c of caps)if(ptSeg(x,y,c.s[0],c.s[1],c.s[2],c.s[3])<=c.r){const v=Math.max(0,(i-1)/n);return{x:lerp(ax,bx,v),y:lerp(ay,by,v),hx:x,hy:y,e:c.e};}}
+  return null;
+}
+function clangFx(h){
+  sndClangSolo();buzz(25);hs=0.07;shake=Math.max(shake,5);parryAt=now;
+  for(let i=0;i<18;i++)parts.push({k:'spark',x:h.hx,y:h.hy,vx:(Math.random()-0.5)*560,vy:-Math.random()*420,life:0,max:0.4+Math.random()*0.35,col:Math.random()<0.5?'#ffe9a0':'#ffffff',r:2.4,g:500});
+  floats.push({x:h.hx,y:h.hy,txt:'',age:0,max:0.35,size:0,star:true});
+  pk.clangs.push({x:h.x,y:h.y,t:now});pk.clangAt=now;
+}
+function endStroke(kind,h){ // the stroke is over: a clang, or the blade ran dry
+  down=false;pmove.whiffed=false;if(kind==='clang')clangFx(h);
+  if(trail.length>1)pk.acc.push(pathPts());trail=[];
+  if(window.__probe)return;
+  if(pk.marks.length)execute();
+  else if(kind==='dry')fizzle();
+}
 function pmove(x,y){
-  if(!down)return;const p=trail[trail.length-1],dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<2)return;
+  if(!down)return;const p=trail[trail.length-1];let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<2)return;
   const dtm=Math.max(0.004,now-p.t);spd=lerp(spd,d/dtm,0.4);
   if(pk&&pk.ph!=='draw')return;
   if(pk&&trail.length>700)return;
+  let stop=null,hit=null;
+  if(pk){
+    if(opt.reach){const R=pk.reach-pk.used;if(d>=R){x=p.x+dx*R/d;y=p.y+dy*R/d;d=R;stop='dry';}}
+    if(opt.blades){const h=bladeStop(p.x,p.y,x,y);if(h){x=h.x;y=h.y;d=Math.hypot(x-p.x,y-p.y);stop='clang';hit=h;}}
+    pk.used+=d;
+  }
   strokeLen+=d;trail.push({x,y,t:now});
   strokeTest(p.x,p.y,x,y,spd>=CUT[opt.cut][1].speed);
+  if(stop){endStroke(stop,hit);return;}
   if(!pk&&AC&&strokeLen>30&&!strokeHit&&spd>500&&!pmove.whiffed){pmove.whiffed=true;sndWhiff();}
 }
 function pup(){
@@ -488,7 +551,7 @@ function pup(){
   if(over)return;
   if(pk){
     if(pk.ph==='draw'){
-      if(strokeLen<30){trail=[];return;}
+      if(strokeLen<30){trail=[];pk.used=pk.used0;return;}
       pk.acc.push(pathPts());
       if(pk.marks.length-pk.m0>=3)execute();else trail=[];
     }
@@ -728,8 +791,11 @@ function drawTrail(){
   let pts=trail.filter(p=>now-p.t<life);
   if(pk&&pk.ph==='zip'){/* handled in drawZip */}
   if(pts.length<2)return;
+  let cum=pk?pk.used0:0;
   for(let i=1;i<pts.length;i++){
-    const p=pts[i-1],q=pts[i],age=now-q.t,k=life>50?1:clamp(1-age/life,0,1),tap=life>50?1:0.35+0.65*(i/pts.length);
+    const p=pts[i-1],q=pts[i],age=now-q.t;cum+=Math.hypot(q.x-p.x,q.y-p.y);
+    const reachK=pk&&opt.reach&&life>50?clamp((pk.reach-cum)/(pk.reach*0.4),0.08,1):1; // the trail dims and thins as the reach runs out
+    const k=(life>50?1:clamp(1-age/life,0,1))*reachK,tap=life>50?1:0.35+0.65*(i/pts.length);
     const w=(life>50?7:12)*k*tap+1;
     cx.lineCap='round';
     cx.strokeStyle=`rgba(241,232,212,${0.16*k})`;cx.lineWidth=w*2.6;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);cx.stroke();
@@ -764,11 +830,15 @@ function shuriken(x,y,R){ // six points; each clean kill lights one (ink, then s
 }
 const on_=l=>l>=6?'#fff':'rgba(241,232,212,0.6)';
 function drawHUD(){
-  // switches, small, along the top
-  const labels=[['FOCUS',FOCUS[opt.focus][0]],['BANDITS',BANDITS[opt.bandits][0]],['CUT',CUT[opt.cut][0]],['BULLET',BULLET[opt.bullet][0]],['LOOK',LOOK[opt.look][0]]];
+  // switches along the top: 62 x 46. The four peak rules are outlined in gold when on.
+  const onoff=v=>v?'on':'off';
+  const labels=[['FOCUS',FOCUS[opt.focus][0]],['BANDITS',BANDITS[opt.bandits][0]],['CUT',CUT[opt.cut][0]],['BULLET',BULLET[opt.bullet][0]],['LOOK',LOOK[opt.look][0]],
+    ['BLADES',onoff(opt.blades)],['SPREAD',onoff(opt.spread)],['REACH',onoff(opt.reach)],['DRIFT',onoff(opt.drift)],['PEAK','again']];
   cx.textAlign='center';cx.textBaseline='middle';
-  labels.forEach((l,i)=>{const x=SWX+i*(SWW+6);cx.fillStyle='rgba(8,8,16,0.4)';cx.beginPath();cx.roundRect?cx.roundRect(x,5,SWW,36,8):cx.rect(x,5,SWW,36);cx.fill();
-    cx.fillStyle='rgba(241,232,212,0.55)';cx.font='bold 9px system-ui,sans-serif';cx.fillText(l[0],x+SWW/2,15);cx.fillStyle=PAPER;cx.font='bold 13px system-ui,sans-serif';cx.fillText(l[1],x+SWW/2,30);});
+  labels.forEach((l,i)=>{const x=SWX+i*(SWW+SWG),rule=i>=5&&i<=8,on=rule&&opt[RULES[i-5]];
+    cx.fillStyle=i===9?'rgba(184,36,44,0.55)':(on?'rgba(60,48,20,0.7)':'rgba(8,8,16,0.5)');cx.beginPath();cx.roundRect?cx.roundRect(x,SWY+2,SWW,SWH-4,8):cx.rect(x,SWY+2,SWW,SWH-4);cx.fill();
+    if(rule){cx.strokeStyle=on?'#ffd88a':'rgba(241,232,212,0.25)';cx.lineWidth=on?2:1;cx.stroke();}
+    cx.fillStyle=on?'#ffd88a':'rgba(241,232,212,0.6)';cx.font='bold 9px system-ui,sans-serif';cx.fillText(l[0],x+SWW/2,SWY+15);cx.fillStyle=PAPER;cx.font='bold 12px system-ui,sans-serif';cx.fillText(l[1],x+SWW/2,SWY+31);});
   // hearts, top left
   for(let i=0;i<3;i++){const x=34+i*28,y=26,on=i<lives,pop=heartPop[i];
     if(on){cx.fillStyle=RED;cx.strokeStyle=PAPER;cx.lineWidth=1.8;heartPath(cx,x,y,9);cx.fill();cx.stroke();}
@@ -781,6 +851,22 @@ function drawHUD(){
   cx.font='bold 11px system-ui,sans-serif';cx.fillStyle='rgba(241,232,212,0.65)';cx.fillText('best '+best,W-30,50);
   cx.fillStyle=chain>=3?'#ff9a8f':'rgba(241,232,212,0.65)';cx.fillText(chain>0?'chain '+chain:'',W-30,65);cx.textAlign='center';
 }
+function drawPeakHud(){
+  if(!pk||pk.ph==='in'||pk.ph==='fall')return;
+  // the count: cut out of the wave
+  const n=pk.marks.filter(k=>k.e.peak).length,all=n>=pk.total;
+  cx.save();cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 40px Georgia,serif';const t=n+'/'+pk.total;
+  cx.lineJoin='round';cx.lineWidth=8;cx.strokeStyle='rgba(8,8,16,0.8)';cx.strokeText(t,RX,84);cx.fillStyle=all?'#ffd88a':PAPER;cx.fillText(t,RX,84);
+  cx.restore();
+  if(pk.ph==='draw'&&opt.reach){ // a ring round the fingertip shrinks as the blade's reach runs out
+    const l=trail[trail.length-1],rem=clamp(1-pk.used/pk.reach,0,1);
+    if(down&&l){cx.strokeStyle=rem<0.25?'rgba(255,110,100,0.9)':'rgba(255,216,138,0.8)';cx.lineWidth=2.5;cx.beginPath();cx.arc(l.x,l.y,9+17*rem,0,Math.PI*2);cx.stroke();}
+    // and a thin line under the count
+    cx.fillStyle='rgba(241,232,212,0.2)';cx.fillRect(RX-60,104,120,3);cx.fillStyle=rem<0.25?'#ff7a70':'#ffd88a';cx.fillRect(RX-60,104,120*rem,3);
+  }
+  for(const c of pk.clangs){const a=clamp(1-(now-c.t)/1.2,0,1);if(a<=0)continue;cx.save();cx.globalAlpha=a;cx.strokeStyle='#fff';cx.lineWidth=3;cx.lineCap='round';
+    cx.beginPath();cx.moveTo(c.x-9,c.y-9);cx.lineTo(c.x+9,c.y+9);cx.moveTo(c.x+9,c.y-9);cx.lineTo(c.x-9,c.y+9);cx.stroke();cx.restore();}
+}
 function drawFloats(){
   for(const f of floats){if(f.delay>0)continue;const t=f.age/f.max;
     if(f.star){cx.fillStyle=`rgba(255,255,255,${1-t})`;star(cx,f.x,f.y,20*(1-t)+6);continue;}
@@ -788,7 +874,7 @@ function drawFloats(){
     const a=t<0.75?1:1-(t-0.75)/0.25,pop=f.big?1+0.55*Math.max(0,1-t*7):1,rise=f.big?0:-34*easeOut(t);
     cx.save();cx.globalAlpha=a;cx.translate(f.x,f.y+rise);if(f.big)cx.rotate(-0.07);cx.scale(pop*(f.big?easeOut(t*9)*0.4+0.6:1),pop*(f.big?easeOut(t*9)*0.4+0.6:1));
     cx.font=`bold ${f.size}px Georgia,serif`;cx.textAlign='center';cx.textBaseline='middle';
-    if(f.big){cx.lineJoin='round';cx.lineWidth=16;cx.strokeStyle=INK;cx.strokeText(f.txt,0,0);cx.lineWidth=7;cx.strokeStyle=PAPER;cx.strokeText(f.txt,0,0);cx.fillStyle=RED;cx.fillText(f.txt,0,0);}
+    if(f.big){cx.lineJoin='round';cx.lineWidth=16;cx.strokeStyle=INK;cx.strokeText(f.txt,0,0);cx.lineWidth=7;cx.strokeStyle=f.gold?'#fff4cf':PAPER;cx.strokeText(f.txt,0,0);cx.fillStyle=f.gold?'#e0a21a':RED;cx.fillText(f.txt,0,0);}
     else{cx.lineWidth=4;cx.strokeStyle='rgba(27,26,23,0.8)';cx.strokeText(f.txt,0,0);cx.fillStyle=f.col||PAPER;cx.fillText(f.txt,0,0);}
     cx.restore();}
 }
@@ -830,8 +916,8 @@ function draw(){
       const sh=ease((pk.t-0.3)/0.28);drawRonin(RX,GY,{blade:1-sh,ang:0.55,stance:4,aura:0});
     }else drawRonin(rx,GY,{glow:opt.look===2?focusLevel():0,wisps:opt.look===2&&(focus>=1||(pk&&(pk.ph==='in'||pk.ph==='draw')))?(pk?remain():1):0,lean,aura:focus>=1||(pk&&(pk.ph==='in'||pk.ph==='draw'))?0.7+0.3*Math.sin(now*6):0,stance:ready?5:0,eyes:ready});
   }
-  // bandits
-  for(const e of ents){
+  // bandits (back to front)
+  for(const e of ents.slice().sort((a,b)=>a.y-b.y)){
     drawBanditAt(e);
     const tp=e.state==='tell'?clamp(e.st/e.wt,0,1):-1;
     if(tp>=0){cx.strokeStyle=`rgba(255,90,80,${0.35+0.5*tp})`;cx.lineWidth=2.5;cx.beginPath();cx.arc(e.x,e.y-34*e.sc,(34*(1-tp)+14)*e.sc/K*1.1,0,Math.PI*2);cx.stroke();}
@@ -850,6 +936,10 @@ function draw(){
       const pulse=0.5+0.5*Math.sin(now*5+(e.id||0));
       cx.strokeStyle=e.marked?'rgba(255,90,80,0.95)':`rgba(241,232,212,${0.25+0.25*pulse})`;cx.lineWidth=e.marked?3:1.5;cx.beginPath();cx.arc(bx,by,(e.marked?36:32+3*pulse)*e.sc/K*1.1,0,Math.PI*2);cx.stroke();}
   }
+  if(pk&&opt.blades&&(pk.ph==='in'||pk.ph==='draw')){ // the hard edges glow in bullet time
+    const gl=pk.ph==='in'?clamp(pk.t/0.35,0,1):1,pu=0.5+0.5*Math.sin(now*6);cx.lineCap='round';
+    for(const e of ents)for(const c of weaponCaps(e)){cx.globalAlpha=gl*(0.16+0.1*pu);line(cx,[[c.s[0],c.s[1]],[c.s[2],c.s[3]]],c.r*2+2,'#bfe3ff');cx.globalAlpha=gl*0.55;line(cx,[[c.s[0],c.s[1]],[c.s[2],c.s[3]]],1.4,'#fff');}
+    cx.globalAlpha=1;}
   // the cut lines hang in the air once the stroke is made
   if(pk&&(pk.ph==='draw'||pk.ph==='rest'||(pk.ph==='zip'&&pk.t>0.3))){
     const a=pk.ph==='rest'?clamp(pk.t/0.15,0,1)*0.9:(pk.ph==='draw'?0.85:0.5);
@@ -864,6 +954,7 @@ function draw(){
     const k=1-clamp(pk.t/0.6,0,1);if(k>0){cx.strokeStyle=`rgba(255,255,255,${0.5*k})`;cx.lineWidth=2;cx.lineCap='round';cx.beginPath();pk.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();}
   }else{if(pk&&pk.ph==='draw'){cx.lineCap='round';for(const st_ of pk.acc){cx.strokeStyle='rgba(241,232,212,0.3)';cx.lineWidth=2;cx.beginPath();st_.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();}}drawTrail();}
   drawFloats();
+  drawPeakHud();
   if(missDust>0){const l=trail[trail.length-1];if(l){cx.globalAlpha=missDust;cx.fillStyle=PAPER;for(let i=0;i<5;i++){cx.beginPath();cx.arc(l.x+(i-2)*7,l.y+Math.sin(i*2+now*6)*4-(0.5-missDust)*20,2.5,0,Math.PI*2);cx.fill();}cx.globalAlpha=1;}}
   cx.restore();
   // full-screen flashes (outside the shake)
@@ -878,7 +969,8 @@ function draw(){
 const CAPS={punch:'PUNCH: fist pulled back',kick:'KICK: leans back, leg cocked',slash:'SWORD SLASH: blade raised high',hop:'HOP ATTACK: crouch, then lunge',thrust:'SPEAR: long reach, cut the shaft to knock it aside',slam:'BRUTE SLAM: fists overhead'};
 function drawCaption(){ // GIF only: names the move on screen
   let t='';
-  if(pk&&(pk.ph==='in'||pk.ph==='draw'))t='BULLET TIME: one stroke through all of them';
+  if(pk&&pk.clangAt&&now-pk.clangAt<1.6&&(pk.ph==='draw'||pk.ph==='zip'))t='CLANG: the stroke stops at the blade';
+  else if(pk&&(pk.ph==='in'||pk.ph==='draw'))t=opt.blades?'BULLET TIME: wind between the blades':'BULLET TIME: one stroke through all of them';
   else if(pk&&(pk.ph==='zip'||pk.ph==='rest'))t='the cut is made. the sheath clicks';
   else if(pk&&pk.ph==='fall')t='they fall together';
   else if(now-parryAt<0.8)t='stroke through the SHAFT or BLADE: clang, knocked back';
@@ -897,7 +989,7 @@ function drawOver(){
   cx.fillStyle=lives<=0?'#ff9a8f':PAPER;cx.font='bold 14px system-ui,sans-serif';cx.fillText(lives<=0?'cut down':'night is over',RX,80);
   cx.fillStyle=PAPER;cx.font='bold 84px Georgia,serif';cx.fillText(String(score),RX,150);
   cx.font='bold 17px system-ui,sans-serif';cx.fillStyle='rgba(241,232,212,0.8)';
-  cx.fillText(`best ${best}    chain ${bestChain}    peak ${lastPeak?'x'+lastPeak:'-'}`,RX,215);
+  cx.fillText(`best ${best}    chain ${bestChain}    peak ${lastPeak?lastPeak+'/'+lastTotal:'-'}`,RX,215);
   cx.fillStyle=`rgba(241,232,212,${0.5+0.4*Math.sin(now*4)})`;cx.font='bold 18px system-ui,sans-serif';cx.fillText('tap to go again',RX,270);
   cx.globalAlpha=1;
 }
@@ -946,6 +1038,17 @@ window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s st
   while(window.__simT<t-1e-9){window.__simT+=1/60;now=window.__simT;botStep();step(1/60);}
   fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
 };
+// ---- probe (a check on the layout, not part of the game): how many does a stroke cut, and where does it stop
+window.probeInit=function(){rec=true;auto=true;now=0;Math.random=makeRng(5);fit();reset();focus=0.999;gainFocus(1);for(let i=0;i<160;i++){now+=1/60;step(1/60);}window.__probe=true;return pk.ph;};
+window.targets=()=>ents.filter(e=>e.peak).map(e=>({kit:e.kit,x:Math.round(e.x),y:Math.round(e.y),body:bodySeg(e).map(Math.round),caps:weaponCaps(e).map(c=>c.s.map(Math.round).concat([Math.round(c.r)]))}));
+window.trial=function(P,keep){ // runs the path through the real stroke code, then undoes it
+  const m0=pk.marks.length;pk.used=0;pk.used0=0;down=false;trail=[];pk.acc=[];pk.clangs=[];let clang=null,len=0;
+  pdown(P[0][0],P[0][1]);
+  for(let i=1;i<P.length&&down;i++)pmove(P[i][0],P[i][1]);
+  const res={n:pk.marks.filter(k=>k.e.peak).length,clang:pk.clangs.length?pk.clangs[0]:null,used:Math.round(pk.used),end:trail.length?trail[trail.length-1]:null};
+  if(!keep){for(const k of pk.marks)k.e.marked=false;pk.marks.length=0;}
+  down=false;trail=[];pk.used=0;pk.acc=[];pk.clangs=[];parts.length=0;floats.length=0;hs=0;
+  return res;};
 window.state=()=>({score,lives,focus,pk:pk&&pk.ph,over,ents:ents.length,peaksDone,lastPeak,chain});
 window.FPS=12;const SEGS=[[3.0,7.2],[11.8,14.5],[16.0,22.0]]; // GIF only (#demo=1): the stretches worth watching
 window.FRAMES=demo?SEGS.reduce((n,g)=>n+Math.round((g[1]-g[0])*window.FPS),0):0;
