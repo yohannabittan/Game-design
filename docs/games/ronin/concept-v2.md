@@ -59,3 +59,7 @@ From Art Pack 35 (`docs/art/candidates/ronin/ronin-style-graphic.png`): near-bla
 ## The designer on the silhouette sketch (2026-11-29)
 
 "I like this look and feel." Black, white and red with red-lit soldiers is fun. Two changes: **bullet time must not turn light like day** (it stays night: darker and redder, not brighter); and **the ronin himself moving with the sword** needs more feel (he should visibly swing along each cut, step into it, recover, sheathe).
+
+## The designer on round 6 (2026-11-29)
+
+"Quite good, but a bit boring: people only come from two sides, a couple at a time, and there aren't enough mechanics yet; the look and feel is good." Wanted: **more blades.** The ronin's sword should look like a katana. Many enemies carry blades, and bigger ones: ninjas with kunai, spearmen with halberds (more blade), and higher-level fighters with more blade and metal who take a second hit, where hitting their metal makes your sword bounce away. More directions and bigger crowds, still readable (nothing out of nowhere).
