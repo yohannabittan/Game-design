@@ -67,3 +67,7 @@ From Art Pack 35 (`docs/art/candidates/ronin/ronin-style-graphic.png`): near-bla
 ## The designer on round 7 (2026-11-29)
 
 "Pretty good, except I didn't experience a punish from hitting the metal of the enemies' weapons; everything else was decent." Hitting an enemy's blade must cost something, not just knock him back.
+
+## The designer on round 8 (2026-11-29)
+
+"OK, we're getting somewhere special." The sketch `sketches/silhouette.html` (round 8) is the reference for the milestone.
