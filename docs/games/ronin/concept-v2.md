@@ -22,3 +22,7 @@ One rooftop, waves of bandits for about 45 seconds, strokes that kill on the bod
 ## The designer on the rooftop sketch (2026-11-29)
 
 "Love the GIF but it's not it yet. I don't understand why they hop high out of nowhere; I'd rather they be hopping and punching and attacking." So: the bandits are grounded fighters who come along the rooftop (and climb up over its edge), close in with short hops, and attack with moves you can read (a punch, a kick, a slash, a hop attack), each with its own tell. Nothing appears from the sky.
+
+## The designer on round 2 (2026-11-29)
+
+"Yes, this is way better." Changes asked: no black regions (the dark band of roof below the fight read as nothing); **landscape** ("might be better use of space to do it horizontal"); the ronin fighting different kinds of soldiers, one man against many, like the famous one-against-a-crowd fight in a samurai-film homage (inspiration for the feeling only: waves of varied fighters, escalating). Later stages: maps with platforms to jump from to attack (not in the milestone).
