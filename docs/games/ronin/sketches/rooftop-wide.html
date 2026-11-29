@@ -9,7 +9,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <body><canvas id="c"></canvas>
 <script>
 // ROUND 4 (the designer: one straight line through the middle cuts 90% of them, too easy): the bullet-time stroke must FIND A PATH. Four switches, each on its own (URL #blades=0|1&spread=0|1&reach=0|1&drift=0|1):
-//  BLADES (on): every fighter's weapon (sword, spear shaft, the brute's armoured fists) is a hard edge in bullet time; the stroke stops there with a clang and a spark; what it cut before still counts. The clang ends that stroke only: lift and draw again while ink and time remain (a stroke that cut three or more goes straight to the cut).
+//  BLADES (on): every fighter's weapon (sword, spear shaft, the brute's armoured fists) is a hard edge in bullet time; the stroke stops there with a clang and a spark; what it cut before still counts. A clang after a cut ends the swipe (the sheath clicks, what was cut falls); a clang before any cut costs nothing but the ink, so you may draw again.
 //  SPREAD (on): the wave is caught at different heights and depths (one high mid-hop, one crouched low, the spearman in the back rank, the brute tall, ...) and the cut radius is tighter (20 instead of 33), so no straight line gets more than two or three.
 //  REACH (on): the stroke has a length (the blade's reach); the trail dims and thins as it runs out and a ring round the fingertip shrinks; past it the stroke ends. Shared by all strokes of the same bullet time.
 //  DRIFT (off): the frozen fighters still move at a fifth of speed (they sway about their spots), so the path changes while you draw.
@@ -284,7 +284,7 @@ function armourOff(e,px,py,dx,dy){ // the first cut takes his armour: he reels, 
 function strokeTest(ax,ay,bx,by,fast){
   const C=CUT[opt.cut][1],peakMode=pk&&pk.ph==='draw',ok=fast||!C.speed;
   for(const e of ents){
-    if(e.dead||e.state==='climb'||(e.state==='stagger'&&e.parry===strokeId))continue;
+    if(e.dead||e.state==='climb'||(e.state==='stagger'&&e.parry===strokeId)||(peakMode&&!e.peak))continue;
     const bs=bodySeg(e),rb=peakMode?(opt.spread?20:C.rb+8)+(e.kit==='brute'?(opt.spread?6:10):0):C.rb+(e.kit==='brute'?10:0);
     const dB=segDist(ax,ay,bx,by,bs[0],bs[1],bs[2],bs[3]);
     const ls=limbSeg(e),dL=ls?segDist(ax,ay,bx,by,ls[0],ls[1],ls[2],ls[3]):1e9;
@@ -424,6 +424,7 @@ function step(dtR){
 }
 function updBandit(b,dt){
   if(b.marked)return;
+  if(pk&&!b.peak&&pk.ph!=='fall')return; // the others hang in the air while the bullet time runs
   b.st+=dt;b.ph+=dt*9;
   const st=b.state,A=ATK[b.atk]||ATK.punch,d=Math.abs(b.x-RX);
   if(st==='climb'){
@@ -504,7 +505,7 @@ function pdown(x,y){
   return true;
 }
 function weaponCaps(e){ // the hard edges: sword or spear shaft, the brute's armoured fists
-  const out=[];if(e.dead||e.state==='climb')return out;
+  const out=[];if(e.dead||e.state==='climb'||(pk&&!e.peak))return out;
   const sw=swordWorld(e);if(sw)out.push({s:sw,r:5,e});
   if(e.kit==='brute'){const P=bpose(e),a=toW(e,P.fh),c=toW(e,P.rh);out.push({s:[a[0],a[1],c[0],c[1]],r:13*e.sc/K,e});}
   return out;
@@ -528,7 +529,7 @@ function endStroke(kind,h){ // the stroke is over: a clang, or the blade ran dry
   if(trail.length>1)pk.acc.push(pathPts());trail=[];
   if(window.__probe)return;
   if(kind==='dry'){if(pk.marks.length)execute();else fizzle();}
-  else if(pk.marks.length-pk.m0>=3)execute(); // a clang ends one stroke; lift and draw again while ink and time remain
+  else if(pk.marks.length)execute(); // after a cut, the clang ends the swipe: the sheath clicks. With nothing cut yet you may draw again
 }
 function pmove(x,y){
   if(!down)return;const p=trail[trail.length-1];let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<2)return;
@@ -932,7 +933,7 @@ function draw(){
     cx.fillStyle='rgba(8,8,20,'+0.28*vq+')';cx.fillRect(VL-10,VT-10,VR-VL+20,VB-VT+20);cx.fillStyle=g;cx.fillRect(VL-10,VT-10,VR-VL+20,VB-VT+20);
   }
   if(pk&&(pk.ph==='in'||pk.ph==='draw')){
-    for(const e of ents){if(e.dead||e.state==='climb')continue;const bx=e.x,by=e.y-34*e.sc;
+    for(const e of ents){if(e.dead||e.state==='climb'||!e.peak)continue;const bx=e.x,by=e.y-34*e.sc;
       const pulse=0.5+0.5*Math.sin(now*5+(e.id||0));
       cx.strokeStyle=e.marked?'rgba(255,90,80,0.95)':`rgba(241,232,212,${0.25+0.25*pulse})`;cx.lineWidth=e.marked?3:1.5;cx.beginPath();cx.arc(bx,by,(e.marked?36:32+3*pulse)*e.sc/K*1.1,0,Math.PI*2);cx.stroke();}
   }
@@ -1001,7 +1002,7 @@ let bot={q:[],drawing:false,rest:0,skipId:-1,parries:0,wantParry:1};const BOTSKI
 function bq(path){bot.q=path;bot.drawing=false;}
 function botStep(){
   if(over){return;}
-  if(demo&&peaksDone===1&&!pk&&!bot.boost){bot.boost=1;focus=0.96;} // GIF only: a second bullet time soon after the first
+  if(demo&&peaksDone===1&&!pk&&!bot.boost){if(!bot.t1)bot.t1=now;if(now-bot.t1>2.6){bot.boost=1;focus=0.96;}} // GIF only: a second bullet time soon after the first
   if(bot.q.length){
     const p=bot.q.shift();
     if(!bot.drawing){bot.drawing=true;pdown(p[0],p[1]);}else pmove(p[0],p[1]);
@@ -1052,7 +1053,7 @@ window.trial=function(P,keep){ // runs the path through the real stroke code, th
   down=false;trail=[];pk.used=0;pk.acc=[];pk.clangs=[];parts.length=0;floats.length=0;hs=0;
   return res;};
 window.state=()=>({score,lives,focus,pk:pk&&pk.ph,over,ents:ents.length,peaksDone,lastPeak,chain});
-window.FPS=12;const SEGS=[[4.0,6.5],[15.6,27.0]]; // GIF only (#demo=1): the stretches worth watching
+window.FPS=10;const SEGS=[[4.0,5.4],[16.2,20.0],[24.2,28.8]]; // GIF only (#demo=1): the stretches worth watching
 window.FRAMES=demo?SEGS.reduce((n,g)=>n+Math.round((g[1]-g[0])*window.FPS),0):0;
 window.renderFrame=function(n){let k=n;for(const g of SEGS){const m=Math.round((g[1]-g[0])*window.FPS);if(k<m)return window.simTo(g[0]+k/window.FPS);k-=m;}};
 let last=performance.now();
