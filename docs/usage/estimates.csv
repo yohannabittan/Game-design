@@ -57,3 +57,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-29,Ronin sketch: rooftop round 2,sketch,claude-sonnet-5-5,30,yes,,,grounded bandits that hop, punch and attack with tells
 2026-11-29,Ronin sketch: rooftop round 3 landscape,sketch,claude-sonnet-5-5,30,yes,,,landscape, full scene, bigger and varied soldiers
 2026-11-29,Ronin sketch: pixel-art look,sketch,claude-sonnet-5-5,35,,,,the rooftop in pixel art with pixelfx; two or three resolutions and palettes as GIFs
+2026-11-29,Ronin sketch: bullet time that asks for skill,sketch,claude-sonnet-5-5,25,,,,blades block the stroke; varied heights; a stroke length budget; switches

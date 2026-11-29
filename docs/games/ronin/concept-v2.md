@@ -30,3 +30,7 @@ One rooftop, waves of bandits for about 45 seconds, strokes that kill on the bod
 ## The look: pixel art, not ink (the designer, 2026-11-29)
 
 "We talked about ink in the past, but to be honest it's not hitting at all; it's the opposite actually." Ronin drops the ink-and-paper look. The direction is **pixel art** (low resolution, scaled crisply, chunky readable fighters), where `pixelfx` effects fit natively (`docs/inspiration/pixelfx.md`): slash smears, sword clangs, hit flashes, dust. The ink words above (ink line, ink splash) become their pixel equivalents. Next: a pixel-art style sketch of the rooftop once round 3's mechanics land.
+
+## The designer on round 3 (2026-11-29)
+
+"A number of the aspects are better, but the bullet-time one giant swipe is too easy if you can just cut everyone through the middle with one straight line, or 90% of people." The peak must ask for skill: the stroke has to find a path, not a line.
