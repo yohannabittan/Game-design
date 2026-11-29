@@ -34,3 +34,7 @@ One rooftop, waves of bandits for about 45 seconds, strokes that kill on the bod
 ## The designer on round 3 (2026-11-29)
 
 "A number of the aspects are better, but the bullet-time one giant swipe is too easy if you can just cut everyone through the middle with one straight line, or 90% of people." The peak must ask for skill: the stroke has to find a path, not a line.
+
+## The look, settled (the designer, 2026-11-29)
+
+After the pixel-art sketch (`sketches/pixel/`): "I actually don't like the pixel art look at all; the last look was better." **Ronin keeps round 3's look** (`sketches/rooftop-wide.html`: clean flat shapes, the night rooftop, the village and moon behind). Pixel art and pixelfx are not for Ronin. The earlier "not ink" note stands for ink-and-paper motifs (brush strokes, paper texture); round 3's flat night look is the direction.
