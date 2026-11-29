@@ -995,6 +995,7 @@ function drawOver(){
 }
 
 // ---- a scripted player, for the GIF and for a check (not part of the game)
+const DEMO_LINE=[[150,300],[730,215]],DEMO_ROUTE=[[150,300],[730,215]]; // filled in from the layout
 let bot={q:[],drawing:false,rest:0,skipId:-1,parries:0,wantParry:1};const BOTSKIP=3,BOTPARRY=1;
 function bq(path){bot.q=path;bot.drawing=false;}
 function botStep(){
@@ -1002,17 +1003,16 @@ function botStep(){
   if(bot.q.length){
     const p=bot.q.shift();
     if(!bot.drawing){bot.drawing=true;pdown(p[0],p[1]);}else pmove(p[0],p[1]);
-    if(!bot.q.length){pup();bot.drawing=false;bot.rest=0.2;}
+    if(!bot.q.length){if(down)pup();bot.drawing=false;bot.rest=0.2;}
     return;
   }
   bot.rest-=1/60;if(bot.rest>0)return;
+  if(!pk)bot.drawn=0;
   if(pk){
-    if(pk.ph==='draw'&&pk.t>1.5&&!pk.marks.length){
-      // one long stroke through every one of them, aimed at where each will be a moment from now (they bounce on in place)
-      const ts_=pkAllTargets().sort((a,b)=>a.x-b.x);
-      const yy=e=>(e.state==='hold'?hopY(Object.assign({},e,{hp:e.hp+3.2*0.2*0.5})):e.y)-30;
-      const P=[[ts_[0].x-34,yy(ts_[0])-14]];ts_.forEach(e=>P.push([e.x,yy(e)]));P.push([ts_[ts_.length-1].x+36,yy(ts_[ts_.length-1])-14]);
-      bq(sample(smooth(P),13));
+    if(pk.ph==='draw'&&pk.t>0.9&&!bot.drawn&&!pk.marks.length){
+      bot.drawn=1;
+      // the first bullet time: the lazy straight line through the middle (it clangs short); the second: the winding path between the blades
+      bq(sample(opt.spread&&opt.blades?(peaksDone===0?DEMO_LINE:DEMO_ROUTE):DEMO_LINE,14));
     }
     return;
   }
@@ -1033,7 +1033,7 @@ function sample(P,step){const o=[P[0]];for(let i=1;i<P.length;i++){const a=o[o.l
 
 // ---- frame loop, and exact GIF recording (page runs itself when ?bot / recording)
 window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s steps
-  if(!rec){rec=true;auto=true;now=0;Math.random=makeRng(+(/rng=(\d+)/.exec(location.hash)||[0,5])[1]);if(!/focus=/.test(location.hash))opt.focus=demo?2:1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY};if(AC){}}
+  if(!rec){rec=true;auto=true;now=0;Math.random=makeRng(+(/rng=(\d+)/.exec(location.hash)||[0,5])[1]);if(!/focus=/.test(location.hash))opt.focus=demo?2:1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY,drawn:0};}
   if(window.__simT===undefined)window.__simT=0;
   while(window.__simT<t-1e-9){window.__simT+=1/60;now=window.__simT;botStep();step(1/60);}
   fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
