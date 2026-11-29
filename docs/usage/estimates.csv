@@ -60,3 +60,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-29,Ronin sketch: bullet time that asks for skill,sketch,claude-sonnet-5-5,25,yes,,,blades block the stroke; varied heights; a stroke length budget; switches
 2026-11-29,Ronin sketch: four looks,sketch,claude-sonnet-5-5,35,yes,,,the same moment in four non-pixel looks, from round 3's flat night
 2026-11-29,Ronin sketch: bullet time on demand,sketch,claude-sonnet-5-5,25,yes,,,bank focus; trigger when you choose; slows the fight on screen, no special wave
+2026-11-29,Ronin sketch: the silhouette look in play,sketch,claude-sonnet-5-5,30,,,,the playable rooftop in style 3 with readability aids

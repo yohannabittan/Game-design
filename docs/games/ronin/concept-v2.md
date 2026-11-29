@@ -50,3 +50,7 @@ After the pixel-art sketch (`sketches/pixel/`): "I actually don't like the pixel
 ## The look: paintings to pick from (2026-11-29)
 
 The designer: "Show me images of the ronin and an enemy in different styles so I can pick. I kind of like the background idea: the roof and the moon and the Asian tower. I like the idea of a lone-wolf samurai ronin fighting ninjas and other enemies." They named an animated samurai series as the mood they love; Art Pack 35 (`docs/art/BRIEF.md`) takes only its general qualities (painterly, muted palette, cinematic light, stylised figures), never its characters or designs.
+
+## The look, picked (the designer, 2026-11-29): style 3, graphic silhouette
+
+From Art Pack 35 (`docs/art/candidates/ronin/ronin-style-graphic.png`): near-black figures against a huge pale moon and a deep red sky, a pagoda and lanterns behind, only blades and eyes lit. Known risk, from the code sketch of this look (`sketches/looks/`, look 2): figures that overlap merge into one black shape, and tells must read without colour. The fix to try first: every soldier type has its own unmistakable silhouette (hat, mask, horns, spear, bulk), a thin moonlit rim on every figure, colour only in small accents (eyes, a sash, a blade's glint), and each tell carried by a light (the blade's glint, a fist's flash).
