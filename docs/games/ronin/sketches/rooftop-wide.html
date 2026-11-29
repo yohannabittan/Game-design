@@ -8,7 +8,12 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 </style></head>
 <body><canvas id="c"></canvas>
 <script>
-// Ronin rooftop (concept-v2, the minimum magical milestone): throwaway sketch, round 2.
+// Ronin rooftop WIDE (concept-v2), throwaway sketch, round 3: landscape 874x402, the whole screen is the scene, bigger fighters, six kinds of soldier.
+// Soldiers: brawler (red: punch, kick), swordsman (teal: slash, parry him on the blade), acrobat (ochre: hop attack), spearman (green, straw hat: long thrust from the second rank, cut the shaft to knock it aside),
+// brute (iron armour, 1.3x: overhead slam, the FIRST cut knocks his armour off and he reels, the SECOND kills), masked elite (white mask: shows a blow, steps back, then comes again quicker).
+// Focus shows in the world, no bar: LOOK switch = shuriken (default, top left: six points light one per clean kill), moon (fills from crescent to full), blade (the sheathed sword glows; ink wisps at full). In bullet time the same thing counts the time down.
+// URL also: #look=0..2&demo=1 (a scripted order of waves for the GIF)
+// (round 2 notes follow)
 // He stands planted. Bandits are grounded fighters: they walk in along the roof or climb up over its front edge, close in with short hops and steps,
 // and each attacks with a tell you learn: PUNCH (fist pulled back), KICK (leans back, leg cocked), SWORD SLASH (blade raised high, the one blade you can parry), HOP ATTACK (crouch, then lunge).
 // Draw a stroke: through a body (or a punching fist, a kicking leg) it kills, through the sword it clangs.
@@ -87,7 +92,7 @@ function makeWaves(seed){
 let ents,halves,parts,decals,floats,slashes,waves,wi,wtimer,pending;
 let score,best=0,bestPeak=0,lives,chain,bestChain,focus,clock,over,overAt,peaksDone,lastPeak;
 let shake,flash,redFlash,hs,inv,hurtT,heartPop,idc,peakHeard,parryAt=-9,rstep=0,rlean=0,rcut=0,rcutDir=1;
-let now=0,rec=false,auto=false,ts=1,quiet=0,pk=null;
+let armAt=-9,now=0,rec=false,auto=false,ts=1,quiet=0,pk=null;
 let down=false,pid=null,trail=[],strokeId=0,strokeHit=false,strokeLen=0,spd=0,missDust=0;
 try{best=+localStorage.getItem('ronin-rooftop-best')||0;bestPeak=+localStorage.getItem('ronin-rooftop-peak')||0;}catch(e){}
 const stars=(()=>{const r=makeRng(5),a=[];for(let i=0;i<70;i++)a.push({x:r()*W,y:r(),s:0.5+r()*1.2,p:r()*6});return a;})();
@@ -263,7 +268,7 @@ function strikeHit(px,py,dx,dy,c){ // normal kill reward
 }
 function gainFocus(a){if(!pk&&focus<1){focus=Math.min(1,focus+a);if(focus>0.999){focus=1;startPeak();}}}
 function armourOff(e,px,py,dx,dy){ // the first cut takes his armour: he reels, he does not fall
-  e.armor=false;e.state='stagger';e.st=0;e.parry=strokeId;strokeHit=true;hs=0.1;shake=Math.max(shake,9);sndClang();sndCut(chain);buzz(30);score+=10;
+  armAt=now;e.armor=false;e.state='stagger';e.st=0;e.parry=strokeId;strokeHit=true;hs=0.1;shake=Math.max(shake,9);sndClang();sndCut(chain);buzz(30);score+=10;
   const L=Math.hypot(dx,dy)||1;slashes.push({x:px,y:py,dx:dx/L,dy:dy/L,age:0,max:0.2,len:90,red:false});
   for(let i=0;i<9;i++)parts.push({k:'plate',x:e.x+(Math.random()-0.5)*30,y:e.y-50*e.sc/K+(Math.random()-0.5)*40,vx:-e.f*(60+Math.random()*200)+(Math.random()-0.5)*140,vy:-150-Math.random()*260,life:0,max:1.1,col:i%3?'#3b3b46':'#b8242c',r:4+Math.random()*6,g:900,rot:Math.random()*6,vr:(Math.random()-0.5)*18});
   floats.push({x:px,y:py,txt:'',age:0,max:0.3,size:0,star:true});gainFocus(FOCUS[opt.focus][1]*0.5);
@@ -341,8 +346,8 @@ function releaseFall(){
   }
   const bonus=n*50+n*(n-1)*10;score+=bonus;chain+=n;bestChain=Math.max(bestChain,chain);lastPeak=n;bestPeak=Math.max(bestPeak,n);peaksDone++;
   try{localStorage.setItem('ronin-rooftop-peak',String(bestPeak));}catch(e){}
-  floats.push({x:RX,y:GY-210,txt:'x'+n,age:0,max:2.4,size:150,big:true});
-  floats.push({x:RX,y:GY-120,txt:'+'+bonus,age:0,max:2.0,size:30,col:PAPER,delay:0.25});
+  floats.push({x:RX,y:150,txt:'x'+n,age:0,max:2.4,size:150,big:true});
+  floats.push({x:RX,y:235,txt:'+'+bonus,age:0,max:2.0,size:30,col:PAPER,delay:0.25});
   flash=1;shake=26;focus=0;sndFall(n);setQuiet(0.0);buzz(120);
   pk.ph='fall';pk.t=0;
   for(let i=0;i<3;i++)addDecal(RX+(Math.random()-0.5)*260,GY-140+(Math.random()-0.5)*200,70+Math.random()*50,2.2,true);
@@ -815,7 +820,7 @@ function draw(){
   const near=ents.some(e=>!e.dead&&(e.state==='tell'||e.state==='strike'||e.state==='fly'||(e.state==='adv'&&Math.abs(e.x-RX)<115)));
   const ready=focus>=1||near||(pk&&(pk.ph==='in'||pk.ph==='draw'));
   const rx=RX+rstep,lean=rlean+(rcut>0?rcutDir*0.1*clamp(rcut/0.14,0,1):0);
-  if(!rp&&!(pk&&pk.ph==='rest')){cx.fillStyle='rgba(5,5,12,0.42)';cx.beginPath();cx.ellipse(rx,GY+3,17,4.5,0,0,Math.PI*2);cx.fill();}
+  if(!rp&&!(pk&&pk.ph==='rest')){cx.fillStyle='rgba(5,5,12,0.42)';cx.beginPath();cx.ellipse(rx,GY+3,17*K,4.5*K,0,0,Math.PI*2);cx.fill();}
   if(!hurtOn){
     if(rp){
       const pts=pk.pts;
@@ -823,27 +828,27 @@ function draw(){
       drawRonin(rp.x,rp.y,{blade:1,ang:rp.ang,lean:0,stance:6});
     }else if(pk&&pk.ph==='rest'){
       const sh=ease((pk.t-0.3)/0.28);drawRonin(RX,GY,{blade:1-sh,ang:0.55,stance:4,aura:0});
-    }else drawRonin(rx,GY,{lean,aura:focus>=1||(pk&&(pk.ph==='in'||pk.ph==='draw'))?0.7+0.3*Math.sin(now*6):0,stance:ready?5:0,eyes:ready});
+    }else drawRonin(rx,GY,{glow:opt.look===2?focusLevel():0,wisps:opt.look===2&&(focus>=1||(pk&&(pk.ph==='in'||pk.ph==='draw')))?(pk?remain():1):0,lean,aura:focus>=1||(pk&&(pk.ph==='in'||pk.ph==='draw'))?0.7+0.3*Math.sin(now*6):0,stance:ready?5:0,eyes:ready});
   }
   // bandits
   for(const e of ents){
     drawBanditAt(e);
     const tp=e.state==='tell'?clamp(e.st/e.wt,0,1):-1;
-    if(tp>=0){cx.strokeStyle=`rgba(255,90,80,${0.35+0.5*tp})`;cx.lineWidth=2.5;cx.beginPath();cx.arc(e.x,e.y-34,34*(1-tp)+14,0,Math.PI*2);cx.stroke();}
+    if(tp>=0){cx.strokeStyle=`rgba(255,90,80,${0.35+0.5*tp})`;cx.lineWidth=2.5;cx.beginPath();cx.arc(e.x,e.y-34*e.sc,(34*(1-tp)+14)*e.sc/K*1.1,0,Math.PI*2);cx.stroke();}
   }
   for(const h of halves)drawHalf(h);
   drawParts();drawSlashes();
   // focus mood: vignette closes in; the targets stay lit
   const vq=pk?(pk.ph==='in'?clamp(pk.t/0.35,0,1):(pk.ph==='fall'?clamp(1-pk.t/0.9,0,1):1)):0;
   if(vq>0){
-    const lim=pk&&pk.ph==='draw'?clamp(pk.t/pk.limit,0,1):0,R0=lerp(260,150,lim);
-    const g=cx.createRadialGradient(RX,GY-120,R0,RX,GY-120,Math.max(W,H)*0.85);g.addColorStop(0,'rgba(6,6,14,0)');g.addColorStop(1,`rgba(6,6,14,${0.9*vq})`);
-    cx.fillStyle='rgba(8,8,20,'+0.28*vq+')';cx.fillRect(0,0,W,H);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    const lim=pk&&pk.ph==='draw'?clamp(pk.t/pk.limit,0,1):0,R0=lerp(260,160,lim);
+    const g=cx.createRadialGradient(RX,GY-100,R0*1.5,RX,GY-100,Math.max(W,H)*0.75);g.addColorStop(0,'rgba(6,6,14,0)');g.addColorStop(1,`rgba(6,6,14,${0.9*vq})`);
+    cx.fillStyle='rgba(8,8,20,'+0.28*vq+')';cx.fillRect(VL-10,VT-10,VR-VL+20,VB-VT+20);cx.fillStyle=g;cx.fillRect(VL-10,VT-10,VR-VL+20,VB-VT+20);
   }
   if(pk&&(pk.ph==='in'||pk.ph==='draw')){
-    for(const e of ents){if(e.dead||e.state==='climb')continue;const bx=e.x,by=e.y-30;
+    for(const e of ents){if(e.dead||e.state==='climb')continue;const bx=e.x,by=e.y-34*e.sc;
       const pulse=0.5+0.5*Math.sin(now*5+(e.id||0));
-      cx.strokeStyle=e.marked?'rgba(255,90,80,0.95)':`rgba(241,232,212,${0.25+0.25*pulse})`;cx.lineWidth=e.marked?3:1.5;cx.beginPath();cx.arc(bx,by,e.marked?36:32+3*pulse,0,Math.PI*2);cx.stroke();}
+      cx.strokeStyle=e.marked?'rgba(255,90,80,0.95)':`rgba(241,232,212,${0.25+0.25*pulse})`;cx.lineWidth=e.marked?3:1.5;cx.beginPath();cx.arc(bx,by,(e.marked?36:32+3*pulse)*e.sc/K*1.1,0,Math.PI*2);cx.stroke();}
   }
   // the cut lines hang in the air once the stroke is made
   if(pk&&(pk.ph==='draw'||pk.ph==='rest'||(pk.ph==='zip'&&pk.t>0.3))){
@@ -862,37 +867,38 @@ function draw(){
   if(missDust>0){const l=trail[trail.length-1];if(l){cx.globalAlpha=missDust;cx.fillStyle=PAPER;for(let i=0;i<5;i++){cx.beginPath();cx.arc(l.x+(i-2)*7,l.y+Math.sin(i*2+now*6)*4-(0.5-missDust)*20,2.5,0,Math.PI*2);cx.fill();}cx.globalAlpha=1;}}
   cx.restore();
   // full-screen flashes (outside the shake)
-  cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.clip();
-  if(redFlash>0){const g=cx.createRadialGradient(RX,H/2,H*0.2,RX,H/2,H*0.8);g.addColorStop(0,'rgba(184,36,44,0)');g.addColorStop(1,`rgba(184,36,44,${redFlash*0.9})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);}
-  if(flash>0){cx.fillStyle=`rgba(255,250,235,${Math.min(1,flash)*(pk&&pk.ph==='rest'?0.15:0.95)})`;cx.fillRect(0,0,W,H);}
+  cx.save();cx.beginPath();cx.rect(VL,VT,VR-VL,VB-VT);cx.clip();
+  if(redFlash>0){const g=cx.createRadialGradient(RX,H/2,H*0.3,RX,H/2,W*0.6);g.addColorStop(0,'rgba(184,36,44,0)');g.addColorStop(1,`rgba(184,36,44,${redFlash*0.9})`);cx.fillStyle=g;cx.fillRect(VL-10,VT-10,VR-VL+20,VB-VT+20);}
+  if(flash>0){cx.fillStyle=`rgba(255,250,235,${Math.min(1,flash)*(pk&&pk.ph==='rest'?0.15:0.95)})`;cx.fillRect(VL-10,VT-10,VR-VL+20,VB-VT+20);}
   drawHUD();
   if(auto)drawCaption();
   if(over)drawOver();
   cx.restore();
 }
-const CAPS={punch:'PUNCH: fist pulled back',kick:'KICK: leans back, leg cocked',slash:'SWORD SLASH: blade raised high',hop:'HOP ATTACK: crouch, then lunge'};
+const CAPS={punch:'PUNCH: fist pulled back',kick:'KICK: leans back, leg cocked',slash:'SWORD SLASH: blade raised high',hop:'HOP ATTACK: crouch, then lunge',thrust:'SPEAR: long reach, cut the shaft to knock it aside',slam:'BRUTE SLAM: fists overhead'};
 function drawCaption(){ // GIF only: names the move on screen
   let t='';
-  if(pk&&(pk.ph==='in'||pk.ph==='draw'))t='BULLET TIME: they rush in, one stroke through all';
+  if(pk&&(pk.ph==='in'||pk.ph==='draw'))t='BULLET TIME: one stroke through all of them';
   else if(pk&&(pk.ph==='zip'||pk.ph==='rest'))t='the cut is made. the sheath clicks';
   else if(pk&&pk.ph==='fall')t='they fall together';
-  else if(now-parryAt<0.8)t='stroke through the SWORD: clang, knocked back';
+  else if(now-parryAt<0.8)t='stroke through the SHAFT or BLADE: clang, knocked back';
+  else if(now-armAt<1.0)t='BRUTE: the first cut takes his armour';
   else if(hurtT>0)t='a blow lands: one heart';
   else{let best=null;for(const e of ents){if(e.dead||!(e.state==='tell'||e.state==='strike'||e.state==='fly'))continue;if(!best||e.st/(e.wt||1)>best.st/(best.wt||1))best=e;}
-    if(best)t=CAPS[best.atk];else if(ents.some(e=>e.state==='climb'))t='they climb up over the front edge';}
+    if(best)t=best.state==='tell'&&best.kit==='elite'?'MASKED ELITE: a feint, then the real blow':CAPS[best.atk];else if(ents.some(e=>e.state==='feint'))t='MASKED ELITE: a feint, then the real blow';else if(ents.some(e=>e.state==='climb'))t='they climb up over the front edge';}
   if(!t)return;
   cx.font='bold 14px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';const w=cx.measureText(t).width+24;
-  cx.fillStyle='rgba(8,8,16,0.72)';cx.beginPath();cx.roundRect?cx.roundRect(RX-w/2,GY+30,w,28,8):cx.rect(RX-w/2,GY+30,w,28);cx.fill();
-  cx.fillStyle=PAPER;cx.fillText(t,RX,GY+44);
+  cx.fillStyle='rgba(8,8,16,0.72)';cx.beginPath();cx.roundRect?cx.roundRect(RX-w/2,GY+40,w,28,8):cx.rect(RX-w/2,GY+40,w,28);cx.fill();
+  cx.fillStyle=PAPER;cx.fillText(t,RX,GY+54);
 }
 function drawOver(){
   const t=clamp((now-overAt)/0.5,0,1);
-  cx.fillStyle=`rgba(8,8,16,${0.72*t})`;cx.fillRect(0,0,W,H);cx.globalAlpha=t;cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillStyle=lives<=0?'#ff9a8f':PAPER;cx.font='bold 14px system-ui,sans-serif';cx.fillText(lives<=0?'cut down':'night is over',RX,GY-170);
-  cx.fillStyle=PAPER;cx.font='bold 84px Georgia,serif';cx.fillText(String(score),RX,GY-110);
+  cx.fillStyle=`rgba(8,8,16,${0.72*t})`;cx.fillRect(VL-10,VT-10,VR-VL+20,VB-VT+20);cx.globalAlpha=t;cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillStyle=lives<=0?'#ff9a8f':PAPER;cx.font='bold 14px system-ui,sans-serif';cx.fillText(lives<=0?'cut down':'night is over',RX,80);
+  cx.fillStyle=PAPER;cx.font='bold 84px Georgia,serif';cx.fillText(String(score),RX,150);
   cx.font='bold 17px system-ui,sans-serif';cx.fillStyle='rgba(241,232,212,0.8)';
-  cx.fillText(`best ${best}    chain ${bestChain}    peak ${lastPeak?'x'+lastPeak:'-'}`,RX,GY-50);
-  cx.fillStyle=`rgba(241,232,212,${0.5+0.4*Math.sin(now*4)})`;cx.font='bold 18px system-ui,sans-serif';cx.fillText('tap to go again',RX,GY+20);
+  cx.fillText(`best ${best}    chain ${bestChain}    peak ${lastPeak?'x'+lastPeak:'-'}`,RX,215);
+  cx.fillStyle=`rgba(241,232,212,${0.5+0.4*Math.sin(now*4)})`;cx.font='bold 18px system-ui,sans-serif';cx.fillText('tap to go again',RX,270);
   cx.globalAlpha=1;
 }
 
@@ -920,11 +926,11 @@ function botStep(){
   }
   // choose a target: the one winding up or swinging, the most urgent first
   if(bot.skipId>=0){const sk=ents.find(e=>e.id===bot.skipId);if(sk&&sk.state==='recover')bot.skipId=-1;}
-  const live=ents.filter(e=>!e.dead&&e.id!==bot.skipId&&(e.state==='tell'||e.state==='strike'||e.state==='fly')); // skipId: the one blow it lets land
+  const live=ents.filter(e=>!e.dead&&e.id!==bot.skipId&&(e.state==='tell'||e.state==='strike'||e.state==='fly'||(e.state==='stagger'&&!e.armor&&e.st>0.2))); // skipId: the one blow it lets land
   if(!live.length)return;
   live.sort((a,b)=>((b.state!=='tell')-(a.state!=='tell'))||(b.st/(b.wt||1)-a.st/(a.wt||1)));
   const e=live[0];
-  if(e.kit==='slash'&&e.state==='tell'&&bot.parries<bot.wantParry&&e.st>e.wt*0.45&&e.parry<0){
+  if((e.kit==='slash'||e.kit==='spear')&&e.state==='tell'&&bot.parries<bot.wantParry&&e.st>e.wt*0.45&&e.parry<0){
     bot.parries++;const sw=swordWorld(e);bq(sample([[sw[2]-50,sw[3]-6],[sw[2]+50,sw[3]+4]],14));return;}
   if(e.state==='tell'&&(e.atk==='hop'?e.st<e.wt*2:e.st<e.wt*0.78))return; // reads the tell; cuts a hop attacker in the air
   const bs=bodySeg(e),y=(bs[1]+bs[3])/2,d=e.s;
@@ -935,7 +941,7 @@ function sample(P,step){const o=[P[0]];for(let i=1;i<P.length;i++){const a=o[o.l
 
 // ---- frame loop, and exact GIF recording (page runs itself when ?bot / recording)
 window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s steps
-  if(!rec){rec=true;auto=true;now=0;if(!/focus=/.test(location.hash))opt.focus=1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY};if(AC){}}
+  if(!rec){rec=true;auto=true;now=0;if(!/focus=/.test(location.hash))opt.focus=demo?2:1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY};if(AC){}}
   if(window.__simT===undefined)window.__simT=0;
   while(window.__simT<t-1e-9){window.__simT+=1/60;now=window.__simT;botStep();step(1/60);}
   fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
