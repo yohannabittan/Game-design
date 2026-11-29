@@ -52,4 +52,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-24,Ronin sketch: dojo slicing,sketch,claude-sonnet-5-5,25,yes,,,touchable page and GIF: slice what is thrown up
 2026-11-24,Arena: women and faces,build,claude-opus-5-5,120,yes,,,her turned bodies and limbs, her plate, faces by origin and sex, skin tint per face
 2026-11-29,Arena sketch: pixelfx effects,sketch,claude-sonnet-5-5,30,yes,,,bake 3-5 pixelfx effects in Arena colours; before and after GIF of a real fight
-2026-11-29,Ronin sketch: climb round 2,sketch,claude-sonnet-5-5,25,,,,bigger slashes; a forgiving fall; a gentler start
+2026-11-29,Ronin sketch: climb round 2,sketch,claude-sonnet-5-5,25,stopped,,,bigger slashes; a forgiving fall; a gentler start
