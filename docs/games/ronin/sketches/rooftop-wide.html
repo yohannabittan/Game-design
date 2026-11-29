@@ -8,12 +8,17 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 </style></head>
 <body><canvas id="c"></canvas>
 <script>
+// ROUND 5 (the designer: "you build up bullet time and you get to decide when to use it, and it doesn't bring waves of extra enemies"):
+//  Focus is a CHARGE YOU BANK. The shuriken fills point by point with clean kills; at six it glows and WAITS, ready, until you spend it (more clean kills while full add +5 score; a wild stroke no longer drains it).
+//  TRIGGER switch: 'tap' (default) = a touch that barely moves (under 14 px, under 0.4 s) anywhere, when the shuriken is full; 'shuriken' = tap the shuriken itself, which moves to the bottom-left corner (56 px). A tap while it isn't full, or with nobody on the roof, does nothing.
+//  Bullet time slows the fight that is ON SCREEN to a fifth: whoever is mid-tell, mid-hop, mid-swing is caught there. No special wave, no rush; waves and spawns pause while it lasts. Blades, cut radius (SPREAD, now only the tighter radius) and reach rules from round 4 apply to whoever is there.
+//  The skill is the moment: wait for three or four to line up mid-attack, or spend it to get out of a blow that is about to land. A bandit who isn't cut keeps fighting when time comes back, so does anyone who hits you in the slow time.
+//  PEAK button fills the shuriken at once (no restart). DRIFT switch is gone (the fighters really move at a fifth now).
 // ROUND 4 (the designer: one straight line through the middle cuts 90% of them, too easy): the bullet-time stroke must FIND A PATH. Four switches, each on its own (URL #blades=0|1&spread=0|1&reach=0|1&drift=0|1):
 //  BLADES (on): every fighter's weapon (sword, spear shaft, the brute's armoured fists) is a hard edge in bullet time; the stroke stops there with a clang and a spark; what it cut before still counts. A clang after a cut ends the swipe (the sheath clicks, what was cut falls); a clang before any cut costs nothing but the ink, so you may draw again.
 //  SPREAD (on): the wave is caught at different heights and depths (one high mid-hop, one crouched low, the spearman in the back rank, the brute tall, ...) and the cut radius is tighter (20 instead of 33), so no straight line gets more than two or three.
 //  REACH (on): the stroke has a length (the blade's reach); the trail dims and thins as it runs out and a ring round the fingertip shrinks; past it the stroke ends. Shared by all strokes of the same bullet time.
-//  DRIFT (off): the frozen fighters still move at a fifth of speed (they sway about their spots), so the path changes while you draw.
-// The count "6/8" (cut out of the wave) shows during the stroke and on the fall. PEAK button: another bullet time at once. Rule switches restart with a bullet time ready.
+// The count "3/4" (cut out of those on the roof) shows during the stroke and on the fall. Rule switches restart with the shuriken full.
 // Ronin rooftop WIDE (concept-v2), throwaway sketch, round 3: landscape 874x402, the whole screen is the scene, bigger fighters, six kinds of soldier.
 // Soldiers: brawler (red: punch, kick), swordsman (teal: slash, parry him on the blade), acrobat (ochre: hop attack), spearman (green, straw hat: long thrust from the second rank, cut the shaft to knock it aside),
 // brute (iron armour, 1.3x: overhead slam, the FIRST cut knocks his armour off and he reels, the SECOND kills), masked elite (white mask: shows a blow, steps back, then comes again quicker).
@@ -36,7 +41,7 @@ const BANDITS=[['normal',{gap:1,tell:1}],['slower',{gap:1.45,tell:1.35}]];
 const BULLET=[['3 s',3],['5 s',5]];
 const CUT=[['generous',{rb:25,rs:15,speed:0}],['precise',{rb:12,rs:7,speed:380}]];
 const LOOK=[['shuriken',0],['moon',1],['blade',2]];
-const opt={focus:0,bandits:0,cut:0,peak:0,bullet:1,look:0,blades:1,spread:1,reach:1,drift:0};
+const opt={focus:0,bandits:0,cut:0,peak:0,bullet:1,look:0,blades:1,spread:1,reach:1,trigger:0};
 const REACH_LEN=950; // px of stroke the blade can run in one bullet time (tuned against the designed route)
 let demo=0;location.hash.slice(1).split('&').forEach(kv=>{const [k,v]=kv.split('=');if(k==='demo')demo=+v;if(k in opt&&!isNaN(+v))opt[k]=+v;});
 const RUN_SECS=45, GRAV=900, PEAK_LIMIT=5, SEED=11;
@@ -68,12 +73,15 @@ function makeWaves(seed){
     [['spear',1,0,0],['hop',-1,0,0.5],['brute',-1,0,1.4],['brawl',1,1,0.9]],
     [['elite',-1,0,0],['spear',1,0,0.6],['brawl',-1,1,1.0]],
   ];
-  const DEMO=[
-    [['brawl',-1,0,0],['spear',1,0,0.4],['brawl',-1,1,0.8]],
-    [['slash',1,0,0],['hop',-1,0,0.7]],
+  const DEMO=[ // the GIF's night: a quiet start (the shuriken fills), then a pile-up that is worth waiting for
+    [['brawl',-1,0,0],['brawl',1,0,0.9]],
+    [['slash',1,0,0],['brawl',-1,0,0.8]],
+    [['hop',-1,0,0],['brawl',1,0,0.7]],
+    [['spear',1,0,0],['brawl',-1,0,0.6]],
+    [['brawl',-1,0,0],['brawl',1,0,0.5],['slash',-1,0,0.9]],
+    [['brawl',-1,0,0],['slash',1,0,0.2],['hop',-1,0,0.45],['spear',1,0,0.1],['brute',1,0,0.9]],
+    [['elite',-1,0,0],['brawl',1,0,0.6],['spear',-1,0,1.0]],
     [['brute',1,0,0],['brawl',-1,0,0.9],['spear',-1,0,1.4]],
-    [['elite',-1,0,0],['slash',1,0,0.6],['brawl',1,1,1.0]],
-    [['hop',1,0,0],['brawl',-1,0,0.5],['spear',1,0,1.0],['brute',-1,0,1.4]],
   ];
   const pool=i=>{ // what the night throws as it goes on: heavier and more mixed
     const p=['brawl','brawl','slash','hop','spear'];
@@ -99,7 +107,7 @@ function makeWaves(seed){
 let ents,halves,parts,decals,floats,slashes,waves,wi,wtimer,pending;
 let lastTotal=8,score,best=0,bestPeak=0,lives,chain,bestChain,focus,clock,over,overAt,peaksDone,lastPeak;
 let shake,flash,redFlash,hs,inv,hurtT,heartPop,idc,peakHeard,parryAt=-9,rstep=0,rlean=0,rcut=0,rcutDir=1;
-let armAt=-9,now=0,rec=false,auto=false,ts=1,quiet=0,pk=null;
+let readyAt=-9,tapFx=null,downT=0,armAt=-9,now=0,rec=false,auto=false,ts=1,quiet=0,pk=null;
 let down=false,pid=null,trail=[],strokeId=0,strokeHit=false,strokeLen=0,spd=0,missDust=0;
 try{best=+localStorage.getItem('ronin-rooftop-best')||0;bestPeak=+localStorage.getItem('ronin-rooftop-peak')||0;}catch(e){}
 const stars=(()=>{const r=makeRng(5),a=[];for(let i=0;i<70;i++)a.push({x:r()*W,y:r(),s:0.5+r()*1.2,p:r()*6});return a;})();
@@ -148,6 +156,7 @@ const sndTell=k=>{if(k==='slash'){tone(2600,0.12,0.06,'sine');burst(7000,0.05,0.
   else if(k==='kick'){burst(1800,0.1,0.1,'bandpass',{to:700});tone(300,0.08,0.05,'triangle');}else{burst(5000,0.05,0.07);tone(900,0.06,0.04,'sine');}};
 const sndArrow=()=>{tone(420,0.07,0.3,'square');burst(2500,0.05,0.3);};
 const sndArrowFly=()=>{burst(1800,0.3,0.06,'bandpass',{to:900});};
+const sndReady=()=>{[880,1318,1760].forEach((f,i)=>tone(f,0.7,0.07,'sine',{solo:true,dl:i*0.07}));burst(5000,0.06,0.15,'highpass',{solo:true});};
 const sndPeakIn=()=>{tone(340,0.8,0.28,'sine',{slide:50,solo:true});burst(900,0.7,0.18,'lowpass',{solo:true,to:120});tone(60,0.5,0.35,'sine',{solo:true});};
 const sndMark=n=>{tone(660*Math.pow(1.122,Math.min(n,10)),0.16,0.09,'sine',{solo:true});};
 const sndZip=()=>{burst(300,0.34,0.5,'bandpass',{solo:true,to:7000,q:1.4});tone(1800,0.34,0.05,'sine',{solo:true,slide:3900});};
@@ -274,7 +283,11 @@ function strikeHit(px,py,dx,dy,c){ // normal kill reward
   floats.push({x:px,y:py-30,txt:'+'+gain,age:0,max:0.8,size:15,col:PAPER});rcut=0.18;rcutDir=Math.sign(px-RX)||1;
   gainFocus(FOCUS[opt.focus][1]);
 }
-function gainFocus(a){if(!pk&&focus<1){focus=Math.min(1,focus+a);if(focus>0.999){focus=1;startPeak();}}}
+function gainFocus(a){ // a charge you bank: at six points it waits, ready, until you spend it
+  if(pk)return;
+  if(focus<1){focus=Math.min(1,focus+a);if(focus>0.999){focus=1;readyAt=now;sndReady();buzz(20);}}
+  else{score+=5;}
+}
 function armourOff(e,px,py,dx,dy){ // the first cut takes his armour: he reels, he does not fall
   armAt=now;e.armor=false;e.state='stagger';e.st=0;e.parry=strokeId;strokeHit=true;hs=0.1;shake=Math.max(shake,9);sndClang();sndCut(chain);buzz(30);score+=10;
   const L=Math.hypot(dx,dy)||1;slashes.push({x:px,y:py,dx:dx/L,dy:dy/L,age:0,max:0.2,len:90,red:false});
@@ -312,38 +325,19 @@ function parry(e,sw){
   e.state='knock';e.st=0;e.vx=-e.f*270;e.vy=-200;e.y-=2;e.hopping=false;
 }
 
-// ---- focus and the peak: the next group rushes in along the roof, hopping, and time slows to a fifth around them
-// SPREAD: [kit, side, dx from the ronin, feet y, size, held in the air]. Heights and depths, so no straight line gets more than two or three.
-const SPREAD_PLAN=[
-  ['brawl',-1,-297,206,1,1],
-  ['spear',-1,-228,256,0.9,0],
-  ['hop',-1,-165,176,1,1],
-  ['elite',-1,-114,336,1,0],
-  ['hop',1,106,338,1,0],
-  ['slash',1,164,239,1,1],
-  ['brute',1,234,329,1,0],
-  ['brawl',1,303,218,1,1]];
+// ---- bullet time: you spend the banked focus; time slows to a fifth on the fight that is already on screen
+function targetsNow(){return ents.filter(e=>!e.dead&&e.t==='b'&&e.state!=='climb');}
+function tryTrigger(x,y){
+  if(pk||over||focus<1||!targetsNow().length)return false;
+  tapFx={x,y,t:now};startPeak();return true;
+}
 function startPeak(){
-  const r=makeRng(SEED*7+peaksDone),n=8,kits=['slash','spear','brute','brawl','hop','elite','brawl','spear'];
-  const AT={slash:'slash',spear:'thrust',brute:'slam',hop:'hop',elite:'slash'};
-  const dist=[70,135,200,265];
-  for(let i=0;i<n;i++){
-    let kit,s,x1,fy=GY,sm=1,air=0,slot=0;
-    if(opt.spread){const p=SPREAD_PLAN[i];kit=p[0];s=p[1];x1=RX+p[2];fy=p[3];sm=p[4];air=p[5];slot=Math.floor(i/2);}
-    else{s=i%2?1:-1;slot=i>>1;kit=kits[i];x1=RX+s*(dist[slot]+(r()-0.5)*10);}
-    const b={t:'b',id:idc++,kit,atk:kit==='brawl'?(r()<0.5?'punch':'kick'):AT[kit],s,f:-s,x:s<0?VL-30-slot*40:VR+30+slot*40,y:GY,vx:0,vy:0,state:'rush',peak:true,st:0,wt:1,
-      sc:K*(kit==='brute'?1.28:1)*sm,armor:kit==='brute',feint:kit==='elite'?1:0,
-      ph:r()*6,hp:r()*6,amp:opt.spread?(air?5:2):8+r()*52,x1,y1:fy,air,speed:opt.spread?1500+r()*200:480+r()*90,done:false,parry:-1,hopping:false,bt:1,
-      dax:30+r()*22,day:14+r()*14,dph:r()*6.28};
-    ents.push(b);
-  }
-  pk={ph:'in',t:0,marks:[],acc:[],m0:0,limit:BULLET[opt.bullet][1],total:n,reach:REACH_LEN,used:0,used0:0,clangs:[]};peakHeard=false;
+  const tg=targetsNow();tg.forEach(e=>{e.peak=true;});
+  pk={ph:'in',t:0,marks:[],acc:[],m0:0,limit:BULLET[opt.bullet][1],total:tg.length,reach:REACH_LEN,used:0,used0:0,clangs:[]};peakHeard=false;
   sndPeakIn();buzz(30);
   setQuiet(0.9);
 }
-function unpeak(e){ // one he missed: he comes for the ronin like any bandit
-  e.peak=false;e.marked=false;e.state='adv';e.hopping=true;e.vx=0;e.vy=Math.min(0,e.vy||0);e.gt=0.2;e.st=0;
-}
+function unpeak(e){e.peak=false;e.marked=false;} // one he missed: he keeps fighting where he is
 function markEnt(e,px,py,dx,dy){
   if(e.marked)return;e.marked=true;pk.marks.push({e,px,py,dx,dy,ox:e.x,oy:e.y});sndMark(pk.marks.length);buzz(6);
   floats.push({x:px,y:py,txt:'',age:0,max:0.5,size:0,ring:true});
@@ -367,7 +361,7 @@ function releaseFall(){
   }
   const bonus=n*50+n*(n-1)*10;score+=bonus;chain+=n;bestChain=Math.max(bestChain,chain);lastPeak=n;bestPeak=Math.max(bestPeak,n);peaksDone++;
   try{localStorage.setItem('ronin-rooftop-peak',String(bestPeak));}catch(e){}
-  const tot=pk.total,perfect=n>=tot,bonus2=perfect?300:0;score+=bonus2;lastTotal=tot;
+  const tot=pk.total,perfect=n>=tot&&tot>=3,bonus2=perfect?300:0;score+=bonus2;lastTotal=tot;
   floats.push({x:RX,y:150,txt:n+'/'+tot,age:0,max:2.4,size:perfect?130:120,big:true,gold:perfect});
   floats.push({x:RX,y:235,txt:'+'+(bonus+bonus2),age:0,max:2.0,size:30,col:perfect?'#ffd88a':PAPER,delay:0.25});
   flash=1;shake=26;focus=0;sndFall(n);setQuiet(0.0);buzz(120);
@@ -424,7 +418,6 @@ function step(dtR){
 }
 function updBandit(b,dt){
   if(b.marked)return;
-  if(pk&&!b.peak&&pk.ph!=='fall')return; // the others hang in the air while the bullet time runs
   b.st+=dt;b.ph+=dt*9;
   const st=b.state,A=ATK[b.atk]||ATK.punch,d=Math.abs(b.x-RX);
   if(st==='climb'){
@@ -464,16 +457,9 @@ function updBandit(b,dt){
   }
   else if(st==='knock'){b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=Math.pow(0.05,dt);
     if(b.vy>0&&b.y>=GY){b.y=GY;b.vx=0;b.vy=0;b.state='recover';b.st=0;b.rec=0.7;}}
-  else if(st==='rush'){
-    b.ph+=dt*5;b.x+=b.f*b.speed*dt;const rem=Math.abs(b.x-RX)-Math.abs(b.x1-RX);
-    b.y=lerp(GY,b.y1,ease(1-rem/300))-15*Math.abs(Math.sin(b.ph*1.3))*(b.air?0.3:1); // they rise toward their spots over the last stretch
-    if(rem<=0){b.state='hold';b.x=b.x1;}
-  }
-  else if(st==='hold'){b.hp+=dt*3.2;b.y=hopY(b);
-    if(opt.drift){b.x=b.x1+b.dax*Math.sin(b.hp*0.7+b.dph);b.y+=b.day*Math.sin(b.hp*0.9+b.dph*1.7);}} // DRIFT: the frozen ones sway at a fifth of speed
 }
 function aheadDist(b){let m=-1e3;const d=Math.abs(b.x-RX);
-  for(const o of ents){if(o===b||o.dead||o.t!=='b'||o.s!==b.s||o.peak)continue;const od=Math.abs(o.x-RX);if(od<d)m=m<0?od:Math.min(m,od);}return m;}
+  for(const o of ents){if(o===b||o.dead||o.t!=='b'||o.s!==b.s)continue;const od=Math.abs(o.x-RX);if(od<d)m=m<0?od:Math.min(m,od);}return m;}
 function toRecover(b,backstep){b.state='recover';b.st=0;b.rec=0.5+Math.random()*0.15;b.hopping=false;
   if(backstep){b.vx=-b.f*85;b.vy=-170;}else{b.vx=0;b.vy=0;}}
 function fx(dt){
@@ -489,18 +475,21 @@ function fx(dt){
 // ---- input
 function pt(e){return{x:(e.clientX-OX)/S,y:(e.clientY-OY)/S};}
 const SWW=62,SWG=4,NSW=10,SWX=106,SWY=2,SWH=46; // ten switches, 62 x 46 (at least 44 tall)
+const SHHIT=38,SHPOS=()=>opt.trigger?{x:52,y:350,R:28}:{x:52,y:76,R:24};
 function switchAt(x,y){if(y>SWY&&y<SWY+SWH)for(let i=0;i<NSW;i++)if(x>=SWX+i*(SWW+SWG)&&x<=SWX+i*(SWW+SWG)+SWW)return i;return -1;}
-const RULES=['blades','spread','reach','drift'];
+const RULES=['blades','spread','reach','trigger'];
 function cycle(i){
+  if(i===9){if(!pk&&!over&&focus<1){focus=1;readyAt=now;sndReady();}return;} // PEAK: fill the shuriken at once, no restart
   if(i===0)opt.focus=(opt.focus+1)%3;if(i===1)opt.bandits=(opt.bandits+1)%2;if(i===2)opt.cut=(opt.cut+1)%2;if(i===3)opt.bullet=(opt.bullet+1)%2;if(i===4){opt.look=(opt.look+1)%3;return;}
   if(i>=5&&i<=8)opt[RULES[i-5]]^=1;
-  reset();if(i>=5)focus=0.999,gainFocus(1); // the peak rules restart with a bullet time ready (the PEAK button, i=9, does the same without a change)
+  reset();if(i>=5)focus=0.999,gainFocus(1); // the rule switches restart with the shuriken full
 }
 function pdown(x,y){
   audio();
   if(over){if(now-overAt>0.45){reset();}return true;}
   const sw=switchAt(x,y);if(sw>=0){cycle(sw);return false;}
-  down=true;strokeId++;strokeHit=false;strokeLen=0;spd=0;trail=[{x,y,t:now}];
+  if(opt.trigger&&!pk){const c=SHPOS();if(Math.hypot(x-c.x,y-c.y)<=SHHIT){tryTrigger(c.x,c.y);return false;}}
+  down=true;downT=now;strokeId++;strokeHit=false;strokeLen=0;spd=0;trail=[{x,y,t:now}];
   if(pk&&pk.ph==='draw'){pk.m0=pk.marks.length;pk.used0=pk.used;}
   return true;
 }
@@ -550,6 +539,7 @@ function pmove(x,y){
 function pup(){
   if(!down)return;down=false;pmove.whiffed=false;
   if(over)return;
+  if(!pk&&!opt.trigger&&strokeLen<14&&now-downT<0.4&&!strokeHit){const l=trail[0];tryTrigger(l.x,l.y);trail=[];return;} // a tap, not a stroke
   if(pk){
     if(pk.ph==='draw'){
       if(strokeLen<30){trail=[];pk.used=pk.used0;return;}
@@ -558,7 +548,7 @@ function pup(){
     }
     return;
   }
-  if(strokeLen>45&&!strokeHit){focus=Math.max(0,focus-0.1);chain=0;missDust=0.5;}
+  if(strokeLen>45&&!strokeHit){if(focus<1)focus=Math.max(0,focus-0.1);chain=0;missDust=0.5;}
 }
 cv.addEventListener('pointerdown',e=>{if(pid!==null||rec)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid);}catch(_){}tick();const p=pt(e);if(!pdown(p.x,p.y))pid=null;});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||rec)return;e.preventDefault();tick();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(c=>{const p=pt(c);pmove(p.x,p.y);});});
@@ -809,13 +799,13 @@ function focusLevel(){return pk&&(pk.ph==='in'||pk.ph==='draw')?remain():(pk?0:f
 function moonF(){return opt.look===1?Math.max(0.06,focusLevel()):1;}
 function moonBlaze(){return opt.look===1&&pk&&(pk.ph==='in'||pk.ph==='draw')?0.3+0.7*clamp(1-pk.t/0.6,0,1):0;}
 function shuriken(x,y,R){ // six points; each clean kill lights one (ink, then steel-bright); full: spins and flashes; bullet time: spins down, points go dark one by one
-  const lvl=focusLevel(),inPk=pk&&(pk.ph==='in'||pk.ph==='draw'),full=focus>=1||inPk;
+  const lvl=focusLevel(),inPk=pk&&(pk.ph==='in'||pk.ph==='draw'),wait=!pk&&focus>=1,full=focus>=1||inPk;
   const lit=inPk?Math.ceil(lvl*6-1e-6):Math.floor(lvl*6+1e-6),part=inPk?0:(lvl*6-lit);
-  let rot=0;if(inPk)rot=now*(2+9*lvl)*(pk.ph==='in'?1:1);else if(!pk)rot=0;
+  let rot=0;if(inPk)rot=now*(2+9*lvl);else if(wait)rot=now*0.9;
   if(pk&&!inPk)rot=0;
-  const fl=full?0.5+0.5*Math.sin(now*14):0;
+  const fl=full?0.5+0.5*Math.sin(now*(wait?3.5:14)):0;
   cx.save();cx.translate(x,y);cx.rotate(-Math.PI/2+rot);
-  if(inPk&&lit>0){const g=cx.createRadialGradient(0,0,2,0,0,R*2.2);g.addColorStop(0,`rgba(255,255,255,${0.35*fl+0.15})`);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(-R*2.2,-R*2.2,R*4.4,R*4.4);}
+  if((inPk&&lit>0)||wait){const g=cx.createRadialGradient(0,0,2,0,0,R*2.2);g.addColorStop(0,`rgba(255,255,255,${(wait?0.5:0.35)*fl+0.15})`);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(-R*2.2,-R*2.2,R*4.4,R*4.4);}
   cx.fillStyle='rgba(8,8,16,0.45)';cx.beginPath();cx.arc(0,0,R*1.15,0,Math.PI*2);cx.fill();
   for(let i=0;i<6;i++){
     const a=i*Math.PI/3,on=i<lit,half=i===lit&&part>0.02;
@@ -834,7 +824,7 @@ function drawHUD(){
   // switches along the top: 62 x 46. The four peak rules are outlined in gold when on.
   const onoff=v=>v?'on':'off';
   const labels=[['FOCUS',FOCUS[opt.focus][0]],['BANDITS',BANDITS[opt.bandits][0]],['CUT',CUT[opt.cut][0]],['BULLET',BULLET[opt.bullet][0]],['LOOK',LOOK[opt.look][0]],
-    ['BLADES',onoff(opt.blades)],['SPREAD',onoff(opt.spread)],['REACH',onoff(opt.reach)],['DRIFT',onoff(opt.drift)],['PEAK','again']];
+    ['BLADES',onoff(opt.blades)],['SPREAD',onoff(opt.spread)],['REACH',onoff(opt.reach)],['TRIGGER',opt.trigger?'shuriken':'tap'],['PEAK','fill']];
   cx.textAlign='center';cx.textBaseline='middle';
   labels.forEach((l,i)=>{const x=SWX+i*(SWW+SWG),rule=i>=5&&i<=8,on=rule&&opt[RULES[i-5]];
     cx.fillStyle=i===9?'rgba(184,36,44,0.55)':(on?'rgba(60,48,20,0.7)':'rgba(8,8,16,0.5)');cx.beginPath();cx.roundRect?cx.roundRect(x,SWY+2,SWW,SWH-4,8):cx.rect(x,SWY+2,SWW,SWH-4);cx.fill();
@@ -846,7 +836,15 @@ function drawHUD(){
     else{cx.fillStyle='rgba(241,232,212,0.12)';heartPath(cx,x,y,9);cx.fill();
       if(pop>0&&pop<0.7){cx.save();cx.globalAlpha=1-pop/0.7;cx.fillStyle=RED;for(let k=0;k<5;k++){const a=k*1.26+0.4,d=pop*70;cx.fillRect(x+Math.cos(a)*d-3,y+Math.sin(a)*d+pop*pop*90-3,6,6);}cx.restore();}}
   }
-  if(opt.look===0)shuriken(52,76,24);
+  {const sp=SHPOS(),ready=!pk&&focus>=1;
+    if(opt.look===0||opt.trigger){
+      if(opt.trigger){cx.fillStyle='rgba(8,8,16,0.35)';cx.beginPath();cx.arc(sp.x,sp.y,SHHIT,0,Math.PI*2);cx.fill();}
+      shuriken(sp.x,sp.y,sp.R);}
+    if(ready){const pu=0.5+0.5*Math.sin(now*3.5),gl=clamp((now-readyAt)/0.25,0,1);
+      cx.strokeStyle=`rgba(255,255,255,${(0.35+0.4*pu)*gl})`;cx.lineWidth=2;cx.beginPath();cx.arc(sp.x,sp.y,sp.R*(1.35+0.25*pu),0,Math.PI*2);cx.stroke();
+      cx.fillStyle=`rgba(255,250,235,${0.7+0.3*pu})`;cx.font='bold 11px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+      cx.fillText(opt.trigger?'TAP IT':'READY: tap',sp.x+(opt.trigger?sp.R+34:0),opt.trigger?sp.y:sp.y+sp.R*1.9);}
+  }
   // score, top right
   cx.textAlign='right';cx.fillStyle=PAPER;cx.font='bold 30px Georgia,serif';cx.fillText(String(score),W-30,26);
   cx.font='bold 11px system-ui,sans-serif';cx.fillStyle='rgba(241,232,212,0.65)';cx.fillText('best '+best,W-30,50);
@@ -955,6 +953,7 @@ function draw(){
     const k=1-clamp(pk.t/0.6,0,1);if(k>0){cx.strokeStyle=`rgba(255,255,255,${0.5*k})`;cx.lineWidth=2;cx.lineCap='round';cx.beginPath();pk.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();}
   }else{if(pk&&pk.ph==='draw'){cx.lineCap='round';for(const st_ of pk.acc){cx.strokeStyle='rgba(241,232,212,0.3)';cx.lineWidth=2;cx.beginPath();st_.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();}}drawTrail();}
   drawFloats();
+  if(tapFx&&now-tapFx.t<0.6){const u=(now-tapFx.t)/0.6;cx.strokeStyle=`rgba(255,255,255,${1-u})`;cx.lineWidth=3;cx.beginPath();cx.arc(tapFx.x,tapFx.y,10+60*easeOut(u),0,Math.PI*2);cx.stroke();}
   drawPeakHud();
   if(missDust>0){const l=trail[trail.length-1];if(l){cx.globalAlpha=missDust;cx.fillStyle=PAPER;for(let i=0;i<5;i++){cx.beginPath();cx.arc(l.x+(i-2)*7,l.y+Math.sin(i*2+now*6)*4-(0.5-missDust)*20,2.5,0,Math.PI*2);cx.fill();}cx.globalAlpha=1;}}
   cx.restore();
@@ -970,15 +969,20 @@ function draw(){
 const CAPS={punch:'PUNCH: fist pulled back',kick:'KICK: leans back, leg cocked',slash:'SWORD SLASH: blade raised high',hop:'HOP ATTACK: crouch, then lunge',thrust:'SPEAR: long reach, cut the shaft to knock it aside',slam:'BRUTE SLAM: fists overhead'};
 function drawCaption(){ // GIF only: names the move on screen
   let t='';
-  if(pk&&pk.clangAt&&now-pk.clangAt<1.6&&(pk.ph==='draw'||pk.ph==='zip'))t='CLANG: the stroke stops at the blade';
-  else if(pk&&(pk.ph==='in'||pk.ph==='draw'))t=opt.blades?'BULLET TIME: wind between the blades':'BULLET TIME: one stroke through all of them';
+  if(window.__cap&&!pk)t=window.__cap;
+  else if(pk&&pk.clangAt&&now-pk.clangAt<1.6&&(pk.ph==='draw'||pk.ph==='zip'))t='CLANG: the stroke stops at the blade';
+  else if(pk&&(pk.ph==='in'||(pk.ph==='draw'&&pk.t<1.3)))t='TAP: time slows on the fight that is here';
+  else if(pk&&pk.ph==='draw')t=opt.blades?'BULLET TIME: wind between the blades':'BULLET TIME: one stroke through all of them';
   else if(pk&&(pk.ph==='zip'||pk.ph==='rest'))t='the cut is made. the sheath clicks';
-  else if(pk&&pk.ph==='fall')t='they fall together';
+  else if(pk&&pk.ph==='fall')t='the sheath clicks: the cut ones fall, time comes back';
+  else if(!pk&&focus>=1&&now-readyAt<30&&ents.length<3)t='FOCUS FULL: it waits for you to spend it';
+  else if(!pk&&focus>=1&&ents.filter(e=>e.state==='tell'||e.state==='strike'||e.state==='fly').length>=3)t='three at once: now is the moment';
   else if(now-parryAt<0.8)t='stroke through the SHAFT or BLADE: clang, knocked back';
   else if(now-armAt<1.0)t='BRUTE: the first cut takes his armour';
   else if(hurtT>0)t='a blow lands: one heart';
   else{let best=null;for(const e of ents){if(e.dead||!(e.state==='tell'||e.state==='strike'||e.state==='fly'))continue;if(!best||e.st/(e.wt||1)>best.st/(best.wt||1))best=e;}
     if(best)t=best.state==='tell'&&best.kit==='elite'?'MASKED ELITE: a feint, then the real blow':CAPS[best.atk];else if(ents.some(e=>e.state==='feint'))t='MASKED ELITE: a feint, then the real blow';else if(ents.some(e=>e.state==='climb'))t='they climb up over the front edge';}
+  if(!t&&!pk&&focus>0&&focus<1)t='clean kills fill the shuriken, point by point';
   if(!t)return;
   cx.font='bold 14px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';const w=cx.measureText(t).width+24;
   cx.fillStyle='rgba(8,8,16,0.72)';cx.beginPath();cx.roundRect?cx.roundRect(RX-w/2,GY+40,w,28,8):cx.rect(RX-w/2,GY+40,w,28);cx.fill();
@@ -996,13 +1000,30 @@ function drawOver(){
 }
 
 // ---- a scripted player, for the GIF and for a check (not part of the game)
-const DEMO_LINE=[[120,250],[770,270]]; // the lazy straight line: cuts two, then the spearman's shaft or the elite's blade stops it
-const DEMO_ROUTE=smooth([[140,182],[224,182],[266,168],[308,168],[322,182],[308,224],[308,266],[364,280],[532,280],[602,238],[630,238],[686,252],[742,210]]); // found by a search over the real layout: all eight
-let bot={q:[],drawing:false,rest:0,skipId:-1,parries:0,wantParry:1};const BOTSKIP=3,BOTPARRY=1;
+let bot={q:[],drawing:false,rest:0,skipId:-1,parries:0,wantParry:1};const BOTSKIP=-1,BOTPARRY=0,BOTNEAR=45;
 function bq(path){bot.q=path;bot.drawing=false;}
+const attacking=()=>ents.filter(e=>!e.dead&&(e.state==='tell'||e.state==='strike'||e.state==='fly'));
+function planPath(){ // the scripted player's stroke: tries orders and heights through the bodies with the real stroke code, keeps the best
+  const T=targetsNow();if(!T.length)return null;
+  const mids=T.map(e=>{const b=bodySeg(e);return {e,top:[b[2],b[3]],bot:[b[0],b[1]]};});
+  const r=makeRng(77);let best=null;
+  window.__probe=true;
+  for(let k=0;k<60;k++){
+    const asc=k%2===0,lv=k<6?[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]:Array.from({length:8},()=>0.15+r()*0.7);
+    const ord=mids.slice().sort((a,b)=>(a.bot[0]-b.bot[0])*(asc?1:-1));
+    const pts=[];ord.forEach((m,i)=>{const y=lerp(m.top[1],m.bot[1],lv[i%8]),x=m.bot[0];pts.push([x,y]);});
+    const first=pts[0],last=pts[pts.length-1],dir=asc?1:-1;
+    const P=sample([[first[0]-dir*46,first[1]+(k<6?0:(r()-0.5)*50)],...pts.slice(0,1),...pts.slice(1),[last[0]+dir*46,last[1]]],15);
+    const res=trial(P);
+    const score_=res.n*100-(res.clang&&res.n<T.length?5:0)-res.used*0.02;
+    if(!best||score_>best.s)best={s:score_,P,n:res.n};
+    if(res.n>=T.length&&k>6)break;
+  }
+  window.__probe=false;pk.clangAt=0;parryAt=-9;shake=0;hs=0;parts.length=0;floats.length=0;
+  return best&&best.n?best.P:null;
+}
 function botStep(){
   if(over){return;}
-  if(demo&&peaksDone===1&&!pk&&!bot.boost){if(!bot.t1)bot.t1=now;if(now-bot.t1>2.6){bot.boost=1;focus=0.96;}} // GIF only: a second bullet time soon after the first
   if(bot.q.length){
     const p=bot.q.shift();
     if(!bot.drawing){bot.drawing=true;pdown(p[0],p[1]);}else pmove(p[0],p[1]);
@@ -1010,24 +1031,26 @@ function botStep(){
     return;
   }
   bot.rest-=1/60;if(bot.rest>0)return;
-  if(!pk)bot.drawn=0;
   if(pk){
-    if(pk.ph==='draw'&&pk.t>0.9&&!bot.drawn&&!pk.marks.length){
-      bot.drawn=1;
-      // the first bullet time: the lazy straight line through the middle (it clangs short); the second: the winding path between the blades
-      bq(sample(opt.spread&&opt.blades?(peaksDone===0?DEMO_LINE:DEMO_ROUTE):DEMO_LINE,14));
-    }
+    if(pk.ph==='draw'&&pk.t>0.55&&!bot.drawn&&!pk.marks.length){bot.drawn=1;const P=planPath();if(P)bq(P);}
     return;
   }
+  bot.drawn=0;
+  // banked and waiting: spend it when three or more are mid-attack, or after a long wait with two
+  if(focus>=1){
+    if(!bot.rdy)bot.rdy=now;
+    const A_=attacking(),n=A_.filter(e=>e.state==='fly'||(e.state==='tell'&&e.st<e.wt*0.7)).length+ents.filter(e=>!e.dead&&e.state==='adv'&&Math.abs(e.x-RX)<(ATK[e.atk]||ATK.punch).range*e.sc+BOTNEAR).length,late=A_.some(e=>e.state==='strike'||(e.state==='tell'&&e.st>e.wt*0.85));
+    if(n>=3||(n>=2&&late)||(n>=2&&now-bot.rdy>12)){bot.rdy=0;bot.tap=1;bot.rest=0.25;pdown(700,120);pup();return;}
+  }else bot.rdy=0;
   // choose a target: the one winding up or swinging, the most urgent first
-  if(bot.skipId>=0){const sk=ents.find(e=>e.id===bot.skipId);if(sk&&sk.state==='recover')bot.skipId=-1;}
-  const live=ents.filter(e=>!e.dead&&e.id!==bot.skipId&&(e.state==='tell'||e.state==='strike'||e.state==='fly'||(e.state==='stagger'&&!e.armor&&e.st>0.2))); // skipId: the one blow it lets land
+  const live=ents.filter(e=>!e.dead&&(e.state==='tell'||e.state==='strike'||e.state==='fly'||(e.state==='stagger'&&!e.armor&&e.st>0.2)));
   if(!live.length)return;
   live.sort((a,b)=>((b.state!=='tell')-(a.state!=='tell'))||(b.st/(b.wt||1)-a.st/(a.wt||1)));
-  const e=live[0];
+  const e=live[0],hold=false; // banked: lets them gather a little longer
   if((e.kit==='slash'||e.kit==='spear')&&e.state==='tell'&&bot.parries<bot.wantParry&&e.st>e.wt*0.45&&e.parry<0){
     bot.parries++;const sw=swordWorld(e);bq(sample([[sw[2]-50,sw[3]-6],[sw[2]+50,sw[3]+4]],14));return;}
   if(e.state==='tell'&&(e.atk==='hop'?e.st<e.wt*2:e.st<e.wt*0.78))return; // reads the tell; cuts a hop attacker in the air
+  if(hold)return;
   const bs=bodySeg(e),y=(bs[1]+bs[3])/2,d=e.s;
   bq(sample([[e.x-d*52,y-22],[e.x+d*52,y+16]],15));
 }
@@ -1036,13 +1059,13 @@ function sample(P,step){const o=[P[0]];for(let i=1;i<P.length;i++){const a=o[o.l
 
 // ---- frame loop, and exact GIF recording (page runs itself when ?bot / recording)
 window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s steps
-  if(!rec){rec=true;auto=true;now=0;Math.random=makeRng(+(/rng=(\d+)/.exec(location.hash)||[0,5])[1]);if(!/focus=/.test(location.hash))opt.focus=demo?2:1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY,drawn:0};}
+  if(!rec){rec=true;auto=true;now=0;Math.random=makeRng(+(/rng=(\d+)/.exec(location.hash)||[0,5])[1]);if(!/focus=/.test(location.hash))opt.focus=1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY,drawn:0};}
   if(window.__simT===undefined)window.__simT=0;
   while(window.__simT<t-1e-9){window.__simT+=1/60;now=window.__simT;botStep();step(1/60);}
-  fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
+  fit();{const mr=Math.random;Math.random=makeRng(Math.round(now*60)+3);draw();Math.random=mr;} // drawing must not move the run: the GIF is the same whatever frames are taken
+  return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
 };
-// ---- probe (a check on the layout, not part of the game): how many does a stroke cut, and where does it stop
-window.probeInit=function(){audio=function(){};rec=true;auto=true;now=0;Math.random=makeRng(5);fit();reset();focus=0.999;gainFocus(1);for(let i=0;i<200;i++){now+=1/60;step(1/60);}window.__probe=true;return pk.ph;};
+// ---- probe (the scripted player plans its stroke with these, through the real stroke code)
 window.targets=()=>ents.filter(e=>e.peak).map(e=>({kit:e.kit,x:Math.round(e.x),y:Math.round(e.y),body:bodySeg(e).map(Math.round),caps:weaponCaps(e).map(c=>c.s.map(Math.round).concat([Math.round(c.r)]))}));
 window.trial=function(P,keep){ // runs the path through the real stroke code, then undoes it
   const m0=pk.marks.length;pk.used=0;pk.used0=0;down=false;trail=[];pk.acc=[];pk.clangs=[];let clang=null,len=0;
@@ -1053,9 +1076,9 @@ window.trial=function(P,keep){ // runs the path through the real stroke code, th
   down=false;trail=[];pk.used=0;pk.acc=[];pk.clangs=[];parts.length=0;floats.length=0;hs=0;
   return res;};
 window.state=()=>({score,lives,focus,pk:pk&&pk.ph,over,ents:ents.length,peaksDone,lastPeak,chain});
-window.FPS=10;const SEGS=[[4.0,5.4],[16.2,20.0],[24.2,28.8]]; // GIF only (#demo=1): the stretches worth watching
+window.FPS=10;const SEGS=[[9.8,13.2],[19.8,27.3]]; // GIF only (#demo=1): the stretches worth watching
 window.FRAMES=demo?SEGS.reduce((n,g)=>n+Math.round((g[1]-g[0])*window.FPS),0):0;
-window.renderFrame=function(n){let k=n;for(const g of SEGS){const m=Math.round((g[1]-g[0])*window.FPS);if(k<m)return window.simTo(g[0]+k/window.FPS);k-=m;}};
+window.renderFrame=function(n){let k=n,si=0;for(const g of SEGS){const m=Math.round((g[1]-g[0])*window.FPS);if(k<m){window.__cap=si>0&&k<14?'a few fights later: still full, still waiting':null;return window.simTo(g[0]+k/window.FPS);}k-=m;si++;}};
 let last=performance.now();
 function loop(tm){
   if(!rec){tick();const dt=Math.min(0.033,(tm-last)/1000);last=tm;step(dt);draw();}
