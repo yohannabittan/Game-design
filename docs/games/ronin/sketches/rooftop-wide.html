@@ -1039,7 +1039,7 @@ window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s st
   fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
 };
 // ---- probe (a check on the layout, not part of the game): how many does a stroke cut, and where does it stop
-window.probeInit=function(){rec=true;auto=true;now=0;Math.random=makeRng(5);fit();reset();focus=0.999;gainFocus(1);for(let i=0;i<160;i++){now+=1/60;step(1/60);}window.__probe=true;return pk.ph;};
+window.probeInit=function(){audio=function(){};rec=true;auto=true;now=0;Math.random=makeRng(5);fit();reset();focus=0.999;gainFocus(1);for(let i=0;i<160;i++){now+=1/60;step(1/60);}window.__probe=true;return pk.ph;};
 window.targets=()=>ents.filter(e=>e.peak).map(e=>({kit:e.kit,x:Math.round(e.x),y:Math.round(e.y),body:bodySeg(e).map(Math.round),caps:weaponCaps(e).map(c=>c.s.map(Math.round).concat([Math.round(c.r)]))}));
 window.trial=function(P,keep){ // runs the path through the real stroke code, then undoes it
   const m0=pk.marks.length;pk.used=0;pk.used0=0;down=false;trail=[];pk.acc=[];pk.clangs=[];let clang=null,len=0;
