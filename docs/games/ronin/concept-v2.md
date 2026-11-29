@@ -38,3 +38,7 @@ One rooftop, waves of bandits for about 45 seconds, strokes that kill on the bod
 ## The look, settled (the designer, 2026-11-29)
 
 After the pixel-art sketch (`sketches/pixel/`): "I actually don't like the pixel art look at all; the last look was better." **Ronin keeps round 3's look** (`sketches/rooftop-wide.html`: clean flat shapes, the night rooftop, the village and moon behind). Pixel art and pixelfx are not for Ronin. The earlier "not ink" note stands for ink-and-paper motifs (brush strokes, paper texture); round 3's flat night look is the direction.
+
+## The designer on round 4 (2026-11-29): bullet time is yours to spend
+
+"Rather than going into bullet time every six kills and making that a whole wave all at once: you build up bullet time and you get to decide when to use it, and it doesn't bring waves of extra enemies." So focus is a charge the player banks (the shuriken fills) and triggers when they choose; bullet time slows the fight that's already on screen, and the skill is choosing the moment (when the most attackers are lined up, or to escape a bad spot).
