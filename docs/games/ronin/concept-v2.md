@@ -63,3 +63,7 @@ From Art Pack 35 (`docs/art/candidates/ronin/ronin-style-graphic.png`): near-bla
 ## The designer on round 6 (2026-11-29)
 
 "Quite good, but a bit boring: people only come from two sides, a couple at a time, and there aren't enough mechanics yet; the look and feel is good." Wanted: **more blades.** The ronin's sword should look like a katana. Many enemies carry blades, and bigger ones: ninjas with kunai, spearmen with halberds (more blade), and higher-level fighters with more blade and metal who take a second hit, where hitting their metal makes your sword bounce away. More directions and bigger crowds, still readable (nothing out of nowhere).
+
+## The designer on round 7 (2026-11-29)
+
+"Pretty good, except I didn't experience a punish from hitting the metal of the enemies' weapons; everything else was decent." Hitting an enemy's blade must cost something, not just knock him back.
