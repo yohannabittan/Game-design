@@ -10,3 +10,7 @@ https://github.com/patch-gg/pixelfx — MIT (Patch, and Hugo Duprez for the code
 **How to use it without breaking ADR-0002 (no runtime dependencies):** bake chosen effects to sprite sheets with its own render tool, recolored to our palettes, and ship them as art (webp in `assets/`, listed in `sw.js`), like any art pack. Copying an effect's code into a game instead would need an ADR.
 
 **First try, when a step wants effects:** a Sonnet sketch baking two or three (a sword-hit spark, a slash smear, a dust puff) beside today's Arena hit, as a still and a GIF, about US$1.
+
+## Tried in Arena, 2026-11-29: not for Arena
+
+Sketch: `docs/games/arena/sketches/pixelfx/` (before and after GIFs, the baked strips, `NOTICE.md`). Its effects are thin, dithered detail drawn for about 320x180 screens: at Arena's size they are either faint threads or coarse streaks beside the painted art. Only the bold ones survived (a gold clash star, a slash smear), and the designer passed on both: "I don't think we need this either, but it's good to have these pixel art animations for future pixel art games." **Keep it for a game drawn in pixel art from the start**, at a low resolution where its detail is native; its render tool bakes sprite sheets that ship as art (ADR-0002).
