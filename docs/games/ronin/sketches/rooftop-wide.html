@@ -9,7 +9,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <body><canvas id="c"></canvas>
 <script>
 // ROUND 4 (the designer: one straight line through the middle cuts 90% of them, too easy): the bullet-time stroke must FIND A PATH. Four switches, each on its own (URL #blades=0|1&spread=0|1&reach=0|1&drift=0|1):
-//  BLADES (on): every fighter's weapon (sword, spear shaft, the brute's armoured fists) is a hard edge in bullet time; the stroke stops there with a clang and a spark; what it cut before still counts. A clang with nothing cut lets you draw again; after a cut it ends the swipe.
+//  BLADES (on): every fighter's weapon (sword, spear shaft, the brute's armoured fists) is a hard edge in bullet time; the stroke stops there with a clang and a spark; what it cut before still counts. The clang ends that stroke only: lift and draw again while ink and time remain (a stroke that cut three or more goes straight to the cut).
 //  SPREAD (on): the wave is caught at different heights and depths (one high mid-hop, one crouched low, the spearman in the back rank, the brute tall, ...) and the cut radius is tighter (20 instead of 33), so no straight line gets more than two or three.
 //  REACH (on): the stroke has a length (the blade's reach); the trail dims and thins as it runs out and a ring round the fingertip shrinks; past it the stroke ends. Shared by all strokes of the same bullet time.
 //  DRIFT (off): the frozen fighters still move at a fifth of speed (they sway about their spots), so the path changes while you draw.
@@ -37,7 +37,7 @@ const BULLET=[['3 s',3],['5 s',5]];
 const CUT=[['generous',{rb:25,rs:15,speed:0}],['precise',{rb:12,rs:7,speed:380}]];
 const LOOK=[['shuriken',0],['moon',1],['blade',2]];
 const opt={focus:0,bandits:0,cut:0,peak:0,bullet:1,look:0,blades:1,spread:1,reach:1,drift:0};
-const REACH_LEN=1350; // px of stroke the blade can run in one bullet time (tuned against the designed route)
+const REACH_LEN=950; // px of stroke the blade can run in one bullet time (tuned against the designed route)
 let demo=0;location.hash.slice(1).split('&').forEach(kv=>{const [k,v]=kv.split('=');if(k==='demo')demo=+v;if(k in opt&&!isNaN(+v))opt[k]=+v;});
 const RUN_SECS=45, GRAV=900, PEAK_LIMIT=5, SEED=11;
 
@@ -315,14 +315,14 @@ function parry(e,sw){
 // ---- focus and the peak: the next group rushes in along the roof, hopping, and time slows to a fifth around them
 // SPREAD: [kit, side, dx from the ronin, feet y, size, held in the air]. Heights and depths, so no straight line gets more than two or three.
 const SPREAD_PLAN=[
-  ['brawl',-1,-272,GY+6,1,0],
-  ['spear',-1,-205,GY-46,0.9,0],
-  ['hop',-1,-140,GY-132,1,1],
-  ['elite',-1,-76,GY+4,1,0],
-  ['hop',1,84,GY+10,1,0],
-  ['slash',1,152,GY-70,1,0],
-  ['brute',1,228,GY,1,0],
-  ['brawl',1,296,GY-104,1,1]];
+  ['brawl',-1,-297,206,1,1],
+  ['spear',-1,-228,256,0.9,0],
+  ['hop',-1,-165,176,1,1],
+  ['elite',-1,-114,336,1,0],
+  ['hop',1,106,338,1,0],
+  ['slash',1,164,239,1,1],
+  ['brute',1,234,329,1,0],
+  ['brawl',1,303,218,1,1]];
 function startPeak(){
   const r=makeRng(SEED*7+peaksDone),n=8,kits=['slash','spear','brute','brawl','hop','elite','brawl','spear'];
   const AT={slash:'slash',spear:'thrust',brute:'slam',hop:'hop',elite:'slash'};
@@ -333,7 +333,7 @@ function startPeak(){
     else{s=i%2?1:-1;slot=i>>1;kit=kits[i];x1=RX+s*(dist[slot]+(r()-0.5)*10);}
     const b={t:'b',id:idc++,kit,atk:kit==='brawl'?(r()<0.5?'punch':'kick'):AT[kit],s,f:-s,x:s<0?VL-30-slot*40:VR+30+slot*40,y:GY,vx:0,vy:0,state:'rush',peak:true,st:0,wt:1,
       sc:K*(kit==='brute'?1.28:1)*sm,armor:kit==='brute',feint:kit==='elite'?1:0,
-      ph:r()*6,hp:r()*6,amp:opt.spread?(air?5:2):8+r()*52,x1,y1:fy,air,speed:480+r()*90,done:false,parry:-1,hopping:false,bt:1,
+      ph:r()*6,hp:r()*6,amp:opt.spread?(air?5:2):8+r()*52,x1,y1:fy,air,speed:opt.spread?1500+r()*200:480+r()*90,done:false,parry:-1,hopping:false,bt:1,
       dax:30+r()*22,day:14+r()*14,dph:r()*6.28};
     ents.push(b);
   }
@@ -527,8 +527,8 @@ function endStroke(kind,h){ // the stroke is over: a clang, or the blade ran dry
   down=false;pmove.whiffed=false;if(kind==='clang')clangFx(h);
   if(trail.length>1)pk.acc.push(pathPts());trail=[];
   if(window.__probe)return;
-  if(pk.marks.length)execute();
-  else if(kind==='dry')fizzle();
+  if(kind==='dry'){if(pk.marks.length)execute();else fizzle();}
+  else if(pk.marks.length-pk.m0>=3)execute(); // a clang ends one stroke; lift and draw again while ink and time remain
 }
 function pmove(x,y){
   if(!down)return;const p=trail[trail.length-1];let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<2)return;
@@ -995,11 +995,13 @@ function drawOver(){
 }
 
 // ---- a scripted player, for the GIF and for a check (not part of the game)
-const DEMO_LINE=[[150,300],[730,215]],DEMO_ROUTE=[[150,300],[730,215]]; // filled in from the layout
+const DEMO_LINE=[[120,250],[770,270]]; // the lazy straight line: cuts two, then the spearman's shaft or the elite's blade stops it
+const DEMO_ROUTE=smooth([[140,182],[224,182],[266,168],[308,168],[322,182],[308,224],[308,266],[364,280],[532,280],[602,238],[630,238],[686,252],[742,210]]); // found by a search over the real layout: all eight
 let bot={q:[],drawing:false,rest:0,skipId:-1,parries:0,wantParry:1};const BOTSKIP=3,BOTPARRY=1;
 function bq(path){bot.q=path;bot.drawing=false;}
 function botStep(){
   if(over){return;}
+  if(demo&&peaksDone===1&&!pk&&!bot.boost){bot.boost=1;focus=0.96;} // GIF only: a second bullet time soon after the first
   if(bot.q.length){
     const p=bot.q.shift();
     if(!bot.drawing){bot.drawing=true;pdown(p[0],p[1]);}else pmove(p[0],p[1]);
@@ -1039,7 +1041,7 @@ window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s st
   fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
 };
 // ---- probe (a check on the layout, not part of the game): how many does a stroke cut, and where does it stop
-window.probeInit=function(){audio=function(){};rec=true;auto=true;now=0;Math.random=makeRng(5);fit();reset();focus=0.999;gainFocus(1);for(let i=0;i<160;i++){now+=1/60;step(1/60);}window.__probe=true;return pk.ph;};
+window.probeInit=function(){audio=function(){};rec=true;auto=true;now=0;Math.random=makeRng(5);fit();reset();focus=0.999;gainFocus(1);for(let i=0;i<200;i++){now+=1/60;step(1/60);}window.__probe=true;return pk.ph;};
 window.targets=()=>ents.filter(e=>e.peak).map(e=>({kit:e.kit,x:Math.round(e.x),y:Math.round(e.y),body:bodySeg(e).map(Math.round),caps:weaponCaps(e).map(c=>c.s.map(Math.round).concat([Math.round(c.r)]))}));
 window.trial=function(P,keep){ // runs the path through the real stroke code, then undoes it
   const m0=pk.marks.length;pk.used=0;pk.used0=0;down=false;trail=[];pk.acc=[];pk.clangs=[];let clang=null,len=0;
@@ -1050,7 +1052,7 @@ window.trial=function(P,keep){ // runs the path through the real stroke code, th
   down=false;trail=[];pk.used=0;pk.acc=[];pk.clangs=[];parts.length=0;floats.length=0;hs=0;
   return res;};
 window.state=()=>({score,lives,focus,pk:pk&&pk.ph,over,ents:ents.length,peaksDone,lastPeak,chain});
-window.FPS=12;const SEGS=[[3.0,7.2],[11.8,14.5],[16.0,22.0]]; // GIF only (#demo=1): the stretches worth watching
+window.FPS=12;const SEGS=[[4.0,6.5],[15.6,27.0]]; // GIF only (#demo=1): the stretches worth watching
 window.FRAMES=demo?SEGS.reduce((n,g)=>n+Math.round((g[1]-g[0])*window.FPS),0):0;
 window.renderFrame=function(n){let k=n;for(const g of SEGS){const m=Math.round((g[1]-g[0])*window.FPS);if(k<m)return window.simTo(g[0]+k/window.FPS);k-=m;}};
 let last=performance.now();
