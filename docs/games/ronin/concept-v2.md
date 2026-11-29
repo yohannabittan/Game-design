@@ -46,3 +46,7 @@ After the pixel-art sketch (`sketches/pixel/`): "I actually don't like the pixel
 ## The designer on round 5 (2026-11-29)
 
 "Yes, this is looking better." Banked bullet time spent on the fight on screen stays. Open: the look (one of the four in `sketches/looks/`), the trigger (tap anywhere or a shuriken button), and then the first build of the milestone.
+
+## The look: paintings to pick from (2026-11-29)
+
+The designer: "Show me images of the ronin and an enemy in different styles so I can pick. I kind of like the background idea: the roof and the moon and the Asian tower. I like the idea of a lone-wolf samurai ronin fighting ninjas and other enemies." They named an animated samurai series as the mood they love; Art Pack 35 (`docs/art/BRIEF.md`) takes only its general qualities (painterly, muted palette, cinematic light, stylised figures), never its characters or designs.
