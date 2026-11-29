@@ -26,3 +26,7 @@ One rooftop, waves of bandits for about 45 seconds, strokes that kill on the bod
 ## The designer on round 2 (2026-11-29)
 
 "Yes, this is way better." Changes asked: no black regions (the dark band of roof below the fight read as nothing); **landscape** ("might be better use of space to do it horizontal"); the ronin fighting different kinds of soldiers, one man against many, like the famous one-against-a-crowd fight in a samurai-film homage (inspiration for the feeling only: waves of varied fighters, escalating). Later stages: maps with platforms to jump from to attack (not in the milestone).
+
+## The look: pixel art, not ink (the designer, 2026-11-29)
+
+"We talked about ink in the past, but to be honest it's not hitting at all; it's the opposite actually." Ronin drops the ink-and-paper look. The direction is **pixel art** (low resolution, scaled crisply, chunky readable fighters), where `pixelfx` effects fit natively (`docs/inspiration/pixelfx.md`): slash smears, sword clangs, hit flashes, dust. The ink words above (ink line, ink splash) become their pixel equivalents. Next: a pixel-art style sketch of the rooftop once round 3's mechanics land.
