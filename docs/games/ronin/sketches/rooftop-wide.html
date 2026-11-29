@@ -947,7 +947,7 @@ window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s st
   fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
 };
 window.state=()=>({score,lives,focus,pk:pk&&pk.ph,over,ents:ents.length,peaksDone,lastPeak,chain});
-window.FPS=12;const SEGS=[[2.8,8.2],[11.6,14.8],[15.9,23.0]]; // GIF only (#demo=1): the stretches worth watching
+window.FPS=12;const SEGS=[[3.0,7.2],[11.8,14.5],[16.0,22.0]]; // GIF only (#demo=1): the stretches worth watching
 window.FRAMES=demo?SEGS.reduce((n,g)=>n+Math.round((g[1]-g[0])*window.FPS),0):0;
 window.renderFrame=function(n){let k=n;for(const g of SEGS){const m=Math.round((g[1]-g[0])*window.FPS);if(k<m)return window.simTo(g[0]+k/window.FPS);k-=m;}};
 let last=performance.now();
