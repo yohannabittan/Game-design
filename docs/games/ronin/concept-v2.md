@@ -1,0 +1,18 @@
+# Ronin, the second shape (concept, 2026-11-29)
+
+**From the designer's conversation, 2026-11-29.** Ronin v1 (swipe to dash and cut, climbing) was fun for six runs, but moving and cutting with the same swipe is two jobs on one thumb ("in Fruit Ninja everything else is stationary; moving and cutting both is a lot to manage"), the cuts felt small, and falling ended the run. The designer remembers Fruit Ninja's peak (power-ups stacked into a 20-fruit combo) and wants Ronin's own peak, not a copy.
+
+## The shape
+
+- **Planted on a rooftop at night, the ronin holds his ground; the bandits come to him** in waves: leaping from the roofs, running along the ridge, arrows from archers. The player only cuts: each stroke is a cut through the air wherever the finger draws.
+- **They cut at you.** A stroke through a bandit's **body** kills him; through his **sword** it parries and knocks him back (he comes again). A bandit who reaches you and strikes costs a heart; three hearts. Where you draw matters: body or blade.
+- **Focus and the peak (stillness, not frenzy).** Clean cuts build focus; wild strokes waste it. When focus is full, the night goes quiet and time nearly stops as the gang leaps at once. You draw **one long stroke** through all of them; a breath of silence, the click of the sheath, and they all fall together. Ronin's own peak: patience and precision, the samurai "already cut" beat.
+- **Between rooftops, a movement mode:** a short platformer run to the next cutting zone. One job at a time: when you run, you don't fight; when you fight, you don't run. Its controls are to be sketched separately (likely one simple input).
+
+## The minimum magical milestone
+
+One rooftop, waves of bandits for about 45 seconds, strokes that kill on the body and parry on the sword, focus building to the one-stroke peak about once a run, a score and a chain count, a one-tap retry. No movement mode, no climbing, no unlocks, no story. **It passes if** the designer replays it to get the peak again and it makes them smile.
+
+## Lessons it is built on
+
+`docs/inspiration/fruit-ninja-requests.md`: the cut itself is the reward (sound, split, hit-stop); generous hit areas on things to cut, none on hazards; a mistake stings, it doesn't end the session; no interruptions.
