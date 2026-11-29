@@ -1,0 +1,10 @@
+{
+ "pack": "35",
+ "assets": {
+  "ronin-style-painterly": ["ronin-style-painterly.png"],
+  "ronin-style-cartoon": ["ronin-style-cartoon.png"],
+  "ronin-style-graphic": ["ronin-style-graphic.png"],
+  "ronin-style-anime": ["ronin-style-anime.png"],
+  "ronin-cast-painterly": ["ronin-cast-painterly.png"]
+ }
+}
