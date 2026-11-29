@@ -18,3 +18,7 @@ One rooftop, waves of bandits for about 45 seconds, strokes that kill on the bod
 ## Lessons it is built on
 
 `docs/inspiration/fruit-ninja-requests.md`: the cut itself is the reward (sound, split, hit-stop); generous hit areas on things to cut, none on hazards; a mistake stings, it doesn't end the session; no interruptions.
+
+## The designer on the rooftop sketch (2026-11-29)
+
+"Love the GIF but it's not it yet. I don't understand why they hop high out of nowhere; I'd rather they be hopping and punching and attacking." So: the bandits are grounded fighters who come along the rooftop (and climb up over its edge), close in with short hops, and attack with moves you can read (a punch, a kick, a slash, a hop attack), each with its own tell. Nothing appears from the sky.
