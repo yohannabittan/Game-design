@@ -9,6 +9,8 @@
 - **Focus and the peak (stillness, not frenzy).** Clean cuts build focus; wild strokes waste it. When focus is full, the night goes quiet and time nearly stops as the gang leaps at once. You draw **one long stroke** through all of them; a breath of silence, the click of the sheath, and they all fall together. Ronin's own peak: patience and precision, the samurai "already cut" beat.
 - **Between rooftops, a movement mode:** a short platformer run to the next cutting zone. One job at a time: when you run, you don't fight; when you fight, you don't run. Its controls are to be sketched separately (likely one simple input).
 
+- **Bullet time** (the designer, 2026-11-29): full focus slows time to about a fifth for a few seconds; the player cuts inside it, each cut bandit freezes with a thin ink line through him, and when the slow ends the sheath clicks and they all fall at once.
+
 ## The minimum magical milestone
 
 One rooftop, waves of bandits for about 45 seconds, strokes that kill on the body and parry on the sword, focus building to the one-stroke peak about once a run, a score and a chain count, a one-tap retry. No movement mode, no climbing, no unlocks, no story. **It passes if** the designer replays it to get the peak again and it makes them smile.
