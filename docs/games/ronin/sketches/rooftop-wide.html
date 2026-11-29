@@ -941,14 +941,15 @@ function sample(P,step){const o=[P[0]];for(let i=1;i<P.length;i++){const a=o[o.l
 
 // ---- frame loop, and exact GIF recording (page runs itself when ?bot / recording)
 window.simTo=function(t){ // advance the scripted run to t seconds, in 1/60 s steps
-  if(!rec){rec=true;auto=true;now=0;if(!/focus=/.test(location.hash))opt.focus=demo?2:1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY};if(AC){}}
+  if(!rec){rec=true;auto=true;now=0;Math.random=makeRng(+(/rng=(\d+)/.exec(location.hash)||[0,5])[1]);if(!/focus=/.test(location.hash))opt.focus=demo?2:1;fit();reset();bot={q:[],drawing:false,rest:0,skipId:BOTSKIP,parries:0,wantParry:BOTPARRY};if(AC){}}
   if(window.__simT===undefined)window.__simT=0;
   while(window.__simT<t-1e-9){window.__simT+=1/60;now=window.__simT;botStep();step(1/60);}
   fit();draw();return {score,lives,focus:+focus.toFixed(2),pk:pk?pk.ph:null,clock:+clock.toFixed(1),peaksDone,over};
 };
 window.state=()=>({score,lives,focus,pk:pk&&pk.ph,over,ents:ents.length,peaksDone,lastPeak,chain});
-window.FRAMES=0;
-window.renderFrame=function(n){window.simTo(n/(window.FPS||12));};
+window.FPS=12;const SEGS=[[2.8,8.2],[11.6,14.8],[15.9,23.0]]; // GIF only (#demo=1): the stretches worth watching
+window.FRAMES=demo?SEGS.reduce((n,g)=>n+Math.round((g[1]-g[0])*window.FPS),0):0;
+window.renderFrame=function(n){let k=n;for(const g of SEGS){const m=Math.round((g[1]-g[0])*window.FPS);if(k<m)return window.simTo(g[0]+k/window.FPS);k-=m;}};
 let last=performance.now();
 function loop(tm){
   if(!rec){tick();const dt=Math.min(0.033,(tm-last)/1000);last=tm;step(dt);draw();}
