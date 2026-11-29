@@ -42,3 +42,7 @@ After the pixel-art sketch (`sketches/pixel/`): "I actually don't like the pixel
 ## The designer on round 4 (2026-11-29): bullet time is yours to spend
 
 "Rather than going into bullet time every six kills and making that a whole wave all at once: you build up bullet time and you get to decide when to use it, and it doesn't bring waves of extra enemies." So focus is a charge the player banks (the shuriken fills) and triggers when they choose; bullet time slows the fight that's already on screen, and the skill is choosing the moment (when the most attackers are lined up, or to escape a bad spot).
+
+## The designer on round 5 (2026-11-29)
+
+"Yes, this is looking better." Banked bullet time spent on the fight on screen stays. Open: the look (one of the four in `sketches/looks/`), the trigger (tap anywhere or a shuriken button), and then the first build of the milestone.
