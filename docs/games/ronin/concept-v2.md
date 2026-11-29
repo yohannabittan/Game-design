@@ -55,3 +55,7 @@ The designer: "Show me images of the ronin and an enemy in different styles so I
 
 From Art Pack 35 (`docs/art/candidates/ronin/ronin-style-graphic.png`): near-black figures against a huge pale moon and a deep red sky, a pagoda and lanterns behind, only blades and eyes lit. Known risk, from the code sketch of this look (`sketches/looks/`, look 2): figures that overlap merge into one black shape, and tells must read without colour. The fix to try first: every soldier type has its own unmistakable silhouette (hat, mask, horns, spear, bulk), a thin moonlit rim on every figure, colour only in small accents (eyes, a sash, a blade's glint), and each tell carried by a light (the blade's glint, a fist's flash).
 - **The replay** (the designer, 2026-11-29, after recalling a bullet-time shooter whose levels replay at full speed): when bullet time ends, the player's own slow strokes replay at full speed — the ronin flashes along each, cutting each bandit as the stroke reaches him, in a fraction of a second — then the sheath click and the fall.
+
+## The designer on the silhouette sketch (2026-11-29)
+
+"I like this look and feel." Black, white and red with red-lit soldiers is fun. Two changes: **bullet time must not turn light like day** (it stays night: darker and redder, not brighter); and **the ronin himself moving with the sword** needs more feel (he should visibly swing along each cut, step into it, recover, sheathe).
