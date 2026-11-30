@@ -134,3 +134,7 @@ Direction (to be sketched and then written into a PRD): a ladder of cuts, from a
 "Within bullet time, as long as you hit the hand it doesn't actually cut the person, even if the line went through them, and it only activates when it clangs or when it ends, and then if the hand is cut it disarms that person." So in bullet time each fighter gets one mark, and **the hand wins**: a stroke that touches his weapon hand marks him disarmed even if the same stroke also crosses his body (before or after); a stroke that only crosses his body marks him cut. Nothing happens until the stroke clangs on a blade or bullet time ends; then every mark resolves at once (the disarmed run, the cut fall). This makes the bloodless bullet time possible: touch every hand, touch no blade. Outside bullet time the first thing a stroke touches still decides.
 
 **Picked (2026-11-30):** the painted katana is option B, for the texture of its blade (`docs/art/final/ronin/katana.png`).
+
+## Call-outs, the chain, and rings in bullet time (the designer, 2026-11-30)
+
+After surviving a night on the painted build ("I locked in and made it"; `playtests/2026-11-30-v031-painted.md`): "Maybe bullet time should show the rings for the hands. And yes, maybe like comic book style call outs for what the cuts are, and a more obvious multiplier chain thing will be more juicy, fun and interesting about the streak than the current +x." Written into `prd-v0.4.md`; the call-out look is sketched in `sketches/ronin-callouts/`.

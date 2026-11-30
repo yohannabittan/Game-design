@@ -41,21 +41,22 @@ The ninja's run uses the kunai-forward pair (`ninja-run-1`, `ninja-run-2` in `do
 - Each fighter on the roof gets **one mark** per bullet time: **disarmed** if any stroke of that bullet time touches his weapon hand, even if a stroke also crosses his body before or after; **cut** if strokes only cross his body. A cut mark is upgraded to disarmed by a later hand touch; a disarmed mark is never downgraded.
 - Blades and plates stop the stroke as today. **A clang ends bullet time at once.**
 - **Nothing resolves until the clang or the end of the time.** Then, after the full-speed replay and the sheathe, everything resolves together: the disarmed drop their weapons and run, the cut fall.
-- Shown as it happens: a thin red line across a cut fighter; a pale ring that snaps onto the hand of a disarmed one while his red line fades. The count at the top reads "disarmed 2 · cut 1 of 3".
+- **In bullet time the hands are shown** (the designer, 2026-11-30: "maybe bullet time should show the rings for the hands"): as time slows, a thin pale ring appears on every weapon hand on the roof, so the player can plan the line. Outside bullet time there is still no ring.
+- Shown as it happens: a thin red line across a cut fighter; the ring on a touched hand snaps bright and full while his red line, if he had one, fades. The count at the top reads "disarmed 2 · cut 1 of 3".
 - All of them disarmed and none cut (at least `bt.allMin` 3): a pale flash and the words "no blood".
 
 ### A4. What scores
 
-Small plain words by the cut, no "+14".
+**Comic-book call-outs, not "+14"** (the designer, 2026-11-30: "comic book style call outs for what the cuts are, and a more obvious multiplier chain thing will be more juicy, fun and interesting about the streak than the current +x"). Each cut pops its name by the fighter in bold, slanted lettering that punches in, holds a beat and is gone, bigger and louder for the better cuts, in the game's black, red and pale. **The chain is shown as a big, obvious multiplier** near the top centre ("x1.5"): it bumps with every clean action, grows and heats up as it climbs, and visibly breaks when a blow or a clank resets it. The exact look follows `sketches/ronin-callouts/` once the designer has picked from it; until then, the builder's best version of the above.
 
 | Cut | Word | Points (first guesses, in `TUNING.score`) |
 | --- | --- | --- |
-| A kill that grazes (the stroke leaves the body less than `clean.depth` from where it entered, or only clips a limb) | none | 10 |
-| A clean halving (the stroke passes through the middle of his body, in one side and out the other) | "clean" | 25 |
-| A cut through the neck (the stroke crosses the painted or posed neck band) | "the neck" | 40 |
-| A disarm | "disarmed" | 60 |
-| A parry on the glint | "parry" | 10 |
-| A thrown kunai cut from the air | "deflect" | 8 |
+| A kill that grazes (the stroke leaves the body less than `clean.depth` from where it entered, or only clips a limb) | none (a small plain number) | 10 |
+| A clean halving (the stroke passes through the middle of his body, in one side and out the other) | "CLEAN!" | 25 |
+| A cut through the neck (the stroke crosses the painted or posed neck band) | "THE NECK!" | 40 |
+| A disarm | "DISARMED!" | 60 |
+| A parry on the glint | "PARRY!" | 10 |
+| A thrown kunai cut from the air | "DEFLECT!" | 8 |
 
 - The chain is a multiplier: +10% per clean action in a row (a kill, a disarm, a parry, a deflect), capped at `chainCap`; a blow taken or a clank resets it.
 - Bullet time: each mark scores as above, doubled; each mark after the first adds `bt.step` more than the one before; "no blood" adds `bt.noBlood`.
