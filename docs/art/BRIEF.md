@@ -790,6 +790,8 @@ In the handoff, give each body's shoulder and hip points in pixels, and the kuna
 
 Sheet `docs/art/candidates/ronin/sheet-36f.png` for both parts; handoff: for each katana the grip centre, the guard and the tip in pixels; for the run poses the forward fist's point and the kunai's direction.
 
+**Decided (the designer, 2026-11-30): katana B** ("I like B because of the texture of the blade"), copied to `docs/art/final/ronin/katana.png`. The kunai-forward run pair is in `final/` too and is wired with the disarm rules, not before (a forward kunai without the hand rule would only block more cuts).
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
