@@ -42,3 +42,49 @@ Where it went wrong: the first armoured/spearman/brute-B tries were too like the
 14 medium images at about US$0.04 = **US$0.56** (10 kept, 4 discarded), below the brief's US$1.30 to 2 because nothing needed high quality. Ledger total **US$76.54 of the US$120 budget**.
 
 **The brief:** nothing wrong. A tip for the step 2 text: "plain closed fists, no hilt, no handle, nothing sticking out" is needed in the prompt, or a sword-hold pose gets a stub drawn in the fists.
+
+# Step 2, session Y: the armoured samurai and the heavy
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-37y.png (each fighter's five poses large with his weapon pasted in the fist, the weapon fist circled green; then each fighter's five poses at game size on the red sky and moon, the ronin at 150 px on the left)
+
+Written into `docs/art/final/ronin/`: `armoured-{walk,tell,strike,reel}.png`, `heavy-{walk,tell,strike,reel}.png` (1024 x 1024, transparent, facing right) and `armoured-katana.png` (1536 x 512), `heavy-nodachi.png` (2048 x 512). The guards (`armoured-guard.png`, `heavy-guard.png`) are untouched: both already hold their fists low (belt height), so nothing was repainted. Not touched: session X's files.
+
+**Scale:** one scale per man, the guard's: armoured 0.181 (figure box 812 px tall in the guard = 147 px in game, the sheet's 0.95 x 155), heavy 0.177 (959 px = 170 px). Use the same scale for all five poses of a man; the poses' own boxes differ (a lunge is shorter than a stand).
+
+## Pixel points (by eye on the 1024 image, good to about 20 px; measure again)
+Weapon fist = the front fist where the weapon goes (heavy: the two fists together). Angle: clockwise from pointing right, as pasted on the sheet (a suggestion, tune in game).
+
+| File | Weapon fist | Weapon angle | Planted foot / feet baseline | Figure box (x0-x1, y0-y1) |
+| --- | --- | --- | --- | --- |
+| armoured-guard (existing) | 736, 504 | +25 | y 912 | 177-856, 100-912 |
+| armoured-walk | 755, 440 | +25 | y 903 (both soles, about level) | 194-756, 77-903 |
+| armoured-tell | 696, 195 | -65 (up and forward) | y 899 (both soles) | 208-844, 77-899 |
+| armoured-strike | 911, 455 | +35 | y 850 (front foot; rear toe about 850) | 65-949, 114-850 |
+| armoured-reel | 819, 164 (hand open, empty: no weapon) | none | y 931 (planted foot; the other is in the air at about 800) | 116-874, 91-931 |
+| heavy-guard (existing) | 690, 410 | +30 | y 995 | 87-729, 36-995 |
+| heavy-walk | 717, 397 | +30 | y 973 | 117-765, 34-973 |
+| heavy-tell | 371, 97 (both fists together, behind the head) | -100 (up, a little back) | y 969 | 149-882, 26-969 |
+| heavy-strike | 832, 333 | +45 | y 922 | 48-863, 14-922 |
+| heavy-reel | 768, 115 (hand open, empty) | none | y 943 (planted foot; the other in the air) | 38-915, 74-943 |
+
+**Weapons** (grip centre, collar or guard, tip; in each piece's own pixels). The grip centre is the point that goes on the fist.
+| Piece | Size | Grip centre | Guard / collar | Tip |
+| --- | --- | --- | --- | --- |
+| armoured-katana | 1536 x 512 | 190, 253 | tsuba at x 334 | 1501, 204 |
+| heavy-nodachi | 2048 x 512 | 190, 257 (grip runs x 8 to about 380) | tsuba at x 410 | 2038, 188 |
+On the sheet the katana is drawn at 0.47 of the figure scale (about 690 px of the 1024 figure, 125 px in game) and the nodachi at 0.52 (1.5 x the katana's length); choose in game. The heavy's two-handed grip is long enough for both fists.
+
+## Checks at game size (red sky, beside the ronin)
+- Same man, same scale in all five: yes. Fists closed and empty in every pose **except `-reel`, where the weapon hand is flung open and empty, as the brief asks** (the other fist stays closed).
+- Each pose differs clearly from the guard and from the others (tell: arm up; strike: arm out and down, body forward; reel: tipped back, a foot in the air).
+- **Armour:** the armoured samurai's helmet and crest, shoulder plates, chest plate and skirt plates read in every pose, but **the new poses' rim is thinner than the guard's**: the guard's plate edges glow, the walk and tell read as plated mainly by their fold lines and the upper-edge rim. If the plates must pop more, a stronger rim in code is a quick fix.
+- **The heavy's mask and pauldrons do not read** in any pose, the guard included (he is a hooded, maned, long-coated silhouette: B's design). The mane, the hood and the ragged coat are his outline. His eye is not visible at game size.
+- Flip test, guard against walk, at game size: both read as two steps. The weapon fist moves up by about 60 px (1024 scale: armoured 504 to 440; heavy 410 to 397, barely) in the armoured's walk, which is more than "hardly": at 147 px that is about 9 px. If it matters, anchor the walk by the fist.
+
+## How they were made, and what went wrong
+Same method as Pack 36: `images/edits` with the picked guard as the reference on a pure-green ground, high quality, keyed in code (flood the green from the border, keep the largest parts, pale pixels to `#f6cfba`, **model's interior pale lines kept as a warm line at about 75% so the plates read**, a 3 px rim on the upper edges added in code). The poses came right first time (eight images, none discarded): the limb-by-limb text worked, plus "plain closed fists, no hilt, no handle". The first armoured-walk lost its plate layers and the shoulder flare; adding "each plate edge catching the moonlight with a thin pale rim, shoulder plates flaring out in stacked layers" fixed it for the other three (the walk is the thinnest). 
+**Weapons went wrong more:** on 1536 x 1024 the model put the sword off the left edge (grip clipped) when asked for a 1300 px sword: ask for "about 1150 px long, a wide green margin on every side". The armoured katana then twice came with a white halo round the blade that the green key can't remove; the fourth try ("the green reaching right up to the edge of the blade, no halo") was clean. The nodachi's second try was kept and scaled 1.38 into 2048 x 512 (the model cannot make a 2048 wide image). Steel is recoloured to `#fdf0e1` by brightness, hole-closed at the tip.
+
+## Cost and the brief
+8 poses at high (about US$0.18 each with the reference) = US$1.44 and 6 weapon pictures at medium (US$0.08, 2 kept, 4 discarded) = US$0.48: **US$1.92 for this session**, below the brief's US$3 to 4. Ledger total recomputed from the rows: **US$78.77 of the US$120 budget** (session X adds its own; recompute when merging).
+**The brief:** the `-walk` text says "the other foot forward": a silhouette cannot show which foot, so a mid-stride (rear leg passing, narrower stance) was painted instead, as in Pack 36 step 4. The heavy's guard has no visible mask or pauldrons, so "his armour must stay readable" cannot hold for him; a redesign of the guard (not these poses) would be needed.
