@@ -10,10 +10,11 @@ const TUNING = {
   bg: '#0a0709',
   stage: { w: 874, h: 402, ground: 326, ronin: 437, upper: 150, upperEnd: 140, fig: 1.18 }, // upper: how far above the ground the higher roofs stand
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
-  over: { wait: 0.45 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident
+  over: { wait: 0.45, menuW: 88, menuH: 44, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; the menu button's size and its distance from the corner, in screen pixels; menuGrace: the menu ignores taps this long after it opens
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
   score: { kill: 10, chain: 2, chainCap: 12, full: 5, kunai: 8, pole: 10, bt: 50, btPair: 10, btAll: 300, btAllMin: 3 },
-  cut: { body: 25, edge: 15, limb: 21, bruteBody: 10, kunai: 13, step: 12 }, // radii in stage units; step: the longest piece a stroke is judged in
+  cut: { body: 25, edge: 15, limb: 21, bruteBody: 10, kunai: 13, step: 12, climbShow: 6 }, // radii in stage units; step: the longest piece a stroke is judged in
+  ronin: { sori: 3.4, rearHand: 11.5, roll: 3, rollRate: 34 }, // sori: how far the katana bows (edge outside); rearHand: the back hand's distance from the front hand along the grip; roll: the turn rate (rad/s) that turns the edge to lead a cut; rollRate: how fast he rolls the wrist
   parryLead: 0.6, // the swing (the parry window) starts once this share of his wind-up is done, as his blade glints
   exposed: { kunai: 0.3, katana: 0.5, halberd: 0.7, nodachi: 0.7, club: 0.7, armor: 0.6, heavy: 0.8 },
   attacks: { // wind: the tell; strike: the blow; hit: when in the blow it lands; range: where he starts it, from the ronin
@@ -108,15 +109,21 @@ function newRun() {
     readyAt: -9, tapFx: null, missDust: 0,
     // the stroke in hand
     down: false, pid: null, pend: [], heldAt: -1, trail: [], strokeId: 0, deadId: -1, bouncedId: -1, strokeHit: false, strokeLen: 0, spd: 0, downT: 0, whiffed: false, maxPx: 0,
-    rn: { exp: 0, expMax: 1, x: 0, face: 1, w: 0, alW: 0.5, hand: [17, -37], swHand: null, swX: 0, crouch: 5, knee: 1, lean: 0, fwd: 2, wide: 5, sg: 1, sid: -1, rel: -1, brace: 0, bx: 0, by: 0, stag: 0, fcool: 0, bnc: 0, tr: [], o: null, mode: 'ready', sx: 0 },
+    rn: { ef: 1, eft: 1, pal: 0, exp: 0, expMax: 1, x: 0, face: 1, w: 0, alW: 0.5, hand: [17, -37], swHand: null, swX: 0, crouch: 5, knee: 1, lean: 0, fwd: 2, wide: 5, sg: 1, sid: -1, rel: -1, brace: 0, bx: 0, by: 0, stag: 0, fcool: 0, bnc: 0, tr: [], o: null, mode: 'ready', sx: 0 },
   };
   now = 0;
   return S;
 }
 
 // ---------- fighters
-const HIDDEN = { climb: 1, walkh: 1, run: 1, cr: 1 }; // under the edge or on the higher roof: nothing a stroke can reach
-const hid = (e) => HIDDEN[e.state];
+// How far a climber is below the edge (off) and his hop at the top (up); the clip line is where the roof's edge hides him.
+function climbAt(b) {
+  const p = clamp(b.st / T.move.climb, 0, 1); let off, up = 0;
+  if (p < 0.28) off = 74; else if (p < 0.84) off = lerp(74, 17, ease((p - 0.28) / 0.56)); else { const u = (p - 0.84) / 0.16; off = lerp(17, 0, ease(u)); up = -9 * Math.sin(Math.PI * u); }
+  return { off, up, clipB: GY - 4 + clamp((17 - off) / 17, 0, 1) * 44 };
+}
+// A fighter you can see can be cut. The one exception is a climber whose head is still under the roof's edge.
+const hid = (e) => { if (e.state !== 'climb') return false; const c = climbAt(e), P = pose(e); return e.y + c.off * e.sc + c.up + (P.head[1] - 6) * e.sc > c.clipB - T.cut.climbShow; };
 const atkOf = (e) => T.attacks[e.atk] || T.attacks.punch;
 function spawn(it, vl, vr) {
   const F = T.fighters[it.kit], s = it.s, r = makeRng(it.seed);
@@ -205,7 +212,11 @@ function pose(b, ov) {
   return P;
 }
 const toW = (b, p) => [b.x + b.f * p[0] * b.sc, b.y + p[1] * b.sc];
-function bodySeg(b) { const P = pose(b), a = toW(b, [P.hip[0], P.hip[1] + 16]), h = toW(b, [P.head[0], P.head[1] - 6]); return [a[0], a[1], h[0], h[1]]; }
+function bodySeg(b) {
+  const P = pose(b), a = toW(b, [P.hip[0], P.hip[1] + 16]), h = toW(b, [P.head[0], P.head[1] - 6]);
+  if (b.state === 'climb') { const c = climbAt(b), dy = c.off * b.sc + c.up; a[1] += dy; h[1] += dy; } // he is drawn that far below his feet
+  return [a[0], a[1], h[0], h[1]];
+}
 function limbSeg(b) {
   if (b.state !== 'tell' && b.state !== 'strike') return null;
   const P = pose(b); if (!P.limb) return null;
@@ -712,9 +723,16 @@ function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cu
   R.x = chs(R.x, t.xt, mode === 'swing' ? 22 : 9, dt); R.w = chs(R.w, t.w, rt, dt);
   R.crouch = chs(R.crouch, t.crouch, 16, dt); R.knee = chs(R.knee, t.knee, 12, dt); R.wide = chs(R.wide, t.wide, 12, dt); R.fwd = chs(R.fwd, t.fwd, 16, dt); R.lean = chs(R.lean, t.lean, 14, dt);
   const f = R.face, alL = Math.atan2(Math.sin(R.alW), f * Math.cos(R.alW));
+  // the edge leads the cut: the wrist rolls so the cutting side is the one the blade is turning toward, and the spine trails
+  if (dt > 0) {
+    const rate = wrapA(alL - R.pal) / dt;
+    if (mode === 'swing') { if (R.sg && Math.abs(rate) > T.ronin.roll) R.eft = Math.sign(rate); } else if (mode !== 'follow') R.eft = 1;
+    R.ef = chs(R.ef, R.eft, T.ronin.rollRate, dt);
+  }
+  R.pal = alL;
   R.hand = [chs(R.hand[0], t.hand[0], 26, dt), chs(R.hand[1], t.hand[1], 26, dt)];
   const aura = S.focus >= 1 || (pk && (pk.ph === 'in' || pk.ph === 'draw'));
-  R.o = { face: f, al: alL, hand: R.hand, bl: 78, crouch: R.crouch, knee: R.knee, fwd: R.fwd, lean: R.lean + S.rlean, stance: R.wide, br: t.br, exp: R.exp > 0 ? R.exp / R.expMax : 0, eyes: t.eyes || S.focus >= 1, aura: aura ? 0.7 + 0.3 * Math.sin(now * 6) : 0 };
+  R.o = { face: f, al: alL, ef: R.ef, hand: R.hand, bl: 78, crouch: R.crouch, knee: R.knee, fwd: R.fwd, lean: R.lean + S.rlean, stance: R.wide, br: t.br, exp: R.exp > 0 ? R.exp / R.expMax : 0, eyes: t.eyes || S.focus >= 1, aura: aura ? 0.7 + 0.3 * Math.sin(now * 6) : 0 };
   if (mode === 'swing' || mode === 'parry' || (mode === 'follow' && R.rel < 0.2)) { // the blade's arc, for its trail: the tip and a point two-fifths down
     const bx = RX + R.x + S.rstep, o = R.o, h = o.hand, ux = Math.cos(o.al), uy = Math.sin(o.al), tp = ronW(bx, GY, o, [h[0] + ux * 78, h[1] + uy * 78]), md = ronW(bx, GY, o, [h[0] + ux * 60, h[1] + uy * 60]);
     R.tr.push({ tx: tp[0], ty: tp[1], mx: md[0], my: md[1], t: now });
@@ -944,8 +962,8 @@ function ronBody(o, br, wide) {
   const Sh = [7 + fw, -58 + br + c], hand = o.hand || [16, -45 + hc];
   if (!(o.bl > 0)) { ln([Sh, bend(Sh, hand, -4), hand], 6.5); disc(hand[0], hand[1], 3.4); }
   else {
-    const Hd = hand, ux = Math.cos(o.al), uy = Math.sin(o.al), S2 = [-3 + fw, -58 + br + c], H2 = [Hd[0] - ux * 9.5, Hd[1] - uy * 9.5];
-    ln([S2, bend(S2, H2, -5), H2], 5.4); ln([Sh, bend(Sh, Hd, -5), Hd], 6.5); ln([[Hd[0] - ux * 15, Hd[1] - uy * 15], [Hd[0] + ux * 3, Hd[1] + uy * 3]], 4.4); disc(Hd[0] - ux * 15, Hd[1] - uy * 15, 2.9); disc(Hd[0], Hd[1], 3.4);
+    const Hd = hand, ux = Math.cos(o.al), uy = Math.sin(o.al), S2 = [-3 + fw, -58 + br + c], H2 = [Hd[0] - ux * T.ronin.rearHand, Hd[1] - uy * T.ronin.rearHand];
+    ln([S2, bend(S2, H2, -5), H2], 5.4); disc(H2[0], H2[1], 3.1); ln([Sh, bend(Sh, Hd, -5), Hd], 6.5); ln([[Hd[0] - ux * 15, Hd[1] - uy * 15], [Hd[0] + ux * 3, Hd[1] + uy * 3]], 4.4); disc(Hd[0] - ux * 15, Hd[1] - uy * 15, 2.9); disc(Hd[0], Hd[1], 3.4);
   }
   cx.save(); cx.translate(fw, c); disc(2, -65 + br, 7.2);
   cx.beginPath(); cx.moveTo(-38, -67 + br); cx.quadraticCurveTo(0, -63 + br, 36, -68 + br); cx.lineTo(3, -99 + br); cx.closePath(); cx.fill(); cx.restore();
@@ -964,17 +982,18 @@ function drawRonin(x, y, o) {
   if (o.bl > 0 && !o.noBlade) bladeDraw(o);
   cx.restore();
 }
-// a blade as a polygon: a is the guard end, b the tip; w its thickness, sori how far the middle bows toward the spine
-function bladePts(a, b, w, sori) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, N = 9, sp = [], ed = [];
+// a blade as a polygon: a is the guard end, b the tip; w its thickness, sori how far the middle bows toward the edge (the edge is the
+// outside of the curve and the spine the inside, as on a katana); side is +1 with the edge on the clockwise side of a to b, -1 the other
+function bladePts(a, b, w, sori, side = 1) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * side, ny = dx / L * side, N = 9, sp = [], ed = [];
   for (let i = 0; i <= N; i++) {
-    const t = i / N, bow = -sori * 4 * t * (1 - t), px = a[0] + dx * t + nx * bow, py = a[1] + dy * t + ny * bow, tw = t < 0.9 ? w * (1 - 0.25 * t) : w * 0.78 * (1 - t) / 0.1;
+    const t = i / N, bow = sori * 4 * t * (1 - t), px = a[0] + dx * t + nx * bow, py = a[1] + dy * t + ny * bow, tw = t < 0.9 ? w * (1 - 0.25 * t) : w * 0.78 * (1 - t) / 0.1;
     sp.push([px - nx * tw * 0.42, py - ny * tw * 0.42]); ed.push([px + nx * tw * 0.58, py + ny * tw * 0.58]);
   }
   return { sp, ed };
 }
 function bladeLit(a, b, o) { // pale steel, a bright edge, a spine line, a glint that travels along it
-  const { sp, ed } = bladePts(a, b, o.w, o.sori), night = IV > 0.2;
+  const { sp, ed } = bladePts(a, b, o.w, o.sori, o.side), night = IV > 0.2;
   cx.beginPath(); sp.forEach((p, i) => (i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]))); for (let i = ed.length - 1; i >= 0; i--) cx.lineTo(ed[i][0], ed[i][1]); cx.closePath();
   cx.fillStyle = night ? '#f1c9ce' : '#dfe7f2'; cx.fill();
   line(sp, 0.9, night ? '#5a1a24' : '#6b7790'); line(ed, o.ew || 1.3, '#fff');
@@ -988,7 +1007,7 @@ function bladeDraw(o) { // the ronin's katana in his local space: a wrapped grip
   if (L > 9) {
     cx.save(); cx.translate(T0[0] - ux * 0.5, T0[1] - uy * 0.5); cx.rotate(o.al); cx.fillStyle = '#16101a'; cx.beginPath(); cx.ellipse(0, 0, 2, 5.6, 0, 0, 7); cx.fill();
     cx.strokeStyle = night ? '#ff9aa4' : '#f0dcb8'; cx.lineWidth = 1; cx.stroke(); cx.restore();
-    bladeLit([Hd[0] + ux * 7.5, Hd[1] + uy * 7.5], tip, { w: 3.9, sori: 3.2, gr: 5.5 });
+    bladeLit([Hd[0] + ux * 7.5, Hd[1] + uy * 7.5], tip, { w: 3.9, sori: T.ronin.sori, gr: 5.5, side: o.ef === undefined ? 1 : o.ef });
   }
 }
 function drawRoninBlade(x, y, o) { // over the fighters, so a cut shows the blade going through him
@@ -1137,9 +1156,7 @@ function drawFighter(b) {
   cx.restore();
 }
 function drawClimb(b) {
-  const p = clamp(b.st / T.move.climb, 0, 1); let off, up = 0;
-  if (p < 0.28) off = 74; else if (p < 0.84) off = lerp(74, 17, ease((p - 0.28) / 0.56)); else { const u = (p - 0.84) / 0.16; off = lerp(17, 0, ease(u)); up = -9 * Math.sin(Math.PI * u); }
-  const clipB = GY - 4 + clamp((17 - off) / 17, 0, 1) * 44;
+  const p = clamp(b.st / T.move.climb, 0, 1), { off, up, clipB } = climbAt(b);
   cx.save(); cx.beginPath(); cx.rect(b.x - 110, GY - 300, 220, 300 + clipB - GY); cx.clip();
   cx.translate(b.x, GY + off * b.sc + up); cx.scale(b.f * b.sc, b.sc);
   const wig = Math.sin(now * 16 + b.id) * (p < 0.28 ? 1.6 : 0.6);
@@ -1403,14 +1420,23 @@ function turnCard(ctx, E) {
 // ---------- scenes
 const play = {
   state: null,
-  enter(E) { EN = E; this.view = fit(E); this.again = null; this.state = newRun(); snd.init(); snd.setPlaying(true); updRonin(0); },
+  enter(E) { EN = E; this.view = fit(E); this.again = null; this.menuId = null; this.state = newRun(); snd.init(); snd.setPlaying(true); updRonin(0); },
   exit() { snd.setPlaying(false); },
   update(dt, E) { EN = E; this.view = fit(E); if (!portrait(E)) step(dt); }, // held upright, the night waits
-  render(ctx, E) { this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; } drawScene(ctx, E, this.view); },
+  render(ctx, E) {
+    this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; } drawScene(ctx, E, this.view);
+    if (S.over && now - S.overAt > T.over.wait) { // the way back to the menu, bottom left inside the safe area, away from "tap to go again"
+      const r = this.menuRect(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1); ctx.globalAlpha = al;
+      E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.6)', 'rgba(251,238,221,0.45)'); E.text('menu', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER, alpha: al }); ctx.globalAlpha = 1;
+    }
+  },
+  menuRect(E) { const o = T.over; return { x: o.menuPad + E.safe.left, y: E.h - o.menuH - o.menuPad + 4 - E.safe.bottom, w: o.menuW, h: o.menuH }; },
   onPointerDown(p, E) {
     snd.init();
     if (portrait(E)) return;
-    if (S.over) { this.again = now - S.overAt > T.over.wait ? { id: p.id, t: now } : null; return; } // the end card is up: only a fresh tap retries
+    if (S.over) { // the end card is up: only a fresh tap retries, and the menu button goes to the menu
+      const ready = now - S.overAt > T.over.wait; this.again = ready && !E.hit(this.menuRect(E), p) ? { id: p.id, t: now } : null; this.menuId = ready && E.hit(this.menuRect(E), p) ? p.id : null; return;
+    }
     if (S.down) { if (S.heldAt < 0) return; closeHeld(); } // one thumb at a time
     S.pid = p.id; const q = toStage(this.view, p); strokeDown(q.x, q.y);
   },
@@ -1420,8 +1446,9 @@ const play = {
   },
   onPointerUp(p, E) {
     if (S.over) {
-      const a = this.again; this.again = null;
-      if (a && a.id === p.id && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px && now - a.t < T.tap.secs) E.setScene('play');
+      const a = this.again, m = this.menuId; this.again = null; this.menuId = null;
+      if (m === p.id && !p.cancelled && E.hit(this.menuRect(E), p) && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px * 2) { E.setScene('menu'); return; }
+      if (a && !E.hit(this.menuRect(E), p) && a.id === p.id && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px && now - a.t < T.tap.secs) E.setScene('play');
       return;
     }
     if (!S.down || p.id !== S.pid) return;
@@ -1459,7 +1486,7 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
   },
   soundRect(E) { const w = 104, h = 44; return { x: E.w - w - 10 - E.safe.right, y: E.h - h - 8 - E.safe.bottom, w, h }; },
   onTap(p, E) {
-    if (portrait(E)) return;
+    if (portrait(E) || S.now < T.over.menuGrace) return; // the tap that came here from the end card's menu button is not a tap to begin
     if (E.hit(this.soundRect(E), p)) { E.audio.toggleMute(); return; }
     E.setScene('play');
   },
