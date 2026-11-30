@@ -20,7 +20,7 @@ Read "What every teammate should know" in `docs/team.md` first: the goal, the de
 
 - **One style anchor per game:** `docs/games/<slug>/style.md`. Every prompt is the anchor verbatim, then the subject, then the technical spec. Nothing else.
 - **Ledger:** append every generation to `docs/assets-ledger.md` (date, game, subject, size, quality, cost estimate, kept or discarded, path, the full prompt). Stop when the ledger reaches the budget below.
-- **Budget: US$80 total** on the OpenAI account (first pass $15, raised to $25, then to $40 on 2026-10-03, and doubled to $80 by the designer on 2026-10-14), unless the designer raises it again. The provider cap was $50 at the last note: past $50 a generation fails until the designer raises the cap in the OpenAI billing settings, so check before a pack that would cross it.
+- **Budget: US$120 total** on the OpenAI account (first pass $15, raised to $25, then to $40 on 2026-10-03, doubled to $80 by the designer on 2026-10-14, and raised to $120 by the designer on 2026-11-30: "Raise the art cap to 120"), unless the designer raises it again. The provider cap was $50 at the last note: past $50 a generation fails until the designer raises the cap in the OpenAI billing settings, so check before a pack that would cross it.
 - **Images are for things you look at, never for things you play with.** Titles, portraits, backdrops, icons, medals, menu art: yes. Anything moving, hit-tested or physics-driven (the mochi in flight, targets, planets, jellies, items on the X-ray belt): no, those stay procedural canvas (their drawn shape is their hitbox, design principle 14).
 - **Technical:** sprites are transparent PNG (or WebP), backgrounds opaque; size each to its on-screen use at 3x phone density, no larger; a game's `assets/` folder stays under 1.5 MB; nothing private or copyrighted in prompts (the repo is a public website). Recoil uses parody names only, no real film titles, actors or logos.
 - **Do not edit any `games/<slug>/src/game.js`.** Wiring images into a game is a build layer the orchestrator dispatches (prompt `prompts/05-art.md`, which allows `games/<slug>/assets/` and the `sw.js` cache list). Your job ends at chosen files in the repo plus the ledger.
@@ -791,6 +791,29 @@ In the handoff, give each body's shoulder and hip points in pixels, and the kuna
 Sheet `docs/art/candidates/ronin/sheet-36f.png` for both parts; handoff: for each katana the grip centre, the guard and the tip in pixels; for the run poses the forward fist's point and the kunai's direction.
 
 **Decided (the designer, 2026-11-30): katana B** ("I like B because of the texture of the blade"), copied to `docs/art/final/ronin/katana.png`. The kunai-forward run pair is in `final/` too and is wired with the disarm rules, not before (a forward kunai without the hand rule would only block more cuts).
+
+### Pack 37: Ronin, the other five fighters as painted poses (designs first, added 2026-11-30)
+
+**For:** Ronin v0.4 (`docs/games/ronin/prd-v0.4.md`; `docs/games/ronin/frames-v04/night.gif` shows it). The ronin and the ninjas are painted whole poses that snap (Pack 36); the other five fighters are still drawn in code as blocky figures and look plain beside them (`docs/games/ronin/frames-v04/lineup.png`: the ninjas left of the ronin are painted, the five to his right are the code figures). The designer: "the ronin and ninjas look way better", and enemies are "whole poses that snap; articulated bodies don't work very well." Paint the five the same way.
+
+**How Pack 36 learned to make these** (read `docs/art/HANDOFF-ronin-pack36.md`, steps 3, 4 and 6): paint on a flat pure-green ground and cut the figure out in code (a transparent ground gives hollow bodies); describe each limb one by one when a pose must differ from its reference; ask for a different pose, not "the opposite leg"; check every pose at game size on the red sky beside the ronin. Style reference for all: `docs/art/final/ronin/ronin-ready.png` and `ninja-tell.png`: near-black silhouettes (`#0a0709`), a thin warm moonlit rim (`#f6cfba`) on the upper edges, faint dark fold lines, nothing else lit. Eyes are dark slits (the game lights them). **Hands closed and empty in every pose: the game puts the weapon in the fist** (the weapon is its own piece so its steel can be judged). Facing right, the whole figure well inside a 1024 x 1024 canvas, one man at one scale across his poses. Don't imitate any existing show, film or game or its characters.
+
+**Use the game's own figures as the pose reference.** `docs/games/ronin/frames-v04/hands.png` is a sheet of every fighter in every pose the game uses (labelled; the green ring marks the weapon fist), and `lineup.png` shows their heights against the ronin. Crop the cell for the pose you are painting and give it to the model as the pose to follow, with the style references above: same pose, our painted look. This is the "mannequin" the designer asked about.
+
+**The five, each with an outline nobody could confuse** (they are all grown men; heights are against the ronin at 150 px):
+| Fighter | Outline | Height | Weapon piece |
+| --- | --- | --- | --- |
+| `swordsman` | lean, a topknot and loose wild hair, a short open jacket, a sash with one long tail | about 145 px | a plain katana, darker and plainer than the ronin's |
+| `spearman` | a wide, flat conical war hat, a padded coat, a banner pole stub on his back | about 150 px | a halberd: a long pole (about twice his height in all) with a big curved blade |
+| `brute` | huge and round-shouldered, bare arms, a shaved head with a small topknot, a thick rope belt | about 175 px, the widest | an iron-studded club, as long as his arm |
+| `armoured` | a samurai in full armour: a helmet with a crest and neck guard, broad shoulder plates, a chest plate, skirt plates | about 155 px | a katana |
+| `heavy` | the masked leader: a snarling metal mask, big pauldrons, a long coat, taller and broader than the armoured samurai | about 170 px | a nodachi: a very long sword, half as long again as a katana |
+
+**Step 1, the designs (stop after it for the designer's look):** one pose each, **guard** (how he stands and advances with his weapon ready: the cells labelled "guard" in `hands.png`; for the armoured samurai and the heavy the guard is low, hands at the hip, as in `frames-v04/armor-guard-low.png`). **Two options per fighter** that differ in outline, medium quality: `swordsman-guard-A.png`, `-B`, and so on, in `docs/art/candidates/ronin/`, added to `candidates.json` as pack 37. A contact sheet `docs/art/candidates/ronin/sheet-37.png`: each option large on a dark ground with the game's code-drawn weapon sketched in his fist (a plain pale line is enough), and **a line-up at game size on the red sky and moon: the ronin (`ronin-ready`), a painted ninja, then the five (option A of each, then option B of each), at the heights above**, so the designer sees the whole cast together. About 10 images, about US$1.30 to 2.
+
+**Step 2, after the designer's picks (a later session):** for each picked fighter, four more poses from the same man (`-walk` a second step of his advance, `-tell` the wind-up, `-strike` the blow, `-reel` knocked back or disarmed and reeling), and his weapon as its own piece (lying horizontal, grip left, like `docs/art/final/ronin/katana.png`). About 25 images at high quality with retries, about US$5 to 7. Not part of step 1.
+
+**Handoff:** `docs/art/HANDOFF-ronin-pack37.md`: the sheet link; for each image the weapon fist's point, the feet baseline and the figure's box; what went wrong and how it was made.
 
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
