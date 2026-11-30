@@ -252,7 +252,7 @@ const TELL = 0.7, LUNGE = 0.3, BULLET_T = 5, EXPOSE_T = 0.3;
 const REC = /rec=1/.test(location.hash + location.search);
 
 // ---------- switches, kept in the URL ----------
-const SW = { hand: 'm', hint: 0, pace: 'n', demo: 0 };
+const SW = { hand: 'l', hint: 0, pace: 'n', demo: 0 };
 (function () {
   const q = new URLSearchParams((location.hash || '').replace(/^#/, '') || location.search);
   if (RADII[q.get('hand')]) SW.hand = q.get('hand');
@@ -290,7 +290,9 @@ let ninjas = [], nid = 1, parts = [], rings = [], words = [], kunais = [], halve
 const tally = { dis: 0, kill: 0, clank: 0, lost: 0 };
 const ronin = { cut: 'across', m: 1, hold: 0, exposed: 0, flash: 0, shake: 0, lastLoss: -9 };
 const game = { wave: 0, gap: 1.0 };
-const bullet = { on: false, t: 0 };
+const bullet = { on: false, t: 0, marks: new Map(), strokes: [], last: null, perfect: -9, resolving: false };
+let charge = 0;
+const CHARGE_MAX = 6, MID_WAVE = 10, TAP_MOVE = 10;
 let btnFlash = {};
 
 function spawn(side, D, plan) {
@@ -301,9 +303,12 @@ const alive = (n) => n.st === 'run' || n.st === 'tell' || n.st === 'lunge';
 
 // ---------- geometry of a ninja ----------
 function nw(n, p) { const P = NP[n.pose]; return [n.x + n.m * (p[0] - P.fx) * NS, NB + n.lift + (p[1] - P.by) * NS]; }
-function kunaiAng(n) { const a = NP[n.pose].ang * Math.PI / 180; return n.m > 0 ? a : Math.PI - a; }
+// during the run the kunai sits at one fixed point in front of the chest, whatever the painted fists do
+const RUNPOSE = { run1: 1, run2: 1 }, RUN_OFF = [26, -62], RUN_ANG = 14;
+function handPt(n) { return RUNPOSE[n.pose] ? [n.x + n.m * RUN_OFF[0], NB + n.lift + RUN_OFF[1]] : nw(n, NP[n.pose].hand); }
+function kunaiAng(n) { const a = (RUNPOSE[n.pose] ? RUN_ANG : NP[n.pose].ang) * Math.PI / 180; return n.m > 0 ? a : Math.PI - a; }
 function zones(n) {
-  const h = nw(n, NP[n.pose].hand), a = kunaiAng(n), u = [Math.cos(a), Math.sin(a)];
+  const h = handPt(n), a = kunaiAng(n), u = [Math.cos(a), Math.sin(a)];
   return { h, u, a, p0: [h[0] + u[0] * 6, h[1] + u[1] * 6], p1: [h[0] + u[0] * KBLADE, h[1] + u[1] * KBLADE] };
 }
 function segDist(px, py, a, b) {
@@ -350,8 +355,9 @@ function dryPath(pts) {
 }
 
 // ---------- outcomes ----------
+function gain() { if (!bullet.resolving) charge = Math.min(CHARGE_MAX, charge + 1); }
 function doDisarm(n, e) {
-  const z = zones(n); tally.dis++;
+  const z = zones(n); tally.dis++; gain();
   kunais.push({ x: z.h[0], y: z.h[1], vx: -n.m * (60 + rnd() * 90), vy: -250 - rnd() * 60, a: z.a, spin: -n.m * (12 + rnd() * 6), st: 'fly', sy: GY + 12 + rnd() * 18, t: 0 });
   rings.push({ x: z.h[0], y: z.h[1], t: 0 });
   words.push({ x: z.h[0], y: z.h[1] - 18, t: 0, s: 'disarmed' });
@@ -359,7 +365,7 @@ function doDisarm(n, e) {
   sfx('ping');
 }
 function doKill(n, e) {
-  tally.kill++;
+  tally.kill++; gain();
   const z = zones(n);
   if (n.armed) kunais.push({ x: z.h[0], y: z.h[1], vx: -n.m * 30, vy: -60, a: z.a, spin: n.m * 5, st: 'fly', sy: GY + 14 + rnd() * 16, t: 0 });
   halves.push({ x: n.x, y: NB + n.lift, m: n.m, pose: n.pose, px: e.x, py: e.y, dx: e.ux, dy: e.uy, t: 0, tint: n.frozen });
@@ -376,19 +382,25 @@ function doBlock(n, e) {
 function apply(e) { if (e.k === 'disarm') doDisarm(e.n, e); else if (e.k === 'kill') doKill(e.n, e); else doBlock(e.n, e); }
 
 // ---------- stroke input ----------
-const stroke = { active: false, id: null, pts: [], S: null, grey: false, from: null, moved: false, demo: false };
+const stroke = { active: false, id: null, pts: [], S: null, from: null, moved: false, demo: false, held: false };
 function sDown(id, x, y, isDemo) {
   if (stroke.active) return;
   stroke.active = true; stroke.id = id; stroke.demo = !!isDemo; stroke.moved = false;
   stroke.pts = [{ x, y, t: now, grey: ronin.exposed > 0 }]; stroke.S = newS(); stroke.from = { x, y };
-  if (ronin.exposed <= 0 && !bullet.on) walk(stroke.S, stroke.pts[0], stroke.pts[0], onLive);
+  // a full shuriken: a touch that barely moves spends it, so the first touch judges nothing yet
+  stroke.held = !isDemo && !bullet.on && charge >= CHARGE_MAX && ninjas.some(alive);
+  if (bullet.on) bulletSeg(stroke.pts[0], stroke.pts[0]);
+  else if (ronin.exposed <= 0 && !stroke.held) walk(stroke.S, stroke.pts[0], stroke.pts[0], onLive);
 }
 function onLive(e) { apply(e); }
 function sMove(x, y) {
   if (!stroke.active) return;
   const p = stroke.pts[stroke.pts.length - 1], q = { x, y, t: now, grey: ronin.exposed > 0 || stroke.S.blocked };
   stroke.pts.push(q);
-  if (!q.grey && !bullet.on) walk(stroke.S, p, q, onLive);
+  if (stroke.held) {
+    if (Math.hypot(x - stroke.from.x, y - stroke.from.y) > TAP_MOVE) { stroke.held = false; if (ronin.exposed <= 0) walk(stroke.S, stroke.pts[0], q, onLive); }
+  } else if (bullet.on) bulletSeg(p, q);
+  else if (!q.grey) walk(stroke.S, p, q, onLive);
   if (!q.grey || bullet.on) {
     const dx = x - stroke.from.x, dy = y - stroke.from.y;
     if (Math.hypot(dx, dy) > 14) {
@@ -399,33 +411,79 @@ function sMove(x, y) {
 }
 function sUp() {
   if (!stroke.active) return;
-  if (bullet.on) resolveBullet();
+  if (stroke.held) { stroke.held = false; stroke.active = false; if (charge >= CHARGE_MAX && ninjas.some(alive)) { charge = 0; freezeAll(BULLET_T); } return; }
+  if (bullet.on) { bullet.strokes.push(stroke.pts); stroke.active = false; return; } // nothing resolves on release
   ronin.hold = Math.max(ronin.hold, stroke.moved ? 0.22 : 0);
   trails.push({ pts: stroke.pts, rel: now }); stroke.active = false;
 }
-function sCancel() { if (!stroke.active) return; trails.push({ pts: stroke.pts, rel: now }); stroke.active = false; }
+function sCancel() { if (!stroke.active) return; stroke.held = false; trails.push({ pts: stroke.pts, rel: now }); stroke.active = false; }
 
-// ---------- bullet time ----------
-function startBullet() {
+// ---------- bullet time: one mark per fighter, the hand wins, nothing resolves until a clang or the end ----------
+// M: id -> { k: 'cut' | 'dis', pt, dir, t, up }. Returns the blade touched (a clang), or null.
+function bwalk(M, S, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), N = Math.max(1, Math.ceil(L / 2.4)), ux = L ? dx / L : 1, uy = L ? dy / L : 0, R = HR();
+  for (let i = S.started ? 1 : 0; i <= N; i++) {
+    const x = a.x + dx * i / N, y = a.y + dy * i / N;
+    for (const n of ninjas) {
+      if (!n.bul || !alive(n)) continue;
+      const k = classify(n, x, y, R); if (!k) continue;
+      if (k === 'blade') return { n, x, y, ux, uy };
+      const m = M.get(n.id);
+      if (k === 'hand') { if (!m || m.k !== 'dis') M.set(n.id, { k: 'dis', pt: m ? m.pt : null, dir: m ? m.dir : null, t: now, up: m ? now : null }); }
+      else if (!m) M.set(n.id, { k: 'cut', pt: [x, y], dir: [ux, uy], t: now, up: null });
+    }
+  }
+  S.started = true; return null;
+}
+function bulletSeg(a, b) {
+  const S = stroke.S; if (S.blocked) return;
+  const blk = bwalk(bullet.marks, S, a, b);
+  if (blk) { S.blocked = true; resolveBullet(blk); }
+}
+function simMarks(pts) {
+  const M = new Map(), S = newS(); let blk = null;
+  if (pts.length === 1) blk = bwalk(M, S, pts[0], pts[0]);
+  for (let i = 1; i < pts.length && !blk; i++) blk = bwalk(M, S, pts[i - 1], pts[i]);
+  let d = 0, c = 0; for (const m of M.values()) m.k === 'dis' ? d++ : c++;
+  return { M, blk, d, c };
+}
+function freezeAll(T, spawnThree) {
   if (bullet.on) return;
-  if (stroke.active) { /* keep the finger's stroke: it simply continues into the freeze */ }
+  bullet.on = true; bullet.t = T; bullet.marks = new Map(); bullet.strokes = []; bullet.last = null;
+  for (const n of ninjas) if (alive(n)) { n.frozen = true; n.bul = n.x > 0 && n.x < W; }
+  sfx('freeze');
+}
+function startBullet(T) {
+  if (bullet.on) return;
   for (const n of ninjas) if (alive(n)) n.st = 'gone';
   ninjas = ninjas.filter((n) => n.st !== 'gone');
   const A = spawn(-1, 0), B = spawn(-1, 0), C = spawn(1, 0);
   A.x = RX - 290; A.st = 'tell'; A.pose = 'tell'; A.t = 0.35;
   B.x = RX - 150; B.st = 'lunge'; B.pose = 'strike'; B.u = 0.5; B.x0 = RX - 178.7; B.lift = -26;
   C.x = RX + 190; C.st = 'tell'; C.pose = 'tell'; C.t = 0.4;
-  for (const n of [A, B, C]) { n.frozen = true; n.bul = true; }
-  bullet.on = true; bullet.t = BULLET_T; sfx('freeze');
+  freezeAll(T || BULLET_T);
 }
-function resolveBullet() {
-  const ev = dryPath(stroke.pts);
-  for (const e of ev) {
-    if (e.k === 'block') { apply(e); break; }
-    apply(e);
+function resolveBullet(blk) {
+  const list = ninjas.filter((n) => n.bul && alive(n));
+  let d = 0, c = 0;
+  bullet.resolving = true;
+  for (const n of list) {
+    const m = bullet.marks.get(n.id); if (!m) continue;
+    if (m.k === 'dis') { d++; doDisarm(n, {}); } else { c++; doKill(n, { x: m.pt[0], y: m.pt[1], ux: m.dir[0], uy: m.dir[1] }); }
   }
-  if (ev.length) { const L = stroke.pts[stroke.pts.length - 1], F = stroke.pts[0]; ronin.m = L.x >= F.x ? 1 : -1; ronin.cut = Math.abs(L.y - F.y) < 0.45 * Math.abs(L.x - F.x) ? 'across' : L.y > F.y ? 'down' : 'up'; if (ronin.exposed <= 0) ronin.hold = 0.28; }
-  for (const n of ninjas) n.frozen = false;
+  if (blk) doBlock(blk.n, blk);
+  bullet.resolving = false;
+  bullet.last = { d, c, n: list.length, at: now };
+  if (list.length === 3 && d === 3 && c === 0) bullet.perfect = now;
+  const all = bullet.strokes.slice(); if (stroke.active) all.push(stroke.pts);
+  const lastPts = all[all.length - 1];
+  for (const pts of bullet.strokes) trails.push({ pts: pts.map((p) => ({ x: p.x, y: p.y, t: now, grey: p.grey })), rel: now });
+  if ((d + c || blk) && lastPts && lastPts.length) {
+    const L = lastPts[lastPts.length - 1], F = lastPts[0];
+    ronin.m = L.x >= F.x ? 1 : -1; ronin.cut = Math.abs(L.y - F.y) < 0.45 * Math.abs(L.x - F.x) ? 'across' : L.y > F.y ? 'down' : 'up'; if (ronin.exposed <= 0) ronin.hold = 0.28;
+  }
+  bullet.strokes = []; bullet.marks = new Map();
+  for (const n of ninjas) { n.frozen = false; n.bul = false; }
   bullet.on = false;
 }
 
@@ -490,9 +548,12 @@ function update(dr) {
     let best = null; for (const n of ninjas) if (alive(n) && (!best || Math.abs(n.x - RX) < Math.abs(best.x - RX))) best = n;
     if (best) ronin.m = best.side < 0 ? -1 : 1;
   }
-  if (bullet.on) { bullet.t -= dr; if (bullet.t <= 0) { if (stroke.active) { sUp(); } else resolveBullet(); } }
+  if (bullet.on) { bullet.t -= dr; if (bullet.t <= 0) { if (stroke.active) stroke.S.blocked = true; resolveBullet(null); } }
   if (!SW.demo && !bullet.on) {
-    if (!ninjas.some(alive)) { game.gap -= dr; if (game.gap <= 0) { const w = game.wave++, side = w % 2 ? 1 : -1; spawn(side, 150); if (w >= 4 && rnd() < 0.55) spawn(-side, 195); game.gap = 0.8 + rnd() * 0.6; } }
+    if (!ninjas.some(alive)) { game.gap -= dr; if (game.gap <= 0) { const w = game.wave++, side = w % 2 ? 1 : -1; spawn(side, 150);
+      if (w >= MID_WAVE) { spawn(-side, 195); const c = spawn(side, 260); c.x += side * 140; } // from the midpoint: three at a time
+      else if (w >= 4 && rnd() < 0.55) spawn(-side, 195);
+      game.gap = 0.8 + rnd() * 0.6; } }
   }
   if (SW.demo) demoStep(dr);
   // effects
@@ -577,6 +638,7 @@ function strokePath(pts, ageOf, greyAll) {
   }
 }
 function drawStrokes() {
+  if (bullet.on) for (const pts of bullet.strokes) strokePath(pts, () => 1, false);
   for (const t of trails) strokePath(t.pts, (p) => cl01(1 - (now - p.t) / 0.3) * cl01(1 - (now - t.rel) / 0.4), false);
   if (stroke.active) {
     strokePath(stroke.pts, bullet.on ? () => 1 : (p) => cl01(1 - (now - p.t) / 0.3), false);
@@ -589,8 +651,8 @@ function heart(x, y, s, full) {
   ctx.restore();
 }
 const BTN = [
-  { k: 'hand', x: 12, w: 150, lab: 'HAND' }, { k: 'hint', x: 172, w: 128, lab: 'HINT' }, { k: 'pace', x: 310, w: 142, lab: 'PACE' },
-  { k: 'bullet', x: 462, w: 158, lab: 'BULLET' }, { k: 'demo', x: 630, w: 110, lab: 'DEMO' },
+  { k: 'hand', x: 66, w: 132, lab: 'HAND' }, { k: 'hint', x: 206, w: 100, lab: 'HINT' }, { k: 'pace', x: 314, w: 118, lab: 'PACE' },
+  { k: 'bullet', x: 440, w: 140, lab: 'BULLET' }, { k: 'demo', x: 588, w: 92, lab: 'DEMO' },
 ];
 let BH = 44; const BY = 5; const syncBH = () => { BH = Math.min(60, Math.max(44, 44 / st.sc)); };
 st.onResize = syncBH; syncBH();
@@ -620,19 +682,56 @@ function drawUI() {
   let x = 14; for (const [l, v, c] of items) { ctx.fillStyle = 'rgba(246,207,186,0.65)'; ctx.font = '10px system-ui,sans-serif'; ctx.fillText(l, x, 376); const w = ctx.measureText(l).width; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.fillStyle = c; ctx.fillText(String(v), x + w + 6, 377); x += w + 6 + ctx.measureText(String(v)).width + 22; }
   if (bullet.on) { ctx.fillStyle = 'rgba(255,90,100,0.85)'; ctx.fillRect(0, BY + BH + 4, W * (bullet.t / BULLET_T), 3); }
 }
-function bulletPreview() {
-  const ev = stroke.active ? dryPath(stroke.pts) : [];
-  const hit = new Map(); for (const e of ev) hit.set(e.n.id, e);
+function drawMarks() {
+  if (!bullet.on) return;
   for (const n of ninjas) {
-    if (!n.bul) continue;
-    const z = zones(n), e = hit.get(n.id);
-    ctx.save(); ctx.lineWidth = 1.8;
-    ctx.strokeStyle = e && e.k === 'disarm' ? 'rgba(170,255,190,0.95)' : 'rgba(255,240,226,0.5)'; ctx.beginPath(); ctx.arc(z.h[0], z.h[1], HR(), 0, TAU); ctx.stroke();
-    if (e && e.k === 'disarm') { ctx.fillStyle = 'rgba(170,255,190,0.25)'; ctx.fill(); }
-    if (e && e.k === 'kill') { ctx.fillStyle = 'rgba(255,60,70,0.9)'; ctx.beginPath(); ctx.arc(e.x, e.y, 4, 0, TAU); ctx.fill(); }
-    ctx.restore();
+    if (!n.bul || !alive(n)) continue;
+    const m = bullet.marks.get(n.id); if (!m) continue;
+    if (m.pt) {
+      const a = m.up == null ? 1 : cl01(1 - (now - m.up) / 0.35);
+      if (a > 0) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,44,58,${a})`; ctx.lineWidth = 2; ctx.shadowColor = `rgba(255,44,58,${a})`; ctx.shadowBlur = 6;
+        ctx.beginPath(); ctx.moveTo(m.pt[0] - m.dir[0] * 62, m.pt[1] - m.dir[1] * 62); ctx.lineTo(m.pt[0] + m.dir[0] * 62, m.pt[1] + m.dir[1] * 62); ctx.stroke(); ctx.restore();
+      }
+    }
+    if (m.k === 'dis') {
+      const z = zones(n), k = cl01((now - m.t) / 0.14), r = HR() + 18 * (1 - ease(k));
+      ctx.save(); ctx.strokeStyle = 'rgba(255,246,236,0.96)'; ctx.lineWidth = 2.4; ctx.shadowColor = 'rgba(255,246,236,0.8)'; ctx.shadowBlur = 5;
+      ctx.beginPath(); ctx.arc(z.h[0], z.h[1], r, 0, TAU); ctx.stroke();
+      if (k < 1) { ctx.fillStyle = `rgba(255,246,236,${0.35 * (1 - k)})`; ctx.fill(); }
+      ctx.restore();
+    }
   }
-  const blk = ev.find((e) => e.k === 'block'); if (blk) { ctx.fillStyle = 'rgba(255,250,220,0.95)'; star(blk.x, blk.y, 14); cx = ctx; }
+}
+function drawCount() {
+  let d = 0, c = 0, n = 0, al = 1;
+  if (bullet.on) { for (const m of bullet.marks.values()) m.k === 'dis' ? d++ : c++; n = ninjas.filter((q) => q.bul && alive(q)).length; }
+  else if (bullet.last && now - bullet.last.at < 1.6) { ({ d, c, n } = bullet.last); al = cl01(1 - (now - bullet.last.at - 1.0) / 0.6); }
+  else return;
+  ctx.save(); ctx.globalAlpha = al; ctx.textAlign = 'center'; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.fillStyle = '#fff2e4'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4;
+  ctx.fillText(`disarmed ${d} \u00b7 cut ${c} of ${n}`, W / 2, BY + BH + 26); ctx.restore();
+}
+function drawPerfect() {
+  const k = (now - bullet.perfect) / 1.8; if (k < 0 || k > 1) return;
+  ctx.fillStyle = `rgba(255,250,244,${0.6 * cl01(1 - k / 0.22)})`; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = cl01(1 - (k - 0.45) / 0.55) * cl01(k / 0.06); ctx.textAlign = 'center'; ctx.font = 'italic bold 40px Georgia,serif';
+  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(20,4,10,0.85)'; ctx.fillStyle = '#fffaf2'; const y = 214 - 10 * ease(cl01(k / 0.5));
+  ctx.strokeText('no blood', W / 2, y); ctx.fillText('no blood', W / 2, y); ctx.restore();
+}
+function shuriken(x, y, r) {
+  ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * 0.38 : r; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath();
+}
+function drawCharge() {
+  const x = 33, y = BY + BH / 2, r = Math.min(21, BH / 2 - 1), full = charge >= CHARGE_MAX, pulse = full ? 0.5 + 0.5 * Math.sin(now * 8) : 0;
+  ctx.save(); if (full) { ctx.shadowColor = 'rgba(255,233,166,0.9)'; ctx.shadowBlur = 8 + 8 * pulse; }
+  shuriken(x, y, r); ctx.fillStyle = 'rgba(12,4,8,0.62)'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.save(); ctx.clip(); const lv = charge / CHARGE_MAX; ctx.fillStyle = full ? `rgba(255,${230 + 20 * pulse | 0},170,1)` : '#e8c27a'; ctx.fillRect(x - r, y + r - 2 * r * lv, 2 * r, 2 * r * lv);
+  ctx.strokeStyle = 'rgba(12,4,8,0.7)'; ctx.lineWidth = 1; for (let i = 1; i < CHARGE_MAX; i++) { const yy = y + r - 2 * r * i / CHARGE_MAX; ctx.beginPath(); ctx.moveTo(x - r, yy); ctx.lineTo(x + r, yy); ctx.stroke(); }
+  ctx.restore();
+  shuriken(x, y, r); ctx.strokeStyle = full ? '#fff2cf' : 'rgba(246,207,186,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#0a0709'; ctx.beginPath(); ctx.arc(x, y, r * 0.13, 0, TAU); ctx.fill();
+  if (full) { ctx.textAlign = 'center'; ctx.font = 'bold 11px system-ui,sans-serif'; ctx.fillStyle = '#ffe9a6'; ctx.fillText('TAP', x, BY + BH + 13); }
+  ctx.restore();
 }
 function render() {
   st.begin(); ctx.save();
@@ -644,14 +743,12 @@ function render() {
   for (const n of ninjas) if (n.frozen) drawNinja(n);
   drawRonin();
   drawFx();
-  for (const n of ninjas) {
-    if (bullet.on && n.bul) hintRing(n, 0, 0.55);
-    else if (SW.hint && n.st === 'tell' && n.armed) hintRing(n, 1.5 * Math.sin(now * 14), 0.38);
-  }
-  if (bullet.on) bulletPreview();
+  for (const n of ninjas) if (!bullet.on && SW.hint && n.st === 'tell' && n.armed) hintRing(n, 1.5 * Math.sin(now * 14), 0.38);
   drawStrokes();
+  drawMarks();
+  drawPerfect();
   if (ronin.flash > 0) { ctx.fillStyle = `rgba(255,40,40,${0.22 * ronin.flash / 0.25})`; ctx.fillRect(0, 0, W, H); }
-  ctx.restore(); drawUI(); st.end();
+  ctx.restore(); drawUI(); drawCount(); drawCharge(); st.end();
 }
 
 // ---------- input ----------
@@ -675,19 +772,20 @@ Kit.touch(st, {
 
 // ---------- the demo: a scripted minute, driven through the same stroke code ----------
 const demo = { t: 0, i: 0, fin: false, finger: null, queue: [] };
+const DEMO_LEN = 58;
 const SCRIPT = [
   { at: 1.0, w: [[-1, 150, ['disarm']]] },
-  { at: 6.2, w: [[1, 150, ['kill']]] },
-  { at: 11.0, w: [[-1, 150, ['clank', 'disarm']]] },
-  { at: 16.4, w: [[1, 150, ['disarm']]] },
-  { at: 21.0, w: [[-1, 150, ['disarm']], [1, 200, ['kill']]] },
-  { at: 27.5, w: [[1, 150, ['miss']]] },
-  { at: 31.5, w: [[-1, 150, ['disarm']], [1, 200, ['disarm']]] },
-  { at: 38.0, bullet: true },
-  { at: 47.0, w: [[1, 150, ['disarm']], [-1, 200, ['disarm']]] },
+  { at: 5.8, w: [[1, 150, ['kill']]] },
+  { at: 10.4, w: [[-1, 150, ['clank', 'disarm']]] },
+  { at: 15.8, w: [[1, 150, ['disarm']]] },
+  { at: 20.4, w: [[-1, 150, ['disarm']], [1, 200, ['kill']]] },
+  { at: 26.6, w: [[-1, 150, ['disarm']], [1, 200, ['disarm']]] },
+  { at: 32.5, bullet: 'mixed' },
+  { at: 40.5, bullet: 'perfect' },
+  { at: 48.5, w: [[1, 150, ['disarm']], [-1, 200, ['disarm']]] },
   { at: 53.5, w: [[-1, 150, ['kill']]] },
 ];
-function demoReset() { demo.t = 0; demo.i = 0; demo.fin = false; demo.finger = null; ninjas = ninjas.filter(() => false); if (stroke.active) sCancel(); bullet.on = false; }
+function demoReset() { demo.t = 0; demo.i = 0; demo.fin = false; demo.finger = null; ninjas = ninjas.filter(() => false); if (stroke.active) sCancel(); bullet.on = false; bullet.marks = new Map(); bullet.strokes = []; }
 function pathLen(p) { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y); return L; }
 function startFinger(pts, dur, bulletHold) {
   demo.finger = { pts, L: pathLen(pts), t: 0, dur, done: false, hold: bulletHold ? 0.4 : 0.02, sent: 0, last: pts[0] };
@@ -717,22 +815,23 @@ function planStroke(n, kind) {
   }
   return null;
 }
-function planBullet() {
-  const ns = ninjas.filter((n) => n.bul).sort((a, b) => a.x - b.x); if (ns.length < 3) return null;
+function planBullet(kind) {
+  const ns = ninjas.filter((n) => n.bul && alive(n)).sort((a, b) => a.x - b.x); if (ns.length < 3) return null;
   const hs = ns.map((n) => zones(n).h), angs = candDirs();
-  let best = null;
-  const mk = (ia, ib, ic) => {
-    const pts = [], seg = (h, a) => { const d = [Math.cos(a), Math.sin(a)]; return [{ x: h[0] - d[0] * 22, y: h[1] - d[1] * 22 }, { x: h[0] + d[0] * 22, y: h[1] + d[1] * 22 }]; };
-    const s1 = seg(hs[0], angs[ia]), s2 = seg(hs[1], angs[ib]), s3 = seg(hs[2], angs[ic]);
-    pts.push(s1[0], s1[1]); const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: Math.min(p.y, q.y) - 60 });
-    pts.push(mid(s1[1], s2[0]), s2[0], s2[1], mid(s2[1], s3[0]), s3[0], s3[1]);
-    return pts;
+  const torso = (n) => nw(n, [NP[n.pose].fx, NP[n.pose].by - 330]);
+  const mk = (tg, ia, ib, ic) => {
+    const seg = (h, a) => { const d = [Math.cos(a), Math.sin(a)]; return [{ x: h[0] - d[0] * 22, y: h[1] - d[1] * 22 }, { x: h[0] + d[0] * 22, y: h[1] + d[1] * 22 }]; };
+    const s1 = seg(tg[0], angs[ia]), s2 = seg(tg[1], angs[ib]), s3 = seg(tg[2], angs[ic]), mid = (p, q) => ({ x: (p.x + q.x) / 2, y: Math.min(p.y, q.y) - 60 });
+    return [s1[0], s1[1], mid(s1[1], s2[0]), s2[0], s2[1], mid(s2[1], s3[0]), s3[0], s3[1]];
   };
-  for (let a = 0; a < angs.length; a++) for (let b = 0; b < angs.length; b++) for (let c = 0; c < angs.length; c++) {
-    const pts = mk(a, b, c), ev = dryPath(pts);
-    if (ev.length === 3 && ev.every((e) => e.k === 'disarm')) return densify(pts);
+  for (const cutIdx of kind === 'mixed' ? [1, 2, 0] : [-1]) {
+    const tg = hs.map((h, i) => (i === cutIdx ? torso(ns[i]) : h));
+    for (let a = 0; a < angs.length; a++) for (let b = 0; b < angs.length; b++) for (let c = 0; c < angs.length; c++) {
+      const pts = mk(tg, a, b, c), r = simMarks(pts);
+      if (!r.blk && r.d === (kind === 'mixed' ? 2 : 3) && r.c === (kind === 'mixed' ? 1 : 0)) return densify(pts);
+    }
   }
-  return best;
+  return null;
 }
 function densify(pts) { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y), N = Math.max(1, Math.ceil(L / 5)); for (let j = 1; j <= N; j++) out.push({ x: lerp(a.x, b.x, j / N), y: lerp(a.y, b.y, j / N) }); } return out; }
 function demoStep(dr) {
@@ -740,14 +839,14 @@ function demoStep(dr) {
   demo.t += dr;
   while (demo.i < SCRIPT.length && demo.t >= SCRIPT[demo.i].at) {
     const s = SCRIPT[demo.i++];
-    if (s.bullet) { startBullet(); demo.bulletAt = demo.t; demo.bulletDone = false; }
+    if (s.bullet) { startBullet(3.7); demo.kind = s.bullet; demo.bulletAt = demo.t; demo.bulletDone = false; }
     else for (const [side, D, plan] of s.w) spawn(side, D, plan.slice());
   }
-  if (demo.t > 60) { demoReset(); return; }
+  if (demo.t > DEMO_LEN) { demoReset(); return; }
   runFinger(dr);
   if (stroke.active || demo.finger || ronin.exposed > 0) return;
   if (bullet.on) {
-    if (!demo.bulletDone && demo.t - demo.bulletAt > 0.8) { demo.bulletDone = true; const p = planBullet(); if (p) startFinger(p, 2.6, true); }
+    if (!demo.bulletDone && demo.t - demo.bulletAt > 0.8) { demo.bulletDone = true; const p = planBullet(demo.kind); if (p) startFinger(p, 2.0, true); }
     return;
   }
   for (const n of ninjas) {
@@ -765,15 +864,15 @@ function demoStep(dr) {
 // ---------- loop ----------
 let last = 0;
 function live(ts) { const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; if (!REC && !window.__hold) { update(dt); render(); } requestAnimationFrame(live); }
-function resetAll() { rnd = mkRng(7); now = 0; simT = 0; ninjas = []; nid = 1; parts = []; rings = []; words = []; kunais = []; halves = []; slashes = []; trails = []; tally.dis = tally.kill = tally.clank = tally.lost = 0; game.wave = 0; game.gap = 1; bullet.on = false; ronin.hold = 0; ronin.exposed = 0; ronin.flash = 0; ronin.m = 1; demoReset(); stroke.active = false; }
+function resetAll() { rnd = mkRng(7); now = 0; simT = 0; ninjas = []; nid = 1; parts = []; rings = []; words = []; kunais = []; halves = []; slashes = []; trails = []; tally.dis = tally.kill = tally.clank = tally.lost = 0; game.wave = 0; game.gap = 1; bullet.on = false; bullet.marks = new Map(); bullet.strokes = []; bullet.last = null; bullet.perfect = -9; charge = 0; ronin.hold = 0; ronin.exposed = 0; ronin.flash = 0; ronin.m = 1; demoReset(); stroke.active = false; }
 
 // debug and test hooks
-window.__t = { ninjas: () => ninjas, spawn, classify, dryPath, zones, NP, nw, HR, SW, tally, ronin, bullet, update, render, startBullet, stroke, sDown, sMove, sUp, bodyAt, MASK, IMG, TINT, ctx, st, resetAll, planStroke, planBullet, demo, kunais, KBLADE, BR, drawNinja, hintRing, nImg, kunaiAt, drawRonin };
+window.__t = { ninjas: () => ninjas, spawn, classify, dryPath, zones, NP, nw, HR, SW, tally, ronin, bullet, update, render, startBullet, freezeAll, bwalk, simMarks, bullet, game, stroke, sDown, sMove, sUp, bodyAt, MASK, IMG, TINT, ctx, st, resetAll, planStroke, planBullet, demo, kunais, KBLADE, BR, drawNinja, hintRing, nImg, kunaiAt, drawRonin };
 loadAll().then(() => {
   prep();
   if (REC) {
-    SW.demo = 1; SW.hand = 'm'; resetAll(); SW.demo = 1; let lastN = -1; const FPS = 12, SPEED = 1;
-    window.FPS = FPS; window.FRAMES = Math.floor(60 / SPEED * FPS);
+    SW.demo = 1; SW.hand = 'l'; resetAll(); SW.demo = 1; let lastN = -1; const FPS = 12, SPEED = 1;
+    window.FPS = FPS; window.FRAMES = Math.floor(DEMO_LEN / SPEED * FPS);
     window.renderFrame = (n) => { if (n <= lastN) { resetAll(); SW.demo = 1; lastN = -1; } const T = n / FPS * SPEED; while (simT < T) { update(1 / 60); simT += 1 / 60; } lastN = n; render(); };
     render();
   } else { if (SW.demo) demoReset(); requestAnimationFrame(live); render(); }
