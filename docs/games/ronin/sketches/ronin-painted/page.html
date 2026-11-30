@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#111">
+<div style="display:none">
+<img id=i-ready src="img/ronin-ready.png"><img id=i-windup src="img/ronin-windup.png"><img id=i-down src="img/ronin-cut-down.png"><img id=i-up src="img/ronin-cut-up.png"><img id=i-across src="img/ronin-cut-across.png"><img id=i-follow src="img/ronin-follow.png"><img id=i-exposed src="img/ronin-exposed.png"><img id=i-sheathe src="img/ronin-sheathe.png">
+</div><canvas id=c></canvas>
+<script src="base.js"></script><script src="painted.js"></script><script src="seq.js"></script><script>
+const MODE = new URLSearchParams(location.search).get('m') || 'full';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const stage = document.createElement('canvas'); stage.width = W; stage.height = H;
+const layer = document.createElement('canvas'); layer.width = W; layer.height = H; const lx = layer.getContext('2d');
+let SIM = null;
+const info = (st) => { const g = geom(st); return { tip: g.tip, mid: [g.T[0] + g.u[0] * g.bl * 0.55, g.T[1] + g.u[1] * g.bl * 0.55], a: g.a, T: g.T, vis: !(g.P.M && st.L < 1) }; };
+function drawScene(o, i, S0, S1, half) { // o = target ctx in stage coords; i = timeline index
+  const fr = TL[i]; cx = o; world();
+  if (fr.dark > 0) { o.fillStyle = `rgba(70,0,10,${0.9 * fr.dark})`; o.fillRect(0, 0, W, H); }
+  // cloth behind the painting
+  const S = S1 ? (half ? mixS(S0, S1) : S1) : null; clothDraw(o, S);
+  const st = fr.st;
+  if (fr.smear) {
+    layer.getContext('2d').clearRect(0, 0, W, H); figureLayer(lx, fr.smear, 1); o.save(); o.globalAlpha = 0.5 * fr.sa; o.drawImage(layer, 0, 0); o.restore();
+    const a = info(fr.smear), b = info(st); if (a.vis && b.vis && POSE[st.p].M === undefined) { let d = Math.abs(b.a - a.a); d = Math.min(d, 2 * Math.PI - d); if (d > 0.35 && d < 3.1) fanDraw(o, a.a, b.a, b.T, fr.sa); }
+    lx.clearRect(0, 0, W, H); figureLayer(lx, st, 1); o.save(); o.globalAlpha = fr.sa === 1 ? 0.8 : 0.9; o.drawImage(layer, 0, 0); o.restore();
+  } else { figureLayer(o, st, 1); }
+  // trail
+  if (fr.tr) { const tips = []; for (let k = Math.max(0, i - 5); k <= i; k++) if (TL[k].tr) tips.push(info(TL[k].st)); if (tips.length > 1) trailDraw(o, tips, fr.slow ? 0.7 : 1); }
+}
+const mixS = (A, B) => { const r = {}; for (const n in B) r[n] = B[n].map((q, j) => [(q[0] + A[n][j][0]) / 2, (q[1] + A[n][j][1]) / 2]); return r; };
+function setup() { SIM = simulate(TL); }
+const phaseOf = (n) => n < mark.diag ? 'standing' : n < mark.rise ? 'diagonal cut' : n < mark.bullet ? 'rising cut, mirrored' : n < mark.sheathe ? 'bullet time' : 'the sheathe';
+window.FRAMES = TL.length;
+if (MODE === 'full') window.renderFrame = (n) => { if (!SIM) setup(); cv.width = W; cv.height = H; drawScene(ctx, n, null, SIM[n]); };
+if (MODE === 'close') { // diagonal cut at half speed, 2x
+  const a = mark.diag + 2, b = mark.diagEnd + 8; window.FRAMES = (b - a) * 2;
+  window.renderFrame = (n) => { if (!SIM) setup(); const i = a + (n >> 1), half = n & 1, CW = 640, CH = 440, X0 = AX - 170, Y0 = 108;
+    cv.width = CW; cv.height = CH; ctx.setTransform(2, 0, 0, 2, -X0 * 2, -Y0 * 2); ctx.save(); ctx.beginPath(); ctx.rect(X0, Y0, CW / 2, CH / 2); ctx.clip();
+    drawScene(ctx, i, SIM[Math.max(0, i - 1)], SIM[i], half === 0); ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0); };
+}
+if (MODE === 'poses') { // all eight poses, game size, 4 x 2
+  window.FRAMES = 1;
+  window.renderFrame = () => {
+    const PW = 300, PH = 250, X0 = AX - 150, Y0 = 100; cv.width = PW * 4; cv.height = PH * 2 + 4; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, cv.width, cv.height);
+    NAMES.forEach((k, j) => {
+      const st = S(k, 1, k === 'sheathe' ? { L: 40 } : { glint: 0.6 }), FR = []; for (let q = 0; q < 24; q++) FR.push({ st, sp: 1 });
+      const sim = simulate(FR); TL.length = 0; TL.push({ st, sp: 1, dark: 0 });
+      const o = stage.getContext('2d'); drawScene(o, 0, null, sim[23]);
+      const x = (j % 4) * PW, y = Math.floor(j / 4) * (PH + 4); ctx.drawImage(stage, X0, Y0, PW, PH, x, y, PW, PH);
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x + 4, y + 4, 90, 18); ctx.fillStyle = '#fff'; ctx.font = '600 13px sans-serif'; ctx.fillText(k === 'down' ? 'cut-down' : k === 'up' ? 'cut-up' : k === 'across' ? 'cut-across' : k, x + 10, y + 17);
+    });
+  };
+}
+window.renderFrame0 = window.renderFrame;
+</script>
