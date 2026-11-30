@@ -71,3 +71,11 @@ From Art Pack 35 (`docs/art/candidates/ronin/ronin-style-graphic.png`): near-bla
 ## The designer on round 8 (2026-11-29)
 
 "OK, we're getting somewhere special." The sketch `sketches/silhouette.html` (round 8) is the reference for the milestone.
+
+## The designer on the first real build (2026-11-30)
+
+`playtests/2026-11-30-v02-first.md`: "the base foundation is there". Wanted next: a tutorial, an end to the night, a way to make progress, more fighters at once so bullet time feels epic, and a better-drawn ronin and sword. Their idea for progress: **a jumping run from roof to roof unlocks the next level** ("jumping at the right time and catching and running roof to roof").
+
+## The ronin, less rough (agreed 2026-11-30)
+
+He looks rough because he is built from geometry. Agreed: his body becomes **painted silhouettes, one per key pose**, and the game snaps between them with a smear (held poses and sudden cuts); **the katana and arms stay in code** so the blade follows the finger; **cloth that lives** (sash tails, sleeve ends, the hat's ribbon, the hem as small chains that whip along each cut and settle); stillness with character (breathing, the hat tilting toward the nearest enemy, the eye lit only in bullet time); moonlight rims only the top edges, and the blade is the only pure white. The code sketch of three shapes is `sketches/ronin-look/` (A lean, B cloaked, C broad); the paintings are Art Pack 36 (`docs/art/BRIEF.md`), one pose tested first.

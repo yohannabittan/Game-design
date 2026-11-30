@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#111"><canvas id=c></canvas><script src="ronin.js"></script><script>
+const names = ['ready','swing','follow','exposed','sheathe'], ids = ['A','B','C'];
+const CW = 330, CH = 230, SC = 1.45, BIG = 3.0, BW = 420;
+const cv = document.getElementById('c'); const wide = CW * 5 + BW, high = 44 + CH * 3 + 60; // rows of CH; close-up column BW
+cv.width = wide; cv.height = 44 + 3 * 300 + 6; const ctx = cv.getContext('2d');
+const stage = document.createElement('canvas'); stage.width = W; stage.height = H; const sx = stage.getContext('2d');
+cx = sx; world(); const bg = stage;
+ctx.fillStyle = '#111'; ctx.fillRect(0, 0, cv.width, cv.height);
+const RH = 300; window.__over = [];
+function cell(id, nm, x0, y0, w, h, sc, cropX, cropY) {
+  const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d'); o.drawImage(bg, 0, 0); cx = o; drawFigure(id, P(nm), RX, GY, 0.7);
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip(); ctx.drawImage(off, cropX, cropY, w / sc, h / sc, x0, y0, w, h); ctx.restore();
+}
+ctx.fillStyle = '#eee'; ctx.font = '600 22px sans-serif'; names.forEach((n, i) => ctx.fillText(n, i * CW + 12, 30)); ctx.fillText('close-up (ready)', 5 * CW + 12, 30);
+ids.forEach((id, r) => {
+  const y0 = 44 + r * RH;
+  names.forEach((n, i) => cell(id, n, i * CW + 2, y0, CW - 4, RH - 6, 1.4, RX - 90, GY - 165));
+  cell(id, 'ready', 5 * CW + 2, y0, BW - 4, RH - 6, 3.0, RX - 55, GY - 118);
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(2, y0 + RH - 42, 320, 30); ctx.fillStyle = '#fff'; ctx.font = '600 20px sans-serif'; ctx.fillText(OPTS[id].name, 10, y0 + RH - 20);
+});
+document.title = 'done'; window.OVER = window.__over;
+</script>

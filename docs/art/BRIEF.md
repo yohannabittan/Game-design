@@ -732,6 +732,26 @@ Probe 2: about 6 images, US$0.6 to 1. Its full set: about 8 more, US$1.
 Also, for the painterly style only, `ronin-cast-painterly`: the ronin beside four enemy types on a plain dark ground, full body, for scale (a ninja, a spearman with a straw hat, a big armoured brute with a horned helmet, a masked swordsman).
 **Contact sheet** `docs/art/candidates/ronin/sheet.png` with the five labelled. About 5 images at high quality, about US$1 to 1.5. Candidates in `docs/art/candidates/ronin/` with its `candidates.json`; handoff `docs/art/HANDOFF-ronin-pack35.md`.
 
+### Pack 36: Ronin, the ronin's painted poses (a one-pose test first, added 2026-11-30)
+
+**For:** Ronin v0.2 (`docs/games/ronin/prd-v0.2.md`; play it or look at `docs/games/ronin/frames-v02/night.gif`). The designer played it and said the main character looks rough: he is built from triangles and boxes in code. The fix agreed with the designer: **the ronin's body becomes painted silhouettes, one per key pose; the game snaps between them. His arms, hands and katana stay drawn in code** (the blade must follow the player's finger), and his cloth ends (sash tails, hat ribbon) are added in code too. So these paintings are the body only.
+
+**Style:** the picked look, `docs/art/candidates/ronin/ronin-style-graphic.png` (use it as the style reference; it is our own image). A **near-black silhouette** (`#0a0709`) with only a **thin pale moonlit rim** (`#f6cfba`) along the upper edges on the side facing the viewer's right-top, and nothing else lit: no face detail beyond a hint of a jaw or beard in outline, no colour, no texture, no ground, no sky, no shadow. It must read as hand-drawn: curves, tapers, asymmetry, a clear line of action, ragged cloth edges. Not geometric, not constructed. Don't imitate any existing show, film or game or its characters.
+
+**The man:** a lone masterless samurai, tall and lean. A wide, sloped straw hat, slightly tilted, shading the face. A worn kimono with wide sleeves and a ragged hem, a sash with two tails, flaring hakama, sandalled feet planted. A scabbard through the sash at his left hip, angled back. The code sketch of this shape, for proportions only (the paintings should go well beyond it): `docs/games/ronin/sketches/ronin-look/sheet.png`, row A, with row B's ragged edges.
+
+**What each image must be:**
+- **The body without the sword and without forearms or hands:** the figure ends at the wide sleeve openings (the game draws the arms from there). The simplest way may be to paint him with his hands drawn back inside the sleeves, or to paint the whole figure and mask out the forearms and sword. The scabbard stays.
+- Facing **right** (the game mirrors him), full body, feet on one baseline, the same scale and the same man in every pose.
+- Transparent background, 1024 x 1024, the figure filling about 80% of the height.
+- It is shown about 150 px tall in the game: the outline is everything. Check each at that size on the red sky before showing it.
+
+**Step 1, the test (stop after it for the designer's pick):** one pose, **ready** (standing planted, knees soft, weight low, torso turned a little toward the viewer, sleeves forward as if both hands hold a sword low in front). **Three options** at medium quality that differ in character: A lean and still; B the same man under a tattered travelling cloak; C between the two (lean, with a ragged hem and longer sash tails). Files `ronin-ready-A.png`, `-B`, `-C` in `docs/art/candidates/ronin/`, added to `candidates.json` as pack 36, and a contact sheet `docs/art/candidates/ronin/sheet-36.png` showing each option **large on a dark ground and small (150 px tall) on the game's red sky and moon**. About US$0.30 to 0.60.
+
+**Step 2, after the pick, in the same session if the designer picks while it is open:** the other seven poses of the picked man, using the picked `ronin-ready` as the reference image so he stays the same man: `ronin-windup` (blade side drawn back and high, torso coiled), `ronin-cut-down` (mid cut from high to low, a deep step forward), `ronin-cut-up` (mid cut from low to high, rising), `ronin-cut-across` (a flat cut, hips turned), `ronin-follow` (the end of a cut: a long low lunge, sleeves trailing), `ronin-exposed` (knocked off balance, leaning back, one foot off the ground), `ronin-sheathe` (upright, calm, head slightly bowed). One option each at high quality, a second only where the first fails. About US$1.50 to 2. Finals in `docs/art/final/ronin/`.
+
+**Handoff:** `docs/art/HANDOFF-ronin-pack36.md`: the sheet link, and for each image the pixel position of the **two sleeve openings** (where the arms start), the **hip** (where the scabbard crosses the sash) and the **feet baseline**, so the game can attach arms, sword and cloth.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.

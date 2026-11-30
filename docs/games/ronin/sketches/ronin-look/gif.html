@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#111"><canvas id=c width=780 height=250></canvas><script src="ronin.js"></script><script>
+const wind = Object.assign(P('ready'), { nm: 'windup', hx: -2, c: 6, lean: -0.1, fx: 13, bx: -14, al: -2.15, T: [8, -82], glint: 0.2, hl: -0.05 });
+const KF = [[0, P('ready')], [6, P('ready')], [14, wind], [19, P('swing')], [23, P('follow')], [29, P('follow')], [41, P('ready')], [47, P('ready')]];
+window.FRAMES = 48;
+const ease = (u) => u * u * (3 - 2 * u);
+function poseAt(n) {
+  n = clamp(n, 0, 47); let i = 0; while (i < KF.length - 2 && n > KF[i + 1][0]) i++;
+  const [n0, a] = KF[i], [n1, b] = KF[i + 1], u = ease(clamp((n - n0) / Math.max(1, n1 - n0), 0, 1)), o = {};
+  for (const k in a) o[k] = typeof a[k] === 'number' ? lerp(a[k], b[k], u) : Array.isArray(a[k]) ? a[k].map((v, j) => lerp(v, b[k][j], u)) : a[k];
+  o.wind = 2.2; return o;
+}
+const stage = document.createElement('canvas'); stage.width = W; stage.height = H; cx = stage.getContext('2d'); world();
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+function tipOf(id, p) { // the blade's edge-line points, in stage space, for a trail
+  const f = p, ux = Math.cos(f.al), uy = Math.sin(f.al); const o = OPTS[id];
+  return null;
+}
+window.renderFrame = (n) => {
+  ctx.fillStyle = '#111'; ctx.fillRect(0, 0, 780, 250);
+  ['A', 'B', 'C'].forEach((id, i) => {
+    const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d'); o.drawImage(stage, 0, 0); cx = o;
+    // trail: from the recent blade positions (T and tip of each of the last frames)
+    const pts = [];
+    if (n >= 14 && n <= 28) for (let k = 5; k >= 0; k--) { const p = poseAt(n - k); const f = (function () { const ux = Math.cos(p.al), uy = Math.sin(p.al); return { T: p.T, ux, uy, bl: p.bl }; })(); const w = (q) => [RX + q[0] * K, GY + q[1] * K]; pts.push([w([p.T[0] + f.ux * 30, p.T[1] + f.uy * 30]), w([p.T[0] + f.ux * f.bl, p.T[1] + f.uy * f.bl])]); }
+    drawFigure(id, poseAt(n), RX, GY, n / 18);
+    if (pts.length) trailDraw(pts);
+    ctx.save(); ctx.beginPath(); ctx.rect(i * 260, 0, 260, 250); ctx.clip(); ctx.drawImage(off, RX - 100, GY - 205 + 0, 260, 250, i * 260, 0, 260, 250); ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(i * 260 + 4, 4, 160, 22); ctx.fillStyle = '#fff'; ctx.font = '600 14px sans-serif'; ctx.fillText(OPTS[id].name, i * 260 + 9, 20);
+  });
+  ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 226, 780, 24); ctx.fillStyle = '#fff'; ctx.font = '600 14px sans-serif'; ctx.fillText(n < 6 ? 'ready' : n < 14 ? 'wind up' : n < 23 ? 'diagonal cut' : n < 30 ? 'follow-through' : 'recover', 8, 243);
+};
+renderFrame(0);
+</script>
