@@ -71,4 +71,6 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin sketch: the ronin and his katana,sketch,claude-sonnet-5-5,40,yes,,,three code-drawn ronin options matching the style-3 painting; poses and a swing GIF
 2026-11-30,Art Pack 36: the ronin's painted poses (one-pose test) and a ninja pilot,art,claude-sonnet-5-5,45,yes,,,three options of the ready pose as body-only silhouettes; then seven more poses after the pick
 2026-11-30,Ronin sketch: cloth that lives,sketch,claude-sonnet-5-5,30,yes,,,sash tails, sleeve ends, hat ribbon and hem as chains that whip along a cut; GIF
-2026-11-30,Art Pack 36 step 2: the ronin's eight poses (A) and the ninja pilot,art,claude-sonnet-5-5,45,,,,finals of the picked ronin in eight poses; ninja body, kunai and limbs as cut-out pieces
+2026-11-30,Art Pack 36 step 2: the ronin's eight poses (A) and the ninja pilot,art,claude-sonnet-5-5,45,yes,,,finals of the picked ronin in eight poses; ninja body, kunai and limbs as cut-out pieces
+2026-11-30,Ronin sketch: the painted ronin in motion,sketch,claude-sonnet-5-5,35,,,,painted poses with code arms and katana, long sash tails and hat cords; wind, a cut, bullet time
+2026-11-30,Ronin sketch: the painted ninja in motion,sketch,claude-sonnet-5-5,30,,,,painted body and kunai; code limbs against painted limbs; run, leap, strike; pixel hit test
