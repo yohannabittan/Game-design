@@ -28,9 +28,17 @@ Where a stroke first touches an armed fighter decides:
 - **The hand target** is a disc of `hand.r` (16 stage units, the sketch's "large") at the weapon's grip point, wherever the weapon is held in that pose. No ring or hint is drawn on it.
 - Order along the stroke decides, piece by piece as strokes are judged today. A stroke that starts inside two zones at once takes the hand over the body, and the blade over the hand.
 - It applies to **every armed fighter**: ninjas and throwers (kunai), swordsmen and the armoured samurai (katana), the heavy (nodachi), the brute (club), the spearman (the halberd: either hand on the pole; cutting the pole itself is also a disarm now, and he runs). For the five code-drawn fighters the grip point comes from their pose; for painted ninjas from the painting's grip point.
-- A fighter who is already disarmed, staggered or running away has no hand target and cannot hurt the ronin. A fleeing fighter can still be cut down (it counts as a kill).
+- A fighter who is disarmed has no hand target and cannot hurt the ronin. **While he runs away he is untouchable: strokes pass through him, he cannot be cut, and he has no blade to block with** (the designer, 2026-11-30: "someone disarmed runs away invincible but can no longer block your blade"). A bloodless night can't be spoiled by a stroke at a man already running.
 - A thrown kunai cut from the air is neither a kill nor a disarm.
 - While the ronin is exposed, strokes are ignored as today.
+
+### A1b. After a blow lands, he jumps back (the designer, 2026-11-30)
+
+"When someone hits you, maybe they jump some distance back and then come back and attack." A fighter whose blow lands on the ronin springs back `hit.back` (about 90 stage units, a visible hop) before he comes in again with a fresh tell, so a hit is one clear event with a breath after it, never a flurry at arm's length. He can be cut, disarmed or blocked as usual while he does.
+
+### A1c. Grown men, not children (the designer, 2026-11-30)
+
+"Now there are small enemies; variation is good, but it kind of makes them look like children's proportions." A whole figure is never shrunk to make variety. Every fighter is drawn at an adult's scale against the ronin (a standing ninja comes to about the ronin's shoulder or higher; a crouching run is low because he crouches, not because he is small). Per-fighter size variation is at most a few percent; variety comes from the type, the pose and the build (the brute and the heavy are bigger).
 
 ### A2. The ninja runs weapon first
 
@@ -66,7 +74,9 @@ The ninja's run uses the kunai-forward pair (`ninja-run-1`, `ninja-run-2` in `do
 
 1. At 844x390 and 667x375, on every kind of fighter and in every pose where he holds his weapon: a stroke that first touches the hand disc disarms him (weapon flies, he runs off, no blood); a stroke that first touches the blade blocks by v0.2's rules; a stroke that first touches the body kills.
 2. The hand disc sits on the drawn fist in every pose, mirrored too (a filmed overlay sheet proves it).
-3. A disarmed fighter never hurts the ronin, has no hand target, leaves the roof, and does not return.
+3. A disarmed fighter never hurts the ronin, has no hand target, leaves the roof, and does not return; strokes through him while he runs do nothing (no kill, no clank).
+3b. A fighter whose blow lands springs back before attacking again, with a full tell.
+3c. No fighter is drawn at a child's proportions: a filmed line-up of every type standing beside the ronin shows it.
 4. The ninja's kunai stays at one point relative to his chest through the run.
 5. In bullet time the hand wins in both orders; marks flip from red to pale; nothing resolves before a clang or the end; a clang ends it; then all resolve together after the replay.
 6. "No blood" shows only when everyone on the roof was disarmed and nobody cut.
@@ -125,5 +135,5 @@ Not in v0.4: a tutorial, more rooftops or characters, the last rush, the roof-to
 ## Open questions, given defaults
 
 - **Points and thresholds** are first guesses, to be set from the designer's first nights.
-- **A fleeing fighter can be cut down** (a casualty). The alternative, making him untouchable, removes a way to spoil a bloodless night by accident; chosen: he can be cut, because what you see is what you cut.
+- **A fleeing, disarmed fighter is untouchable** (decided by the designer, 2026-11-30).
 - **The spearman's pole** is now a disarm (he runs) instead of leaving him a stump to fight on with.

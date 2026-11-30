@@ -138,3 +138,10 @@ Direction (to be sketched and then written into a PRD): a ladder of cuts, from a
 ## Call-outs, the chain, and rings in bullet time (the designer, 2026-11-30)
 
 After surviving a night on the painted build ("I locked in and made it"; `playtests/2026-11-30-v031-painted.md`): "Maybe bullet time should show the rings for the hands. And yes, maybe like comic book style call outs for what the cuts are, and a more obvious multiplier chain thing will be more juicy, fun and interesting about the streak than the current +x." Written into `prd-v0.4.md`; the call-out look is sketched in `sketches/ronin-callouts/`.
+
+## From the nights on the painted build (the designer, 2026-11-30)
+
+"Now there are small enemies; variation is good, but it kind of makes them look like children's proportions. It's good for an easy or medium level to always have the armour in the same place, but maybe in future different characters have armour in different places, so it's not just that hitting the legs kills them. When someone hits you, maybe they jump some distance back and then come back and attack. And someone disarmed runs away invincible but can no longer block your blade."
+
+- Into v0.4 build A now: adult proportions for every fighter; a fighter who lands a blow springs back before coming in again; a disarmed fighter is untouchable while he runs and has no blade to block with.
+- **For later levels: armour that differs by fighter.** Easy and medium levels keep armour where it is today; later fighters wear it in different places (greaves, a gauntlet on the weapon hand, a gorget at the neck), so the open place to cut has to be read on each man and the same cut doesn't work on everyone.
