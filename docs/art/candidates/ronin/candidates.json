@@ -1,10 +1,30 @@
 {
  "pack": "35",
  "assets": {
-  "ronin-style-painterly": ["ronin-style-painterly.png"],
-  "ronin-style-cartoon": ["ronin-style-cartoon.png"],
-  "ronin-style-graphic": ["ronin-style-graphic.png"],
-  "ronin-style-anime": ["ronin-style-anime.png"],
-  "ronin-cast-painterly": ["ronin-cast-painterly.png"]
+  "ronin-style-painterly": [
+   "ronin-style-painterly.png"
+  ],
+  "ronin-style-cartoon": [
+   "ronin-style-cartoon.png"
+  ],
+  "ronin-style-graphic": [
+   "ronin-style-graphic.png"
+  ],
+  "ronin-style-anime": [
+   "ronin-style-anime.png"
+  ],
+  "ronin-cast-painterly": [
+   "ronin-cast-painterly.png"
+  ]
+ },
+ "pack36": {
+  "pack": "36",
+  "assets": {
+   "ronin-ready": [
+    "ronin-ready-A.png",
+    "ronin-ready-B.png",
+    "ronin-ready-C.png"
+   ]
+  }
  }
 }
