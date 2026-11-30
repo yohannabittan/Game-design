@@ -88,5 +88,6 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin v0.3.1: the painted katana,build,claude-opus-5-5,30,yes,,11,katana B as a painted piece turned in his hands; the menu's best line readable
 2026-11-30,Ronin v0.4 A: the hand (disarm rules),build,claude-opus-5-5,120,,,,three outcomes by where the stroke lands; kunai-forward run; bullet time the hand wins; scoring words
 2026-11-30,Ronin sketch: comic call-outs and the chain multiplier,sketch,claude-sonnet-5-5,30,yes,,,three call-out styles and a chain multiplier that bumps, heats and breaks; a GIF
-2026-11-30,Ronin v0.4 B: the three ways (the dawn, the incense, the calligraphy ending),build,claude-opus-5-5,120,,,,incense timer; the dawn; three ways and seals; moon reddens; brushed character ending; impact frames
+2026-11-30,Ronin v0.4 B: the three ways (the dawn, the incense, the calligraphy ending),build,claude-opus-5-5,120,yes,,,incense timer; the dawn; three ways and seals; moon reddens; brushed character ending; impact frames
 2026-11-30,Ronin sketch: small on-theme call-outs,sketch,claude-sonnet-5-5,25,yes,,,brushed word; seal and word; steel engraving; with the shattering multiplier
+2026-11-30,Ronin v0.4 B verifier,verify,claude-sonnet-5-5,30,,,,the dawn flow, the save v3 migration, seals, impact-frame rate, taps and strokes at the ending
