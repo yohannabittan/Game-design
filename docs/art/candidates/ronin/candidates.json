@@ -70,5 +70,16 @@
     "ninja-reel.png"
    ]
   }
+ },
+ "pack36e": {
+  "pack": "36e",
+  "note": "step 5: the painted shuriken (focus meter); sheet-36e.png",
+  "assets": {
+   "shuriken": [
+    "shuriken-A.png",
+    "shuriken-B.png",
+    "shuriken-C.png"
+   ]
+  }
  }
 }
