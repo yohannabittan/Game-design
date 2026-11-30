@@ -1,0 +1,36 @@
+# Ronin: the orchestrator's plan for the night of 2026-11-30
+
+The designer, going to bed: "You pick. Builds go live. I know we said 2 builds, but here are two other things you should plan and build also: the tutorial, and some more levels." So for tonight, by their word: the orchestrator picks the fighter designs; builds go live once their checks pass, without the designer's look first; and the two-unplayed-builds limit is lifted. This file is the plan and its state, so it survives a context reset. Update the state lines as things land.
+
+## Standing rules tonight
+
+- One Ronin `game.js`, so builds that touch the same parts run one after the other; a build in a separate part may run alongside and is merged at landing (the later lander merges; a builder resolves conflicts).
+- At most three heavy agents at once. A fresh builder per round. Builders work in `tools/worktree.sh new <name>` worktrees and don't commit.
+- A verifier for anything that changes controls, the first run or the save. Land with `node tools/land.mjs ronin <worktree> ... --live-from <dispatch time>`.
+- Each build stays reversible on its own (`land.mjs --revert`).
+- Art sessions are opened on the Game Design environment, one per step, with a check-in scheduled; archive each when its handoff lands. Budget US$120; ledger about $76 at the start of the night.
+- For the designer in the morning: one short message per thing that went live, with its GIF, and what is unverified.
+
+## The order
+
+1. **v0.5, the fall and the reveal** (`prd-v0.5.md`): builder dispatched 22:38 UTC in `wt-ronin10`; fall paintings from Art Pack 36 step 7. No verifier (no change to controls, first run or save); land when checks pass.
+   - State: building.
+2. **The five painted fighters** (Art Pack 37): step 1 designs dispatched 22:37. The orchestrator picks one design per fighter (the outline that reads best at game size and is least like the others), writes the picks into the brief, opens step 2 (four more poses each and the weapons), then writes `prd-v0.8.md` and dispatches the build. Runs alongside 3, in its own worktree; verifier (hit tests change for five fighters).
+   - State: designs in progress.
+3. **v0.6, the journey** (`prd-v0.6.md`): four nights (moon, wind, shadow, the way), the journey screen, per-night seals. Dispatch when v0.5 has landed (both touch the ending). Opus. Verifier (the save changes; the menu flow changes).
+   - State: waiting for 1.
+4. **v0.7, the first lesson** (`prd-v0.7.md`): the tutorial before night 1. Dispatch when v0.6 has landed. Opus. Verifier (the first run changes).
+   - State: waiting for 3.
+
+## Decisions already made for these (so nobody re-asks)
+
+- Sword saint: 70% disarmed and the samurai's score (`prd-v0.5.md` 2b).
+- Characters are authored in the game and checked against an open stroke-order dataset used only as a reference; an unchecked character does not ship (a brushed circle stands in).
+- The dev channel has every night open.
+- Difficulty is left alone tonight.
+
+## For the morning
+
+- What went live, in order, with GIFs.
+- What is unverified: sound; 月, 風, 影, 道 by a reader; frame time on the phone (the export now carries it).
+- The designer's next export tells: frame time, whether nights are too hard, whether 7500 and 70% are right.
