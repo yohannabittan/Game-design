@@ -124,3 +124,7 @@ Direction (to be sketched and then written into a PRD): a ladder of cuts, from a
 ## The ending: one character per night (the designer, 2026-11-30)
 
 "The calligraphy should be one calligraphy character per night, more or less filled in, and maybe like you said: black for the ronin, red for the samurai, and a white glowing holy effect for the sword saint." So each night has its own character; the score earns its strokes in order (more or less complete), and the colour is the way: black, red, or shining white. Proposed canvas: the moon itself (black and red brushed across the pale moon; for the sword saint the sky darkens and the character glows white), so the ending stays in the game's look with no paper. Characters must be real and correct: drawn in code from checked stroke data (an openly licensed stroke-order set with credit, or hand-authored and checked by a reader), never by an image model. Candidate words: moon, wind, blade, shadow, stillness, heart, and "the way" for the last night.
+
+## The disarm, played (the designer, 2026-11-30)
+
+`playtests/2026-11-30-disarm-sketch.md`: they enjoyed disarming by the hand. Settled: a large hand target, no hint ring; the weapon hand must stay put while a fighter approaches (the ninja's run is repainted with the kunai held forward); the katana becomes a painted piece.
