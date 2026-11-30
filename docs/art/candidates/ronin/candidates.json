@@ -21,9 +21,23 @@
   "pack": "36",
   "assets": {
    "ronin-ready": [
-    "ronin-ready-A.png",
-    "ronin-ready-B.png",
-    "ronin-ready-C.png"
+    "ronin-ready-A.png"
+   ]
+  }
+ },
+ "pack36b": {
+  "pack": "36b",
+  "note": "ninja pilot (step 1b); the eight ronin finals are in docs/art/final/ronin/",
+  "assets": {
+   "ninja-body": [
+    "ninja-body-A.png",
+    "ninja-body-B.png"
+   ],
+   "ninja-kunai": [
+    "ninja-kunai.png"
+   ],
+   "ninja-limbs": [
+    "ninja-limbs.png"
    ]
   }
  }
