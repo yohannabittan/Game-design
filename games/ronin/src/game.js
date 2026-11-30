@@ -85,6 +85,7 @@ const TUNING = {
   paint: { ronin: 0.161, ninja: 0.175, runLift: 10, runSink: 8, kunai: 24, blade: 82, reach: 6, follow: 0.2, smear: 0.035, bob: 0.006, sink: 3, climbK: 1.45, cell: 8, wait: 4, cloth: true,
     sash: { grav: 0.25, wind: 0.1, flut: 0.05, spring: 0.1, damp: 0.86, lag: 0.3, rise: 5, bend: 1.75, snap: 5, kick: 2.5 },
     hopLift: 34, hopTilt: 0.6, hopVx: 120, hopLand: 10, katW: 1.18, katRim: 0.5, katRoll: 0.25 },
+  perfLog: { on: true, slowMs: 25, busy: 6, gapMs: 250, skipSecs: 1, bin: 0.5, bins: 240 }, // the phone's frame time, written on the night's ledger line (read only: never feeds the game)
   waves: { gap: 4.4, gapStep: 0.12, gapMin: 2.6, gapJit: 0.4, size: 5, sizeLate: 6, late: 10, count: 60 },
 };
 const T = TUNING, ST = T.stage;
@@ -235,6 +236,24 @@ function sdAt(m, sx, sy) { const i = Math.floor((sx - m.x0) / m.cs), j = Math.fl
 
 // ---------- the run state. S is the whole run; `now` is its clock in real seconds (bullet time does not slow it).
 let S = null, now = 0, EN = null;
+function newPerf() { return { h: new Int32Array(T.perfLog.bins + 1), n: 0, sum: 0, slow: 0, bn: 0, bsum: 0, most: 0, t0: -1, last: -1 }; }
+function perfTick(n) { // one rendered frame: the gap since the last one, binned; the first second and gaps from the background are skipped
+  const P = T.perfLog, f = S.pf, t = performance.now();
+  if (f.t0 < 0) f.t0 = t;
+  const d = t - f.last; f.last = t;
+  if (n > f.most) f.most = n;
+  if (d <= 0 || d > P.gapMs || t - f.t0 < P.skipSecs * 1000) return;
+  f.h[Math.min(P.bins, Math.floor(d / P.bin))]++; f.n++; f.sum += d;
+  if (d > P.slowMs) f.slow++;
+  if (n >= P.busy) { f.bn++; f.bsum += d; }
+}
+function perfResult() {
+  const P = T.perfLog, f = S.pf; if (!P.on || !f.n) return null;
+  let c = 0, i = 0; const goal = f.n * 0.95; while (i < P.bins && c + f.h[i] < goal) c += f.h[i++];
+  const r1 = (v) => Math.round(v * 10) / 10, out = { ms: r1(f.sum / f.n), p95: r1((i + 0.5) * P.bin), slow: Math.round(100 * f.slow / f.n), most: f.most };
+  if (f.bn) out.msBusy = r1(f.bsum / f.bn);
+  return out;
+}
 function newRun() {
   S = {
     now: 0, fighters: [], shots: [], halves: [], parts: [], decals: [], floats: [], slashes: [], pending: [], calls: [], disarms: 0, chainAt: -9, chainBreak: null, noBlood: -9,
@@ -243,6 +262,7 @@ function newRun() {
     kills: 0, parries: 0, kunaiCut: 0, btDone: 0, lastBT: 0, lastTotal: 0, newBest: false,
     best: EN ? EN.save.get('best', 0) : 0, bestBT: EN ? EN.save.get('bestBT', 0) : 0,
     shake: 0, flash: 0, redFlash: 0, hs: 0, inv: 0, hurtT: 0, heartPop: [0, 0, 0], rstep: 0, rlean: 0, ts: 1, pk: null,
+    pf: newPerf(),
     readyAt: -9, tapFx: null, missDust: 0,
     // the stroke in hand
     down: false, pid: null, pend: [], heldAt: -1, trail: [], strokeId: 0, deadId: -1, bouncedId: -1, strokeHit: false, strokeLen: 0, spd: 0, downT: 0, whiffed: false, maxPx: 0,
@@ -575,7 +595,7 @@ function finish() {
   if (S.over) return;
   S.over = true; S.overAt = now; S.pk = null; S.ts = 1; S.down = false; snd.quiet(0);
   if (S.score > S.best) { S.best = S.score; S.newBest = true; EN.save.set('best', S.best); }
-  EN.ledger.add('result', { score: S.score, kills: S.kills, disarms: S.disarms, chain: S.bestChain, bt: S.lastBT, hearts: S.lives, secs: Math.round(T.run.secs - S.clock) });
+  EN.ledger.add('result', { score: S.score, kills: S.kills, disarms: S.disarms, chain: S.bestChain, bt: S.lastBT, hearts: S.lives, secs: Math.round(T.run.secs - S.clock), ...perfResult() });
   endBegin(); // v0.4 B: the dawn (or the snapped stick), then the ending
 }
 
@@ -2609,7 +2629,9 @@ const play = {
   exit() { snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E)) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits
   render(ctx, E) {
-    this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; } (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
+    this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
+    if (T.perfLog.on && !S.over) perfTick(S.fighters.length);
+    (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
     impactDraw(ctx, E, this.view); // v0.4 B5
     if (S.over && now - S.overAt > T.over.wait) { // the way back to the menu, bottom left inside the safe area, away from "tap to go again"
       const r = this.menuRect(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1); ctx.globalAlpha = al;
