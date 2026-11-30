@@ -112,3 +112,9 @@ Direction (to be sketched and then written into a PRD): a ladder of cuts, from a
 ## Two ways to master it (the designer, 2026-11-30)
 
 "I'm having funny ideas now: it's all about the masterful, peaceful avoidance of violence and death. Or maybe there's a mode where you try to minimize casualties, and a bloody mode where you try to maximize fancy cutting them in half." Proposed shape (not yet agreed): not two modes in a menu but two masteries of the same night, chosen by how you play: **the way of mercy** (disarm, nobody dies) and **the way of the blade** (clean halvings, precise cuts, big bullet times). Each rooftop has two seals to earn, one for each, and the night shows the path you are on (the moon stays pale on a bloodless night and reddens with each kill).
+
+## The three ways (the designer, 2026-11-30)
+
+"The way of the ronin: clear the game. The way of the samurai: clear with high points. The way of the sword saint: no casualties." These replace the two-seals idea and the five skill names: each rooftop has three seals to earn, and they stack (a night with no casualties is the highest). The calligraphy ending shows the highest way earned.
+
+**Cut style (the designer, same day): "Quick impact frame sounds good."** From `sketches/ronin-cuts/`: style C, the impact frame, kept quick (one or two frames). To hold to when it is built: full-screen flashes are rate-limited (never more than three a second; kills close together share one frame), with a setting to turn them off.
