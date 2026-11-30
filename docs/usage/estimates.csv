@@ -68,4 +68,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin v0.2 verifier,verify,claude-opus-5-5,40,yes,,,fresh checks from prd-v0.2 acceptance; try to break controls, steel, bullet time, save
 2026-11-30,Ronin v0.2 fix round,build,claude-opus-5-5,45,yes,,,the verifier's five: out-of-reach blows, wobbly taps, flick swing, bullet-time wait, last heart in bullet time; small items
 2026-11-30,Ronin v0.2 fixes: high fighters cut on one slice; blade direction; back to menu,build,claude-sonnet-5-5,35,,,,designer's first play: high kunai fighters take more than one slice
-2026-11-30,Ronin sketch: the ronin and his katana,sketch,claude-sonnet-5-5,40,,,,three code-drawn ronin options matching the style-3 painting; poses and a swing GIF
+2026-11-30,Ronin sketch: the ronin and his katana,sketch,claude-sonnet-5-5,40,yes,,,three code-drawn ronin options matching the style-3 painting; poses and a swing GIF
