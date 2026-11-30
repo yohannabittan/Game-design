@@ -81,5 +81,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Art Pack 36 step 5: a painted shuriken,art,claude-sonnet-5-5,15,yes,,,three six-point shuriken for the focus meter
 2026-11-30,Ronin v0.3 verifier,verify,claude-opus-5-5,40,yes,,,painted hit test on the ninja, kunai steel, poses, fallback, cloth never changes play
 2026-11-30,Ronin sketch: disarm by the hand (touchable),sketch,claude-sonnet-5-5,40,yes,,,body kills, hand disarms, blade blocks; zone sizes and a hint as switches; a bullet-time try
-2026-11-30,Ronin sketch: the calligraphy ending,sketch,claude-sonnet-5-5,30,,,,a brushed circle that closes with the score, a rank and two seals; a character stroke by stroke as the alternative
+2026-11-30,Ronin sketch: the calligraphy ending,sketch,claude-sonnet-5-5,30,yes,,,a brushed circle that closes with the score, a rank and two seals; a character stroke by stroke as the alternative
 2026-11-30,Ronin v0.3 fix round and the painted shuriken,build,claude-opus-5-5,40,,,,hop strike pose; sash tails; menu wait text; wire the curved shuriken

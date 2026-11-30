@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#0a0709"><script src="sil.js"></script><canvas id=c></canvas><script src="brush.js"></script><script src="moonend.js"></script><script>
+const A=window.WAYS,M=window.MOONEND,ctx=A.setup(document.getElementById('c'),874,402);
+const fm=M.frameMap(['lost','ronin','samurai','saint']);window.FRAMES=fm.total;window.renderFrame=n=>{const [k,f]=fm.at(n);M.drawE2(ctx,M.E2[k],f);A.caption(ctx,M.E2[k].cap)};
+</script>
