@@ -93,3 +93,7 @@ The designer on the cloth sketch (`sketches/ronin-cloth/`): "I liked the cloth m
 ## Enemies are whole poses that snap (the designer, 2026-11-30)
 
 On the ninja assembled from a torso and separate limbs: "the assembled ninja looks all messed up", then "let's do whole poses that snap; articulated bodies don't work very well." So every enemy is painted as whole figures, one per key pose, like the ronin, and the game snaps between them; weapons stay separate pieces placed in the hand (so steel can be judged and glint), and ties and tails are cloth in code. The ninja limb-rig sketch was stopped. The designer also asked whether sprites could be derived from a 3D body: possible, most useful as a pose reference for the painter; not needed for the milestone.
+
+## After the painted figures (the designer, 2026-11-30)
+
+"The ronin and ninjas look way better. Right now I'm interested in the cut style, also the point system, and perhaps the shuriken can be painted." Next looks to settle by sketch: how a cut looks (the slash, the split, the spray), what scores and how it is shown, and a painted shuriken for the focus meter (Art Pack 36, step 5).
