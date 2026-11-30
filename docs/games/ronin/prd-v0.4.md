@@ -88,9 +88,15 @@ The ninja's run uses the kunai-forward pair (`ninja-run-1`, `ninja-run-2` in `do
 
 ## Build B: the three ways
 
+**Built in parallel with A (2026-11-30)**, because the designer asked for the ending now. B reads the night's result only through four small functions that it defines near the top of its own code: `nightCleared()`, `nightScore()`, `nightCasualties()`, `nightDisarmed()`. On the current game, casualties are the kills and disarmed is 0 (so the sword saint's way cannot be earned until A lands); when A lands, only those functions change.
+
 ### B1. The night ends
 
-Surviving the 60 seconds is the dawn: the last fighters on the roof are let finish (no new waves after the clock), then the ending. Losing the hearts is a night lost.
+The designer, on surviving a night for the first time (2026-11-30): "It was anticlimactic when I made it 60 s and it just said that the night was over." Surviving must feel like the peak of the night.
+
+- **The night is timed by a stick of incense, not a grey bar** ("rather than just the grey bar showing the night going away, it would be cool to have a burning stick of incense or something like that"). A thin incense stick lies where the bar was, top centre, inside the safe area: its length is the time left, a small ember glows at the burning end, and a wisp of smoke drifts from it in the rooftop wind. In the last ten seconds the ember brightens and pulses slowly. It never flashes.
+- **The dawn.** When the stick burns out, no new fighters come; the ones on the roof are let finish. When the roof is clear: the last ash falls, a single low temple bell (synthesised), the fight sounds stop, a line of first light opens along the horizon, the ronin sheathes slowly, and the view settles on the moon for the ending (B4). The whole moment takes two to three seconds before the brush starts, and cannot be skipped by a stray touch for the first second.
+- Losing the hearts is a night lost: the stick snaps and goes dark, then the ending's grey stroke.
 
 ### B2. The three ways (they stack)
 
@@ -119,7 +125,7 @@ On a kill, one or two frames where the whole screen snaps to a stark two-tone st
 
 ### B acceptance
 
-1. A survived night ends at the dawn after the roof clears; a lost night ends as today.
+1. The incense stick shows the time left, burns down with an ember and smoke, and replaces the grey bar; a survived night ends with the dawn moment after the roof clears, then the ending; a lost night snaps the stick and ends in the grey stroke.
 2. Each way is earned exactly by its rule; they stack; the best seals survive a reload and show on the menu; an old save loads.
 3. The moon is pale with no casualties and reddens with each one.
 4. The ending shows the right number of strokes for the score and the right colour for the way, at both phone sizes, with nothing overlapping the letters or the seals.

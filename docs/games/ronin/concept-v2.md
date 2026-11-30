@@ -145,3 +145,7 @@ After surviving a night on the painted build ("I locked in and made it"; `playte
 
 - Into v0.4 build A now: adult proportions for every fighter; a fighter who lands a blow springs back before coming in again; a disarmed fighter is untouchable while he runs and has no blade to block with.
 - **For later levels: armour that differs by fighter.** Easy and medium levels keep armour where it is today; later fighters wear it in different places (greaves, a gauntlet on the weapon hand, a gorget at the neck), so the open place to cut has to be read on each man and the same cut doesn't work on everyone.
+
+## The dawn and the incense (the designer, 2026-11-30)
+
+"When are you making the end of level screen? It was anticlimactic when I made it 60 s and it just said that the night was over. Also, rather than just the grey bar showing the night going away, it would be cool to have a burning stick of incense or something like that, or the phase of the moon." Chosen: the incense stick (the moon already carries the night's blood and the ending's character). Build B of `prd-v0.4.md` was started at once, in parallel with A.
