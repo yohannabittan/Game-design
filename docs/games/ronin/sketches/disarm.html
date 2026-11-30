@@ -592,7 +592,8 @@ const BTN = [
   { k: 'hand', x: 12, w: 150, lab: 'HAND' }, { k: 'hint', x: 172, w: 128, lab: 'HINT' }, { k: 'pace', x: 310, w: 142, lab: 'PACE' },
   { k: 'bullet', x: 462, w: 158, lab: 'BULLET' }, { k: 'demo', x: 630, w: 110, lab: 'DEMO' },
 ];
-const BY = 5, BH = 44;
+let BH = 44; const BY = 5; const syncBH = () => { BH = Math.min(60, Math.max(44, 44 / st.sc)); };
+st.onResize = syncBH; syncBH();
 function btnVal(b) {
   if (b.k === 'hand') return { s: 'SMALL  7', m: 'MEDIUM  11', l: 'LARGE  16' }[SW.hand];
   if (b.k === 'hint') return SW.hint ? 'RING ON' : 'OFF';
@@ -607,8 +608,8 @@ function drawUI() {
     const fl = btnFlash[b.k] && now - btnFlash[b.k] < 0.15;
     ctx.fillStyle = fl ? 'rgba(255,230,200,0.35)' : on ? 'rgba(160,30,50,0.75)' : 'rgba(12,4,8,0.62)'; Kit.rr(ctx, b.x, BY, b.w, BH, 9); ctx.fill();
     ctx.strokeStyle = on ? '#ffb7a8' : 'rgba(246,207,186,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = '#e6c2b0'; ctx.fillText(b.lab, b.x + b.w / 2, BY + 16);
-    ctx.font = 'bold 13px system-ui,sans-serif'; ctx.fillStyle = '#fff2e4'; ctx.fillText(btnVal(b), b.x + b.w / 2, BY + 34);
+    ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = '#e6c2b0'; ctx.fillText(b.lab, b.x + b.w / 2, BY + BH * 0.36);
+    ctx.font = 'bold 13px system-ui,sans-serif'; ctx.fillStyle = '#fff2e4'; ctx.fillText(btnVal(b), b.x + b.w / 2, BY + BH * 0.75);
   }
   // hearts, top right
   const lm = tally.lost % 3; let shown = 3 - lm; if (tally.lost > 0 && lm === 0 && now - ronin.lastLoss < 1.0) shown = 0;
