@@ -820,6 +820,23 @@ A small sheet `docs/art/candidates/ronin/sheet-36g.png`: `ronin-exposed`, `ronin
 
 **Handoff:** `docs/art/HANDOFF-ronin-pack37.md`: the sheet link; for each image the weapon fist's point, the feet baseline and the figure's box; what went wrong and how it was made.
 
+**Decided (picked by the orchestrator on 2026-11-30, as the designer asked: "you pick"; the designer may swap any):** swordsman **A** (upright, wild topknot: unlike the crouching ninja), spearman **B** (the wide war hat with the banner stub on his back: unlike the ronin's hat), brute **A** (the round, rope-belted bulk reads cleanest), armoured **A** (broad plates and crest read as armour at game size), heavy **B** (the great wild mane: an outline nobody else has). Copied to `docs/art/final/ronin/<fighter>-guard.png`. The swordsman is drawn small on the sheet's line-up: the game scales each fighter to the heights in the table.
+
+**Step 2, the poses and the weapons (two sessions at once, 2026-11-30).** For each fighter, from his picked `docs/art/final/ronin/<fighter>-guard.png` as the reference (the same man, the same scale, the same making; if the guard's edge is rough at game size, repaint it at high quality first), four more whole poses at high quality, written into `docs/art/final/ronin/`, **hands closed and empty** (the weapon is the game's piece), facing right, well inside 1024 x 1024. Use the matching cell of `docs/games/ronin/frames-v04/hands.png` as the pose reference and describe each limb one by one:
+- `<fighter>-walk`: the second step of his advance in guard (the other foot forward), the weapon fist held where the guard holds it, so the two frames flip as a walk and the fist hardly moves.
+- `<fighter>-tell`: the wind-up, held: the weapon arm (or both arms for the two-handed weapons) drawn back and raised for the blow. Swordsman: the fist raised high behind his head. Spearman: both fists drawn back along his right side, the body coiled for a sweep. Brute: both fists raised over his head. Armoured: the fist raised high at his shoulder, the body square. Heavy: both fists raised over his right shoulder, the long sword's weight pulling him back.
+- `<fighter>-strike`: the blow landing: the weapon arm swung through and down in front of him, the body thrown forward over the front foot.
+- `<fighter>-reel`: knocked back and off balance, the weapon hand flung open and empty (he may have just been disarmed), one foot leaving the ground.
+
+**And his weapon, as its own piece** (like `docs/art/final/ronin/katana.png`: lying horizontal, grip left, tip right, cutting edge down, the steel pale `#fdf0e1` with a darker spine, the fittings near-black with a thin pale rim; 1536 x 512, cut out the same way):
+- `swordsman-katana`: a plain soldier's katana, simpler fittings than the ronin's.
+- `spearman-halberd`: a long dark pole with a big curved blade at the right end and a small butt spike at the left; 2048 x 512; the pole near-black with a pale rim line, the blade pale steel.
+- `brute-club`: a thick tapering club studded with iron, grip left; dark wood near-black with pale-rimmed studs (it is not steel-pale: it is the one dark weapon).
+- `armoured-katana`: a katana with heavier, squarer fittings.
+- `heavy-nodachi`: a very long, deeply curved great sword, the grip a third of its length; 2048 x 512.
+
+**The two sessions** (they share the ledger and the handoff: pull before you commit, keep the other session's lines, and recompute the ledger's total from the rows): **session X: swordsman, spearman, brute; session Y: armoured, heavy.** Each makes a contact sheet (`sheet-37x.png`, `sheet-37y.png`): each fighter's five poses in a row, large, with his weapon pasted in the fist; and the same at game size on the red sky beside the ronin, at the heights in the table. In the handoff, per image: the weapon fist's point and the angle the weapon points, the feet baseline (or the planted foot), the figure's box; per weapon: grip centre, guard or collar, tip. About US$3 to 4 a session with retries.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
