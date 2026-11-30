@@ -149,3 +149,26 @@ After surviving a night on the painted build ("I locked in and made it"; `playte
 ## The dawn and the incense (the designer, 2026-11-30)
 
 "When are you making the end of level screen? It was anticlimactic when I made it 60 s and it just said that the night was over. Also, rather than just the grey bar showing the night going away, it would be cool to have a burning stick of incense or something like that, or the phase of the moon." Chosen: the incense stick (the moon already carries the night's blood and the ending's character). Build B of `prd-v0.4.md` was started at once, in parallel with A.
+
+## More levels: the journey (a start, 2026-11-30)
+
+Talked through with the designer while v0.4 was building; their verdict: "I think this is a good start." Not a plan yet.
+
+**Each night's character is its idea:** the brushed character that ends a night names the one rule that changes the fight that night, so each night teaches one thing and the ending shows the word for it. A sketch of seven nights on the way up to the castle (characters to be checked by a reader before any is shipped):
+
+| Night | Character | The idea | Who arrives |
+| --- | --- | --- | --- |
+| 1 | 月 moon | The basics: body, blade, hand. The tutorial. | Ninjas |
+| 2 | 風 wind | Things fly: gusts bend thrown kunai; cut them from the air. | Throwers |
+| 3 | 影 shadow | The lanterns go out one by one; only eyes and the glint of steel show. | Swordsmen |
+| 4 | 雨 rain | Reach: they keep their distance behind long weapons. | Spearmen |
+| 5 | 火 fire | The town burns: the incense burns faster and a crowd comes, the last rush. | The brute |
+| 6 | 鉄 iron | Armour somewhere different on each man; a gauntlet on some weapon hands. | Armoured samurai |
+| 7 | 心 heart | A duel: the masked leader alone, feints, and only disarming him wins. | The heavy |
+
+Then 道, "the way": an endless night for the score.
+
+- **Constant:** the planted ronin, the controls, the three seals, the dawn, the brushed ending.
+- **Changes:** the place (each night another rooftop, whose shape decides where they come from: a bridge, a pagoda), the run between rooftops (the jumping run), and difficulty by reading each man, not by more hits.
+- **Cost, roughly:** about five paintings a new fighter (about US$1), a small build per night's idea, every character checked.
+- **Open:** whether the character names the twist or is only poetry; how many nights make a first complete version (three would prove the shape).
