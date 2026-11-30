@@ -88,3 +88,53 @@ Same method as Pack 36: `images/edits` with the picked guard as the reference on
 ## Cost and the brief
 8 poses at high (about US$0.18 each with the reference) = US$1.44 and 6 weapon pictures at medium (US$0.08, 2 kept, 4 discarded) = US$0.48: **US$1.92 for this session**, below the brief's US$3 to 4. Ledger total recomputed from the rows: **US$78.77 of the US$120 budget** (session X adds its own; recompute when merging).
 **The brief:** the `-walk` text says "the other foot forward": a silhouette cannot show which foot, so a mid-stride (rear leg passing, narrower stance) was painted instead, as in Pack 36 step 4. The heavy's guard has no visible mask or pauldrons, so "his armour must stay readable" cannot hold for him; a redesign of the guard (not these poses) would be needed.
+
+# Step 2X: the swordsman, the spearman and the brute (poses and weapons)
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-37x.png (top: each fighter's five poses large with his weapon pasted in the fist; below: the same at game size on the red sky and moon beside the ronin at 150 px, shown at 2x)
+
+Written into `docs/art/final/ronin/`: `{swordsman,spearman,brute}-{walk,tell,strike,reel}.png` (1024 x 1024, transparent, facing right, high quality, made from each `-guard.png`) and `swordsman-katana.png`, `brute-club.png` (1536 x 512), `spearman-halberd.png` (2048 x 512). Method as Pack 36: pure-green ground, keyed in code, rim strengthened to `#f6cfba` on the upper edges.
+
+## Pixel points (by eye on a gridded view, good to about 20 px; measure again)
+Fist = where the weapon's grip centre goes. Angle = degrees anticlockwise from pointing right, weapon tip end. Two-handed weapons: the midpoint of the two fists.
+| File | Fist | Angle | Feet baseline y | Figure box (x0-x1, y0-y1) |
+| --- | --- | --- | --- | --- |
+| swordsman-guard (existing) | 600, 300 | +10 | 956 | 182-873, 24-956 |
+| swordsman-walk | 600, 300 | +10 | 967 | 150-789, 35-967 |
+| swordsman-tell | 546, 70 (raised behind the head) | +125 | 936 | 249-851, 38-936 |
+| swordsman-strike | 950, 580 | -35 | 794 (front foot; the rear toe is about 780) | 94-975, 270-794 |
+| swordsman-reel | 106, 165 (hand open, empty) | +150 if the weapon is flung | 867 (low foot; the other is in the air) | 68-930, 113-867 |
+| spearman-guard (existing) | 585, 378 (fists at 300,400 and 870,370) | +3 | 878 | 130-901, 91-878 |
+| spearman-walk | 585, 378 | +3 | 951 | 99-786, 146-951 |
+| spearman-tell | 130, 385 (both fists drawn back, left) | +195: blade trails behind, butt forward | 831 | 79-898, 73-831 |
+| spearman-strike | 880, 480 | -20 | 772 | 48-911, 255-772 |
+| spearman-reel | 716, 150 (hand open, empty) | +55 if flung | 890 | 60-861, 87-890 |
+| brute-guard (existing) | 340, 90 | +80 | 942 | 194-854, 52-942 |
+| brute-walk | 340, 90 | +80 | 925 | 201-805, 62-925 |
+| brute-tell | 412, 60 (both fists over the head) | +100 | 915 | 237-845, 35-915 |
+| brute-strike | 910, 590 | -55 | 689 | 68-938, 304-689 |
+| brute-reel | 146, 120 (hand open, empty) | +135 if flung | 876 | 100-954, 80-876 |
+
+**Walk frames are shifted in code so the weapon fist sits exactly where the guard's does** (swordsman -45, -10; spearman -75, +83; brute -16, 0): the pair flips with the fist still and the legs and head carrying the step. So walk baselines differ from guard's (listed above): anchor each pair by the fist, as with the ninja run.
+
+**Weapons** (in each piece's own pixels):
+| Piece | Size | Grip centre | Guard / collar | Tip |
+| --- | --- | --- | --- | --- |
+| swordsman-katana | 1536 x 512 | 236, 256 | tsuba x 415 | 1465, 220 (pommel 70, 254) |
+| spearman-halberd | 2048 x 512 | 800, 262 (the midpoint of his two fists) | collar x 1300 | 1934, 180 (butt spike 55, 266) |
+| brute-club | 1536 x 512 | 230, 262 | thick head from about x 800 to 1455 | 1455, 262 |
+Sheet scales (figure 0.145 swordsman, 0.177 spearman, 0.187 brute): katana 0.082 (115 px whole), halberd 0.16 (300 px whole, twice his height), club 0.072 (100 px). The halberd's butt spike and collar are drawn in code (the model ran the pole off the canvas edge twice); the club's gold studs were desaturated to pale steel.
+
+## Checks at game size
+- Same man, same scale: yes, within about 5%. Fists closed and empty except `-reel`, where the weapon hand is flung open (as the brief says).
+- Each pose differs clearly from the guard. Flip test, guard against walk: reads as two steps for the spearman and the brute; **the swordsman's walk is the weakest** (a narrower mid-stride, the same upper body).
+- Outlines kept: swordsman's wild topknot and sash tail, the spearman's saucer hat and banner stub (the stub is a thin pole; `spearman-reel`'s hat came out a smaller cone), the brute's bare shoulders, topknot and rope belt.
+- **Brute:** `brute-walk` came back grey from the model, so it is darkened in code and has almost no visible rim (the others do). `brute-strike` is a low, wide lunge that reads as a crouching bulk; its face is hidden. `brute-tell` shows a faint grey face patch between the raised arms.
+- Spearman strike: the pasted pole crosses his head and body because the grip is the midpoint of the pole; in the game, draw the pole behind him or move the grip toward the butt.
+
+## What went wrong
+Eleven poses at first: the spearman's four lost the banner stub (redone with it named), `brute-walk` and `brute-strike` came back grey or a ragged blob (redone), and the halberd ran off the left edge (redone, spike added in code). The model repeats the reference pose when asked for "the other foot", so the walks are small stride changes. Keying: pale model rim is replaced by a code rim; grey bodies need a gain (0.25 on `brute-walk`).
+
+## Cost
+18 poses at high (US$0.18) = US$3.24 and 4 weapon pictures at medium (US$0.08) = US$0.32: **US$3.56 for session X** (7 images discarded). Ledger total **US$82.33 of the US$120 budget** (with session Y's rows).
+**The brief:** nothing wrong beyond Y's note on "the other foot forward". The `candidates.json` was not touched (these are finals, not options).
