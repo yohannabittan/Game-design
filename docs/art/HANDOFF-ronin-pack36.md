@@ -104,3 +104,34 @@ Notes for wiring:
 Three high-quality images at about US$0.13 = **US$0.39** (one discarded). Ledger total about **US$74.91 of the US$80 budget**.
 
 **The brief:** nothing wrong found. A tip worth writing into step 4's text: when the second phase of a cycle must differ in a silhouette, ask for a different *pose* (high knee against crouch), not for "opposite legs", which the model draws as a copy.
+
+# Step 5: the painted shuriken (focus meter), three options
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-36e.png (each option large; then as the meter at 56 px top-left of the red sky: empty, three lit, six lit, each also at 3x; the lit wedges are painted on the sheet in code, a pale-gold wedge and soft glow over each lit point, clockwise from the top)
+
+Files in `docs/art/candidates/ronin/`: `shuriken-A.png` (slim straight blades), `shuriken-B.png` (broad leaf blades), `shuriken-C.png` (curved hooked windmill blades); 1024 x 1024, transparent, centred, clear margin (at least about 65 px). Same method as step 3: flat green ground, cut out in code, green spill removed. No glow, colour or shadow in the paintings.
+
+## Evenness (checked before showing)
+
+Measured with the hole as the centre; tip radius and angle from straight up (clockwise), after centring and one correction. **The raw paintings had the two vertical points about 3 to 5% short, so each file is stretched vertically by 2.4% (A), 4.5% (B), 3% (C) in code; C is also turned 2.2 degrees.** This is the only edit; the edges are still the model's own.
+
+| Option | Centre (x, y) | Outer radius (longest tip) | Tip radius spread | Points at angle (deg) : radius (px) |
+| --- | --- | --- | --- | --- |
+| A | 511.6, 512.4 | 435 | 2.8% (top tip 423, the rest 432 to 435) | 0:423, 60:433, 118:434, 179:435, 241:432, 299:433 |
+| B | 512.5, 512.0 | 445 | 2.3% | 60:440, 119:442, 179:436, 240:445, 299:440, 359:435 |
+| C | 511.9, 512.0 | 428 | 2.0% | 58:422, 120:428, 181:420, 243:426, 300:426, 357:419 |
+
+**The first point is straight up in A (0 deg) and B (359 deg); in C the first hook tip is at 357 deg, so the blades sweep a little off the vertical: the tips are within 3 to 4 degrees of the 60-degree grid, the hooks lean clockwise.** Angles are within about 3 degrees of an exact 60-degree grid in A and B, about 4 in C. At 56 px (outer radius about 28 px) the length spread is under 1 px.
+
+To light one point in the game: a wedge of 60 degrees centred on `i * 60` deg from straight up, clockwise, from the centre above; for C the glow should follow the blade's shape (mask the wedge by the painted alpha), because the hook leans past its wedge edge.
+
+## Notes for the builder
+
+- **The empty star is dark on a dark sky.** In the sheet's corner (the top of the game's night gradient, `#06020a`) the near-black steel is carried only by its pale rim; at 56 px A's thin rim reads as a faint star, B's and C's broader rims read better. The game's dark disc behind it (`rgba(8,8,16,.45)`) will not help; a slightly lighter disc or ring would. This is a finding, not a fix.
+- The rim is the model's own warm line (cream to peach), not recoloured; C's is the strongest and most orange.
+- The paintings have faint dark-grey fold or fuller lines (B has a pale ridge down each blade); they vanish at 56 px.
+- Scale: for the star's outer diameter to be 56 px, draw the 1024 image at about 0.063 (radius about 28 px).
+
+## Cost and the brief
+
+Three medium images at about US$0.04 = **US$0.12**, none discarded. Ledger total **US$75.03 of the US$80 budget**. **The brief:** nothing wrong found. A tip for step 5's text: for evenness, a vertical stretch of a few percent in code fixes the model's habit of drawing the top and bottom points short.
