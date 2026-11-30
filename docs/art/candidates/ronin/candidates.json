@@ -1,62 +1,74 @@
 {
-  "pack": "35",
+ "pack": "35",
+ "assets": {
+  "ronin-style-painterly": [
+   "ronin-style-painterly.png"
+  ],
+  "ronin-style-cartoon": [
+   "ronin-style-cartoon.png"
+  ],
+  "ronin-style-graphic": [
+   "ronin-style-graphic.png"
+  ],
+  "ronin-style-anime": [
+   "ronin-style-anime.png"
+  ],
+  "ronin-cast-painterly": [
+   "ronin-cast-painterly.png"
+  ]
+ },
+ "pack36": {
+  "pack": "36",
   "assets": {
-    "ronin-style-painterly": [
-      "ronin-style-painterly.png"
-    ],
-    "ronin-style-cartoon": [
-      "ronin-style-cartoon.png"
-    ],
-    "ronin-style-graphic": [
-      "ronin-style-graphic.png"
-    ],
-    "ronin-style-anime": [
-      "ronin-style-anime.png"
-    ],
-    "ronin-cast-painterly": [
-      "ronin-cast-painterly.png"
-    ]
-  },
-  "pack36": {
-    "pack": "36",
-    "assets": {
-      "ronin-ready": [
-        "ronin-ready-A.png"
-      ]
-    }
-  },
-  "pack36b": {
-    "pack": "36b",
-    "note": "ninja pilot (step 1b); the eight ronin finals are in docs/art/final/ronin/",
-    "assets": {
-      "ninja-body": [
-        "ninja-body-A.png",
-        "ninja-body-B.png"
-      ],
-      "ninja-kunai": [
-        "ninja-kunai.png"
-      ],
-      "ninja-limbs": [
-        "ninja-limbs.png"
-      ]
-    }
-  },
-  "pack36c": {
-    "pack": "36c",
-    "note": "the ninja as whole painted poses (step 3); body painted on green and keyed in code, see handoff",
-    "assets": {
-      "ninja-run-1": [
-        "ninja-run-1.png"
-      ],
-      "ninja-run-2": [
-        "ninja-run-2.png"
-      ],
-      "ninja-tell": [
-        "ninja-tell.png"
-      ],
-      "ninja-strike": [
-        "ninja-strike.png"
-      ]
-    }
+   "ronin-ready": [
+    "ronin-ready-A.png"
+   ]
   }
+ },
+ "pack36b": {
+  "pack": "36b",
+  "note": "ninja pilot (step 1b); the eight ronin finals are in docs/art/final/ronin/",
+  "assets": {
+   "ninja-body": [
+    "ninja-body-A.png",
+    "ninja-body-B.png"
+   ],
+   "ninja-kunai": [
+    "ninja-kunai.png"
+   ],
+   "ninja-limbs": [
+    "ninja-limbs.png"
+   ]
+  }
+ },
+ "pack36c": {
+  "pack": "36c",
+  "note": "the ninja as whole painted poses (step 3); body painted on green and keyed in code, see handoff",
+  "assets": {
+   "ninja-run-1": [
+    "ninja-run-1.png"
+   ],
+   "ninja-run-2": [
+    "ninja-run-2.png"
+   ],
+   "ninja-tell": [
+    "ninja-tell.png"
+   ],
+   "ninja-strike": [
+    "ninja-strike.png"
+   ]
+  }
+ },
+ "pack36d": {
+  "pack": "36d",
+  "note": "step 4: new run-2 and reel; finals are in docs/art/final/ronin/",
+  "assets": {
+   "ninja-run-2": [
+    "ninja-run-2.png"
+   ],
+   "ninja-reel": [
+    "ninja-reel.png"
+   ]
+  }
+ }
 }

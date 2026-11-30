@@ -76,3 +76,31 @@ Note: in `ninja-strike` the thrust arm's fist is at x about 965, so a kunai poin
 Eight high-quality ninja images at about US$0.13 = **US$1.04** (four kept, four discarded). That is a little over the brief's US$0.80 to 1.20 only in that it sits at the top of it. Ledger total about **US$74.5 of the US$80 budget** (the ledger line, not the figure in the step 2 note, which counted against an older cap).
 
 **The brief:** says "paint on a transparent ground"; for a near-black figure that gives hollow bodies, so the green-ground route above should be written in. Nothing else wrong found.
+
+# Step 4: the new ninja-run-2 and ninja-reel
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-36d.png (run-1, the new run-2 and reel large with the kunai pasted in; the two run steps alternating at 110 px on the red sky, facing the ronin)
+
+Written straight into `docs/art/final/ronin/` (copies in `candidates/ronin/`): `ninja-run-2.png` (**replaces** the weak one) and `ninja-reel.png` (new). 1024 x 1024, transparent, facing right, same method as step 3 (green ground, keyed in code; the stray ground shadow under the reel's foot was cut by hand-set rows), same drawn scale as the other ninja poses (use about 0.155 for 110 px).
+
+**The flip test (run-1 against run-2 at 110 px, on the red sky):** it reads as a stride, not a shimmer. Run-1 is a low, crouched drive; run-2 is a high-knee phase: torso more upright, head about 20 px (at 110 px) higher, far leg forward with the knee at hip height and the shin hanging, near leg long and straight behind with the toe leaving the ground, arms swapped. The head bobs up and down between the two, which is what a run does. The first try was a near copy of run-1 (the model keeps the reference's pose) and was discarded; the second, described limb by limb as a high-knee drive, worked. **Note:** run-2 is more upright than the brief's "same run, opposite leg" because a silhouette cannot show which leg is near; a different phase was the only way to get a clear difference. If the crouch should match run-1 more closely, say so.
+
+## Pixel points (estimated by eye, good to about 20 px; measure again)
+
+| File | Kunai grip (fist) | Kunai points | Knot (back of head) | Feet baseline |
+| --- | --- | --- | --- | --- |
+| ninja-run-2 | 765, 228 (the near fist, forward and up in front of the chest; this is higher than the brief's "forward and low") | forward and up, -25 deg (clockwise from right) | 528, 125 | y 892 (back toe, just leaving the ground) |
+| ninja-reel | 320, 185 (the near fist, flung up behind the head) | up and back, -125 deg | 240, 375 | y 817 (the planted heel, left foot; the other foot is in the air at about y 770) |
+
+Other fist: run-2 far fist about (283, 335) behind the hip (a back-pointing kunai at 165 deg like run-1 also fits this hand); reel free fist about (205, 575), out and down on the left. Figure bounding boxes: run-2 x 256 to 788, y 90 to 892; reel x 180 to 923, y 164 to 817.
+
+Notes for wiring:
+- **The reel's top is high:** the raised fist is at y 164 and the kunai pointing up at -125 deg runs about 150 px above the canvas top at the sheet's scale. Draw the kunai outside the image rect, as with the strike.
+- The reel's rim is the model's lime-tinted edge recoloured to `#f6cfba`, so it is a little thinner on the lower edges than on the run poses.
+- Run-2's scabbard across the back is clear; the reel's is a short stub behind the head, partly hidden by the arm.
+
+## Cost
+
+Three high-quality images at about US$0.13 = **US$0.39** (one discarded). Ledger total about **US$74.91 of the US$80 budget**.
+
+**The brief:** nothing wrong found. A tip worth writing into step 4's text: when the second phase of a cycle must differ in a silhouette, ask for a different *pose* (high knee against crouch), not for "opposite legs", which the model draws as a copy.
