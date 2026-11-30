@@ -172,3 +172,5 @@ Then 道, "the way": an endless night for the score.
 - **Changes:** the place (each night another rooftop, whose shape decides where they come from: a bridge, a pagoda), the run between rooftops (the jumping run), and difficulty by reading each man, not by more hits.
 - **Cost, roughly:** about five paintings a new fighter (about US$1), a small build per night's idea, every character checked.
 - **Open:** whether the character names the twist or is only poetry; how many nights make a first complete version (three would prove the shape).
+
+**Agreed (the designer, 2026-11-30):** "New levels have new units and/or new mechanics, and some may be just one type of unit, but it's also cumulative of course." So each new night brings a new fighter, a new rule, or both; a night may be built around a single kind of fighter; and what earlier nights taught and who they introduced keep turning up later.
