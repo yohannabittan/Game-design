@@ -2,8 +2,8 @@
 // A fighter held in his wind-up gets a 100 s wind-up, so the share of it done (what the pose and the parry window read) barely moves.
 import { boot } from '../exact.mjs';
 
-export async function duel(t, { w = 844, h = 390, save, raw, waves = false } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, save, raw });
+export async function duel(t, { w = 844, h = 390, save, raw, waves = false, dpr } = {}) {
+  const g = await t.boot({ slug: 'ronin', w, h, save, raw, dpr });
   await g.ev((waves) => { const E = window.__engine; E.setScene('play'); if (!waves) { const S = E.game.scenes.play.state; S.waves = []; S.pending = []; } }, waves);
   await g.frames(2);
   return g;

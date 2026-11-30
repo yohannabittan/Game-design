@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v3';
+const CACHE_VERSION = 'ronin-v4';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -12,6 +12,21 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-180.png',
+  './assets/ninja-kunai.webp',
+  './assets/ninja-reel.webp',
+  './assets/ninja-run-1.webp',
+  './assets/ninja-run-2.webp',
+  './assets/ninja-strike.webp',
+  './assets/ninja-tell.webp',
+  './assets/ronin-cut-across.webp',
+  './assets/ronin-cut-down.webp',
+  './assets/ronin-cut-up.webp',
+  './assets/ronin-exposed.webp',
+  './assets/ronin-follow.webp',
+  './assets/ronin-ready.webp',
+  './assets/ronin-sheathe.webp',
+  './assets/ronin-windup.webp',
+  './assets/shuriken.webp',
 ];
 
 self.addEventListener('install', (event) => {

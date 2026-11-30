@@ -75,7 +75,7 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin sketch: the painted ronin in motion,sketch,claude-sonnet-5-5,35,yes,,,painted poses with code arms and katana, long sash tails and hat cords; wind, a cut, bullet time
 2026-11-30,Ronin sketch: the painted ninja in motion,sketch,claude-sonnet-5-5,30,stopped,,,painted body and kunai; code limbs against painted limbs; run, leap, strike; pixel hit test
 2026-11-30,Art Pack 36 step 3: the ninja as four whole poses,art,claude-sonnet-5-5,20,yes,,,the assembled cut-out ninja looked messed up; repaint as whole poses like the ronin
-2026-11-30,Ronin v0.3: the painted ronin and ninja,build,claude-opus-5-5,120,yes,,,painted whole poses that snap; code arms and katana; sash tails; ninja hit test from the painting
+2026-11-30,Ronin v0.3: the painted ronin and ninja,build,claude-opus-5-5,120,yes,,105,painted whole poses that snap; code arms and katana; sash tails; ninja hit test from the painting
 2026-11-30,Art Pack 36 step 4: ninja run-2 redo and reel,art,claude-sonnet-5-5,15,yes,,,a clear opposite stride and a knocked-back pose
 2026-11-30,Ronin sketch: three cut styles,sketch,claude-sonnet-5-5,35,yes,,,the slash, the split and the spray in three styles on the painted ninja; a GIF
 2026-11-30,Art Pack 36 step 5: a painted shuriken,art,claude-sonnet-5-5,15,yes,,,three six-point shuriken for the focus meter
