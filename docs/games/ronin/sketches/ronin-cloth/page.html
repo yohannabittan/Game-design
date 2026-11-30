@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#111"><canvas id=c></canvas><script src="ronin.js"></script><script src="cloth.js"></script><script src="seq.js"></script><script>
+const MODE = new URLSearchParams(location.search).get('m') || 'side'; // side | close | sheet
+const stage = document.createElement('canvas'); stage.width = W; stage.height = H; cx = stage.getContext('2d'); world();
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const PW = 380, PH_ = 300, SC = 1.5, CROP = { x: RX - 105, y: GY - 190 };
+let SIM = null;
+function setup() { SIM = { live: simulate(poseAt, FRAMES_ALL, false), rigid: simulate(poseAt, FRAMES_ALL, true) }; }
+const tipOf = (p, fr) => { const ux = Math.cos(p.al), uy = Math.sin(p.al); const bl = lerp(p.bl, p.bl, 0); return [p.T[0] + ux * 76, p.T[1] + uy * 76]; };
+function trail(f, sim) { // a thin bright arc along the blade tip's last few moments, fading fast
+  const pts = [];
+  for (let k = 12; k >= 0; k--) { const ff = f - k / 6, p = poseAt(ff); if (p.sh > 0.05) continue; pts.push([ff, [RX + (p.T[0] + Math.cos(p.al) * 74) * K, GY + (p.T[1] + Math.sin(p.al) * 74) * K], [RX + (p.T[0] + Math.cos(p.al) * 52) * K, GY + (p.T[1] + Math.sin(p.al) * 52) * K]]); }
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], sp = Math.hypot(b[1][0] - a[1][0], b[1][1] - a[1][1]); if (sp < 5) continue;
+    const k = i / pts.length, al = Math.pow(k, 2.2);
+    line([a[1], b[1]], 0.6 + 2.2 * k, `rgba(255,236,230,${al})`); line([a[2], b[2]], 0.5 + 1.2 * k, `rgba(255,120,120,${al * 0.5})`);
+  }
+}
+function panel(f, x0, y0, cl, rigid, label, crop, sc, w, h, tr) {
+  const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d'); o.drawImage(stage, 0, 0); cx = o;
+  CL = { cur: SIM[rigid ? 'rigid' : 'live'][Math.round(f * SUBS)] };
+  drawFigure('A', poseAt(f), RX, GY, 0); CL = null;
+  if (tr) trail(f);
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip(); ctx.drawImage(off, crop.x, crop.y, w / sc, h / sc, x0, y0, w, h); ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(x0 + 6, y0 + 6, ctx.measureText(label).width + 16, 24); ctx.fillStyle = '#fff'; ctx.font = '600 15px sans-serif'; ctx.fillText(label, x0 + 14, y0 + 23);
+}
+const phase = (f) => f < 36 ? 'standing in the wind' : f < 76 ? 'fast diagonal cut and recovery' : f < 110 ? 'second cut, the other way' : f < 168 ? 'slow sheathe' : 'cloth settling';
+window.FRAMES = MODE === 'close' ? 54 : MODE === 'sheet' ? 1 : FRAMES_ALL + 1;
+window.renderFrame = (n) => {
+  if (!SIM) setup();
+  if (MODE === 'side') {
+    cv.width = PW * 2 + 6; cv.height = PH_ + 28; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.font = '600 15px sans-serif';
+    panel(n, 0, 0, 0, true, 'without cloth (stiff)', CROP, SC, PW, PH_, true);
+    panel(n, PW + 6, 0, 1, false, 'with cloth', CROP, SC, PW, PH_, true);
+    ctx.fillStyle = '#ddd'; ctx.font = '600 14px sans-serif'; ctx.fillText(phase(n), 10, PH_ + 19);
+  } else if (MODE === 'close') {
+    const f = 38 + n / 2; cv.width = 480; cv.height = 360; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, 480, 360); ctx.font = '600 15px sans-serif';
+    panel(f, 0, 0, 1, false, 'with cloth, half speed', { x: RX - 80, y: GY - 150 }, 2.4, 480, 360, true);
+  }
+};
+window.zoomAt = (f, rigid) => { if (!SIM) setup(); cv.width = 380; cv.height = 300; panel(f, 0, 0, 1, rigid, 'f' + f, { x: RX - 60, y: GY - 130 }, 3.0, 380, 300, true); };
+window.sheetAt = (f, rigid) => { if (!SIM) setup(); cv.width = 380; cv.height = 300; panel(f, 0, 0, 1, rigid, 'f' + f, CROP, SC, 380, 300, true); };
+</script>
