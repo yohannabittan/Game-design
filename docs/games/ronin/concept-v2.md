@@ -85,3 +85,7 @@ He looks rough because he is built from geometry. Agreed: his body becomes **pai
 "For enemies we should consider a painted head and body and weapon, and perhaps moving limbs." Direction: each enemy type gets a painted head-and-body silhouette and a painted weapon; limbs move (tapered black limbs in code, or painted pieces, to be tested); tells stay lights drawn in code (the blade's glint), and the judged steel line stays where the weapon is drawn. A pilot on one enemy (the ninja) follows the ronin's one-pose test, before any full pack.
 
 **Picked (2026-11-30):** the painted ronin is option A of Pack 36 ("I like the A outline best"): lean, a ragged hem, two sash tails, flaring hakama.
+
+## Where the cloth lives (agreed 2026-11-30)
+
+The designer on the cloth sketch (`sketches/ronin-cloth/`): "I liked the cloth moving more than the stiff spikes, but unsure where and how moving cloth would look the best." Agreed: cloth only reads where it leaves his outline and crosses the sky, so **few, long pieces**: two long sash tails off the back hip (the main piece, about twice the sketch's length) and two thin hat cords; the ragged hem and sleeves stay painted and still. A slow drift while he stands, a whip against each cut, nearly frozen mid-whip in bullet time, settling as the sword clicks home. Around him: the ninja's head-wrap ties stream as he runs, and the lanterns sway in the same wind. Next: a GIF of the painted ronin (Pack 36) with tails and cords, which also tests code-drawn arms and katana on a painted body.
