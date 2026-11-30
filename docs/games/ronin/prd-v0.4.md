@@ -40,6 +40,15 @@ Where a stroke first touches an armed fighter decides:
 
 "Now there are small enemies; variation is good, but it kind of makes them look like children's proportions." A whole figure is never shrunk to make variety. Every fighter is drawn at an adult's scale against the ronin (a standing ninja comes to about the ronin's shoulder or higher; a crouching run is low because he crouches, not because he is small). Per-fighter size variation is at most a few percent; variety comes from the type, the pose and the build (the brute and the heavy are bigger).
 
+### A1d. From the verifier (2026-11-30), now part of the step
+
+- **The hand beats the body's forgiveness.** The body's near-miss allowance (the tolerance that lets a sloppy stroke still cut) never takes a stroke that enters the hand disc: a stroke through the drawn fist disarms at any thumb speed and at both phone sizes. Only a stroke that truly crosses the drawn body before it reaches the disc kills.
+- **Body zones are the size of the men.** The code-drawn fighters' body and limb zones scale with them, and a fighter's own weapon arm is never a body zone that hides his hand (the brute's swing).
+- **Armour still protects.** The armoured samurai and the heavy hold their blade across the fist in guard: from the front, a stroke at chest height meets the blade or a plate. Their hand is open in the wind-up and the swing (the arm is raised, the blade away from it) and from above or behind. Disarming them takes timing; it is never the easy answer to armour.
+- **A tap ends bullet time.** When the player has drawn what they want, a tap (the same tap that started it) sheathes at once. It also still ends when everyone is disarmed, on a clang, or when the time runs out.
+- **No harder than before, and no slower.** With the same simple body-cutting auto-player over the scripted night, this build survives within 5% of v0.3.1 (bigger men close in further rather than striking from further away). Frame time with eight fighters on the roof is within 5% of v0.3.1.
+- **The multiplier is hidden at x1.0**; it appears with the second clean action.
+
 ### A2. The ninja runs weapon first
 
 The ninja's run uses the kunai-forward pair (`ninja-run-1`, `ninja-run-2` in `docs/art/final/ronin/`, replacing the arm-pumping pair): the kunai fist is held out in front through both steps, so as he comes at the ronin the stroke meets, in order, the blade, the hand, the body. The kunai sits in that forward fist in both frames and does not move between them.
