@@ -84,3 +84,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin sketch: the calligraphy ending,sketch,claude-sonnet-5-5,30,yes,,,a brushed circle that closes with the score, a rank and two seals; a character stroke by stroke as the alternative
 2026-11-30,Ronin v0.3 fix round and the painted shuriken,build,claude-opus-5-5,40,,,,hop strike pose; sash tails; menu wait text; wire the curved shuriken
 2026-11-30,Art Pack 36 step 6: a painted katana and a steadier ninja run,art,claude-sonnet-5-5,20,,,,three katana options; the run repainted with the kunai held forward
+2026-11-30,Ronin sketch: disarm page round 2 (bullet time, the hand wins),sketch,claude-sonnet-5-5,20,,,,in bullet time a touched hand overrides a body cut; resolves on a clang or at the end; large hand, no ring

@@ -128,3 +128,7 @@ Direction (to be sketched and then written into a PRD): a ladder of cuts, from a
 ## The disarm, played (the designer, 2026-11-30)
 
 `playtests/2026-11-30-disarm-sketch.md`: they enjoyed disarming by the hand. Settled: a large hand target, no hint ring; the weapon hand must stay put while a fighter approaches (the ninja's run is repainted with the kunai held forward); the katana becomes a painted piece.
+
+## Bullet time and the hand (the designer, 2026-11-30)
+
+"Within bullet time, as long as you hit the hand it doesn't actually cut the person, even if the line went through them, and it only activates when it clangs or when it ends, and then if the hand is cut it disarms that person." So in bullet time each fighter gets one mark, and **the hand wins**: a stroke that touches his weapon hand marks him disarmed even if the same stroke also crosses his body (before or after); a stroke that only crosses his body marks him cut. Nothing happens until the stroke clangs on a blade or bullet time ends; then every mark resolves at once (the disarmed run, the cut fall). This makes the bloodless bullet time possible: touch every hand, touch no blade. Outside bullet time the first thing a stroke touches still decides.
