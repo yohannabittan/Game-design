@@ -98,5 +98,31 @@
     "ninja-run-2.png"
    ]
   }
+ },
+ "pack37": {
+  "pack": "37",
+  "note": "step 1: guard-pose designs for the five other fighters, two options each; transparent 1024x1024, facing right, green-ground cut-outs",
+  "assets": {
+   "swordsman-guard": [
+    "swordsman-guard-A.png",
+    "swordsman-guard-B.png"
+   ],
+   "spearman-guard": [
+    "spearman-guard-A.png",
+    "spearman-guard-B.png"
+   ],
+   "brute-guard": [
+    "brute-guard-A.png",
+    "brute-guard-B.png"
+   ],
+   "armoured-guard": [
+    "armoured-guard-A.png",
+    "armoured-guard-B.png"
+   ],
+   "heavy-guard": [
+    "heavy-guard-A.png",
+    "heavy-guard-B.png"
+   ]
+  }
  }
 }

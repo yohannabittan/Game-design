@@ -176,3 +176,24 @@ Bounding boxes: run-1 x 86 to 922, y 242 to 767; run-2 x 136 to 922, y 218 to 90
 ## Cost and the brief
 
 Three medium images (about US$0.08 each at the ledger's rate: a 1536 x 1024 medium costs about twice a 1024 square) and two high (US$0.18 each) = **US$0.59**, none discarded. Ledger total **US$75.62 of the US$80 budget**. **The brief:** the ledger rate for high is US$0.18 for an edit that returns about 4,500 output tokens, not the US$0.13 the earlier handoffs used; budget on that. Nothing else wrong. A tip for step 6's text: pinning a held fist in a pose pair cost nothing in code (a translation), and asking the model for a leg-only change with the reference as its start worked first time.
+
+# Step 7: the ronin's fall
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-36g.png (`ronin-exposed`, `ronin-kneel`, `ronin-fallen`: large, then at 150 px on the red sky, the order they play in)
+
+Written into `docs/art/final/ronin/` (copies in `candidates/ronin/`): `ronin-kneel.png`, `ronin-fallen.png`. 1024 x 1024, transparent, facing right. Same method as steps 3 to 6 (green ground, keyed in code), both references (`ronin-exposed`, `ronin-sheathe`) passed in. **Hands, no sword, empty scabbard at the hip.** Both first tries were kept; none discarded.
+
+Checked at 150 px beside `ronin-exposed`: same man; hands visible and empty; the fallen pose has the hat on the roof in front of him, head bare with a topknot. `ronin-kneel` came out about 0.9 of the size of the others (its hat was small), so it is **scaled 1.12 in code** to match. The model drew a thin ground shadow under both; rows below the kneel's soles were cut (y 772), the fallen one keeps a faint dark fringe under the knees.
+
+## Pixel points (by eye, good to about 20 px; measure again)
+
+| File | Baseline y | Planted knee x | Figure bbox (x0-x1, y0-y1) | Notes |
+| --- | --- | --- | --- | --- |
+| ronin-kneel | 771 (soles and the shin on the roof) | about 390 | 105-877, 181-771 | near fist on the roof at about (860, 740); the far hand clutching his side is lost in the dark body, so it reads as a bent arm across the ribs |
+| ronin-fallen | 808 (both knees and the hat) | about 330 (near knee) | 123-911, 188-808 | hat at x about 660-900, y 620-740, resting on its rim, a separate piece 100 px clear of his knees; topknot at about (520, 190) |
+
+Wiring: anchor each by its baseline; the hat in `ronin-fallen` is part of the picture, so he must not draw his own hat in that pose, and the kneel keeps his.
+
+## Cost and the brief
+
+Two high-quality images at US$0.18 = **US$0.36**. Ledger total **US$75.98 of the US$120 budget**. **The brief:** nothing wrong found. `git pull origin <branch>` fails in a fresh container whose local branch is older than the remote; fetch and branch from `FETCH_HEAD` instead.
