@@ -125,7 +125,8 @@ Scripts are not team members: they have no AI in them, cost nothing, and change 
 
 ## Verifier card
 
-- **Start with `node tools/verify.mjs --help`:** the old-save round trip, the replay diff, the stroke table and the side-by-side shots are one command each (base = the main checkout, `--cand` = the builder's worktree), so your minutes go on ways to break the build, not on plumbing.
+- **Other games than Arena:** `verify.mjs` and `film.mjs` are Arena-only; boot the build with `boot({ slug })` from `tools/checks/exact.mjs` and film with `node tools/sketch.mjs frames <dir> <out.gif>`.
+- **Arena: start with `node tools/verify.mjs --help`:** the old-save round trip, the replay diff, the stroke table and the side-by-side shots are one command each (base = the main checkout, `--cand` = the builder's worktree), so your minutes go on ways to break the build, not on plumbing.
 - **You didn't build this, and your job is to find what's wrong with it.** A report of "all fine" from a verifier who only re-ran the builder's checks is worth nothing.
 - **Write your own checks from the PRD step's acceptance list,** before you read the builder's checks or report. Then compare: what did the builder not test?
 - **Try to break it the way a person would:**
