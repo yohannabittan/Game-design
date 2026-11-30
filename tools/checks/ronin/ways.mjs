@@ -8,8 +8,8 @@ const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.s
 const ready = (g) => g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 1500);
 const dawn = (g) => P(g, () => S.dawn && { t: S.dawn.t, lost: S.dawn.lost, ways: S.dawn.ways, top: S.dawn.top, strokes: +S.dawn.strokes.toFixed(3), brushAt: S.dawn.brushAt, readyAt: S.dawn.readyAt, skip: !!S.dawn.skip });
 // a night that ends now: the score and kills given, the roof cleared (or the last heart lost)
-async function night(g, { score = 0, kills = 0, lost = false }) {
-  await P(g, () => { S.score = arg.score; S.kills = arg.kills; S.fighters = []; if (arg.lost) { S.lives = 1; S.inv = 0; } else S.clock = 0.01; return 1; }, { score, kills, lost });
+async function night(g, { score = 0, kills = 0, dis = 0, lost = false }) {
+  await P(g, () => { S.score = arg.score; S.kills = arg.kills; S.disarms = arg.dis; S.fighters = []; if (arg.lost) { S.lives = 1; S.inv = 0; } else S.clock = 0.01; return 1; }, { score, kills, dis, lost });
   if (lost) { await put(g, { kit: 'slash', dx: 70, tell: 0.999 }); await P(g, () => { S.fighters[0].wt = 0.2; S.fighters[0].st = 0.2; return 1; }); }
   await g.until(() => window.__engine.game.scenes.play.state.over, 120);
   return dawn(g);
@@ -42,16 +42,20 @@ export default async function (t) {
     const at = await P(g, () => ({ brush: S.dawn.brushAt, bell: T.dawn.bell }));
     t.ok('the dawn moment takes two to three and a half seconds before the brush', at.brush >= 2 && at.brush <= 3.5 && at.bell < 1, JSON.stringify(at));
   }
-  // each way by its rule, stacked; the strokes by the score; a lost night: one grey stroke, no seal
+  // each way by its rule, stacked; the strokes by the score. v0.5 (prd-v0.5.md 2b): the sword saint is 70% of those dealt with disarmed and the
+  // samurai's score (was: no casualties); a lost night's ink goes as far as its score (was: one grey stroke)
   const S1 = 7500; // TUNING.ways.samurai
   for (const [what, o, ways, top, strokes] of [
     ['a low score with kills: the ronin only, one stroke', { score: 0, kills: 4 }, ['ronin'], 'ronin', 1],
     ['half the samurai score with kills: the ronin, two and a half strokes', { score: 3750, kills: 4 }, ['ronin'], 'ronin', 2.5],
     ['just short of the samurai: three strokes and a dry fourth', { score: S1 - 1, kills: 4 }, ['ronin'], 'ronin', 3.999],
     ['the samurai score with kills: the ronin and the samurai, the whole character', { score: S1, kills: 4 }, ['ronin', 'samurai'], 'samurai', 4],
-    ['no casualties, a low score: the ronin and the sword saint', { score: 200, kills: 0 }, ['ronin', 'saint'], 'saint', 4],
-    ['no casualties and the samurai score: all three', { score: S1 + 500, kills: 0 }, ['ronin', 'samurai', 'saint'], 'saint', 4],
-    ['the hearts lost: no way, one grey stroke', { score: S1 + 500, kills: 0, lost: true }, [], 'lost', 1],
+    ['all disarmed, nobody dead, below the score: the ronin only, no saint', { score: S1 - 1, kills: 0, dis: 12 }, ['ronin'], 'ronin', 3.999],
+    ['70% disarmed and the samurai score: all three', { score: S1, kills: 3, dis: 7 }, ['ronin', 'samurai', 'saint'], 'saint', 4],
+    ['69% disarmed and the samurai score: no saint', { score: S1 + 500, kills: 31, dis: 69 }, ['ronin', 'samurai'], 'samurai', 4],
+    ['nobody dealt with at all, the samurai score: no saint', { score: S1 + 500, kills: 0, dis: 0 }, ['ronin', 'samurai'], 'samurai', 4],
+    ['the hearts lost with the samurai score: no way, the whole character in ink', { score: S1 + 500, kills: 0, lost: true }, [], 'lost', 4],
+    ['the hearts lost above the first threshold: more than one stroke', { score: 3000, kills: 5, lost: true }, [], 'lost', 2.2],
   ]) {
     const g = await duel(t, {});
     const d = await night(g, o);
@@ -61,13 +65,13 @@ export default async function (t) {
   {
     const g = await duel(t, {});
     await night(g, { score: 100, kills: 0 }); await ready(g); await g.tap(422, 120); await g.frames(3);
-    await night(g, { score: S1, kills: 3 });
+    await night(g, { score: S1, kills: 3, dis: 9 });
     const seals = await g.ev(() => window.__engine.save.get('seals', {}));
-    t.eq('the best seals stack across nights', seals, { ronin: true, saint: true, samurai: true });
+    t.eq('the best seals stack across nights', seals, { ronin: true, samurai: true, saint: true });
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     t.ok('the save is version 3', stored.__v === 3, JSON.stringify(stored.__v));
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
-    t.eq('the seals survive a reload', await g2.ev(() => window.__engine.save.get('seals', {})), { ronin: true, saint: true, samurai: true });
+    t.eq('the seals survive a reload', await g2.ev(() => window.__engine.save.get('seals', {})), { ronin: true, samurai: true, saint: true });
     t.eq('no console errors after the reload', g2.errors(), []);
     await g2.close();
     const g3 = await boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 2, data: { best: 2342, bestBT: 4, __muted: true } } });
@@ -87,7 +91,7 @@ export default async function (t) {
   // the ending at both phone sizes: nothing overlaps the words, the seals or the menu button; all inside the screen
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await duel(t, { w, h });
-    await night(g, { score: S1 + 1, kills: 0 }); await ready(g); await g.frames(2);
+    await night(g, { score: S1 + 1, kills: 0, dis: 71 }); await ready(g); await g.frames(2);
     const L = await P(g, () => { const E = window.__engine, r = P.menuRect(E), b = S.dawn.boxes.map((q) => { const a = geo.toScreen(q[0], q[1]), c = geo.toScreen(q[2], q[3]); return [a.x, a.y, c.x, c.y]; }); return { b, menu: [r.x, r.y, r.x + r.w, r.y + r.h], w: E.w, h: E.h }; });
     const all = [...L.b, L.menu], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     const bad = []; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (hit(all[i], all[j])) bad.push([i, j]);

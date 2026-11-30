@@ -98,7 +98,7 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin v0.4.1: frame time in the export,build,claude-sonnet-5-5,15,yes,,11,each night's result line records the phone's real frame time, so the designer's export answers the perf question
 2026-11-30,Art Pack 37 step 1: designs for the other five fighters,art,claude-sonnet-5-5,30,yes,,,two guard-pose options each for swordsman, spearman, brute, armoured samurai, heavy; a line-up at game size
 2026-11-30,Art Pack 36 step 7: the ronin's fall (two poses),art,claude-sonnet-5-5,15,yes,,,ronin-kneel and ronin-fallen, with hands and no sword
-2026-11-30,Ronin v0.5: the fall and the reveal,build,claude-opus-5-5,75,,,,a death animation; the ghost character, black first, then blood red or white light; the way's name last
+2026-11-30,Ronin v0.5: the fall and the reveal,build,claude-opus-5-5,75,yes,,25,a death animation; the ghost character, black first, then blood red or white light; the way's name last
 2026-11-30,Ronin v0.6: the journey (four nights),build,claude-opus-5-5,150,,,,nights as data; moon, wind, shadow, the way; journey screen; per-night seals; characters checked
 2026-11-30,Ronin v0.7: the first lesson (tutorial),build,claude-opus-5-5,90,,,,six guided lessons before night 1; always reachable; skip
 2026-11-30,Art Pack 37 step 2: poses and weapons for the five fighters (two sessions),art,claude-sonnet-5-5,45,,,,four more poses each and a weapon piece each; sessions X and Y
