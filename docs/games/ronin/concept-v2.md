@@ -79,3 +79,7 @@ From Art Pack 35 (`docs/art/candidates/ronin/ronin-style-graphic.png`): near-bla
 ## The ronin, less rough (agreed 2026-11-30)
 
 He looks rough because he is built from geometry. Agreed: his body becomes **painted silhouettes, one per key pose**, and the game snaps between them with a smear (held poses and sudden cuts); **the katana and arms stay in code** so the blade follows the finger; **cloth that lives** (sash tails, sleeve ends, the hat's ribbon, the hem as small chains that whip along each cut and settle); stillness with character (breathing, the hat tilting toward the nearest enemy, the eye lit only in bullet time); moonlight rims only the top edges, and the blade is the only pure white. The code sketch of three shapes is `sketches/ronin-look/` (A lean, B cloaked, C broad); the paintings are Art Pack 36 (`docs/art/BRIEF.md`), one pose tested first.
+
+## Enemies, painted too (the designer, 2026-11-30)
+
+"For enemies we should consider a painted head and body and weapon, and perhaps moving limbs." Direction: each enemy type gets a painted head-and-body silhouette and a painted weapon; limbs move (tapered black limbs in code, or painted pieces, to be tested); tells stay lights drawn in code (the blade's glint), and the judged steel line stays where the weapon is drawn. A pilot on one enemy (the ninja) follows the ronin's one-pose test, before any full pack.
