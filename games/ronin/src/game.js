@@ -43,10 +43,12 @@ const TUNING = {
   // the free end lags a moving hip (0 none, 1 all), and how far above the hip they may rise (stage units), and how
   // straight a joint stays (the distance across it, in segments); snap: a hip move larger than this (stage units) is a change
   // of painting; kick: how hard a cut flings the free end back (stage units per frame);
-  // hopLift: how much higher than his path the hop's leap is drawn; hopTilt: the most it tilts (radians); hopVx: the least speed the tilt reads; hopLand: below this height (stage units) the falling leap shows the landing crouch
+  // hopLift: how much higher than his path the hop's leap is drawn; hopTilt: the most it tilts (radians); hopVx: the least speed the tilt reads; hopLand: below this height (stage units) the falling leap shows the landing crouch;
+  // katW: the painted katana's width against its length (1: as painted), so it reads as broad as v0.3's drawn blade; katRim: its dark edge
+  // (stage units), so the pale steel holds its shape over the moon; katRoll: the narrowest the blade gets as the wrist rolls it over
   paint: { ronin: 0.161, ninja: 0.155, kunai: 24, blade: 82, reach: 6, follow: 0.2, smear: 0.035, bob: 0.006, sink: 3, climbK: 1.45, cell: 8, wait: 4, cloth: true,
     sash: { grav: 0.25, wind: 0.1, flut: 0.05, spring: 0.1, damp: 0.86, lag: 0.3, rise: 5, bend: 1.75, snap: 5, kick: 2.5 },
-    hopLift: 34, hopTilt: 0.6, hopVx: 120, hopLand: 10 },
+    hopLift: 34, hopTilt: 0.6, hopVx: 120, hopLand: 10, katW: 1.18, katRim: 0.5, katRoll: 0.25 },
   waves: { gap: 4.4, gapStep: 0.12, gapMin: 2.6, gapJit: 0.4, size: 5, sizeLate: 6, late: 10, count: 60 },
 };
 const T = TUNING, ST = T.stage;
@@ -116,6 +118,7 @@ const CROP = {
   'ronin-ready': [290, 43, 0.75], 'ronin-windup': [114, 28, 0.75], 'ronin-cut-down': [171, 208, 0.75], 'ronin-cut-up': [232, 32, 0.75],
   'ronin-cut-across': [131, 55, 0.75], 'ronin-follow': [127, 467, 0.75], 'ronin-exposed': [188, 53, 0.75], 'ronin-sheathe': [322, 39, 0.75],
   'ninja-run-1': [114, 134, 0.5], 'ninja-run-2': [250, 84, 0.5], 'ninja-reel': [174, 158, 0.5], 'ninja-tell': [124, 120, 0.5], 'ninja-strike': [94, 240, 0.5], 'ninja-kunai': [84, 160, 0.25],
+  katana: [64, 184, 0.5],
 };
 // The ronin. fx, by: his feet (the planted foot in exposed) and the row his soles stand on; T: the tsuba and a: the blade's angle (degrees, clockwise
 // from pointing right) while the pose is held; es: the edge's side; sF, sN: the far and near sleeve openings the forearms start from; free: a
@@ -142,16 +145,21 @@ const NP = {
   reel: { file: 'ninja-reel', cx: 493, cy: 496, by: 817, top: 164, hip: [560, 520], kn: [320, 185], ka: -125, knot: [235, 370], eye: [318, 300] },
 };
 const KUNAI = { file: 'ninja-kunai', grip: [320, 256], tip: [931, 256] };
+// The ronin's painted katana (option B), lying tip right with the edge down on the convex side: its guard (tsuba) and tip, and points along
+// its cutting edge and down the middle of the blade, for the glint and the halo.
+const KAT = { file: 'katana', guard: [442, 254], tip: [1459, 213],
+  edge: [[480, 284], [600, 291], [700, 296], [800, 299], [900, 299], [1000, 297], [1100, 292], [1200, 285], [1300, 275], [1380, 264], [1430, 243], [1455, 219]],
+  mid: [[470, 258], [600, 266], [800, 273], [1000, 272], [1200, 262], [1380, 245], [1455, 216]] };
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false } };
+const ART = { on: false, t: 0, im: {}, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false } };
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
 const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file] };
+  const sets = { ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file] };
   for (const k in sets) {
     const F = ART[k], files = sets[k]; let left = files.length;
     for (const f of files) {
@@ -162,8 +170,8 @@ function artLoad() {
     }
   }
 }
-function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of [ART.ron, ART.nin, ART.shu]) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
-const artSettled = () => [ART.ron, ART.nin, ART.shu].every((F) => F.ok || F.bad);
+function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of [ART.ron, ART.nin, ART.shu, ART.kat]) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
+const artSettled = () => [ART.ron, ART.nin, ART.shu, ART.kat].every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
 // TUNING.paint.cell pixels, padded out past the cut's tolerance. Built once from the shipped files, so the same stroke always meets the same edge.
 function chamfer(g, w, h) {
@@ -943,11 +951,13 @@ function ronPaint(R, mode, dt) {
   if (mode === 'swing' || mode === 'parry') {
     const l = S.trail[S.trail.length - 1], to = mode === 'swing' && l ? [l.x, l.y] : [R.bx, R.by], H = ronGeom(p, f, ax, ay, sy, { to }).H;
     let want = Math.atan2(to[1] - H[1], to[0] - H[0]); if (mode === 'swing' && R.sg) want -= R.sg * 0.9 * clamp(1 - S.strokeLen / 50, 0, 1);
-    R.pAl += wrapA(want - R.pAl) * (1 - Math.exp(-(mode === 'swing' ? 36 : 34) * dt));
+    const a0 = R.pAl; R.pAl += wrapA(want - R.pAl) * (1 - Math.exp(-(mode === 'swing' ? 36 : 34) * dt));
+    // the painted edge leads: it turns to the side the blade is sweeping toward at once, and the wrist rolls it broad again
+    if (dt > 0) { const w = wrapA(R.pAl - a0) / dt; if (Math.abs(w) > T.ronin.roll) { if (Math.sign(w) !== R.pet) R.pe = 0; R.pet = Math.sign(w); } R.pe = chs(R.pe || 0, 1, T.ronin.rollRate, dt); }
     dyn = { to, al: R.pAl };
   } else if (p === 'sheathe') dyn = { L: pk && pk.ph === 'fall' ? 0 : R.sheL };
   const G = ronGeom(p, f, ax, ay, sy, dyn);
-  if (mode === 'swing') G.es = (R.ef || 1) * f; else R.pAl = G.al;
+  if (mode === 'swing') G.es = ART.kat.ok ? (R.pet || f) * Math.max(R.pe || 0, T.paint.katRoll) : (R.ef || 1) * f; else { R.pAl = G.al; R.pet = G.es > 0 ? 1 : -1; R.pe = 1; }
   if (R.g && (R.g.p !== p || R.g.f !== f)) R.sm = { G: R.g, t: now }; // a snap: the last pose's ghost and the blade's sweep, for a moment
   R.g = G;
   return G;
@@ -1317,11 +1327,40 @@ function drawRonPaint(G, o = {}) { // his painting, the sash tails on it, and hi
   if (!P.one) fist(Rh);
   fist(Fh);
 }
-function drawRonKatana(G, exp) { // v0.2.1's katana, in his hands
+function drawRonKatana(G, exp) { // the painted katana in his hands; v0.2.1's drawn one if its painting will not load
   if (G.bl <= 0 && !G.P.M) return;
+  if (ART.kat.ok) { katPainted(G, exp); return; }
+  KD = { painted: false, al: G.al, t: now };
   cx.save(); cx.translate(G.H[0], G.H[1]); cx.scale(K, K); bladeDraw({ hand: [0, 0], al: G.al, bl: G.bl / K, ef: G.es });
   if (exp > 0 && G.bl > 8) { const ux = Math.cos(G.al), uy = Math.sin(G.al), on = Math.sin(now * 46) > 0, L = G.bl / K; line([[ux * 7, uy * 7], [ux * L, uy * L]], on ? 6.5 : 4, on ? 'rgba(240,30,40,0.8)' : 'rgba(120,10,20,0.55)'); } // exposed: the blade flickers red
   cx.restore();
+}
+// The painted katana: its guard where the drawn tsuba was, its guard-to-tip chord along the blade's angle and as long as the drawn blade, so the
+// tip lands where it always did. es (+1 or -1, or between while the wrist rolls) turns the edge to the clockwise side of the chord. Its blade is
+// cut off at the scabbard's mouth while he sheathes. KD: what was last drawn, for the checks.
+const KLEN = Math.hypot(KAT.tip[0] - KAT.guard[0], KAT.tip[1] - KAT.guard[1]), KPHI = Math.atan2(KAT.tip[1] - KAT.guard[1], KAT.tip[0] - KAT.guard[0]);
+let KD = null;
+function katPainted(G, exp) {
+  const A = ART.im[KAT.file], sc = (T.paint.blade - 6.5) / KLEN, u = [Math.cos(G.al), Math.sin(G.al)];
+  const gd = [G.H[0] + u[0] * 6.5, G.H[1] + u[1] * 6.5], es = G.es || 1, sy = Math.sign(es) * Math.max(Math.abs(es), T.paint.katRoll) * T.paint.katW; // es: the edge's side, its size the wrist's roll
+  const cut = G.P.M ? Math.max(0, G.bl) : Infinity, cp = Math.cos(KPHI), sp = Math.sin(KPHI);
+  const kw = (p) => { const vx = p[0] - KAT.guard[0], vy = p[1] - KAT.guard[1], x = (vx * cp + vy * sp) * sc, y = (-vx * sp + vy * cp) * sc * sy; return [gd[0] + x * u[0] - y * u[1], gd[1] + x * u[1] + y * u[0]]; };
+  const along = (p) => (p[0] - gd[0]) * u[0] + (p[1] - gd[1]) * u[1];
+  const night = IV > 0.2, mid = KAT.mid.map(kw).filter((p) => along(p) <= cut);
+  if (mid.length > 1) line(mid, 7, night ? 'rgba(255,70,80,0.26)' : 'rgba(255,255,255,0.18)'); // the halo the drawn blade had
+  const put = (c, ox = 0, oy = 0, a0, a1) => {
+    cx.save(); cx.translate(gd[0] + ox, gd[1] + oy); cx.rotate(G.al);
+    if (cut < Infinity || a0 != null) { cx.beginPath(); cx.rect(a0 == null ? -60 : a0, -30, Math.min(cut, a1 == null ? 200 : a1) - (a0 == null ? -60 : a0), 60); cx.clip(); }
+    cx.scale(1, sy); cx.rotate(-KPHI); cx.drawImage(c, (A.x0 - KAT.guard[0]) * sc, (A.y0 - KAT.guard[1]) * sc, c.width / DS, c.height / DS); cx.restore();
+  };
+  const d = sc * DS, r = T.paint.katRim, dark = pre(A, d, '#0a0709');
+  for (let i = 0; i < 8; i++) put(dark, Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r);
+  put(pre(A, d));
+  if (exp > 0 && G.bl > 8) { const on = Math.sin(now * 46) > 0; cx.globalAlpha = on ? 0.8 : 0.5; put(pre(A, d, on ? '#f01e28' : '#780a14'), 0, 0, 1.5); cx.globalAlpha = 1; } // exposed: the blade flickers red
+  const ed = KAT.edge.map(kw).filter((p) => along(p) <= cut);
+  const g = (now * 0.8) % 2.2; if (g < 1 && ed.length > 1) { const q = ed[Math.round(g * (ed.length - 1))]; cx.fillStyle = '#fff'; cx.globalAlpha = 0.9 * Math.sin(Math.PI * g); star(q[0], q[1], 5.5 * K); cx.globalAlpha = 1; } // the glint
+  fist(G.H); if (!G.P.one) fist([G.H[0] - u[0] * 9, G.H[1] - u[1] * 9]); // his fists close over the wrap
+  KD = { painted: true, al: G.al, es: sy, gd, tip: kw(KAT.tip), cut, t: now };
 }
 function fanDraw(G0, G) { // the swept sector between the last pose's blade and this one's
   let d = wrapA(G.al - G0.al); if (Math.abs(d) < 0.35 || Math.abs(d) > 3.1 || G.bl < 20) return;
@@ -1852,7 +1891,7 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1], null), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu }),
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat }), kat: () => KD,
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, nrot, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const P = NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) out.push(nW(e, P, [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs])); } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
     bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, inSwing, hid, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
@@ -1873,9 +1912,10 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
     cx.font = 'bold 64px Georgia,serif'; cx.lineWidth = 10; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText('RONIN', RX, 62); cx.fillStyle = PAPER; cx.fillText('RONIN', RX, 62);
     const best = E.save.get('best', 0), bbt = E.save.get('bestBT', 0);
     if (best) {
-      cx.font = 'bold 15px system-ui,sans-serif'; cx.fillStyle = PAPER; cx.globalAlpha = 0.85; cx.fillText(`best ${best}`, RX - (bbt ? 50 : 0), 106);
-      if (bbt) { shuriken(RX + 30, 106, 9, true); cx.textAlign = 'left'; cx.fillText(String(bbt), RX + 44, 106); cx.textAlign = 'center'; }
-      cx.globalAlpha = 1;
+      // pale on the pale moon, so each word has a dark edge, as the title has
+      const say = (txt, x) => { cx.lineWidth = 5; cx.strokeStyle = 'rgba(10,7,9,0.9)'; cx.strokeText(txt, x, 106); cx.fillStyle = PAPER; cx.fillText(txt, x, 106); };
+      cx.font = 'bold 15px system-ui,sans-serif'; say(`best ${best}`, RX - (bbt ? 50 : 0));
+      if (bbt) { cx.fillStyle = 'rgba(10,7,9,0.75)'; disc(RX + 30, 106, 12); shuriken(RX + 30, 106, 9, true); cx.textAlign = 'left'; say(String(bbt), RX + 44); cx.textAlign = 'center'; }
     }
     if (menu.ready(E)) {
       const pu = 0.55 + 0.45 * Math.sin(now * 3);
