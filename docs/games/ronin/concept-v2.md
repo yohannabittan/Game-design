@@ -183,3 +183,7 @@ Then 道, "the way": an endless night for the score.
 - **Movement without two jobs on one thumb** (the lesson Ronin's planted fight came from): either (a) the fight is in phases joined by chases, where breaking a piece makes him leap to the next roof and the jumping run takes you after him (when you run you don't fight); or (b) a stroke that starts on the ronin himself steps him that way, to get clear of a blow that can't be parried, while a stroke that starts anywhere else cuts.
 
 **The art cap (the designer, 2026-11-30):** "Raise the art cap to 120." Art Pack 37 (`docs/art/BRIEF.md`) paints the other five fighters as whole poses, designs first, using the game's own code-drawn figures as the pose reference (the "mannequin" idea).
+
+## The fall and the reveal (the designer, 2026-11-30)
+
+"We need an animation for the ronin dying. And I think we need to show the full character and only paint however far we get, because otherwise a failure is just one stroke and looks like nothing. And maybe after the black character is painted it then gets splattered in blood and goes red if it's the samurai's way, or it goes white and glowing if it's the sword saint's way. And probably the way should show up after the character is painted." Written as `prd-v0.5.md`.
