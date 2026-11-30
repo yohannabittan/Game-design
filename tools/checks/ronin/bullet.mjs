@@ -1,0 +1,68 @@
+// Bullet time (PRD 15.9, 15.10): six clean kills fill the shuriken and it waits for a tap; bullet time slows the fighters on screen to a
+// fifth and brings no new ones; blades stop the stroke; the stroke has a reach; when it ends the strokes replay at full speed, the sheath
+// clicks, the cut ones fall and the score counts.
+import { duel, put, fighter, shape, mid, cut, into, outside, tapStage, S } from './_kit.mjs';
+
+const bt = (g) => S(g, (S) => ({ ph: S.pk && S.pk.ph, ts: S.ts, focus: +S.focus.toFixed(3), marks: S.pk ? S.pk.marks.length : 0, used: S.pk ? Math.round(S.pk.used) : 0, clangs: S.pk ? S.pk.clangs.length : 0, down: S.down, n: S.fighters.length, wi: S.wi, score: S.score }));
+const reach = (ph) => `() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === '${ph}'; }`;
+
+export default async function (t) {
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    const g = await duel(t, { w, h });
+    for (let i = 0; i < 6; i++) {
+      const id = await put(g, { kit: 'hop', dx: i % 2 ? -150 : 150 });
+      await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90);
+      await g.frames(6);
+      if (i === 4) t.ok(`${w}x${h}: five kills leave the shuriken short`, (await bt(g)).focus < 1, JSON.stringify(await bt(g)));
+    }
+    t.eq(`${w}x${h}: six clean kills fill the shuriken`, (await bt(g)).focus, 1);
+    await tapStage(g, [437, 150]);
+    t.eq(`${w}x${h}: a tap with nobody on the roof does nothing`, (await bt(g)).ph, null);
+    await g.frames(180);
+    const a = await put(g, { kit: 'hop', dx: 330, move: true }), b = await put(g, { kit: 'slash', dx: -200, tell: 0.1 });
+    t.ok(`${w}x${h}: it waits, full, until a tap`, (await bt(g)).focus === 1 && (await bt(g)).ph === null);
+    await S(g, (S) => { S.waves = [{ items: [{ kit: 'hop', s: 1, arr: 'walk', d: 0, j: 0.5, seed: 3 }], gap: 9 }]; S.wi = 0; S.wtimer = 0.05; return true; });
+    await tapStage(g, [437, 150]);
+    t.eq(`${w}x${h}: the tap starts bullet time`, (await bt(g)).ph, 'in');
+    await g.until(reach('draw'), 60);
+    const x0 = (await fighter(g, a)).x; await g.frames(30); const x1 = (await fighter(g, a)).x;
+    const st = await bt(g);
+    t.ok(`${w}x${h}: time runs at a fifth for the fighters on screen`, st.ts === 0.2 && Math.abs(x0 - x1) > 0 && Math.abs(x0 - x1) < 142 * 1.8 * 0.5 * 0.2 + 1, JSON.stringify({ ts: st.ts, moved: x1 - x0 }));
+    t.ok(`${w}x${h}: bullet time brings no new fighters`, st.n === 2 && st.wi === 0, JSON.stringify(st));
+    // the swordsman's blade stops a stroke drawn into it; nothing cut yet, so bullet time goes on
+    const sw = await shape(g, b, 'sword'), bb = await shape(g, b, 'body');
+    await into(g, outside(bb, mid(sw), 40), mid(sw), 15, 3);
+    const c = await bt(g), fb = await fighter(g, b);
+    t.ok(`${w}x${h}: a blade stops the bullet-time stroke`, c.clangs === 1 && !fb.marked && c.ph === 'draw', JSON.stringify({ c, fb }));
+    // the reach: a long stroke high above them all runs dry at the blade's reach, and with nothing cut bullet time fizzles
+    const v = await g.ev(() => { const G = window.__engine.game.scenes.play.geo; return [G.toScreen(120, 60), G.toScreen(760, 60), G.toScreen(120, 90)]; });
+    const dx = v[1].x - v[0].x, dy = v[2].y - v[0].y;
+    await g.stroke(v[0].x, v[0].y, [[0, 0, 0], [6, dx, 0], [12, 0, dy], [18, dx, dy]]);
+    const d = await S(g, (S) => ({ used: S.pk && Math.round(S.pk.used), ph: S.pk && S.pk.ph, fizzle: S.pk && !!S.pk.fizzle }));
+    t.ok(`${w}x${h}: the stroke ends at the blade's reach (950)`, d.used === 950 && d.ph === 'fall' && d.fizzle, JSON.stringify(d));
+    await g.until(() => !window.__engine.game.scenes.play.state.pk, 200);
+  }
+
+  // the replay: three caught mid-stride, one stroke through all three, then the full-speed replay, the sheathe and click, the fall
+  const g = await duel(t, {});
+  const ids = [await put(g, { kit: 'hop', dx: -130 }), await put(g, { kit: 'hop', dx: 110 }), await put(g, { kit: 'hop', dx: 220 })];
+  await S(g, (S) => { S.focus = 1; return true; });
+  await tapStage(g, [437, 120]);
+  await g.until(reach('draw'), 60);
+  const ys = await g.ev(() => window.__engine.game.scenes.play.state.fighters.map((e) => e.y - 40 * e.sc));
+  await into(g, [437 - 180, ys[0]], [437 + 240, ys[0]], 0, 10);
+  const seen = []; let clicked = false, lastScore = 0, deadAtRest = null;
+  for (let i = 0; i < 240; i++) {
+    const s = await S(g, (S) => ({ ph: S.pk && S.pk.ph, clicked: !!(S.pk && S.pk.clicked), alive: S.fighters.filter((e) => !e.dead).length, score: S.score }));
+    if (s.ph && seen[seen.length - 1] !== s.ph) seen.push(s.ph);
+    if (s.ph === 'rest') { clicked = clicked || s.clicked; deadAtRest = s.alive; }
+    lastScore = s.score;
+    if (!s.ph && seen.length) break;
+    await g.frames(1);
+  }
+  t.eq('a stroke through three ends bullet time: the replay, the sheathe, then the fall', seen, ['zip', 'rest', 'fall']);
+  t.ok('the sheath clicks before they fall, and nobody falls before it', clicked && deadAtRest === 3, JSON.stringify({ clicked, deadAtRest }));
+  t.ok('all three fall', (await Promise.all(ids.map((id) => fighter(g, id)))).every((f) => !f));
+  t.eq('the score counts: 3 x 50, the pairs, and all on the roof (+300)', lastScore, 3 * 50 + 3 * 2 * 10 + 300);
+  t.eq('the best bullet time is saved', await g.ev(() => window.__engine.save.get('bestBT', 0)), 3);
+}

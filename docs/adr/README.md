@@ -31,7 +31,7 @@ How: copy `templates/adr.md` to `docs/adr/NNNN-short-title.md` with the next num
 | [0010](0010-orchestrator-and-worker-models.md) | A top-tier model plans and reviews; cheaper, faster models build layers as sub-agents | accepted |
 | [0011](0011-engine-change-policy.md) | Additive engine changes need a README entry; behavioural changes need an ADR | accepted |
 | [0012](0012-content-sharding-and-physics-kits.md) | Content layers are built in parallel shards; physics lives in per-family kits with a harness | accepted |
-| [0013](0013-orientation-per-game.md) | Orientation is a per-game PRD decision; portrait is the default | accepted, amends 0004 |
+| [0013](0013-orientation-per-game.md) | Orientation is a per-game PRD decision; portrait is the default | accepted, amends 0004, amended by 0025 |
 | [0014](0014-tune-panel-persistence.md) | The tune panel restores only declared keys, prunes the rest; Reset restores every declared key | accepted |
 | [0015](0015-generated-assets.md) | Generated image assets carry one style anchor per game and a cost ledger | accepted |
 | [0016](0016-release-channel-and-playtest-ledger.md) | A release channel beside the dev channel, and a local playtest ledger with export | accepted |
@@ -43,3 +43,4 @@ How: copy `templates/adr.md` to `docs/adr/NNNN-short-title.md` with the next num
 | [0022](0022-art-picks-show-the-art.md) | The ART tab shows the art (thumbnails, plain names, hold to enlarge) | accepted |
 | [0023](0023-friends-share-daily-and-challenge-codes.md) | Friends features: a share card, a daily seed, and "beat my run" codes, engine-owned, no server | proposed |
 | [0024](0024-arena-split-into-modules.md) | Arena's game.js is split into core modules by layer and feature modules by feature, landed by three-way merge, so builders can run in parallel (amends 0007 for Arena) | accepted |
+| [0025](0025-landscape-stage-per-game.md) | A landscape game may set its own stage size; 640 by 360 stays the default (amends 0013) | accepted |

@@ -41,7 +41,8 @@
   {
     "slug": "ronin",
     "title": "Ronin",
-    "status": "v0.1 in progress",
-    "release": false
+    "status": "v0.2: the rooftop duel, a lone ronin in silhouette; cut, parry on the glint, steel bites back, bank bullet time",
+    "release": false,
+    "orientation": "landscape"
   }
 ]
