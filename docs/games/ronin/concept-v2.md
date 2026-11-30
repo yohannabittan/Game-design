@@ -97,3 +97,10 @@ On the ninja assembled from a torso and separate limbs: "the assembled ninja loo
 ## After the painted figures (the designer, 2026-11-30)
 
 "The ronin and ninjas look way better. Right now I'm interested in the cut style, also the point system, and perhaps the shuriken can be painted." Next looks to settle by sketch: how a cut looks (the slash, the split, the spray), what scores and how it is shown, and a painted shuriken for the focus meter (Art Pack 36, step 5).
+
+## Scoring with meaning: the broken weapon, and the calligraphy (the designer, 2026-11-30)
+
+- "Should we have a concept of a headshot, or a perfect chop in half, or something for breaking their weapon, to make the scoring fun? Maybe Musashi-style, breaking their weapon is actually even better, because not fighting is the ultimate goal of a great samurai."
+- "Every level or map ends on a calligraphy drawing, and your points fill up the calligraphy drawing more or less and give you a skill level associated."
+
+Direction (to be sketched and then written into a PRD): a ladder of cuts, from a kill (lowest) through a clean halving and a precise cut to **breaking his weapon so he flees, unharmed (highest)**; the night's score is brushed as a calligraphy piece that is more or less complete, with a named skill level. Open: what the calligraphy is (a circle that closes, or a character drawn stroke by stroke; real characters must be drawn from checked stroke data, never by an image model), how a weapon breaks (a tighter window inside the parry), and how bullet time fits a game whose best outcome is not killing.
