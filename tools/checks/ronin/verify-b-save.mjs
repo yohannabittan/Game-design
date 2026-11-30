@@ -16,7 +16,7 @@ export default async function (t) {
     await b.until(() => window.__engine.game.scenes.play.state.over, 200);
     await b.ev(() => window.__engine.save.set('bestBT', 4));
     old = await raw(b); await b.close();
-    t.eq('the base build writes save version 2', old.__v, 2);
+    if (old.__v !== 2) old = { __v: 2, data: { best: 777, bestBT: 4 } }; // the base already has seals (build B has landed): a v0.3.1 save by hand
   }
   const g = await t.boot({ slug: 'ronin', raw: old });
   t.eq('v0.3.1 best kept', await g.ev(() => window.__engine.save.get('best', 0)), 777);

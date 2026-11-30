@@ -28,6 +28,7 @@ export default async function (t) {
     const ys = await g.ev(() => window.__engine.game.scenes.play.state.fighters.map((e) => e.y - 40 * e.sc));
     const v = await g.ev(([y]) => { const G = window.__engine.game.scenes.play.geo; return [G.toScreen(437 - 180, y), G.toScreen(437 + 240, y)]; }, [ys[0]]);
     await g.stroke(v[0].x, v[0].y, [[0, 0, 0], [10, v[1].x - v[0].x, v[1].y - v[0].y]]);
+    await g.frames(2); await tapStage(g, [437, 60]); // all three cut: a tap ends bullet time (v0.4 A1d)
     let seen = null; for (let i = 0; i < 300 && !seen; i++) { await g.frames(1); const l = await log(g); if (l.log.length) seen = l; }
     t.ok('a bullet time that resolves shows one impact frame for the whole group', seen && seen.log.length === 1 && seen.cuts === 3 && seen.kills === 3, JSON.stringify(seen));
   }

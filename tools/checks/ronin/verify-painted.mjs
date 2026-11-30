@@ -34,7 +34,7 @@ export default async function (t) {
       const f = await fighter(g, id), exp = await g.ev(() => window.__engine.game.scenes.play.state.rn.exp);
       if ((f && !f.dead) || exp > 0) bad.push(`side ${side} ph ${(i * 0.785).toFixed(1)} h ${hgt} dir ${dir}: ${exp > 0 ? 'clank' : 'alive'}`);
     }
-    t.known('a flat stroke through a running ninja\'s body (96 strokes, 8 gait phases, 3 heights, both ways, both sides) kills him every time, never a clank on his kunai', bad.length === 0, `${bad.length} of 96: ${bad.slice(0, 6).join('; ')}`);
+    t.ok('a flat stroke through a running ninja\'s body (96 strokes, 8 gait phases, 3 heights, both ways, both sides) kills him every time, never a clank on his kunai', bad.length === 0, `${bad.length} of 96: ${bad.slice(0, 6).join('; ')}`);
   }
   // 8. the sash changes nothing: an auto-player cuts the nearest fighter through a whole night, with bullet time, sash on and off
   const night = async (cloth) => {

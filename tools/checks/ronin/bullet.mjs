@@ -29,11 +29,6 @@ export default async function (t) {
     const st = await bt(g);
     t.ok(`${w}x${h}: time runs at a fifth for the fighters on screen`, st.ts === 0.2 && Math.abs(x0 - x1) > 0 && Math.abs(x0 - x1) < 142 * 1.8 * 0.5 * 0.2 + 1, JSON.stringify({ ts: st.ts, moved: x1 - x0 }));
     t.ok(`${w}x${h}: bullet time brings no new fighters`, st.n === 2 && st.wi === 0, JSON.stringify(st));
-    // the swordsman's blade stops a stroke drawn into it; nothing cut yet, so bullet time goes on
-    const sw = await shape(g, b, 'sword'), bb = await shape(g, b, 'body');
-    await into(g, outside(bb, mid(sw), 40), mid(sw), 15, 3);
-    const c = await bt(g), fb = await fighter(g, b);
-    t.ok(`${w}x${h}: a blade stops the bullet-time stroke`, c.clangs === 1 && !fb.marked && c.ph === 'draw', JSON.stringify({ c, fb }));
     // the reach: a long stroke high above them all runs dry at the blade's reach, and with nothing cut bullet time fizzles
     const v = await g.ev(() => { const G = window.__engine.game.scenes.play.geo; return [G.toScreen(120, 60), G.toScreen(760, 60), G.toScreen(120, 90)]; });
     const dx = v[1].x - v[0].x, dy = v[2].y - v[0].y;
@@ -41,18 +36,30 @@ export default async function (t) {
     const d = await S(g, (S) => ({ used: S.pk && Math.round(S.pk.used), ph: S.pk && S.pk.ph, fizzle: S.pk && !!S.pk.fizzle }));
     t.ok(`${w}x${h}: the stroke ends at the blade's reach (950)`, d.used === 950 && d.ph === 'fall' && d.fizzle, JSON.stringify(d));
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 200);
+    // the swordsman's blade stops a stroke drawn into it, and the clang ends bullet time at once (v0.4 A3); nothing was cut, so it fizzles
+    await S(g, (S) => { S.focus = 1; return true; });
+    await tapStage(g, [437, 150]); await g.until(reach('draw'), 60);
+    const sw = await shape(g, b, 'sword'), bb = await shape(g, b, 'body');
+    await into(g, outside(bb, mid(sw), 40), mid(sw), 15, 3);
+    const c = await S(g, (S) => ({ ph: S.pk && S.pk.ph, fizzle: !!(S.pk && S.pk.fizzle), clangs: S.pk && S.pk.clangs.length })), fb = await fighter(g, b);
+    t.ok(`${w}x${h}: a blade stops the bullet-time stroke and the clang ends bullet time at once`, c.clangs === 1 && !fb.marked && c.ph === 'fall' && c.fizzle, JSON.stringify({ c, fb }));
+    await g.until(() => !window.__engine.game.scenes.play.state.pk, 200);
   }
 
-  // the replay: three caught mid-stride, one stroke through all three, then the full-speed replay, the sheathe and click, the fall
+  // the replay: three caught mid-stride, one stroke through all three bodies (below their hands); nothing resolves until the time ends; then the
+  // full-speed replay, the sheathe and click, the fall
   const g = await duel(t, {});
   const ids = [await put(g, { kit: 'hop', dx: -130 }), await put(g, { kit: 'hop', dx: 110 }), await put(g, { kit: 'hop', dx: 220 })];
   await S(g, (S) => { S.focus = 1; return true; });
   await tapStage(g, [437, 120]);
   await g.until(reach('draw'), 60);
-  const ys = await g.ev(() => window.__engine.game.scenes.play.state.fighters.map((e) => e.y - 40 * e.sc));
+  const ys = await g.ev(() => window.__engine.game.scenes.play.state.fighters.map((e) => e.y - 30 * e.sc));
   await into(g, [437 - 180, ys[0]], [437 + 240, ys[0]], 0, 10);
+  const mk = await S(g, (S) => ({ ph: S.pk.ph, marks: S.pk.marks.map((m) => [m.k, m.kind]), dead: S.fighters.filter((e) => e.dead).length }));
+  t.ok('three cut marks, and nobody falls or the time ends while it runs', mk.ph === 'draw' && mk.marks.length === 3 && mk.marks.every((m) => m[0] === 'cut') && mk.dead === 0, JSON.stringify(mk));
+  const want = await S(g, (S, T) => { let m = 1, sum = 0; S.pk.marks.forEach((q, i) => { sum += Math.round((2 * T.score[q.kind] + i * T.bt.step) * m); m += T.score.chainStep; }); return sum; });
   const seen = []; let clicked = false, lastScore = 0, deadAtRest = null;
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 600; i++) {
     const s = await S(g, (S) => ({ ph: S.pk && S.pk.ph, clicked: !!(S.pk && S.pk.clicked), alive: S.fighters.filter((e) => !e.dead).length, score: S.score }));
     if (s.ph && seen[seen.length - 1] !== s.ph) seen.push(s.ph);
     if (s.ph === 'rest') { clicked = clicked || s.clicked; deadAtRest = s.alive; }
@@ -60,9 +67,9 @@ export default async function (t) {
     if (!s.ph && seen.length) break;
     await g.frames(1);
   }
-  t.eq('a stroke through three ends bullet time: the replay, the sheathe, then the fall', seen, ['zip', 'rest', 'fall']);
+  t.eq('bullet time runs its course, then the replay, the sheathe, the fall', seen, ['draw', 'zip', 'rest', 'fall']);
   t.ok('the sheath clicks before they fall, and nobody falls before it', clicked && deadAtRest === 3, JSON.stringify({ clicked, deadAtRest }));
   t.ok('all three fall', (await Promise.all(ids.map((id) => fighter(g, id)))).every((f) => !f));
-  t.eq('the score counts: 3 x 50, the pairs, and all on the roof (+300)', lastScore, 3 * 50 + 3 * 2 * 10 + 300);
+  t.eq('the score counts: each mark doubled, each one after the first bt.step more, at the chain\'s multiplier', lastScore, want);
   t.eq('the best bullet time is saved', await g.ev(() => window.__engine.save.get('bestBT', 0)), 3);
 }

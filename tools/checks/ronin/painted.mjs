@@ -53,7 +53,7 @@ export default async function (t) {
     await clear(g);
     const probe = await pin(g, { dx: 170, ...o });
     const pts = await geo(g, () => geo.paintPts(S.fighters.find((e) => e.id === arg), 7), probe);
-    let killed = 0, tried = 0;
+    let killed = 0, tried = 0, disarmed = 0;
     for (const p of pts) {
       await clear(g);
       const id = await pin(g, { dx: 170, ...o });
@@ -70,10 +70,13 @@ export default async function (t) {
       }, { id, p });
       if (!s) continue;
       tried++;
+      // v0.4 A1d: a stroke that reaches his hand disc before it truly crosses the painting disarms him instead; proved here from the geometry
+      const first = await geo(g, () => { const e = S.fighters.find((x) => x.id === arg.id), [a, b] = arg.s; let p = a; for (let i = 1; i <= 80; i++) { const q = [a[0] + (b[0] - a[0]) * i / 80, a[1] + (b[1] - a[1]) * i / 80], f = geo.firstTouch(e, p[0], p[1], q[0], q[1], false); if (f.hand) return 'hand'; if (f.body && !f.body.halo) return 'body'; p = q; } return null; }, { id, s });
       await stroke(g, s[0], s[1], 2); await g.frames(2);
-      if (!(await alive(g, id))) killed++;
+      const dis = await geo(g, () => S.fighters.some((e) => e.id === arg && e.disarmed), id);
+      if (!(await alive(g, id))) killed++; else if (dis && first === 'hand') { killed++; disarmed++; }
     }
-    t.ok(`a stroke through any visible part of the ninja kills him (${name})`, tried >= 5 && killed === tried, `${killed} of ${tried}`);
+    t.ok(`a stroke through any visible part of the ninja kills him, or disarms him if it reaches his hand first (${name})`, tried >= 5 && killed === tried, `${killed} of ${tried} (${disarmed} disarmed)`);
     // wide: a flat stroke 27 units above his highest pixel
     await clear(g);
     const id = await pin(g, { dx: 170, ...o });

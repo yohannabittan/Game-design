@@ -1,6 +1,6 @@
 // Steel (PRD 15.4-15.8): a stroke on his blade in the swing parries; on his raised steel before the glint it bites back, for that weapon's
 // time, and strokes in that time do nothing, though a tap still spends a full shuriken; a plate bites back, drops and leaves him open to the
-// next cut; the sash cuts at once; the halberd's pole is never punished and leaves a stump; a thrown kunai can be cut, and one that isn't costs a heart.
+// next cut; the sash cuts at once; cutting the halberd's pole is never punished and disarms him (v0.4: he runs, untouchable); a thrown kunai can be cut, and one that isn't costs a heart.
 import { duel, put, fighter, shape, mid, cut, into, outside, tapStage, S } from './_kit.mjs';
 
 const ronin = (g) => S(g, (S) => ({ exp: +S.rn.exp.toFixed(3), expMax: S.rn.expMax, exposures: S.exposures || 0, parries: S.parries, lives: S.lives, kills: S.kills, pk: S.pk && S.pk.ph }));
@@ -25,7 +25,8 @@ export default async function (t) {
     t.ok(`${w}x${h}: a stroke on raised steel before the glint exposes the ronin for 0.5 s`, r.expMax === 0.5 && r.exp > 0 && r.exposures === 1 && f && !f.dead, JSON.stringify({ f, r }));
     let px = f.x, jump = 0, struck = null;
     for (let i = 0; i < 40 && !struck; i++) { await g.frames(1); const q = await fighter(g, id); jump = Math.max(jump, Math.abs(q.x - px)); px = q.x; if (q.state === 'strike') struck = { ...q, exp: (await ronin(g)).exp }; }
-    t.ok(`${w}x${h}: the one he hit lunges in and strikes with no wind-up left, while the ronin is still exposed`, struck && Math.abs(struck.x - 437) < 72 && jump < 12 && struck.exp > 0, JSON.stringify({ struck, jump }));
+    const want = await S(g, (S, T) => { const e = S.fighters[0]; return T.attacks[e.atk].range * e.sc; });
+    t.ok(`${w}x${h}: the one he hit lunges in and strikes with no wind-up left, while the ronin is still exposed`, struck && Math.abs(struck.x - 437) < want && jump < 12 && struck.exp > 0, JSON.stringify({ struck, jump, want }));
     // while exposed: a stroke through another body does nothing, and is drawn grey
     const id2 = await put(g, { kit: 'hop', dx: -140 });
     const b2 = await shape(g, id2, 'body');
@@ -62,7 +63,7 @@ export default async function (t) {
   let id = await put(g, { kit: 'armor', dx: 150 });
   let pl = await shape(g, id, 'plates'), body = await shape(g, id, 'body');
   const chest = pl.find((p) => p.id === 'chest'), c = mid(chest.s);
-  await into(g, [c[0] - 70, c[1]], c, 4, 3);
+  await into(g, [c[0] - 70, c[1]], c, 4, 3); // from the front, at chest height: his guard keeps his hand behind the blade and the plates (v0.4 A1d)
   let f = await fighter(g, id), r = await ronin(g);
   t.ok('a stroke on a plate exposes for 0.6 s, the plate falls and the rest cracks', r.expMax === 0.6 && f && f.plates === 3 && f.cracked && !f.dead, JSON.stringify({ f, r }));
   await g.until(() => window.__engine.game.scenes.play.state.rn.exp === 0 && window.__engine.game.scenes.play.state.hs <= 0, 200);
@@ -88,20 +89,21 @@ export default async function (t) {
   r = await ronin(g);
   t.eq("the heavy's plate exposes for 0.8 s", r.expMax, 0.8);
 
-  // the halberd's pole: cut, never punished, a stump left
+  // the halberd's pole: cut, never punished, and he is disarmed (v0.4 A1)
   await clear(g);
-  const x0 = (await ronin(g)).exposures;
+  const x0 = (await ronin(g)).exposures, k0 = (await ronin(g)).kills;
   id = await put(g, { kit: 'spear', dx: 190 });
   const pole = await shape(g, id, 'pole');
   await cut(g, mid(pole, 0.6), Math.atan2(pole[3] - pole[1], pole[2] - pole[0]) + Math.PI / 2, 50, 3);
   await g.frames(3);
   f = await fighter(g, id); r = await ronin(g);
-  t.ok('cutting the halberd\'s pole is not punished and leaves him a stump', f && f.disarmed && f.state === 'stagger' && r.exp === 0 && r.exposures === x0, JSON.stringify({ f, r }));
-  // and a stroke through his body then kills him (his fists are no steel)
-  await g.frames(50);
+  t.ok('cutting the halberd\'s pole is not punished and disarms him', f && f.disarmed && f.state === 'reel' && r.exp === 0 && r.exposures === x0 && r.kills === k0, JSON.stringify({ f, r }));
+  // and running away he is untouchable: a stroke through his body does nothing (v0.4 A1)
+  await g.frames(40);
   await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90);
   await g.frames(4);
-  t.ok('the disarmed spearman dies to a body cut', !(await fighter(g, id)));
+  f = await fighter(g, id); r = await ronin(g);
+  t.ok('the disarmed spearman running away is untouchable: no kill, no clank', f && !f.dead && f.state === 'flee' && r.kills === k0 && r.exp === 0, JSON.stringify({ f, r }));
 
   // the kunai thrower: one cut out of the air scores and costs nothing; one left alone costs a heart
   await clear(g);

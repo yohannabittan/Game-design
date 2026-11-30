@@ -12,7 +12,7 @@ export default async function (t) {
   await g.until(() => { const e = window.__engine.game.scenes.play.state.fighters[0]; return e && e.state === 'fly'; }, 600);
   const fr = [];
   for (let i = 0; i < 40; i++) {
-    const r = await P(g, () => { const e = S.fighters[0]; if (!e) return null; const pts = geo.paintPts(e, 300); return { st: e.state, t: e.st, x: e.x, vy: e.vy, done: e.done, rot: geo.nrot(e), pose: geo.npose(e), low: Math.max(...pts.map((q) => q[1])) }; });
+    const r = await P(g, () => { const e = S.fighters[0]; if (!e) return null; const pts = geo.paintPts(e, 300); return { k: e.sc / 1.18, st: e.state, t: e.st, x: e.x, vy: e.vy, done: e.done, rot: geo.nrot(e), pose: geo.npose(e), low: Math.max(...pts.map((q) => q[1])) }; });
     if (!r) break; fr.push(r); if (r.st !== 'fly') break;
     await g.frames(1);
   }
@@ -22,7 +22,8 @@ export default async function (t) {
   t.ok('rising he is tilted nose up, falling nose down (he leaps from the right, facing left)', rise.length > 2 && fall.length > 2 && rise.every((r) => r.rot > 0.05) && fall.every((r) => r.rot < -0.05), JSON.stringify(fly.map((r) => r.rot.toFixed(2))));
   t.ok('his feet meet the roof in the landing crouch', fr[fr.length - 1].pose === 'tell' && fly[fly.length - 1].pose === 'tell', JSON.stringify(fr.slice(-3).map((r) => r.pose)));
   const hitAt = fr.findIndex((r) => r.done);
-  t.ok('his blow lands where it always did: on the first frame he is within 44 units of the ronin', hitAt > 0 && Math.abs(fr[hitAt].x - 437) <= 44.01 && Math.abs(fr[hitAt - 1].x - 437) > 44, JSON.stringify(fr.map((r) => [Math.round(r.x), r.done])));
+  const r44 = fr[0].k * 44; // 44 units at his size (each man is within a few percent of his kind's)
+  t.ok('his blow lands where it always did: on the first frame he is within 44 units (at his size) of the ronin', hitAt > 0 && Math.abs(fr[hitAt].x - 437) <= r44 + 0.01 && Math.abs(fr[hitAt - 1].x - 437) > r44, JSON.stringify(fr.map((r) => [Math.round(r.x), r.done])));
 
   // 2. the sash through every pose: cuts each way, the follow-through, exposed, and a sheathe
   const c = await duel(t, {});

@@ -111,7 +111,8 @@ export default async function (t) {
     // a stroke at the swordsman's katana first: it stops on the blade
     const ea = await g.f(a), s = ea.sw;
     await g.cut([[s[0] - 20, s[1] - 30], [s[0] - 20, s[1] + 30]], 3);
-    r = await g.r(); t.ok('a blade stops the bullet-time stroke and cuts nobody', r.pk === 'draw' && r.marks === 0, JSON.stringify(r));
+    r = await g.r(); t.ok('a blade stops the bullet-time stroke, cuts nobody, and the clang ends bullet time (v0.4 A3)', r.pk === 'fall' && r.marks === 0, JSON.stringify(r));
+    await g.frames(100); await g.S(() => { S.focus = 1; return 1; }); await g.press(RX, 60); await g.frames(40);
     // cut the ninja, then a long scribble runs out of reach
     const eb = await g.f(b), y = eb.body[1] - 14;
     await g.cut([[eb.body[0] + 40, y], [eb.body[0] - 40, y]], 3);
@@ -131,6 +132,7 @@ export default async function (t) {
     for (const kit of ['slash', 'brute', 'heavy']) {
       await g.S(() => { S.fighters = []; S.rn.exp = 0; S.lives = 3; S.inv = 0; return 1; });
       const id = await g.put(kit, RX + 330, { still: true }); await g.frames(1);
+      const reach = await g.ev((id) => { const P = window.__engine.game.scenes.play, T = window.__engine.game.TUNING, e = P.state.fighters.find((f) => f.id === id); return T.attacks[e.atk].range * e.sc + T.move.reach; }, id); // his own size: grown men reach further
       const e = await g.f(id), s = e.steel.find((w) => w.w !== 'kunai').s, m = mid(s);
       await g.cut(across(s, m, 40), 2);
       const r0 = await g.r();
@@ -140,7 +142,6 @@ export default async function (t) {
         jump = Math.max(jump, Math.abs(f.x - px)); px = f.x; close = Math.min(close, Math.abs(f.x - RX));
         if (r.lives < 3) { lost = true; at = Math.abs(f.x - RX); }
       }
-      const reach = { slash: 60 * 1.18, brute: 56 * 1.18 * 1.28, heavy: 92 * 1.18 * 1.2 }[kit] + 14;
       t.ok(`the ${kit} whose steel you clip far off walks or lunges in, with no snap`, r0.exp > 0 && jump < 12 && close < reach, `exposed ${r0.exp.toFixed(2)}, biggest step ${jump.toFixed(1)}, closest ${Math.round(close)}`);
       t.ok(`the ${kit} whose steel you clip far off cannot hurt you from out of reach`, !lost || at <= reach, `a heart lost from ${Math.round(at)} units away (reach ${Math.round(reach)})`);
     }
