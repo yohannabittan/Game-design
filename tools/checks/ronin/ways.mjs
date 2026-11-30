@@ -43,10 +43,10 @@ export default async function (t) {
     t.ok('the dawn moment takes two to three and a half seconds before the brush', at.brush >= 2 && at.brush <= 3.5 && at.bell < 1, JSON.stringify(at));
   }
   // each way by its rule, stacked; the strokes by the score; a lost night: one grey stroke, no seal
-  const S1 = 3000; // TUNING.ways.samurai
+  const S1 = 7500; // TUNING.ways.samurai
   for (const [what, o, ways, top, strokes] of [
     ['a low score with kills: the ronin only, one stroke', { score: 0, kills: 4 }, ['ronin'], 'ronin', 1],
-    ['half the samurai score with kills: the ronin, two and a half strokes', { score: 1500, kills: 4 }, ['ronin'], 'ronin', 2.5],
+    ['half the samurai score with kills: the ronin, two and a half strokes', { score: 3750, kills: 4 }, ['ronin'], 'ronin', 2.5],
     ['just short of the samurai: three strokes and a dry fourth', { score: S1 - 1, kills: 4 }, ['ronin'], 'ronin', 3.999],
     ['the samurai score with kills: the ronin and the samurai, the whole character', { score: S1, kills: 4 }, ['ronin', 'samurai'], 'samurai', 4],
     ['no casualties, a low score: the ronin and the sword saint', { score: 200, kills: 0 }, ['ronin', 'saint'], 'saint', 4],

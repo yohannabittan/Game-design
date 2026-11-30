@@ -21,8 +21,8 @@ const TUNING = {
   incense: { len: 160, w: 8, last: 10, pulse: 0.6, ash: 3.5, drift: 52, rise: 24 },
   dawn: { ash: 0.6, bell: 0.55, light: [0.65, 2.1], sheathe: 0.8, sheRate: 0.8, hud: [0.6, 1.3], cam: [1.9, 2.9], brush: 3.0, saint: 0.3, lock: 1,
     lost: { snap: 0.5, cam: [0.55, 1.5], brush: 1.6 } },
-  ending: { strokes: [0, 1000, 2000, 3000], minPart: 0.15, stroke: 0.55, gap: 0.16, text: 0.45, seal: 0.32, crane: 92, zoom: 0.1, moonDy: 12 },
-  ways: { samurai: 3000 },
+  ending: { strokes: [0, 2500, 5000, 7500], minPart: 0.15, stroke: 0.55, gap: 0.16, text: 0.45, seal: 0.32, crane: 92, zoom: 0.1, moonDy: 12 },
+  ways: { samurai: 7500 },
   moon: { full: 20, endTint: 0.45 },
   impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
