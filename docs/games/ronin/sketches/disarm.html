@@ -4,7 +4,6 @@
 <title>Ronin disarm sketch</title>
 </head><body>
 <script>
-// kit.js: shared parts for throwaway touch sketches. One <script src="kit.js"></script>, no build step.
 // Stage: fixed logical size, letterboxed into any viewport (phone portrait, landscape, iframe), DPR-sharp.
 // Touch: pointer events with capture, cancel is NOT a release, touch-event fallback. Figures: fighter + foe with hit areas.
 // Controls: switches stored in the URL query, last-input readout. Recording: window.FRAMES / window.renderFrame(n).
@@ -540,7 +539,7 @@ function drawHalves() {
     const k = h.t, e = 1 - Math.pow(1 - cl01(k / 0.5), 2), nx = -h.dy, ny = h.dx, al = cl01((1.1 - k) / 0.4);
     for (const sd of [1, -1]) {
       ctx.save(); ctx.globalAlpha = al;
-      const fall = 70 * k * k + 6 * k;
+      const fall = Math.min(70 * k * k + 6 * k, 20);
       ctx.translate(h.px, h.py); ctx.rotate(sd * 0.55 * e); ctx.translate(-h.px, -h.py);
       ctx.translate(nx * sd * 16 * e, ny * sd * 16 * e + fall);
       ctx.beginPath(); const B = 300;
@@ -764,7 +763,7 @@ function demoStep(dr) {
 
 // ---------- loop ----------
 let last = 0;
-function live(ts) { const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; if (!REC) { update(dt); render(); } requestAnimationFrame(live); }
+function live(ts) { const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; if (!REC && !window.__hold) { update(dt); render(); } requestAnimationFrame(live); }
 function resetAll() { rnd = mkRng(7); now = 0; simT = 0; ninjas = []; nid = 1; parts = []; rings = []; words = []; kunais = []; halves = []; slashes = []; trails = []; tally.dis = tally.kill = tally.clank = tally.lost = 0; game.wave = 0; game.gap = 1; bullet.on = false; ronin.hold = 0; ronin.exposed = 0; ronin.flash = 0; ronin.m = 1; demoReset(); stroke.active = false; }
 
 // debug and test hooks
@@ -772,7 +771,7 @@ window.__t = { ninjas: () => ninjas, spawn, classify, dryPath, zones, NP, nw, HR
 loadAll().then(() => {
   prep();
   if (REC) {
-    SW.demo = 1; SW.hand = 'm'; resetAll(); SW.demo = 1; let lastN = -1; const FPS = 12, SPEED = 1.5;
+    SW.demo = 1; SW.hand = 'm'; resetAll(); SW.demo = 1; let lastN = -1; const FPS = 12, SPEED = 1;
     window.FPS = FPS; window.FRAMES = Math.floor(60 / SPEED * FPS);
     window.renderFrame = (n) => { if (n <= lastN) { resetAll(); SW.demo = 1; lastN = -1; } const T = n / FPS * SPEED; while (simT < T) { update(1 / 60); simT += 1 / 60; } lastN = n; render(); };
     render();
