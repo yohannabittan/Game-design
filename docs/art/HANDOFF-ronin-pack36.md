@@ -42,3 +42,37 @@ Notes for wiring:
 18 high-quality ronin images (8 kept, 10 discarded: the first tries showed fists, a ghost outline or a ground line, and a wind-up that came out as a forward thrust) plus the four ninja images came to about **US$2.85**, a little above the brief's US$2 to 2.60 because six poses needed a second try. The ledger total is now about **$73.5 of the $100 budget**.
 
 **The brief:** nothing wrong found. One suggestion: it asks for "feet on one baseline" for every pose, which a lunge, a knock-back and a cut do not keep; the table above is by pose instead.
+
+# Step 3: the ninja as four whole painted poses
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-36c.png (the four large with the kunai pasted in; the four bare; the four at 110 px on the red sky and moon facing the ronin at 150 px)
+
+Files in `docs/art/candidates/ronin/`: `ninja-run-1.png`, `ninja-run-2.png`, `ninja-tell.png`, `ninja-strike.png`, each 1024 x 1024, transparent, facing right, whole figure with a clear margin (at least about 95 px each side), one man, one scale (the drawn size is the same in all four; use one scale for them, about 0.155 for 110 px). Closed fists, empty; a head-wrap knot with two short stubs; no long ties; scabbard across the back; eye slit dark.
+
+## Pixel points (estimated by eye, good to about 20 px; measure again)
+
+The kunai (`ninja-kunai.png`, grip at its (320, 256)) goes in the **near-side hand** (the fist on the viewer's side). Direction is a suggestion that reads well on the sheet; angles are clockwise from pointing right.
+
+| File | Kunai grip (fist) | Kunai points | Knot (back of head) | Feet baseline |
+| --- | --- | --- | --- | --- |
+| ninja-run-1 | 340, 350 | back, 165 deg (left, slightly down) | 690, 195 | y 865 (back toe) |
+| ninja-run-2 | 351, 314 | back, 165 deg | 651, 143 | y 882 (back toe) |
+| ninja-tell | 328, 160 | up and forward, -30 deg (cocked behind the head) | 430, 215 | y 813 (both soles, about level) |
+| ninja-strike | 965, 355 | forward, 0 deg (arm straight out) | 658, 275 | **airborne** (lowest pixel y 858, a trailing foot; no ground contact) |
+
+Other fist: run-1 about (850, 410); run-2 about (905, 190 to 245 on the far arm); tell (free hand forward) about (809, 512); strike (free hand pulled back) about (130 to 200, 300 to 330 in a 1024 canvas, near the hip).
+
+Note: in `ninja-strike` the thrust arm's fist is at x about 965, so a kunai pointing forward runs past the canvas edge (about 200 px). Draw the kunai outside the image rect, not clipped.
+
+## What went wrong, and how these were made (the brief should know)
+
+- **`background: transparent` gave hollow bodies.** Asked to paint a near-black figure on transparent, the model returned the outline and rim with the body alpha 0 (the figure looks fine on a dark ground but is a ghost on the red sky). Three tries, same result. What worked: **paint on a flat pure-green ground, no transparency flag**, then cut it out in code: the figure is the dark connected region (luminance under about 36, holes filled), and the rim is the model's own pale edge pixels around it, recoloured to `#f6cfba` by brightness; the model's fold lines are kept. **This is more code than step 2** (which stayed untouched), and the 1 to 2 px edge is slightly softer than the ronin's. Say so if the edge looks different at game size.
+- **Pose prompts that said "opposite legs" or "airborne" came back as a copy of the first pose** (run-2 and strike, first tries). They needed the limbs described one by one (near leg, far leg, arm straight out at head height, "no running pose").
+- **`ninja-run-2` is a weak second phase**: it is the same run with the foot positions a little different (the near thigh and shin swap places), not a clear opposite step. Played as a 2-frame loop it will read as a small shimmer rather than a stride. A third try was not made, to stay in the cost. If the stride matters, ask for one more run-2 from this one as the reference.
+- The tell is a wide crouch with both feet planted, close to the brief; the cocked fist is behind the head and the free fist is out in front.
+
+## Cost
+
+Eight high-quality ninja images at about US$0.13 = **US$1.04** (four kept, four discarded). That is a little over the brief's US$0.80 to 1.20 only in that it sits at the top of it. Ledger total about **US$74.5 of the US$80 budget** (the ledger line, not the figure in the step 2 note, which counted against an older cap).
+
+**The brief:** says "paint on a transparent ground"; for a near-black figure that gives hollow bodies, so the green-ground route above should be written in. Nothing else wrong found.
