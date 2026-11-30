@@ -1,0 +1,128 @@
+# PRD v0.4: Ronin, the way of the hand
+
+| | |
+| --- | --- |
+| Slug | `ronin` |
+| Version | 0.4, in two builds: **A, the hand** (rules) and **B, the three ways** (the night's end and its ending) |
+| Date | 2026-11-30 |
+| Status | locked |
+
+**Why.** The designer survived a night on the painted build ("I locked in and made it") and, the same day, found what the game is about (`concept-v2.md`, from "Scoring with meaning" to the end): "it's all about the masterful, peaceful avoidance of violence and death"; "a master disarms, but it's risky to disarm, because if you hit the blade itself it blocks." They played the disarm sketch (`sketches/disarm.html`, `playtests/2026-11-30-disarm-sketch.md`) and enjoyed it. This step puts that into the real game and gives a night an end worth earning.
+
+**References.** Feel: `sketches/disarm.html` (round 2: large hand, no ring, the hand wins in bullet time). Ending: `sketches/ronin-ending/` (`ending-moon.gif`, `brush.js`, `moonend.js`). Cut style: `sketches/ronin-cuts/` (style C). Art: `docs/art/final/ronin/` and `docs/art/HANDOFF-ronin-pack36.md`. Sketches are throwaway code: rebuild properly.
+
+Everything in v0.2 and v0.3 holds unless this PRD changes it.
+
+---
+
+## Build A: the hand
+
+### A1. One stroke, three outcomes
+
+Where a stroke first touches an armed fighter decides:
+
+- **His body: he dies** (as today).
+- **His weapon hand: he is disarmed.** The weapon is struck from his grip, spins away and sticks in the roof (or drops); he reels, clutches his wrist, turns and runs off the way he came, unharmed. Bloodless: no spray, no split. He does not come back that night.
+- **His blade or plates: it blocks** (v0.2's steel rules, unchanged: a parry on the glint, a punish otherwise).
+
+- **The hand target** is a disc of `hand.r` (16 stage units, the sketch's "large") at the weapon's grip point, wherever the weapon is held in that pose. No ring or hint is drawn on it.
+- Order along the stroke decides, piece by piece as strokes are judged today. A stroke that starts inside two zones at once takes the hand over the body, and the blade over the hand.
+- It applies to **every armed fighter**: ninjas and throwers (kunai), swordsmen and the armoured samurai (katana), the heavy (nodachi), the brute (club), the spearman (the halberd: either hand on the pole; cutting the pole itself is also a disarm now, and he runs). For the five code-drawn fighters the grip point comes from their pose; for painted ninjas from the painting's grip point.
+- A fighter who is already disarmed, staggered or running away has no hand target and cannot hurt the ronin. A fleeing fighter can still be cut down (it counts as a kill).
+- A thrown kunai cut from the air is neither a kill nor a disarm.
+- While the ronin is exposed, strokes are ignored as today.
+
+### A2. The ninja runs weapon first
+
+The ninja's run uses the kunai-forward pair (`ninja-run-1`, `ninja-run-2` in `docs/art/final/ronin/`, replacing the arm-pumping pair): the kunai fist is held out in front through both steps, so as he comes at the ronin the stroke meets, in order, the blade, the hand, the body. The kunai sits in that forward fist in both frames and does not move between them.
+
+### A3. Bullet time: the hand wins
+
+- Each fighter on the roof gets **one mark** per bullet time: **disarmed** if any stroke of that bullet time touches his weapon hand, even if a stroke also crosses his body before or after; **cut** if strokes only cross his body. A cut mark is upgraded to disarmed by a later hand touch; a disarmed mark is never downgraded.
+- Blades and plates stop the stroke as today. **A clang ends bullet time at once.**
+- **Nothing resolves until the clang or the end of the time.** Then, after the full-speed replay and the sheathe, everything resolves together: the disarmed drop their weapons and run, the cut fall.
+- Shown as it happens: a thin red line across a cut fighter; a pale ring that snaps onto the hand of a disarmed one while his red line fades. The count at the top reads "disarmed 2 · cut 1 of 3".
+- All of them disarmed and none cut (at least `bt.allMin` 3): a pale flash and the words "no blood".
+
+### A4. What scores
+
+Small plain words by the cut, no "+14".
+
+| Cut | Word | Points (first guesses, in `TUNING.score`) |
+| --- | --- | --- |
+| A kill that grazes (the stroke leaves the body less than `clean.depth` from where it entered, or only clips a limb) | none | 10 |
+| A clean halving (the stroke passes through the middle of his body, in one side and out the other) | "clean" | 25 |
+| A cut through the neck (the stroke crosses the painted or posed neck band) | "the neck" | 40 |
+| A disarm | "disarmed" | 60 |
+| A parry on the glint | "parry" | 10 |
+| A thrown kunai cut from the air | "deflect" | 8 |
+
+- The chain is a multiplier: +10% per clean action in a row (a kill, a disarm, a parry, a deflect), capped at `chainCap`; a blow taken or a clank resets it.
+- Bullet time: each mark scores as above, doubled; each mark after the first adds `bt.step` more than the one before; "no blood" adds `bt.noBlood`.
+- The night counts **casualties** (everyone who died) and **disarmed**, shown small under the score.
+
+### A acceptance
+
+1. At 844x390 and 667x375, on every kind of fighter and in every pose where he holds his weapon: a stroke that first touches the hand disc disarms him (weapon flies, he runs off, no blood); a stroke that first touches the blade blocks by v0.2's rules; a stroke that first touches the body kills.
+2. The hand disc sits on the drawn fist in every pose, mirrored too (a filmed overlay sheet proves it).
+3. A disarmed fighter never hurts the ronin, has no hand target, leaves the roof, and does not return.
+4. The ninja's kunai stays at one point relative to his chest through the run.
+5. In bullet time the hand wins in both orders; marks flip from red to pale; nothing resolves before a clang or the end; a clang ends it; then all resolve together after the replay.
+6. "No blood" shows only when everyone on the roof was disarmed and nobody cut.
+7. Each scoring row gives its word and its points; the chain multiplies and resets as written; casualties and disarmed counts are right at the end of a scripted night.
+8. Strokes stay instant; frame time in the busiest wave is no worse than v0.3.1.
+9. How often does an ordinary stroke at an approaching ninja now block, disarm or kill? Measured and reported against v0.3.1 (the kunai is now in front, so more blocks are expected; if frontal strokes block more than about a third of the time, say so before landing).
+
+---
+
+## Build B: the three ways
+
+### B1. The night ends
+
+Surviving the 60 seconds is the dawn: the last fighters on the roof are let finish (no new waves after the clock), then the ending. Losing the hearts is a night lost.
+
+### B2. The three ways (they stack)
+
+- **The way of the ronin:** you cleared the night.
+- **The way of the samurai:** you cleared it with at least `ways.samurai` points (a first guess, set after the designer's first nights under the new scoring).
+- **The way of the sword saint:** you cleared it with no casualties.
+
+Each is a seal. The rooftop's best seals are saved (`E.save`, a new save version with `migrate`), and the menu shows them.
+
+### B3. The moon tells you
+
+The moon is pale while nobody has died that night. Each casualty bleeds a little red into it (reaching a full blood moon at `moon.full` casualties, about 20). Bullet time's blood-moon look stays as it is.
+
+### B4. The ending: the night's character, brushed on the moon
+
+- The view settles on the moon; the night's character is brushed across it, large. This rooftop's character is 月 (moon), four strokes in the order `sketches/ronin-ending/` uses.
+- **How complete it is is the score:** strokes are earned in order against `ending.strokes` thresholds; the last earned stroke may run dry part-way.
+- **Its colour is the way:** a night lost, one grey stroke and "the night took you"; the ronin, black; the samurai, deep red, the whole character; the sword saint, the sky darkens and the whole character shines white with a soft glow and slow rays.
+- Under it, small plain letters: the highest way earned, the score, casualties and disarmed. One seal stamped per way earned. Then "tap to go again" and the menu button, as today.
+- The brush is drawn in code (seeded; bristle streaks, a wet start, a dry tapered tail), no images, no paper.
+- **The character must be correct.** Its strokes are authored by hand from the standard stroke order and marked in the code and the changelog as "to be checked by a reader of Japanese before a release".
+
+### B5. The cut: a quick impact frame
+
+On a kill, one or two frames where the whole screen snaps to a stark two-tone still (black sky, white figures, a red slash), then back. Never more than three a second: kills closer together share one frame. One impact frame for the whole group when a bullet time resolves. A disarm gets no impact frame: a thin pale line and the flying weapon. A setting on the menu turns impact frames off (saved).
+
+### B acceptance
+
+1. A survived night ends at the dawn after the roof clears; a lost night ends as today.
+2. Each way is earned exactly by its rule; they stack; the best seals survive a reload and show on the menu; an old save loads.
+3. The moon is pale with no casualties and reddens with each one.
+4. The ending shows the right number of strokes for the score and the right colour for the way, at both phone sizes, with nothing overlapping the letters or the seals.
+5. Impact frames: one or two frames, never more than three a second, none on a disarm, off when the setting is off.
+6. Nothing in B changes how a stroke is judged.
+
+---
+
+## Scope fence
+
+Not in v0.4: a tutorial, more rooftops or characters, the last rush, the roof-to-roof run, painting the other five fighters, fear spreading, the leader's duel, sound design beyond a clank, a ring and a brush for the new moments.
+
+## Open questions, given defaults
+
+- **Points and thresholds** are first guesses, to be set from the designer's first nights.
+- **A fleeing fighter can be cut down** (a casualty). The alternative, making him untouchable, removes a way to spoil a bloodless night by accident; chosen: he can be cut, because what you see is what you cut.
+- **The spearman's pole** is now a disarm (he runs) instead of leaving him a stump to fight on with.
