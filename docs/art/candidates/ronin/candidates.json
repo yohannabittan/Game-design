@@ -81,5 +81,22 @@
     "shuriken-C.png"
    ]
   }
+ },
+ "pack36f": {
+  "pack": "36f",
+  "note": "step 6: three painted katanas; the new run pair is in docs/art/final/ronin (old pair kept as ninja-run-N-pump.png); sheet-36f.png",
+  "assets": {
+   "katana": [
+    "katana-A.png",
+    "katana-B.png",
+    "katana-C.png"
+   ],
+   "ninja-run-1": [
+    "ninja-run-1.png"
+   ],
+   "ninja-run-2": [
+    "ninja-run-2.png"
+   ]
+  }
  }
 }

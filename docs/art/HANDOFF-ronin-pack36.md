@@ -135,3 +135,44 @@ To light one point in the game: a wedge of 60 degrees centred on `i * 60` deg fr
 ## Cost and the brief
 
 Three medium images at about US$0.04 = **US$0.12**, none discarded. Ledger total **US$75.03 of the US$80 budget**. **The brief:** nothing wrong found. A tip for step 5's text: for evenness, a vertical stretch of a few percent in code fixes the model's habit of drawing the top and bottom points short.
+
+# Step 6: a painted katana (three options) and a steadier ninja run
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-36f.png (the three katanas large and at a quarter size; each in the ronin's hands over `ronin-ready`, `ronin-cut-down` and `ronin-cut-across` at game size and at 2x; then the two new run poses large and flipped at 110 px against the ronin, with the old pump pair under them)
+
+## Katana: `katana-A.png`, `-B`, `-C` in `docs/art/candidates/ronin/` (1536 x 512, transparent, tip right, grip left, edge down)
+
+Painted on a flat green ground and cut out in code (despilled; the model's gold fittings recoloured to the pale rim `#f6cfba`). All three came out with the cutting edge on the convex, lower side and a clear angled tip. Points in each 1536 x 512 image (measured from the alpha, good to a few px):
+
+| Option | Look | Grip centre | Guard (tsuba) | Tip | Pommel end |
+| --- | --- | --- | --- | --- | --- |
+| A | slender, classic, one soft fuller | 298, 255 | 474, 255 | 1413, 232 | 122, 256 |
+| B | a touch broader, wavy temper line along the edge | 258, 253 | 442, 254 | 1459, 213 | 75, 255 |
+| C | longest, deepest curve, thinnest | 250, 252 | 417, 255 | 1450, 207 | 84, 253 |
+
+- Guard to tip is about 940 px (A), 1017 (B), 1033 (C): scale 0.09 gives an 85 px blade. On the sheet the scale is chosen per option so the guard-to-tip length is 85 px against a 150 px ronin; the whole sword is then about 115 px.
+- Turn the sword about the **grip centre**. The grip is a diamond wrap; B and C's wrap is near-black with pale diamonds, A's is chunkier.
+- **Finding: the blade is near-white and the moon is cream, so a blade drawn over the moon nearly disappears** (the first sheet had the ronin in front of the moon and the blade lost). The sheet therefore puts the moon behind his body so the blade crosses the red sky. In the game the blade will want to be kept off the moon or given a thin dark outline when it is over it. This is the game's call, not a fix.
+- The paintings are less hand-drawn than the ronin: smoother, closer to a clean illustration, with a hint of metallic shading. At 85 px that is invisible. B's temper line is visible at 2x and gone at 1x.
+- Grip points used for the ronin's hands on the sheet (my estimates, good to ~20 px): ready midpoint of its sleeves (500, 428), blade +8 deg; cut-down (740, 355), -30 deg; cut-across (760, 315), 0 deg. Angles in degrees, counter-clockwise from pointing right.
+
+## Run: `ninja-run-1.png`, `ninja-run-2.png` (replace the pump pair in `docs/art/final/ronin/`; the old pair is `docs/art/candidates/ronin/ninja-run-1-pump.png` and `-2-pump.png`)
+
+1024 x 1024, transparent, facing right, same man and scale as `ninja-tell` (about 0.155 for 110 px). Method as step 3 (green ground, keyed in code); the model's yellow-lime fold lines on run-2 were turned to faint dark grey so the fold lines match run-1.
+
+In both: the **near arm is straight out in front at chest height, fist closed and empty; the far arm is tucked back at the hip; only the legs differ.** Run-1 is the low drive (near knee forward and bent, far leg straight back, pushing off). Run-2 is the high-knee phase (far knee up at hip height with the shin hanging, near leg long and straight back, toe leaving the ground), torso a little more upright.
+
+**The forward fist is at the same point in both, 922, 375, because run-2 was moved 13 px left and 100 px down in code to put it there** (the model drew it 100 px higher in run-2). Flipped at 110 px on the sheet the fist stays level and the legs and head carry the stride; the head bobs and the feet drop with the leg change (about 20 px at 110 px). Both images moved 40 px left so the fist keeps a margin.
+
+| File | Forward fist (kunai grip) | Kunai points | Knot | Far fist | Feet baseline |
+| --- | --- | --- | --- | --- | --- |
+| ninja-run-1 | 922, 375 | forward, 0 deg (a hair above horizontal is fine) | about 580, 265 | about 370, 415 | y 767 (back toe) |
+| ninja-run-2 | 922, 375 | forward, 0 deg | about 565, 260 | about 377, 458 | y 904 (back toe, leaving the ground) |
+
+Bounding boxes: run-1 x 86 to 922, y 242 to 767; run-2 x 136 to 922, y 218 to 904. The fist is at the right edge of the figure, the kunai runs on past it; draw it outside the image rect. The same tight-fist shape (the model closed it with a small thumb notch) is in both, so the kunai grip point is the same for either frame.
+
+**For the builder:** the baselines differ by 137 px (about 21 px at 110 px) because run-2's legs reach lower with the fist pinned; anchor the pair by the **fist**, not by the feet, and let the body bob, or the aimed hand will move. The kunai and the near-hand line do not move at all this way.
+
+## Cost and the brief
+
+Three medium images (about US$0.08 each at the ledger's rate: a 1536 x 1024 medium costs about twice a 1024 square) and two high (US$0.18 each) = **US$0.59**, none discarded. Ledger total **US$75.62 of the US$80 budget**. **The brief:** the ledger rate for high is US$0.18 for an edit that returns about 4,500 output tokens, not the US$0.13 the earlier handoffs used; budget on that. Nothing else wrong. A tip for step 6's text: pinning a held fist in a pose pair cost nothing in code (a translation), and asking the model for a leg-only change with the reference as its start worked first time.
