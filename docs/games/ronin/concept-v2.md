@@ -83,3 +83,5 @@ He looks rough because he is built from geometry. Agreed: his body becomes **pai
 ## Enemies, painted too (the designer, 2026-11-30)
 
 "For enemies we should consider a painted head and body and weapon, and perhaps moving limbs." Direction: each enemy type gets a painted head-and-body silhouette and a painted weapon; limbs move (tapered black limbs in code, or painted pieces, to be tested); tells stay lights drawn in code (the blade's glint), and the judged steel line stays where the weapon is drawn. A pilot on one enemy (the ninja) follows the ronin's one-pose test, before any full pack.
+
+**Picked (2026-11-30):** the painted ronin is option A of Pack 36 ("I like the A outline best"): lean, a ragged hem, two sash tails, flaring hakama.
