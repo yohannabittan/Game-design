@@ -57,6 +57,7 @@ export default async function (t) {
     t.ok('a touch begun before the end card was up does not retry', (await g.r()).over, '');
     await g.cut([[RX - 120, 200], [RX + 120, 220]], 3);
     t.ok('a stroke on the end card does not retry', (await g.r()).over, '');
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); // v0.4 B: once the ending has played
     await g.press(RX, 200, 3, 1);
     const r = await g.r();
     t.ok('a tap (3 px wobble) on the end card retries', !r.over && r.score === 0 && r.best === 55, JSON.stringify(r));

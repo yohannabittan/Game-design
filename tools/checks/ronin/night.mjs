@@ -42,7 +42,7 @@ export default async function (t) {
     // one tap retries, but not in the first moment (a stroke in flight doesn't retry by accident)
     await g.tap(w / 2, h / 2);
     t.ok(`${w}x${h}: a tap at once does not retry`, await g.ev(() => window.__engine.game.scenes.play.state.over));
-    await g.frames(40); await g.tap(w / 2, h / 2);
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); await g.tap(w / 2, h / 2); // v0.4 B: once the ending has played
     const fresh = await S(g, (S) => ({ over: S.over, score: S.score, lives: S.lives, clock: S.clock, scene: window.__engine.sceneName }));
     t.ok(`${w}x${h}: one tap starts a fresh night`, !fresh.over && fresh.lives === 3 && fresh.clock > 59 && fresh.scene === 'play', JSON.stringify(fresh));
   }
@@ -52,10 +52,12 @@ export default async function (t) {
   const id = await put(g, { kit: 'hop', dx: 160 });
   await S(g, (S) => { S.score = 123; S.clock = 0.1; return true; });
   await g.frames(12);
+  t.ok('the clock out with a fighter on the roof: the night waits for him (v0.4 B)', !(await S(g, (S) => S.over)));
+  await S(g, (S) => { S.fighters = []; return true; }); await g.frames(2);
   const end = await S(g, (S) => ({ over: S.over, best: S.best, lives: S.lives }));
-  t.ok('the clock running out ends the night with lives left', end.over && end.lives === 3, JSON.stringify(end));
+  t.ok('the clock out and the roof clear end the night with lives left', end.over && end.lives === 3, JSON.stringify(end));
   const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
-  t.ok('the best is written through the save', stored.__v === 2 && stored.data.best === 123, JSON.stringify(stored));
+  t.ok('the best is written through the save', stored.__v === 3 && stored.data.best === 123, JSON.stringify(stored));
   const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
   t.eq('the best survives a reload', await g2.ev(() => window.__engine.save.get('best', 0)), 123);
   await g2.ev(() => window.__engine.setScene('play')); await g2.frames(2);

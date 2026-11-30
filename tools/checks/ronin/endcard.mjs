@@ -5,7 +5,8 @@ const scene = (g) => g.ev(() => window.__engine.sceneName);
 async function endCard(g) {
   await g.ev(() => { window.__engine.game.scenes.play.state.clock = 0.02; });
   await g.until(() => window.__engine.game.scenes.play.state.over, 120);
-  await g.frames(60);
+  await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); // v0.4 B: the ending plays first
+  await g.frames(2);
 }
 
 export default async function (t) {

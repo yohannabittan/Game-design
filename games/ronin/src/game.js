@@ -11,6 +11,20 @@ const TUNING = {
   stage: { w: 874, h: 402, ground: 326, ronin: 437, upper: 150, upperEnd: 140, fig: 1.18 }, // upper: how far above the ground the higher roofs stand
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
   over: { wait: 0.45, menuW: 88, menuH: 44, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; the menu button's size and its distance from the corner, in screen pixels; menuGrace: the menu ignores taps this long after it opens
+  // v0.4 B, the three ways. incense: the stick (stage units), its ember, smoke and ash; the last `last` seconds the ember brightens and pulses
+  // at `pulse` Hz. dawn: seconds from the roof clearing (ash: the last ash falls; the bell; first light opening; the sheathe starts and runs at
+  // sheRate; hud: the fight's HUD fades; cam: the view settles on the moon; brush; saint: the sky darkens first; lock: no skip before this),
+  // and for a lost night (snap, cam, brush). ending: the brush's thresholds (score for strokes 1 to 4; the last earned may run part-way and
+  // dry, if at least minPart), seconds per stroke and between, the text and each seal; crane: how far the roof sinks as the view rises;
+  // zoom, moonDy: the moon grows and settles. moon: casualties for a full blood moon; endTint: the most of it left in the ending, so red ink
+  // still reads. impact: frames shown, at most perSec a second.
+  incense: { len: 160, w: 8, last: 10, pulse: 0.6, ash: 3.5, drift: 52, rise: 24 },
+  dawn: { ash: 0.6, bell: 0.55, light: [0.65, 2.1], sheathe: 0.8, sheRate: 0.8, hud: [0.6, 1.3], cam: [1.9, 2.9], brush: 3.0, saint: 0.3, lock: 1,
+    lost: { snap: 0.5, cam: [0.55, 1.5], brush: 1.6 } },
+  ending: { strokes: [0, 1000, 2000, 3000], minPart: 0.15, stroke: 0.55, gap: 0.16, text: 0.45, seal: 0.32, crane: 92, zoom: 0.1, moonDy: 12 },
+  ways: { samurai: 3000 },
+  moon: { full: 20, endTint: 0.45 },
+  impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
   score: { kill: 10, chain: 2, chainCap: 12, full: 5, kunai: 8, pole: 10, bt: 50, btPair: 10, btAll: 300, btAllMin: 3 },
   cut: { body: 25, edge: 15, limb: 21, bruteBody: 10, kunai: 13, step: 12, climbShow: 6, paint: 14, kunaiHit: 5 }, // radii in stage units; step: the longest piece a stroke is judged in; paint: how far outside a painted ninja a stroke still cuts him; kunaiHit: a stroke this close to the painted kunai in his fist crosses it, and is steel
@@ -523,6 +537,7 @@ function finish() {
   S.over = true; S.overAt = now; S.pk = null; S.ts = 1; S.down = false; snd.quiet(0);
   if (S.score > S.best) { S.best = S.score; S.newBest = true; EN.save.set('best', S.best); }
   EN.ledger.add('result', { score: S.score, kills: S.kills, chain: S.bestChain, bt: S.lastBT, hearts: S.lives, secs: Math.round(T.run.secs - S.clock) });
+  endBegin(); // v0.4 B: the dawn (or the snapped stick), then the ending
 }
 
 // ---------- cuts
@@ -541,6 +556,7 @@ function killFighter(b, px, py, dx, dy, big) {
   for (const sd of [1, -1]) S.halves.push({ snap, px, py, dx, dy, nx, ny, sd, x: 0, y: 0, vx: nx * sd * (70 + Math.random() * 70) + (b.vx || 0) * 0.5, vy: ny * sd * 70 - 130 - Math.random() * 80, r: 0, vr: sd * (1.2 + Math.random() * 2.6) * (big ? 1.4 : 1), age: 0 });
   splash(px, py, nx, ny, big ? 34 : 18, big);
   S.slashes.push({ x: px, y: py, dx, dy, age: 0, max: big ? 0.5 : 0.18, len: big ? 110 : 80, red: false });
+  impactAt(px, py, dx, dy); // v0.4 B: a fighter died
 }
 function rewardKill(px, py) {
   const C = T.score;
@@ -722,6 +738,7 @@ function cutFx(m) { // the moment the replayed stroke reaches him
 function releaseFall() {
   const pk = S.pk, C = T.score, n = pk.marks.length;
   for (const k of pk.marks) killFighter(k.e, k.px, k.py, k.dx, k.dy, true);
+  impact(pk.marks.map((k) => [k.px, k.py, k.dx, k.dy])); // v0.4 B: a bullet time resolved, one impact frame for the group
   for (const e of S.fighters) if (e.peak && !e.dead) e.peak = e.marked = false; // the ones he missed keep fighting where they are
   const bonus = n * C.bt + n * (n - 1) * C.btPair, all = n >= pk.total && pk.total >= C.btAllMin, bonus2 = all ? C.btAll : 0;
   S.score += bonus + bonus2; S.chain += n; S.bestChain = Math.max(S.bestChain, S.chain); S.btDone++;
@@ -1026,6 +1043,7 @@ function step(dtR) {
   S.missDust = Math.max(0, S.missDust - dtR); S.rstep *= Math.pow(0.003, dtR); S.rlean *= Math.pow(0.004, dtR);
   for (let i = 0; i < 3; i++) if (S.heartPop[i] > 0) S.heartPop[i] += dtR;
   if (S.heldAt >= 0 && now - S.heldAt > T.tap.hold) closeHeld();
+  if (S.dawn) { dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it
   if (S.hs > 0) { S.hs -= dtR; updRonin(dtR, true); return; }
   if (S.pk) stepBT(dtR); else S.ts = 1;
   const dt = dtR * S.ts;
@@ -1033,7 +1051,7 @@ function step(dtR) {
   if (S.over) { fx(dt); return; }
   if (S.inv > 0) S.inv -= dtR; if (S.hurtT > 0) S.hurtT -= dtR;
   if (!S.pk) { // the night's clock and new fighters both wait while bullet time lasts
-    S.clock -= dtR; if (S.clock <= 0) { S.clock = 0; finish(); return; }
+    S.clock = Math.max(0, S.clock - dtR); if (!S.clock) { S.wtimer = 1e9; S.pending.length = 0; } // v0.4 B: the incense is out, nobody new comes
     S.wtimer -= dtR;
     if (S.wtimer <= 0 && S.wi < S.waves.length) { const w = S.waves[S.wi++]; w.items.forEach((it) => S.pending.push({ at: it.d, it })); S.wtimer = w.gap; }
     for (let i = S.pending.length - 1; i >= 0; i--) { const p = S.pending[i]; p.at -= dtR; if (p.at <= 0) { spawn(p.it, VL, VR); S.pending.splice(i, 1); } }
@@ -1041,6 +1059,7 @@ function step(dtR) {
   for (const e of S.fighters) if (!e.dead) updFighter(e, dt);
   updShots(dt);
   S.fighters = S.fighters.filter((e) => !e.dead);
+  if (!S.clock && !S.pk && !S.fighters.length && !S.shots.length) finish(); // v0.4 B: the incense is out and the roof is clear: dawn
   fx(dt);
 }
 
@@ -1103,6 +1122,8 @@ const snd = (() => {
       [784, 1175, 1568].forEach((f, i) => tone(f, 1.4, 0.06, 'sine', { solo: true, dl: 0.1 + i * 0.05 }));
     },
     fizzle: () => tone(300, 0.4, 0.2, 'sawtooth', { slide: 60, solo: true }),
+    bell: () => { [[1, 0.42, 7], [1.007, 0.3, 7], [2.41, 0.12, 4.5], [2.97, 0.08, 3.5], [4.16, 0.05, 2.4], [5.43, 0.03, 1.6]].forEach(([m, v, d]) => tone(87 * m, d, v, 'sine', { solo: true })); burst(260, 0.3, 0.3, 'lowpass', { solo: true }); }, // v0.4 B: the dawn's temple bell, two near partials beating
+    stamp: () => { burst(500, 0.07, 0.3, 'lowpass', { solo: true }); tone(150, 0.07, 0.22, 'sine', { solo: true, slide: 90 }); }, // v0.4 B: a seal pressed
   };
 })();
 const buzz = (ms) => { if (EN) EN.haptic(ms); };
@@ -1173,9 +1194,13 @@ function drawWorld() {
   cx.fillStyle = g; cx.fillRect(L, Tp, Wd, GY - Tp + 2);
   const gr = MR * lerp(2.1, B.gr, iv), h = B.halo; g = cx.createRadialGradient(MCX, MCY, MR * 0.9, MCX, MCY, gr);
   g.addColorStop(0, `rgba(${lerp(255, h[0], iv) | 0},${lerp(226, h[1], iv) | 0},${lerp(204, h[2], iv) | 0},${lerp(0.42, B.haloA, iv)})`); g.addColorStop(1, `rgba(${h[0]},${h[1]},${h[2]},0)`); cx.fillStyle = g; cx.fillRect(MCX - gr, MCY - gr, gr * 2, gr * 2);
-  cx.fillStyle = lc('#fdf0e1', B.moon, iv); disc(MCX, MCY, MR);
+  cx.fillStyle = lc(moonPale(), B.moon, iv); disc(MCX, MCY, MR); // v0.4 B3: the night's blood in it
   cx.fillStyle = `rgba(226,190,170,${0.16 * (1 - iv)})`; [[-60, -30, 34], [40, 20, 46], [-10, 64, 24], [70, -62, 18]].forEach((c) => disc(MCX + c[0], MCY + c[1], c[2]));
   if (iv > 0.02) { cx.strokeStyle = `rgba(255,48,60,${B.ringA * iv})`; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(MCX, MCY, MR + 3, 0, 7); cx.stroke(); }
+  drawFore();
+}
+function drawFore() { // the roofs, far and near, and the one he stands on (v0.4 B: the ending draws them under its own sky)
+  const iv = IV, L = VL - 10, Wd = VR - VL + 20, B = BTL; let g;
   roofs(lc('#5a0c18', B.roofF, iv), GY - 2, 22, 54, 3); roofs(lc('#2c0610', B.roofB, iv), GY, 10, 30, 9);
   pagoda(790, GY - 2);
   highRoofs();
@@ -1194,7 +1219,7 @@ function drawWorld() {
 // The world is the same picture every frame outside the bullet-time fade: painted once per screen size into a canvas (night, and blood moon).
 const worldCache = { key: '', night: null, blood: null };
 function worldLayer(E, view, blood) {
-  const key = `${E.w}|${E.h}|${E.dpr}`;
+  const key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}`; // v0.4 B3: redrawn as the moon reddens
   if (worldCache.key !== key) { worldCache.key = key; worldCache.night = worldCache.blood = null; }
   const slot = blood ? 'blood' : 'night';
   if (!worldCache[slot]) {
@@ -1694,8 +1719,7 @@ function drawHUD(hud) { // hearts and the shuriken top left, the score top right
   cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillStyle = PAPER; cx.font = 'bold 30px Georgia,serif'; cx.fillText(String(S.score), r - 4, t + 16);
   cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.7; cx.fillText('best ' + S.best, r - 4, t + 40); cx.globalAlpha = 1;
   if (S.chain > 0) { cx.fillStyle = S.chain >= 3 ? '#ffb0a4' : PAPER; cx.fillText('chain ' + S.chain, r - 4, t + 55); }
-  const k = S.clock / T.run.secs, cw = 150; // the night running out: a thin line at the top
-  cx.fillStyle = 'rgba(241,232,212,0.16)'; cx.fillRect(RX - cw / 2, t + 2, cw, 2.5); cx.fillStyle = k < 0.17 ? '#ff7a70' : 'rgba(251,238,221,0.75)'; cx.fillRect(RX - cw / 2, t + 2, cw * k, 2.5);
+  incense(t + 10); // v0.4 B1: the night running out, a stick of incense along the top
   cx.textAlign = 'center';
 }
 function drawBTHud(hud) {
@@ -1851,6 +1875,401 @@ function turnCard(ctx, E) {
   E.text('turn your phone', mx, my + r + 40, { size: 20, weight: '700', color: PAPER });
 }
 
+// =====================================================================================================================================
+// v0.4 B, the three ways (prd-v0.4.md, build B): the incense, the dawn, the moon's blood, the brushed ending, the seals, the impact frame.
+// Everything build B adds is in this block; the rest of the file reaches it through one-line hooks marked "v0.4 B".
+// =====================================================================================================================================
+
+// ---------- B: the night's result. B reads it only through these four; build A changes them and nothing else of B. Until A lands
+// nobody is disarmed, so the sword saint's way can be earned only by a night with no kills at all.
+const nightCleared = () => S.lives > 0 && S.clock <= 0;
+const nightScore = () => S.score;
+const nightCasualties = () => S.kills;
+const nightDisarmed = () => 0;
+
+// ---------- B: small helpers. A device-pixel canvas the size of the screen, kept per use; a smooth step; colour and noise.
+const CANV = {};
+function canvasFor(slot, E, k = 1) {
+  const w = Math.max(1, Math.round(E.w * E.dpr / k)), h = Math.max(1, Math.round(E.h * E.dpr / k)); let c = CANV[slot];
+  if (!c || c.width !== w || c.height !== h) { c = CANV[slot] = document.createElement('canvas'); c.width = w; c.height = h; }
+  return c;
+}
+function layerFor(slot, E, v, key, draw, side) { // a cached picture: drawn again only when its key or the screen changes. side: a square canvas instead
+  const c = side ? (CANV[slot] && CANV[slot].width === Math.ceil(side) ? CANV[slot] : (CANV[slot] = Object.assign(document.createElement('canvas'), { width: Math.ceil(side), height: Math.ceil(side) }))) : canvasFor(slot, E);
+  const k = `${key}|${E.w}|${E.h}|${E.dpr}|${v.s}`;
+  if (CANV[slot + 'Key'] !== k) { CANV[slot + 'Key'] = k; const x = fresh(c); if (!side) stageOn(x, E, v); const keep = cx; cx = x; draw(); cx = keep; }
+  return c;
+}
+const stageOn = (x, E, v) => x.setTransform(E.dpr * v.s, 0, 0, E.dpr * v.s, E.dpr * v.ox, E.dpr * v.oy);
+const fresh = (c) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return x; };
+const sstep = (a, b, x) => ease((x - a) / (b - a));
+const hexLerp = (a, b, t) => '#' + [0, 1, 2].map((i) => Math.round(lerp(hx2(a, i), hx2(b, i), clamp(t, 0, 1))).toString(16).padStart(2, '0')).join('');
+const nz = (tab, x) => { const n = tab.length, i = Math.floor(x), u = x - i, a = tab[((i % n) + n) % n], b = tab[(((i + 1) % n) + n) % n]; return a + (b - a) * u * u * (3 - 2 * u); };
+const nzTable = (r, n = 64) => { const t = new Float32Array(n); for (let i = 0; i < n; i++) t[i] = r(); return t; };
+
+// ---------- B3: the moon tells you. Pale while nobody has died that night; each casualty bleeds a little red into it, to a full blood moon at
+// TUNING.moon.full. Bullet time's blood-moon look is unchanged. The world's cached picture is redrawn as it reddens (worldLayer's key).
+const MOON_PALE = '#fdf0e1';
+const moonKey = () => Math.min(T.moon.full, nightCasualties());
+const moonPale = (cap = 1) => hexLerp(MOON_PALE, BTL.moon, Math.min(cap, moonKey() / T.moon.full));
+
+// ---------- B1: the incense. A stick lies where the grey bar was, top centre: its length is the time left, an ember glows at its burning end and a
+// wisp of smoke drifts in the wind that blows the ronin's sash. In the last seconds the ember brightens and pulses slowly; it never flashes. Out,
+// with fighters still on the roof, the last nub of ember waits; when the roof clears its last ash falls. A lost night snaps it and it goes dark.
+const INC = { wind: -1, at: 0, flakes: [], burnt: 0, last: null };
+function stickSeg(a, b, y, w) {
+  if (b - a < 0.5) return;
+  cx.fillStyle = 'rgba(12,6,8,0.55)'; cx.fillRect(a - 0.5, y - w / 2 - 1, b - a + 1, w + 2); // a dark edge, so it reads on any sky
+  cx.fillStyle = '#e0872e'; cx.fillRect(a, y - w / 2, b - a, w);
+  cx.fillStyle = '#ffc872'; cx.fillRect(a, y - w / 2, b - a, w * 0.32);
+  cx.fillStyle = '#a14f1c'; cx.fillRect(a, y + w * 0.2, b - a, w * 0.3);
+}
+function ember(x, y, g) {
+  if (g <= 0.01) return;
+  const r = 11 + 8 * g, gr = cx.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(255,244,205,${Math.min(1, 0.95 * g)})`); gr.addColorStop(0.3, `rgba(255,140,60,${0.7 * g})`); gr.addColorStop(1, 'rgba(255,70,40,0)');
+  cx.fillStyle = gr; cx.fillRect(x - r, y - r, r * 2, r * 2);
+  cx.fillStyle = `rgba(255,236,180,${Math.min(1, g)})`; disc(x, y, 3.6);
+}
+function smoke(x, y, a0) {
+  if (a0 <= 0.02) return;
+  const I = T.incense, n = 18; let px = x, py = y; cx.lineCap = 'round';
+  for (let i = 1; i < n; i++) {
+    const a = i / (n - 1), qx = x + INC.wind * Math.pow(a, 1.5) * I.drift + Math.sin(a * 7 - now * 2.2) * a * 4, qy = y - 1.5 - a * I.rise - a * a * 4;
+    cx.strokeStyle = `rgba(236,226,220,${a0 * 0.9 * (1 - a * 0.8) * Math.min(1, a * 4)})`; cx.lineWidth = 1.6 + a * 5;
+    cx.beginPath(); cx.moveTo(px, py); cx.lineTo(qx, qy); cx.stroke(); px = qx; py = qy;
+  }
+}
+function incense(y) {
+  const I = T.incense, L = I.len, x0 = RX - L / 2, D = S.dawn, k = clamp(S.clock / T.run.secs, 0, 1), dt = clamp(now - INC.at, 0, 0.1);
+  INC.at = now; INC.wind = chs(INC.wind, -(S.rn.face || 1) * (0.6 + 0.8 * WINDN(CL.t / 30)), 1.5, dt); // the sash's wind (clothStep)
+  cx.fillStyle = '#2a1a1c'; rrect(x0 - 10, y - 3.5, 10, 7.5, 2); cx.fill(); cx.fillStyle = 'rgba(206,196,186,0.6)'; cx.fillRect(x0 - 9, y - 3.5, 8, 1.6); // a little dish of ash
+  cx.fillStyle = 'rgba(241,232,212,0.16)'; cx.fillRect(x0, y - I.w / 2, L, I.w); // faint: the whole night's length
+  const lastK = S.clock > 0 ? clamp(1 - S.clock / I.last, 0, 1) : 1, pulse = 0.5 - 0.5 * Math.cos(2 * Math.PI * I.pulse * now);
+  let xe = x0 + L * k, ey = y, g = 0.72 + 0.18 * lastK + 0.22 * lastK * pulse;
+  if (D && D.lost) { // snapped: the burning half drops and tilts, and its ember goes dark
+    const u = ease(D.t / T.dawn.lost.snap), xm = (x0 + xe) / 2, a = 0.4 * u, l = xe - xm;
+    stickSeg(x0, xm, y, I.w);
+    cx.save(); cx.translate(xm + 1.5 * u, y + 6 * u); cx.rotate(a); stickSeg(0, l, 0, I.w); cx.restore();
+    xe = xm + 1.5 * u + Math.cos(a) * l; ey = y + 6 * u + Math.sin(a) * l; g *= 1 - u;
+    if (u < 1) { cx.fillStyle = `rgba(150,140,134,${1 - u})`; disc(xe + 1, ey, 1.4); }
+  } else {
+    stickSeg(x0, xe, y, I.w);
+    if (D) g *= 1 - sstep(0, T.dawn.ash, D.t); // the roof is clear: the last of it burns out
+    const burnt = Math.floor((T.run.secs - S.clock) / I.ash); // now and then a flake of ash drops from the ember
+    if (!D && burnt > INC.burnt && S.clock > 0) INC.flakes.push({ x: xe, t: now }); INC.burnt = burnt;
+    if (D && D.t < T.dawn.ash + 0.8) { const u = clamp(D.t / (T.dawn.ash + 0.8), 0, 1); cx.fillStyle = `rgba(190,180,172,${1 - u})`; cx.fillRect(x0 - 1.5 + 2 * u, y - 1.5 + 22 * u * u, 3, 2.4); } // the last ash falls
+    else if (g > 0.05) { cx.fillStyle = '#d6cfc8'; cx.fillRect(xe, y - I.w / 2 + 0.4, 10, I.w - 0.8); cx.fillStyle = '#f2ede6'; cx.fillRect(xe, y - I.w / 2 + 0.4, 10, 1.6); } // its pale ash end
+  }
+  INC.flakes = INC.flakes.filter((f) => f.t <= now && now - f.t < 1.2);
+  for (const f of INC.flakes) { const u = (now - f.t) / 1.2; cx.fillStyle = `rgba(190,180,172,${0.8 * (1 - u)})`; cx.fillRect(f.x - 1 + 3 * u, y + 2 + 16 * u * u, 2, 1.6); }
+  ember(xe, ey, g); smoke(xe, ey, g);
+  INC.last = { x0, xe, len: xe - x0, glow: g };
+}
+
+// ---------- B1, B2: the dawn and the three ways. finish() hands the night over here. A survived night: the last ash falls, a low bell, the fight
+// goes quiet, first light opens along the horizon, the ronin sheathes slowly, the view rises and settles on the moon, the brush. A lost night:
+// the stick snaps and goes dark, the view settles, one grey stroke. Taps do nothing for the first second; after it a tap finishes the ending.
+// The ways stack: the ronin (cleared), the samurai (cleared with TUNING.ways.samurai points), the sword saint (cleared with no casualties).
+const WAYS = ['ronin', 'samurai', 'saint'];
+const WAY_NAME = { lost: 'the night took you', ronin: 'the way of the ronin', samurai: 'the way of the samurai', saint: 'the way of the sword saint' };
+const SHEATHE_CLICK = 1.18; // where sheathe() brings the hilt home
+function strokesFor(score) { // strokes earned in order against the thresholds; the next, if begun far enough, runs part-way and dry
+  const th = T.ending.strokes; let n = 0; while (n < th.length && score >= th[n]) n++;
+  if (n >= th.length) return n;
+  const part = n ? (score - th[n - 1]) / (th[n] - th[n - 1]) : 0;
+  return Math.max(1, n + (part >= T.ending.minPart ? part : 0));
+}
+function endBegin() {
+  const lost = !nightCleared(), score = nightScore(), cas = nightCasualties(), A = T.dawn, G = T.ending;
+  const ways = lost ? [] : WAYS.filter((w) => w === 'ronin' || (w === 'samurai' && score >= T.ways.samurai) || (w === 'saint' && cas === 0));
+  const top = lost ? 'lost' : ways[ways.length - 1];
+  const D = S.dawn = { t: 0, lost, ways, top, score, cas, dis: nightDisarmed(), strokes: lost ? 1 : (top === 'ronin' ? strokesFor(score) : 4), strokeAt: [] };
+  let at = D.brushAt = lost ? A.lost.brush : A.brush + (top === 'saint' ? A.saint : 0);
+  for (let i = 0; i < Math.ceil(D.strokes); i++) { const part = Math.min(1, D.strokes - i), d = G.stroke * Math.max(0.45, part); D.strokeAt.push([at, d, part]); at += d + G.gap; }
+  D.textAt = at; D.sealAt = ways.map((_, i) => at + G.text + i * G.seal); D.readyAt = at + G.text + ways.length * G.seal + 0.2;
+  S.overAt = now + D.readyAt - T.over.wait; // "tap to go again" and the menu button wait for the ending
+  if (ways.length) EN.save.set('seals', Object.assign({}, sealsGot(), ...ways.map((w) => ({ [w]: true }))));
+}
+function dawnSheathe(u) { // sheathe() runs on bullet time's clock: lend it one, facing the way he stands
+  const R = S.rn; R.mode = 'sheathe'; R.x = 0; R.tr.length = 0;
+  S.pk = { t: Math.min(u, 1.5), fa: R.face, marks: [] }; sheathe(); S.pk = null;
+}
+function dawnStep(dt) {
+  const D = S.dawn, A = T.dawn, t0 = D.t, t = (D.t += dt), at = (x) => t0 < x && t >= x;
+  if (D.lost) { updRonin(dt); if (at(A.lost.snap)) snd.quiet(0, true); }
+  else {
+    if (t < A.sheathe) updRonin(dt); else dawnSheathe((t - A.sheathe) * A.sheRate);
+    if (at(A.bell)) { snd.bell(); snd.quiet(0, true); buzz(40); }
+    if (!D.skip && at(A.sheathe + SHEATHE_CLICK / A.sheRate)) { snd.sheath(); buzz(12); }
+  }
+  if (!D.skip) for (const s of D.sealAt) if (at(s)) { snd.stamp(); buzz(10); }
+  fx(dt);
+}
+function endTap(p, E) { // until the ending is ready nothing goes again; after the first second a tap (not a stroke) finishes it at once
+  const D = S.dawn; if (!D || now - S.overAt > T.over.wait) return false;
+  const held = E.time - p.startT; // a real tap: short, still, and down only after the lock
+  if (D.t - held >= T.dawn.lock && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) { D.skip = true; D.t = Math.max(D.t, D.readyAt); S.overAt = now - T.over.wait + 0.3; }
+  return true;
+}
+
+// ---------- B1, B4: the dawn and the ending, drawn. Its own sky and moon (the moon grows a little and settles as the view rises), first light
+// along the horizon behind the roofs, the brush on the moon, then the roofs, the ronin and what is left of the night, sinking as the view rises.
+// For the sword saint the sky darkens and the moon dims, so the white character glows, with a soft halo and slow rays.
+const RAYS = (() => { const r = makeRng(5); return Array.from({ length: 14 }, () => [r(), r()]); })();
+const MOTES = (() => { const r = makeRng(7); return Array.from({ length: 22 }, () => [r(), r(), r(), r()]); })();
+const endCam = (D) => { const c = D.lost ? T.dawn.lost.cam : T.dawn.cam; return ease((D.t - c[0]) / (c[1] - c[0])); };
+const endMoon = (c) => ({ x: MCX, y: MCY + T.ending.moonDy * c, r: MR * (1 + T.ending.zoom * c) });
+function endSky(M, fy, dk, lt, c) {
+  const Tp = VT - 10, L = VL - 10, Wd = VR - VL + 20, hy = GY + fy;
+  let g = cx.createLinearGradient(0, Tp + fy, 0, hy);
+  g.addColorStop(0, '#06020a'); g.addColorStop(0.35, '#3a0914'); g.addColorStop(0.72, lc('#a91d27', '#b8352c', lt)); g.addColorStop(1, lc('#e44a46', '#f58a5c', lt)); // drawWorld's sky, warming at dawn
+  cx.fillStyle = g; cx.fillRect(L, Tp, Wd, VB - Tp + 20);
+  if (dk > 0) { cx.fillStyle = `rgba(6,3,7,${0.86 * dk})`; cx.fillRect(L, Tp, Wd, VB - Tp + 20); }
+  const fade = 1 - 0.72 * dk, gr = M.r * 2.1;
+  g = cx.createRadialGradient(M.x, M.y, M.r * 0.9, M.x, M.y, gr); g.addColorStop(0, `rgba(255,226,204,${0.42 * fade})`); g.addColorStop(1, 'rgba(255,226,204,0)');
+  cx.fillStyle = g; cx.fillRect(M.x - gr, M.y - gr, gr * 2, gr * 2);
+  cx.globalAlpha = fade; cx.fillStyle = moonPale(lerp(1, T.moon.endTint, c)); disc(M.x, M.y, M.r);
+  const k = M.r / MR; cx.fillStyle = 'rgba(226,190,170,0.16)'; [[-60, -30, 34], [40, 20, 46], [-10, 64, 24], [70, -62, 18]].forEach((q) => disc(M.x + q[0] * k, M.y + q[1] * k, q[2] * k)); // drawWorld's seas
+  cx.globalAlpha = 1;
+  if (lt > 0) { // first light: a bright band opening from the middle along the horizon, in front of the low moon, behind the roofs
+    const hw = Math.max(2, lt * (Wd / 2 + 60)), ly = hy - 40;
+    for (const [vy, a, c0, c1] of [[84, 0.8, '255,214,170', '255,160,110'], [20, 1, '255,250,232', '255,226,176']]) {
+      cx.save(); cx.translate(RX, ly); cx.scale(hw / 60, vy / 60); g = cx.createRadialGradient(0, 0, 0, 0, 0, 60);
+      g.addColorStop(0, `rgba(${c0},${a * lt})`); g.addColorStop(0.5, `rgba(${c1},${0.4 * a * lt})`); g.addColorStop(1, `rgba(${c1},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 60, 0, 7); cx.fill(); cx.restore();
+    }
+  }
+}
+function saintLight(ctx, E, v, M, dk) { // the saint: a soft halo behind the character, slow rays turning, a few motes rising (the halo and rays drawn once)
+  const R = 330, c = layerFor('rays', E, v, 'rays', () => {
+    const k = E.dpr * v.s; cx.setTransform(k, 0, 0, k, R * k, R * k);
+    let g = cx.createRadialGradient(0, 0, 20, 0, 0, 250); g.addColorStop(0, 'rgba(255,240,225,0.22)'); g.addColorStop(1, 'rgba(255,240,225,0)'); cx.fillStyle = g; cx.fillRect(-250, -250, 500, 500);
+    RAYS.forEach(([h0, h1], i) => { const w = 0.05 + 0.03 * h0; cx.save(); cx.rotate(i / RAYS.length * Math.PI * 2); g = cx.createLinearGradient(0, 0, 0, -R); g.addColorStop(0, `rgba(253,240,225,${0.04 + 0.025 * h1})`); g.addColorStop(1, 'rgba(253,240,225,0)'); cx.fillStyle = g; cx.beginPath(); cx.moveTo(-6, 0); cx.lineTo(6, 0); cx.lineTo(R * w, -R); cx.lineTo(-R * w, -R); cx.fill(); cx.restore(); });
+  }, 2 * R * E.dpr * v.s);
+  const k = E.dpr * v.s, h = c.width / 2;
+  ctx.save(); ctx.setTransform(k, 0, 0, k, E.dpr * v.ox + M.x * k, E.dpr * v.oy + M.y * k); ctx.rotate(now * 0.05); ctx.globalAlpha = dk * (0.9 + 0.1 * Math.sin(now * 0.8)); ctx.drawImage(c, -h / k, -h / k, c.width / k, c.height / k); ctx.restore();
+  MOTES.forEach(([a, b, c2, d], i) => { const y0 = (now * (6 + 10 * b) + c2 * 300) % 300, x = M.x - 150 + a * 300 + Math.sin(now * 0.35 + i) * 8, y = M.y + 150 - y0; cx.fillStyle = `rgba(253,240,225,${(0.15 + 0.35 * d) * dk * sstep(0, 50, y0) * (1 - sstep(220, 300, y0))})`; disc(x, y, 0.9 + 1.4 * d); });
+}
+function hudFade(ctx, E, v, a) { // the fight's HUD, fading as the night ends
+  if (a >= 1) { drawHUD(v.hud); return; }
+  const c = canvasFor('hud', E), x = fresh(c); stageOn(x, E, v);
+  const keep = cx; cx = x; drawHUD(v.hud); cx = keep;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.drawImage(c, 0, 0); ctx.restore();
+}
+function drawEnd(ctx, E, v) {
+  cx = ctx; DS = v.s * E.dpr; IV = 0; RIMC = '#f6cfba';
+  const D = S.dawn, A = T.dawn, c = endCam(D), fy = T.ending.crane * c, M = endMoon(c);
+  const dk = D.top === 'saint' ? sstep(A.cam[0], D.brushAt, D.t) : 0, lt = D.lost ? 0 : sstep(A.light[0], A.light[1], D.t);
+  const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
+  const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore', drawFore);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(fore, sk[0] * v.s * E.dpr, (sk[1] + fy) * v.s * E.dpr); ctx.restore();
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
+  if (dk > 0) saintLight(ctx, E, v, M, dk);
+  inkDraw(ctx, E, v, D, dk); // over the far roofs and the beam, under the ronin
+  ctx.save(); ctx.translate(sk[0], sk[1] + fy);
+  for (const [x, y] of LANTERNS) lantern(x, y); for (const d of S.decals) blot(d);
+  const rx = RX + S.rn.x + S.rstep, o = S.rn.o;
+  cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill();
+  if (o && ART.ron.ok) drawRonStanding(S.rn, o); else if (o && ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true }));
+  for (const e of S.fighters.slice().sort((a, b) => a.y - b.y)) drawFighter(e);
+  for (const h of S.halves) drawHalf(h);
+  drawShots();
+  if (o && ART.ron.ok) drawRonBlade(S.rn, o); else if (o && ART.ron.bad) drawRoninBlade(rx, GY, o);
+  drawParts(); drawSlashes(); if (c <= 0) drawFloats();
+  ctx.restore();
+  if (S.redFlash > 0) { const g = cx.createRadialGradient(RX, H / 2, H * 0.3, RX, H / 2, W * 0.6); g.addColorStop(0, 'rgba(184,36,44,0)'); g.addColorStop(1, `rgba(184,36,44,${S.redFlash * 0.9})`); cx.fillStyle = g; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
+  const ha = 1 - (D.lost ? sstep(A.lost.snap, A.lost.cam[0] + 0.4, D.t) : sstep(A.hud[0], A.hud[1], D.t));
+  if (ha > 0) hudFade(ctx, E, v, ha);
+  endWords(ctx, E, v, D);
+  ctx.restore();
+}
+
+// ---------- B4: the brush. The night's character, brushed on the moon in code. Each stroke is a smoothed path resampled every stage unit, with a
+// pressure profile (a wet, pressed start; a body that breathes; a pressed stop, or a sweep that tapers dry). It is drawn as a solid core that
+// thins away where the brush runs dry, with seeded bristle streaks over it. On the inside of a bend nothing reaches further from the path than
+// the bend's own radius, so the hook stays one stroke and never breaks into hairs. A stroke earned only part-way runs dry where it stops.
+// This rooftop's character is 月 (moon), in the standard stroke order: 1 the left side, down and sweeping left; 2 the top and the right side,
+// turning down and ending in a hook to the left; 3 and 4 the two inner horizontals, left to right. Points are [x, y] in the character's square.
+// TO BE CHECKED BY A READER OF JAPANESE BEFORE A RELEASE: the character, its stroke order and directions, and its proportions.
+// end: 'sweep' tapers away dry, 'hook' tapers dry through the flick, 'stop' presses and stops; press: [control point, more ink, spread];
+// tail: the control point the taper and the dry brush start from. A point given twice is a corner the smoothing keeps sharp.
+const GLYPH_MOON = [
+  { pts: [[0.308, 0.05], [0.302, 0.3], [0.262, 0.6], [0.18, 0.84], [0.06, 0.985]], w: 0.097, seed: 21, end: 'sweep', press: [], tail: 2 },
+  { pts: [[0.3, 0.07], [0.55, 0.064], [0.79, 0.056], [0.79, 0.056], [0.805, 0.11], [0.805, 0.5], [0.8, 0.83], [0.797, 0.935], [0.797, 0.935], [0.69, 0.852]], w: 0.088, seed: 33, end: 'hook', press: [[2, 0.24, 0.03], [7, 0.14, 0.03]], tail: 8 },
+  { pts: [[0.29, 0.33], [0.55, 0.318], [0.8, 0.305]], w: 0.07, seed: 47, end: 'stop', press: [[2, 0.22, 0.05]] },
+  { pts: [[0.272, 0.578], [0.55, 0.566], [0.8, 0.553]], w: 0.07, seed: 59, end: 'stop', press: [[2, 0.22, 0.05]] },
+];
+const INK_TONES = { lost: ['#4f4a4d', '#837c7f'], ronin: ['#0a0709', '#33262c'], samurai: ['#5e0a13', '#a31b26'], saint: ['#f3d6c4', '#ffffff'] };
+const NBR = 26; // bristles
+function chaikin(p, n) { for (let k = 0; k < n; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push(mix(a, b, 0.25), mix(a, b, 0.75)); } o.push(p[p.length - 1]); p = o; } return p; }
+function resample(p) { // a point every stage unit along the path
+  const out = [{ x: p[0][0], y: p[0][1], s: 0 }]; let acc = 0, next = 1;
+  for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); while (acc + d >= next) { const u = (next - acc) / d; out.push({ x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), s: next }); next++; } acc += d; }
+  return out;
+}
+function brushBuild(def, X0, Y0, Z, tone, wk, part) {
+  const r = makeRng(def.seed), cps = def.pts.map(([u, v]) => [X0 + u * Z, Y0 + v * Z]), cl = [0];
+  for (let i = 1; i < cps.length; i++) cl.push(cl[i - 1] + Math.hypot(cps[i][0] - cps[i - 1][0], cps[i][1] - cps[i - 1][1]));
+  const cpT = (i) => cl[i] / cl[cl.length - 1], P = resample(chaikin(cps, 3)), n = P.length, L = P[n - 1].s, th = [];
+  for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 3)], b = P[Math.min(n - 1, i + 3)]; th.push(Math.atan2(b.y - a.y, b.x - a.x)); }
+  const ku = th.map((_, i) => wrapA(th[Math.min(n - 1, i + 1)] - th[Math.max(0, i - 1)]) / 2);
+  const B = { P, part, tone, def, W: def.w * Z * wk, n, cut: 0 };
+  P.forEach((p, i) => {
+    let k = 0, m = 0; for (let j = Math.max(0, i - 4); j <= Math.min(n - 1, i + 4); j++) { k += ku[j]; m++; } k /= m;
+    const t = p.s / L; p.t = t; p.nx = -Math.sin(th[i]); p.ny = Math.cos(th[i]);
+    p.lp = k > 0.002 ? 0.92 / k : 1e9; p.ln = k < -0.002 ? 0.92 / -k : 1e9; // the room on each side: a bend's radius on its inside
+    let w = (0.62 + 0.38 * sstep(0, 0.06, t)) * (1 + 0.25 * Math.exp(-((t / 0.05) ** 2))) * (1 + 0.06 * Math.sin(t * 6.2 + def.seed) + 0.04 * Math.sin(t * 2.4 + def.seed * 2));
+    for (const [c, a, sd] of def.press) w *= 1 + a * Math.exp(-(((t - cpT(c)) / sd) ** 2));
+    let dr;
+    if (part < 1) { w *= 1 - 0.8 * sstep(part * 0.5, part, t); dr = 1.25 * sstep(part * 0.25, part, t); } // the ink ran out here
+    else if (def.end === 'stop') { w *= 1 - 0.12 * sstep(0.9, 1, t); dr = 0.32 * Math.exp(-(((t - 0.55) / 0.17) ** 2)); } // a little flying white mid-stroke
+    else { const u = sstep(cpT(def.tail), 1, t), hook = def.end === 'hook'; w *= 1 - 0.96 * Math.pow(u, hook ? 1.3 : 0.85); dr = (hook ? 0.55 : 1.05) * u; } // a flick stays a point; a sweep runs dry
+    p.w = B.W * w; p.dr = dr;
+  });
+  B.br = Array.from({ length: NBR }, (_, i) => { const o = ((i + 0.5) / NBR) * 2 - 1 + (r() - 0.5) * 0.05, thr = 0.35 + 0.75 * r(), m = 0.15 + 0.85 * r(); return { o, thr: thr + Math.abs(o) * 0.45, col: hexLerp(tone[0], tone[1], m * (1 - Math.abs(o) * 0.35)), a: Math.min(1, 0.8 + 0.45 * r()), n1: nzTable(r), n2: nzTable(r) }; });
+  return B;
+}
+const inside = (p, off) => (off > 0 ? Math.min(off, p.lp) : Math.max(off, -p.ln));
+function brushDraw(x, B, q) {
+  const P = B.P, last = Math.floor(clamp(q, 0, 1) * B.part * (B.n - 1)); if (last < 3) return;
+  const [dark] = B.tone, p0 = P[0], w0 = P[2].w;
+  x.fillStyle = dark;
+  x.globalAlpha = 0.07; x.beginPath(); x.arc(p0.x, p0.y, w0 * 0.66, 0, 7); x.fill(); // the wet start bleeds a little
+  x.globalAlpha = 0.95; x.beginPath(); x.ellipse(p0.x, p0.y, w0 * 0.5, w0 * 0.42, Math.atan2(P[6].y - p0.y, P[6].x - p0.x), 0, 7); x.fill();
+  x.globalAlpha = 1; x.beginPath(); // the core, thinning away where the brush is dry
+  for (let k = 0; k <= last; k++) { const p = P[k], o = inside(p, p.w * 0.42 * clamp(1 - 1.7 * p.dr, 0, 1)); k ? x.lineTo(p.x + p.nx * o, p.y + p.ny * o) : x.moveTo(p.x + p.nx * o, p.y + p.ny * o); }
+  for (let k = last; k >= 0; k--) { const p = P[k], o = inside(p, -p.w * 0.42 * clamp(1 - 1.7 * p.dr, 0, 1)); x.lineTo(p.x + p.nx * o, p.y + p.ny * o); }
+  x.fill();
+  if (q >= 1 && B.part >= 1 && B.def.end === 'stop') { const p = P[last]; x.beginPath(); x.arc(p.x, p.y, p.w * 0.44, 0, 7); x.fill(); }
+  x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = Math.max(0.8, B.W / NBR * 2.1);
+  for (const b of B.br) { // the bristles: streaks of lighter and darker ink, breaking up where the brush runs dry
+    x.strokeStyle = b.col; x.globalAlpha = b.a; x.beginPath(); let pen = false;
+    for (let k = 0; k <= last; k += k + 2 > last && k < last ? last - k : 2) {
+      const p = P[k], vis = p.w > 1.6 && nz(b.n1, p.s / 14) + (p.t < 0.05 ? 0.6 : 0) > p.dr * b.thr * 1.6; // no specks past the tip
+      const o = inside(p, b.o * p.w / 2 + (nz(b.n2, p.s / 16) - 0.5) * p.w * 0.05), X = p.x + p.nx * o, Y = p.y + p.ny * o;
+      if (vis) { if (pen) x.lineTo(X, Y); else { x.moveTo(X, Y); pen = true; } } else pen = false;
+    }
+    x.stroke();
+  }
+  x.globalAlpha = 1;
+}
+function inkBuild(D) { // the character, placed on the moon where the view settles
+  const M = endMoon(1), Z = M.r * 1.56, X0 = M.x - 0.4325 * Z, Y0 = M.y - 0.51 * Z;
+  return D.strokeAt.map(([, , part], i) => brushBuild(GLYPH_MOON[i], X0, Y0, Z, INK_TONES[D.top], D.lost ? 0.8 : 1, part));
+}
+function inkDraw(ctx, E, v, D, dk) {
+  if (D.t < D.brushAt) return;
+  const B = D.ink || (D.ink = inkBuild(D));
+  let done = 0, cur = null;
+  D.strokeAt.forEach(([a, d], i) => { if (D.t >= a + d) done = i + 1; else if (D.t >= a) cur = { i, q: 1 - Math.pow(1 - (D.t - a) / d, 1.8) }; });
+  const Lc = canvasFor('ink', E), key = `${done}|${Lc.width}|${Lc.height}|${v.s}`, layers = [Lc];
+  if (D.inkKey !== key || CANV.inkOf !== D) { D.inkKey = key; CANV.inkOf = D; const x = fresh(Lc); stageOn(x, E, v); for (let i = 0; i < done; i++) brushDraw(x, B[i], 1); }
+  if (cur) { const Cc = canvasFor('inkCur', E), x = fresh(Cc); stageOn(x, E, v); brushDraw(x, B[cur.i], cur.q); layers.push(Cc); }
+  const compose = (x) => {
+    if (dk > 0) { // the saint's glow: the ink at a quarter and an eighth of the size, laid back over itself, brighter
+      let src = null;
+      for (const k of [4, 8]) { const c = canvasFor('glow' + k, E, k), g = fresh(c); if (src) g.drawImage(src, 0, 0, c.width, c.height); else for (const l of layers) g.drawImage(l, 0, 0, c.width, c.height); src = c; }
+      x.globalCompositeOperation = 'lighter';
+      x.globalAlpha = 0.9 * dk; x.drawImage(src, 0, 0, Lc.width, Lc.height);
+      x.globalAlpha = 0.6 * dk; x.drawImage(CANV.glow4, 0, 0, Lc.width, Lc.height);
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    }
+    for (const l of layers) x.drawImage(l, 0, 0);
+  };
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!cur && (dk === 0 || dk === 1)) { const A = canvasFor('inkAll', E); if (D.allKey !== key) { D.allKey = key; compose(fresh(A)); } ctx.drawImage(A, 0, 0); } // settled: drawn once
+  else compose(ctx);
+  ctx.restore();
+}
+
+// ---------- B2: the seals, one per way: the ronin's hat, the samurai's blade, the sword saint's open circle. Pressed in turn under the character;
+// the menu shows the rooftop's best, the ones not yet earned as faint outlines.
+const SEAL_WOB = (() => { const r = makeRng(3); return Array.from({ length: 24 }, () => r() - 0.5); })();
+function sealPath(s) {
+  const h = s / 2, rr = s * 0.18; cx.beginPath(); let i = 0;
+  for (const [ox, oy, a0] of [[h - rr, -h + rr, -Math.PI / 2], [h - rr, h - rr, 0], [-h + rr, h - rr, Math.PI / 2], [-h + rr, -h + rr, Math.PI]]) {
+    for (let k = 0; k <= 5; k++, i++) { const a = a0 + (k / 5) * Math.PI / 2, j = SEAL_WOB[i % 24] * s * 0.04; const X = ox + Math.cos(a) * rr + j, Y = oy + Math.sin(a) * rr + j * 0.6; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }
+  }
+  cx.closePath();
+}
+function sealIcon(kind, s, col) {
+  const u = s / 38; cx.strokeStyle = col; cx.fillStyle = col; cx.lineWidth = 3 * u; cx.lineCap = 'round'; cx.lineJoin = 'round';
+  if (kind === 'ronin') { cx.beginPath(); cx.moveTo(0, -10 * u); cx.lineTo(-13 * u, 4 * u); cx.lineTo(13 * u, 4 * u); cx.closePath(); cx.stroke(); cx.beginPath(); cx.moveTo(-4 * u, 10 * u); cx.lineTo(4 * u, 10 * u); cx.stroke(); }
+  else if (kind === 'samurai') { cx.beginPath(); cx.moveTo(-10 * u, 12 * u); cx.quadraticCurveTo(2 * u, 2 * u, 11 * u, -12 * u); cx.quadraticCurveTo(5 * u, 2 * u, -7 * u, 13 * u); cx.closePath(); cx.fill(); cx.stroke(); }
+  else { cx.lineWidth = 3.4 * u; cx.beginPath(); cx.arc(0, 0, 10 * u, -1.2, 4.6); cx.stroke(); }
+}
+function seal(kind, x, y, s, u, i, ghost) { // u: how far it has been pressed (0 not yet, 1 down)
+  if (u <= 0) return;
+  const sc = 1 + 0.5 * (1 - u) ** 2, red = kind !== 'saint', a0 = cx.globalAlpha;
+  cx.save(); cx.translate(x, y); cx.rotate((i % 2 ? 1 : -1) * 0.05); cx.scale(sc, sc); cx.globalAlpha = a0 * Math.min(1, u * 1.6);
+  sealPath(s);
+  if (ghost) { cx.lineWidth = 1.4; cx.strokeStyle = 'rgba(251,238,221,0.4)'; cx.stroke(); sealIcon(kind, s, 'rgba(251,238,221,0.3)'); cx.restore(); return; }
+  cx.fillStyle = red ? '#c42630' : '#f4e6d6'; cx.fill(); cx.lineWidth = 1.2; cx.strokeStyle = red ? '#7e0f18' : '#c9b2a0'; cx.stroke();
+  sealIcon(kind, s, red ? PAPER : '#b51f2a');
+  cx.restore();
+}
+const sealsGot = () => { const s = EN.save.get('seals', {}); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }; // a hand-edited save reads as no seals
+function menuSeals(y) {
+  const got = sealsGot();
+  WAYS.forEach((w, i) => { const x = RX + (i - 1) * 34; cx.fillStyle = got[w] ? 'rgba(10,7,9,0.5)' : 'rgba(10,7,9,0.35)'; disc(x, y, 17); seal(w, x, y, 24, 1, i, !got[w]); });
+}
+function endWords(ctx, E, v, D) { // beside the character: the highest way, the score, casualties and disarmed; the seals; then "tap to go again"
+  const a = sstep(D.textAt, D.textAt + T.ending.text, D.t); if (a <= 0) return;
+  const M = endMoon(1), hud = v.hud, lx = (hud.l + M.x - M.r) / 2, rx = (hud.r + M.x + M.r) / 2, y = 188;
+  const say = (txt, x, yy, font, col, al, boxes) => {
+    cx.font = font; cx.globalAlpha = al; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.strokeStyle = 'rgba(8,6,8,0.85)'; cx.strokeText(txt, x, yy); cx.fillStyle = col; cx.fillText(txt, x, yy);
+    const w = cx.measureText(txt).width, h = parseFloat(font.match(/(\d+)px/)[1]); boxes.push([x - w / 2, yy - h / 2, x + w / 2, yy + h / 2]);
+  };
+  const words = (al) => {
+    const boxes = []; cx.save();
+    say(WAY_NAME[D.top], lx, y, 'bold 15px system-ui,sans-serif', PAPER, al, boxes);
+    say(String(D.score), lx, y + 34, 'bold 36px Georgia,serif', S.newBest ? '#ffd88a' : PAPER, al, boxes);
+    say(`casualties ${D.cas} · disarmed ${D.dis}`, lx, y + 66, 'bold 12px system-ui,sans-serif', PAPER, 0.8 * al, boxes);
+    cx.globalAlpha = 1;
+    D.ways.forEach((w, i) => { const sy = y - 14 + i * 46; seal(w, rx, sy, 36, sstep(D.sealAt[i], D.sealAt[i] + 0.14, D.t), i); boxes.push([rx - 22, sy - 22, rx + 22, sy + 22]); });
+    cx.restore(); return boxes;
+  };
+  let boxes;
+  if (D.t >= D.readyAt) { // all pressed: drawn once
+    const c = layerFor('words', E, v, `${D.top}|${D.score}|${D.cas}|${D.dis}|${S.newBest}|${D.ways}`, () => { CANV.wordBoxes = words(1); });
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore(); boxes = CANV.wordBoxes.slice();
+  } else boxes = words(a);
+  if (now - S.overAt > T.over.wait) { cx.save(); say('tap to go again', hud.r - 62, hud.t + 26, 'bold 17px system-ui,sans-serif', PAPER, 0.9 + 0.1 * Math.sin(now * 4), boxes); cx.restore(); }
+  D.boxes = boxes;
+}
+
+// ---------- B5: the impact frame. On a kill the whole screen snaps, for a frame or two, to a stark still: black sky, white figures, a red slash.
+// Never more than TUNING.impact.perSec a second: a kill while one shows joins it, a kill soon after gets none. A bullet time's kills share one.
+// A disarm gets none. The menu's switch turns them off (saved).
+const impactOn = () => EN.save.get('impact', true);
+const impactRect = (E) => ({ x: 10 + E.safe.left, y: E.h - 52 - E.safe.bottom, w: 120, h: 44 });
+function impactButton(E) { const r = impactRect(E); E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text(impactOn() ? 'Flashes on' : 'Flashes off', r.x + r.w / 2, r.y + r.h / 2, { size: 14, color: PAPER }); }
+function impactAt(px, py, dx, dy) { if (!S.pk) impact([[px, py, dx, dy]]); } // in bullet time the whole group shares one, at the fall
+function impact(cuts) {
+  if (!impactOn() || !cuts.length) return;
+  const I = S.imp;
+  if (I && I.left > 0) { I.cuts.push(...cuts); return; }
+  if (I && now - I.at < 1 / T.impact.perSec) return;
+  S.imp = { at: now, left: T.impact.frames, cuts }; (S.impLog || (S.impLog = [])).push(now);
+}
+function impactDraw(ctx, E, v) {
+  const I = S.imp; if (!I || I.left <= 0) return; I.left--;
+  const c = canvasFor('imp', E), x = fresh(c); stageOn(x, E, v);
+  const keep = cx; cx = x; const o = S.rn.o;
+  if (o && ART.ron.ok) { drawRonStanding(S.rn, o); drawRonBlade(S.rn, o); } else if (o) drawRonin(RX + S.rn.x + S.rstep, GY, o);
+  for (const e of S.fighters) if (!e.dead) drawFighter(e);
+  for (const h of S.halves) drawHalf(h);
+  cx = keep;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = BLK; ctx.fillRect(0, 0, c.width, c.height);
+  stageOn(ctx, E, v); ctx.fillStyle = '#fff'; ctx.fillRect(VL - 10, GY - 1, VR - VL + 20, 2.2);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); stageOn(ctx, E, v);
+  ctx.fillStyle = RED;
+  for (const [px, py, dx, dy] of I.cuts) { const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, L = 900; ctx.beginPath(); ctx.moveTo(px - ux * L, py - uy * L); ctx.quadraticCurveTo(px - uy * 24, py + ux * 24, px + ux * L, py + uy * L); ctx.quadraticCurveTo(px + uy * 24, py - ux * 24, px - ux * L, py - uy * L); ctx.fill(); }
+  ctx.restore();
+}
+
 // ---------- scenes
 const play = {
   state: null,
@@ -1858,7 +2277,8 @@ const play = {
   exit() { snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E)) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits
   render(ctx, E) {
-    this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; } drawScene(ctx, E, this.view);
+    this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; } (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
+    impactDraw(ctx, E, this.view); // v0.4 B5
     if (S.over && now - S.overAt > T.over.wait) { // the way back to the menu, bottom left inside the safe area, away from "tap to go again"
       const r = this.menuRect(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1); ctx.globalAlpha = al;
       E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.6)', 'rgba(251,238,221,0.45)'); E.text('menu', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER, alpha: al }); ctx.globalAlpha = 1;
@@ -1879,6 +2299,7 @@ const play = {
     const q = toStage(this.view, p); thumbMove(q.x, q.y, Math.hypot(p.x - p.startX, p.y - p.startY));
   },
   onPointerUp(p, E) {
+    if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.over) {
       const a = this.again, m = this.menuId; this.again = null; this.menuId = null;
       if (m === p.id && !p.cancelled && E.hit(this.menuRect(E), p) && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px * 2) { E.setScene('menu'); return; }
@@ -1916,6 +2337,7 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
       const say = (txt, x) => { cx.lineWidth = 5; cx.strokeStyle = 'rgba(10,7,9,0.9)'; cx.strokeText(txt, x, 106); cx.fillStyle = PAPER; cx.fillText(txt, x, 106); };
       cx.font = 'bold 15px system-ui,sans-serif'; say(`best ${best}`, RX - (bbt ? 50 : 0));
       if (bbt) { cx.fillStyle = 'rgba(10,7,9,0.75)'; disc(RX + 30, 106, 12); shuriken(RX + 30, 106, 9, true); cx.textAlign = 'left'; say(String(bbt), RX + 44); cx.textAlign = 'center'; }
+      menuSeals(134); // v0.4 B2: the rooftop's best seals
     }
     if (menu.ready(E)) {
       const pu = 0.55 + 0.45 * Math.sin(now * 3);
@@ -1926,21 +2348,26 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
     const sb = this.soundRect(E);
     E.roundRect(sb.x, sb.y, sb.w, sb.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
     E.text(E.audio.muted ? 'Sound off' : 'Sound on', sb.x + sb.w / 2, sb.y + sb.h / 2, { size: 14, color: PAPER });
+    impactButton(E); // v0.4 B5: the impact frames' switch
   },
   soundRect(E) { const w = 104, h = 44; return { x: E.w - w - 10 - E.safe.right, y: E.h - h - 8 - E.safe.bottom, w, h }; },
   ready: (E) => !portrait(E) && S.now >= T.over.menuGrace && artSettled(), // the paintings come first; the tap that came here from the end card's menu button is not a tap to begin
   onTap(p, E) {
     if (!menu.ready(E)) return;
     if (E.hit(this.soundRect(E), p)) { E.audio.toggleMute(); return; }
+    if (E.hit(impactRect(E), p)) { E.save.set('impact', !impactOn()); return; } // v0.4 B5
     E.setScene('play');
   },
 };
 
+Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
+  night: () => ({ cleared: nightCleared(), score: nightScore(), cas: nightCasualties(), dis: nightDisarmed() }), moon: (cap) => moonPale(cap), incense: () => INC.last, strokesFor, impactRect,
+});
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 2,
-  migrate(data, from) { return from < 2 ? {} : data; }, // v0.1's best chain and best time belong to the climb, which is gone
+  saveVersion: 3,
+  migrate(data, from) { return from < 2 ? {} : (from < 3 ? { ...data, seals: {}, impact: true } : data); }, // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch
   TUNING,
   OPENING,
   experiments: [

@@ -200,7 +200,7 @@ export default async function (t) {
     await g.put('slash', RX + 70, { still: true, tell: 0.99 }); await g.until(() => window.__engine.game.scenes.play.state.over, 60);
     let r = await g.r(); t.ok('the last heart ends the run', r.over && r.lives === 0, JSON.stringify(r));
     await g.press(RX, 200); t.ok('a tap too soon after the end does not retry', (await g.r()).over, '');
-    await g.frames(30); await g.press(RX, 200); r = await g.r();
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); await g.press(RX, 200); r = await g.r(); // v0.4 B: once the ending has played
     t.ok('one tap retries', !r.over && r.lives === 3 && r.score === 0 && r.best === 77, JSON.stringify(r));
     const stored = await g.ev(() => localStorage.getItem('game:ronin'));
     const g2 = await t.boot({ slug: 'ronin', w: 667, h: 375, raw: JSON.parse(stored) });
