@@ -43,9 +43,18 @@ The ending is now a sequence with one idea per beat:
 - A real tap skips to the finished ending (all beats resolved) after the first second, as today; it never skips straight to a new night in one tap.
 - Timing lives in `TUNING.ending` and `TUNING.dawn`; the whole reveal from the first ghost to the last seal takes about five to six seconds for the samurai and the saint, shorter for the others.
 
+## 2b. The sword saint's way is a share, not a perfect night (the designer, 2026-11-30)
+
+"Maybe it should be a certain percentage of disarmed and a certain score for sword saint, because getting everyone disarmed is going to be really hard." The rule changes from "no casualties" to:
+
+- **The way of the sword saint:** the night is cleared, **at least `ways.saintShare` (70%) of the fighters the ronin dealt with were disarmed** (disarmed / (disarmed + casualties)), **and the score is at least `ways.saintScore`** (the samurai's score, 7500). So the ways still stack: a sword saint's night is always a samurai's night too. A night in which nobody at all was dealt with is not a sword saint's.
+- The ending's small line reads "disarmed 24 of 71" (disarmed of all dealt with) with the casualties, so the player sees how close they came.
+- The moon still reddens with each casualty; the sword saint's ending still darkens the sky and glows white whatever the moon's colour was.
+- First guesses, from the designer's first cleared night on the hand (24 disarmed of 71, 34%): to be set from their next nights.
+
 ## 3. Scope fence
 
-No change to play, scoring, thresholds, the save, the incense or the dawn's first beats. No new character.
+No change to play, scoring, the score thresholds, the save's shape, the incense or the dawn's first beats. No new character. (The sword saint's rule changes, section 2b.)
 
 ## 4. Acceptance
 
@@ -57,4 +66,5 @@ No change to play, scoring, thresholds, the save, the incense or the dawn's firs
 6. The way's name appears only after the character has finished changing; then score, then seals.
 7. A lost night with a score above the first threshold shows more than one stroke.
 8. One tap never both skips the ending and starts a new night.
+8b. The sword saint's way is earned at 70% disarmed with the samurai's score, and not at 69%, nor at 100% below that score.
 9. `npm run check ronin` and `npm run smoke` pass; the existing ending checks are updated only where this PRD changes the order, and named.

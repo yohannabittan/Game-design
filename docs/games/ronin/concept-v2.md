@@ -187,3 +187,5 @@ Then 道, "the way": an endless night for the score.
 ## The fall and the reveal (the designer, 2026-11-30)
 
 "We need an animation for the ronin dying. And I think we need to show the full character and only paint however far we get, because otherwise a failure is just one stroke and looks like nothing. And maybe after the black character is painted it then gets splattered in blood and goes red if it's the samurai's way, or it goes white and glowing if it's the sword saint's way. And probably the way should show up after the character is painted." Written as `prd-v0.5.md`.
+
+**The sword saint's way, eased (the designer, 2026-11-30):** "Maybe it should be a certain percentage of disarmed and a certain score for sword saint, because getting everyone disarmed is going to be really hard." Now: cleared, at least 70% of those dealt with disarmed, and the samurai's score (`prd-v0.5.md`, 2b). A night with no casualties at all could become a rarer mark later.

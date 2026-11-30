@@ -111,7 +111,7 @@ The designer, on surviving a night for the first time (2026-11-30): "It was anti
 
 - **The way of the ronin:** you cleared the night.
 - **The way of the samurai:** you cleared it with at least `ways.samurai` points (a first guess, set after the designer's first nights under the new scoring).
-- **The way of the sword saint:** you cleared it with no casualties.
+- **The way of the sword saint:** you cleared it with no casualties. *(Changed in `prd-v0.5.md`, 2b: at least 70% disarmed and the samurai's score.)*
 
 Each is a seal. The rooftop's best seals are saved (`E.save`, a new save version with `migrate`), and the menu shows them.
 
