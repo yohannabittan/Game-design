@@ -94,3 +94,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin v0.4 A verifier,verify,claude-opus-5-5,45,yes,,,three outcomes on every fighter and pose; bullet time the hand wins; sizes and reach; frame time; edited checks
 2026-11-30,Ronin v0.4 B fix round,build,claude-sonnet-5-5,20,yes,,,a resting finger skips the dawn; null seals guard; tap-to-go-again placement; a thicker incense stick
 2026-11-30,Ronin v0.4 A fix round and the join with B,build,claude-opus-5-5,75,yes,,,hand beats the body's halo at any thumb speed; body zones at the men's size; armour protects again; difficulty and frame time back to base; merge with the dawn build
+2026-11-30,Ronin v0.4.1: frame time back to v0.3.1,build,claude-opus-5-5,45,,,,cache the code-drawn fighters as sprites; no change to play or look
