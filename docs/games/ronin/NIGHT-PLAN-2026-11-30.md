@@ -14,11 +14,11 @@ The designer, going to bed: "You pick. Builds go live. I know we said 2 builds, 
 ## The order
 
 1. **v0.5, the fall and the reveal** (`prd-v0.5.md`): builder dispatched 22:38 UTC in `wt-ronin10`; fall paintings from Art Pack 36 step 7. No verifier (no change to controls, first run or save); land when checks pass.
-   - State: building; the two fall paintings landed 22:42 and the builder was told.
+   - State: LIVE as `ronin-v10` (commit 31e45dd, 23:03 UTC, 25 min to live). Frames in the scratchpad `v05/`.
 2. **The five painted fighters** (Art Pack 37): step 1 designs dispatched 22:37. The orchestrator picks one design per fighter (the outline that reads best at game size and is least like the others), writes the picks into the brief, opens step 2 (four more poses each and the weapons), then writes `prd-v0.8.md` and dispatches the build. Runs alongside 3, in its own worktree; verifier (hit tests change for five fighters).
    - State: designs landed 22:44. Picked: swordsman A, spearman B, brute A, armoured A, heavy B (in `docs/art/final/ronin/<fighter>-guard.png`). Step 2 opened as two art sessions (X: swordsman, spearman, brute; Y: armoured, heavy). Next: write `prd-v0.8.md` and dispatch the build when both handoffs land.
 3. **v0.6, the journey** (`prd-v0.6.md`): four nights (moon, wind, shadow, the way), the journey screen, per-night seals. Dispatch when v0.5 has landed (both touch the ending). Opus. Verifier (the save changes; the menu flow changes).
-   - State: waiting for 1.
+   - State: builder dispatched 23:05 UTC in `wt-ronin11`. The stroke-order reference is installed outside the repo at the scratchpad `strokeref/node_modules/hanzi-writer-data` (Arphic licence; reference only, never committed).
 4. **v0.7, the first lesson** (`prd-v0.7.md`): the tutorial before night 1. Dispatch when v0.6 has landed. Opus. Verifier (the first run changes).
    - State: waiting for 3.
 
