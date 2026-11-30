@@ -174,3 +174,10 @@ Then 道, "the way": an endless night for the score.
 - **Open:** whether the character names the twist or is only poetry; how many nights make a first complete version (three would prove the shape).
 
 **Agreed (the designer, 2026-11-30):** "New levels have new units and/or new mechanics, and some may be just one type of unit, but it's also cumulative of course." So each new night brings a new fighter, a new rule, or both; a night may be built around a single kind of fighter; and what earlier nights taught and who they introduced keep turning up later.
+
+## Boss battles (the designer, 2026-11-30)
+
+"For boss battles we can imagine that we have to either manage a movement also, and probably we have to break through multiple pieces of armour before we can actually cut him." Ideas talked through (none decided):
+
+- **Armour in pieces:** helmet, shoulders, chest, the gauntlet on the weapon hand. A plate bounces your blade unless he is open (after a parry); then it cracks and falls. The gauntlet is the last piece, and once it is off the fight ends by the player's choice: cut him, or disarm him (the sword saint's ending).
+- **Movement without two jobs on one thumb** (the lesson Ronin's planted fight came from): either (a) the fight is in phases joined by chases, where breaking a piece makes him leap to the next roof and the jumping run takes you after him (when you run you don't fight); or (b) a stroke that starts on the ronin himself steps him that way, to get clear of a blow that can't be parried, while a stroke that starts anywhere else cuts.
