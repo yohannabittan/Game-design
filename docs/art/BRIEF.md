@@ -781,6 +781,8 @@ In the handoff, give each body's shoulder and hip points in pixels, and the kuna
 - A sheet `docs/art/candidates/ronin/sheet-36e.png`: each option large on a dark ground, and **at 56 px in the top-left corner of the red sky**, once dark (empty), once with three points lit and once with all six lit (paint the lit points on the sheet in code: a pale-gold wedge glow over each lit point), so the designer sees it as the meter.
 - Handoff: the centre and the outer radius of each, and the angle of the first point.
 
+**Decided (the designer, 2026-11-30): "the curved shuriken."** The focus meter is option C (hooked, windmill blades), copied to `docs/art/final/ronin/shuriken.png`. Its points are lit one by one in code.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.

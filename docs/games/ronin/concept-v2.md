@@ -118,3 +118,5 @@ Direction (to be sketched and then written into a PRD): a ladder of cuts, from a
 "The way of the ronin: clear the game. The way of the samurai: clear with high points. The way of the sword saint: no casualties." These replace the two-seals idea and the five skill names: each rooftop has three seals to earn, and they stack (a night with no casualties is the highest). The calligraphy ending shows the highest way earned.
 
 **Cut style (the designer, same day): "Quick impact frame sounds good."** From `sketches/ronin-cuts/`: style C, the impact frame, kept quick (one or two frames). To hold to when it is built: full-screen flashes are rate-limited (never more than three a second; kills close together share one frame), with a setting to turn them off.
+
+**Picked (2026-11-30):** the painted shuriken is option C, the curved one (`docs/art/final/ronin/shuriken.png`).
