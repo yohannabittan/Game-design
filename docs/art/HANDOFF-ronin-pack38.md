@@ -128,3 +128,37 @@ Files: `moon-A.png`, `-B`, `-C` in `docs/art/candidates/ronin/`, **1024 x 1024 R
 **Against the place:** in front of the hermitage a moon at 320 px (the sheet's guess at the game's moon) reads as painted, and its pale warmth sits well beside the pale rim of the rocks. The moon is **brighter and more detailed than anything else on the stage** with B and C; the ronin in front of it still has a clear outline.
 
 **What I would tell the next session:** ask for "nearly colourless, the game tints it" and the model obeys; ask for the quiet middle in words and it complies; **the disc is a perfect circle, so the game can mask or scale it freely.** The code-drawn halo rings of the void side and the moon's glow stay in code.
+
+---
+
+# Step 4, the past in panels
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38d.png (allow a minute after the push). The nine in order with `flashback-1.png` first, as a strip, then each at 600 px wide, labelled.
+
+Eight new files in `docs/art/final/ronin/`, **1536 x 1024**, opaque, ink on the same pale paper as `flashback-1.png`. Nine high images (one discarded), `images/edits` with `flashback-1.png` as the style reference every time (and `face-young.png` as a second reference on notices, insignia and disarm), gpt-image-2, about US$2.20 (ledger total US$88.51; budget US$120). All came out right on the first try except the disarm, which needed one repeat. **Nothing was refused**: with "the moment before", "no blow", "no wounds" and the worst of each moment out of frame, the model accepted all eight, including the death and the punishment.
+
+| Panel | What it shows |
+| --- | --- |
+| `past-notices` | He, three-quarter profile at the right, eyes turned to the left; the boy peering round the edge of a screen at the far left; between them a soft grey wash that is the lord's bowed back. |
+| `past-death` | From behind and above: the old lord kneeling alone in a white under-robe, back straight, one hand reaching to a small low stand; the swordsman a dark shape standing far off at the right, back turned; the boy against the screen, face hidden. Nothing more. |
+| `past-insignia` | His hand gripping and tearing the round crest (a ring with one stroke across it) off his robe, threads pulled; the torn cloth is the one **dull red** patch; below, a sheathed sword on the floor. His face is cropped at the lips (asked: face mostly out of frame). |
+| `past-wilderness` | A tiny figure in a wide hat on a mountain path under steep peaks and mist; the burnt hall with a thread of smoke small below at the left; most of the paper empty. The only one drawn as a landscape: softer and greyer than the rest. |
+| `past-students` | The five stand in a line behind where he stood, looking at the boy: lean swordsman with wild hair, spearman in a flat conical hat with a halberd, the huge bare-armed brute with a club, the armoured samurai in a horned crested helmet, the tall masked man in a long coat with a very long sword. He is a dark back at the near edge. They read by silhouette. |
+| `past-disarm` | He crouches low, his blade finishing a wide brushed arc; five weapons (sword, halberd, club, long sword, spear) turn in the air; five fighters reel back with open empty hands; the boy at the screen, untouched. |
+| `past-punished` | A grey courtyard: five kneel stripped to the waist, backs to us, heads bowed; an officer behind with a bamboo rod raised, not landed; a lord's silhouette seated in the shadowed dais behind. No marks on any back. |
+| `past-vow` | Night, a heavier grey wash and a bare paper moon above: five kneel in a circle, each with a hand on the five weapons laid points together in the middle, faces hard. |
+
+## What went wrong, what does not match
+
+- **`past-disarm` first try had four fighters, not five** (two each side, one weapon lost). Repeated with "exactly five fighters, two on the left, one at the back left, two on the right, exactly five weapons"; the repeat is right. The first was discarded (in the ledger).
+- **The five students are only told apart by outline in `past-students`.** In `past-disarm`, `past-punished` and `past-vow` they are five similar young men in plain robes (the brief did not ask for more, and the model would not hold five different silhouettes across a crowd). If the game wants to show the spear, the club or the helmet in those, it must do it in the weapons.
+- **`past-death` shows the lord's hand reaching toward a stand with a rolled-up paper on it**, which reads as a scroll rather than a short blade wrapped in paper. I kept it (the restraint is the point, and a blade drawn clearly is exactly what we are leaving out); the orchestrator may prefer a reword.
+- **The man:** he is the same man in notices (face), insignia (hand, lower face), students and disarm (from `face-young.png`), and the standing swordsman of `flashback-1.png` in the rest: topknot, lean, plain dark kimono. The notices face is the nearest to `face-young.png`; in disarm he is a little rounder in the face. In panels where he is a back or a shape (death, students, wilderness) only the topknot and the robe carry him.
+- **The manner differs slightly:** `past-wilderness` is a landscape wash, `past-vow` and `past-punished` are darker, vignetted grey drawings with more hatching; notices and insignia are a close portrait manner like `face-young.png`. All have the same paper and no colour, but they are not equally "spare".
+- **The red in `past-insignia`** is a bright brick red where the brief wanted dull; at the game's size it reads as the one warm spot, as intended.
+- **Files:** the full-colour PNGs were 2.0 to 2.5 MB each, so they are saved as 96-colour palette PNGs after a 0.6 px blur (0.76 to 1.06 MB each; `flashback-1` is 0.72 MB). The washes show a little posterising at 1x; downscale to 1024 wide in the game (about half the bytes). The unquantised originals are not kept.
+- Paper tone per image was gained to the colour of `flashback-1.png` (`#f0e7d3`) so panels can cross-fade without a seam.
+
+## What I would tell the next session
+
+Give the model the one finished painting as the style reference every time, and say in words what to leave out ("the moment before and no more", "not yet landed", "no wounds") rather than what to show: it then paints restraint on its own. Put numbers of figures and objects in the prompt ("exactly five, two on the left...") when the count matters.
