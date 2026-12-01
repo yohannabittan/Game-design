@@ -311,3 +311,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **Taking up the sword (the designer, 2026-12-01):** "Maybe he should be wary of the sword when he picks it up, slowly looking at it with respect, and then he pulls it out of the scabbard quickly and it rings beautifully, and then he cuts the flame of a candle and puts it back in his sheath, showing his still well-honed mastery."
 
+**The flame is his to cut (the designer, 2026-12-01):** asked whether the stroke through the candle should be the player's own: "Watch him, it's cinematic."
+
