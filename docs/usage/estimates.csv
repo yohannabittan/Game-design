@@ -104,5 +104,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Art Pack 37 step 2: poses and weapons for the five fighters (two sessions),art,claude-sonnet-5-5,45,yes,,,four more poses each and a weapon piece each; sessions X and Y
 2026-11-30,Ronin v0.8: the other five fighters painted,build,claude-opus-5-5,150,yes,,,five fighters as painted poses with weapon pieces; hit tests from the paintings; armoured plates as zones; the heavy loses his plates
 2026-12-01,Ronin v0.6 verifier,verify,claude-sonnet-5-5,40,yes,,,save v4 migration; unlocking; journey taps; wind and shadow fairness; night 4 unchanged
-2026-12-01,Art Pack 37 step 3: the heavy's armour made visible,art,claude-sonnet-5-5,15,,,,repaint the heavy's five poses with a mask, pauldrons and a chest plate; same pose and scale
+2026-12-01,Art Pack 37 step 3: the heavy's armour made visible,art,claude-sonnet-5-5,15,yes,,,repaint the heavy's five poses with a mask, pauldrons and a chest plate; same pose and scale
 2026-12-01,Ronin v0.8 join with the journey and the heavy's plates,build,claude-opus-5-5,75,,,,merge with v0.6; darkness on painted fighters; the heavy's plate zones from the new paintings; difficulty back to main
