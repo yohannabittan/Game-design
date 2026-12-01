@@ -49,3 +49,58 @@ All three are on green and cut out, near-black lacquered handle with a thin pale
 4. Check every candidate **with the fighters in it** at game size before showing it. A place that looks right alone can hide them.
 
 **The brief:** the budget line in `docs/assets-ledger.md` still says US$100 while the brief says US$120; the model name in both is out of date (see above).
+
+---
+
+# Step 2, the finals
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38b.png (allow a minute after the push). Top: the place at game size over the sky and moon with the ronin and the brush and four ninjas; the regard with the sheathed katana across his hands; 2x crops of both; then the flashback, the two faces and their half-and-half with an eye line; the three place layers each alone on grey; the brush, the sheathed katana, the tassel.
+
+Files in `docs/art/final/ronin/`. Eight images, high, gpt-image-2, about US$1.86 (ledger total US$85.45; the brief's US$120 stands, the ledger's budget line is now corrected too). Sky, moon and haze are still the game's.
+
+## The place (`hermitage-back.png`, `-home.png`, `-ground.png`)
+
+The model would not give registered layers, so **it was painted whole (one image, high) and cut in code**. All three are **1536 x 707**, RGBA, identical canvas; stack back, home, ground, then the fighters. Scale 0.569 to the 874 x 402 stage, no offset. Cropped as before (raw rows 211 to 918).
+
+| | |
+| --- | --- |
+| Ground line | **y = 527** on the canvas (stage y 300). It was levelled in code (columns shifted by at most 16 px; the raw was within +-5 px). The pale rim sits on rows 524 to 528. |
+| Cut | `back`: everything above row 524 (cliff, cave, falls, far rocks, the small pine, the stone, the tuft, the far-left rock and pine). `ground`: row 524 down (the shelf's rim and the face into the gorge, the falls' second leg and mist). `home`: a polygon cut from the same pixels as `back` (timber front, tiled roof, porch, steps, lantern, lamp and what shows inside), so it **duplicates** pixels of `back`: nothing needs the hole, drawing `home` over `back` shows no seam. The polygon's corner pixels carry a little cliff rock. |
+| Clear span | **Nothing stands above the ground line from about 10% to 65% of the width** except a stone, a tuft and a pine 45 px tall (canvas x about 740, 580 and 890). The far-left rock and pine, x 0 to 150, rise about 60 px (canvas) above the line; a man can crouch on the rock. |
+| Cliff | Its foot begins at **65%** of the width (canvas x 1000, stage 568) and slopes out to 70% at the top: not quite the 70% asked, the model overshot twice. The cliff top and its pines are cut by the crop (about 90 raw px). **A ledge juts out above the roof** at canvas x 1050 to 1250, y about 110 to 150 (stage 60 to 85): a drop point. |
+| Home | Roof ridge about (1240, 235), eaves x 1024 to 1410, porch floor y 480 to 524. **Opening** x 1160 to 1300, y 345 to 470 (the table at about 1200 to 1290, 440; the scroll about 1225 to 1285, 350 to 420). **Lamp:** the lit interior is the lamp; the **lantern** hangs at about (1075, 370). Steps at x 1150 to 1300, y 480 to 524. Good to about 20 px. |
+| Falls | Canvas x 1400 to 1480 (stage 800 to 842), from the top of the canvas to the ground line, in front of rock on both sides; mist spreads about x 1330 to 1536 at the shelf; the water carries on over the edge and down the face in `ground` to the bottom (x about 1390 to 1460). |
+| Rim | Brown-gold rim pixels were recoloured to `#f6cfba` in code (not the lamp or the falls). A little orange remains round the inside of the opening, which is the lamp. |
+
+**Looking at it with fighters in (the sheet):** a ninja at 54% and one at 65% of the width show clearly against the red sky and the moon; one against the falls shows (pale). **A fighter standing from about 66% on is in front of the cliff and the home and is black on black again** (the middle ninja at x 690 in my first sheet vanished entirely): keep the fight left of about 64% of the stage, or have the game draw a haze band or a faint glow behind the right of the stage. The ninjas that arrive from the right should stop on the open part.
+
+## The brush (`brush.png`, `brush-tassel.png`)
+
+C at high, 1536 x 512, like `katana.png`: grip left, tip right, drawn 1459 px long at its painted size (x 38 to 1498; the katana is 75 to 1461). Same points as step 1: **grip about (360, 256), ferrule about (921 to 1001, 256), tip about (1498, 258).** The model's top line on the handle was pulled to `#f6cfba`. The tuft is cream with its last third black, as the game needs.
+
+**The tassel is a separate piece:** the model painted it hanging down, which would not fit the canvas, so the two cords and tassels were cut off below the knot. `brush.png` keeps the knot and a loop of cord; `brush-tassel.png` is **114 x 317**, the two cords hanging from the top, **pivot at its top at (56, 0)**, which sits at **(88, 288) on `brush.png`** (the knot's lower edge). Swing it from there; overlapping it a few px over the knot hides the join.
+
+## The katana in its scabbard (`katana-sheathed.png`)
+
+1536 x 512, **same position, size and way round as `katana.png`**: the grip, the diamond wrap and the guard are where the katana's are (left edge x 75 in both); the blade is a near-black lacquered scabbard on the same curve with a thin pale rim on its upper edge, a dark metal mouth and end cap (right end x about 1447), and a braided cord tied just past the mouth at about (550, 250) with its ends hanging to y about 363. Painted from `katana.png` as the reference.
+
+## The regard (`ronin-regard.png`)
+
+1024 x 1024, from `ronin-ready.png`: same man, hat, robe, scabbard and sash tails; the model's feet were a little narrow and 31 px high, so it was **scaled 1.034 and shifted so his feet land with `ronin-ready`'s (bottom at y 985, feet x about 313 to 725)**. Both forearms are held out level to the right, near arm over the far one (it is a side view), **hands open, palms up, the hand tips at about (855, 319) and (837, 330)**, the palm centre about **(790, 322)**; the sleeves open at about (640, 300 to 400). His head is bowed under the hat. A katana laid across the hands sits at about y 320 to 330, x 600 to 860; on the sheet it is put at 0.0836, centre about 55% of its length behind the palm. The model drew these hands itself, so unlike the other poses, these are painted, not drawn in code. Hat top y 46, left edge x 313, right of the hand x 859.
+
+## The past
+
+- `flashback-1.png`, **1536 x 1024** (3:2, not the stage's 2.17:1; show it at full width or letterbox it; the figures fill the middle two thirds of the height). Ink and grey wash on pale paper, no colour, no lettering, no gore: the old lord kneeling at the left with his own sword laid in front of him and a hand out; the boy half behind a sliding screen, only a shoulder and a frightened eye; the swordsman standing at the right seen from the side, face turned down and in shadow, his blade lowered with its point near the floor. Right to first try.
+- `face-young.png` and `face-old.png`, **1024 x 1024, opaque, the same paper** (`#f0e7d3`, evened in code so the dissolve cannot show a seam). Straight to the viewer, the same size and angle. The old was painted from the young as the reference; it came with the eyes about 22 px higher and 5% narrower, so **it was scaled 1.048 and moved to put both eyes on the young's** (eyes at about (425, 507) and (600, 505) on both). Hairline, jaw and collar then agree to a few px. On the sheet the half-and-half reads as one face, with the old's lines coming up over the young's black hair. The old is lighter in ink (grey hair, thin lines), which helps a dissolve.
+- All three are palette PNGs (128 colours) to keep them 0.35 to 0.7 MB each; if banding shows in the washes the originals were 0.9 to 1.6 MB as true colour.
+
+**File sizes:** back 436 KB, home 184 KB, ground 307 KB, brush, katana-sheathed and tassel small: the whole step is about 3.5 MB, so the game's 1.5 MB asset budget will want the builder to downscale (the faces to 512, the place layers to 2x the stage, 1748 wide at most; they are 1536 already).
+
+## What went wrong, and what I would tell the next session
+
+- **The model overshoots "the right quarter"**: asked for 30% it gave the cliff from 55%; asked for 22% with the foot "no further left than 78%", from 65%. Ask for a number about 12 points more extreme than you want.
+- **The cliff top is cut by the crop** (the stage's ground line at 75% leaves 300 px, the cliff wants 350). It reads as height. If a drop from the very top matters, ask for the cliff 15% lower.
+- **Layers cannot be asked for; cutting a home out of a rock of the same black needs a hand-drawn polygon.** It works because back keeps the whole picture. The polygon was placed from a gridded zoom.
+- **gpt-image-2 follows a green ground and a "half-and-half" brief well on the first try**: six of the nine images were kept first time. The place needed three tries for layout, not for style.
+- **Two paintings of the same man** came out right from "paint it again as a lined old man, exactly the same composition", but not exactly registered: always measure the eyes and fit, as here.
+- **The brief:** the model name (gpt-image-1.5 is gone; gpt-image-2 used) is still out of date in the brief and the ledger's header.
