@@ -11,6 +11,10 @@ The designer, going to bed: "You pick. Builds go live. I know we said 2 builds, 
 - Art sessions are opened on the Game Design environment, one per step, with a check-in scheduled; archive each when its handoff lands. Budget US$120; ledger about $76 at the start of the night.
 - For the designer in the morning: one short message per thing that went live, with its GIF, and what is unverified.
 
+## A restart at 00:15 UTC
+
+The machine restarted and killed the two agents then running (the v0.8 builder, 45 minutes in, and the v0.6 verifier, 13 minutes in). Their files survived in the worktrees. Both were re-dispatched at 00:20: a fresh Opus builder finishing v0.8 from the partial work in `wt-ronin12`, and a fresh Sonnet verifier on v0.6 in `wt-ronin11`. Work-in-progress is copied to the scratchpad `wip/` (a patch and a tarball per worktree), and agents now write progress notes there. If it happens again: check `git worktree list`, re-dispatch from the worktree's state.
+
 ## The order
 
 1. **v0.5, the fall and the reveal** (`prd-v0.5.md`): builder dispatched 22:38 UTC in `wt-ronin10`; fall paintings from Art Pack 36 step 7. No verifier (no change to controls, first run or save); land when checks pass.
