@@ -21,7 +21,7 @@ export default async function (t) {
     t.ok(`${w}x${h}: the menu button does not overlap "tap to go again"`, rb.x + rb.w < tx.x0 || rb.x > tx.x1 || rb.y + rb.h < tx.y0 || rb.y > tx.y1, JSON.stringify({ rb, tx }));
     await g.tap(rb.x + rb.w / 2, rb.y + rb.h / 2); await g.frames(3);
     t.eq(`${w}x${h}: a tap on the menu button goes to the journey (v0.6)`, await scene(g), 'journey');
-    await g.frames(20); await g.tap(w / 2, h / 2); await g.frames(3);
+    await g.frames(20); await g.tap(w / 2, h / 2); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
     t.eq(`${w}x${h}: from the journey, a tap on a rooftop begins a new night`, await scene(g), 'play');
     await g.close();
 

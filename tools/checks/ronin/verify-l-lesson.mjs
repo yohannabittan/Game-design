@@ -6,7 +6,7 @@ const roofAt = (g, i) => g.ev((i) => { const E = window.__engine, s = Math.min(E
 async function night(t, { w = 844, h = 390, raw, n = 1 } = {}) { // title, journey, the night's rooftop, as a thumb does it
   const g = await t.boot({ slug: 'ronin', w, h, raw });
   await menuReady(g); await g.tap(w / 2, h / 2); await g.frames(40);
-  const [x, y] = await roofAt(g, n - 1); await g.tap(x, y); await g.frames(3);
+  const [x, y] = await roofAt(g, n - 1); await g.tap(x, y); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
   return g;
 }
 const lesson = (g) => P(g, () => geo.lesson());

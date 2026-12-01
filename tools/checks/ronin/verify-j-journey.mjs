@@ -47,7 +47,7 @@ export default async function (t) {
     const rects = await g.ev(() => [0, 1, 2, 3].map((i) => { const E = window.__engine, s = Math.min(E.w / 874, E.h / 402), ox = (E.w - 874 * s) / 2, J = [[122, 300], [304, 262], [486, 222], [668, 184]][i]; return { x: (J[0] - 92) * s + ox, w: 184 * s, h: 230 * s }; }));
     t.ok(`${tag}: every rooftop's target is over 44 px each way`, rects.every((r) => r.w >= 44 && r.h >= 44), JSON.stringify(rects));
     t.known(`${tag}: neighbouring rooftop targets do not overlap (2 stage units do: 184 wide on a 182 pitch)`, rects.slice(1).every((r, i) => r.x >= rects[i].x + rects[i].w - 0.001), JSON.stringify(rects.map((r) => [r.x, r.x + r.w])));
-    await g.frames(10); await g.tap(x0, y0); await g.frames(3);
+    await g.frames(10); await g.tap(x0, y0); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
     t.eq(`${tag}: a tap on night 1 starts it`, await sc(g), 'play');
     // play to the end, then menu and "tap to go again"
     await end(g, 100, 2);
@@ -62,7 +62,7 @@ export default async function (t) {
     const o = await g.ev(() => [1, 2, 3, 4].map((n) => window.__engine.game.scenes.play.geo.nightOpen(n)));
     t.eq(`${tag}: night 1 cleared opens night 2 only`, o, [true, true, false, false]);
     // a lost night opens nothing
-    const [x1, y1] = await roof(g, 1); await g.tap(x1, y1); await g.frames(3);
+    const [x1, y1] = await roof(g, 1); await g.tap(x1, y1); await g.until(() => window.__engine.sceneName !== 'journey', 90);
     t.eq(`${tag}: night 2 starts`, await g.ev(() => window.__engine.game.scenes.play.state.night.id), 2);
     await g.ev(() => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.lives = 0; S.score = 50; });
     await g.until(() => window.__engine.game.scenes.play.state.over, 600); await g.frames(120);

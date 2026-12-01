@@ -14,7 +14,7 @@ async function play(t, n, { w = 844, h = 390, raw, rel } = {}) { // boot, the ti
   await menuReady(g); await noLesson(g); // v0.7: the lesson has its own checks (lesson.mjs)
   if (rel) await g.ev(() => { window.__engine.channel = 'release'; });
   await g.tap(w / 2, h / 2); await g.frames(12);
-  const [x, y] = await roofAt(g, n - 1); await g.tap(x, y); await g.frames(2);
+  const [x, y] = await roofAt(g, n - 1); await g.tap(x, y); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
   return g;
 }
 const pixel = (g, x, y) => g.ev(([x, y]) => { const E = window.__engine, P = E.game.scenes.play, q = P.geo.toScreen(x, y), d = E.ctx.getImageData(Math.round(q.x * E.dpr), Math.round(q.y * E.dpr), 1, 1).data; return Math.max(d[0], d[1], d[2]); }, [x, y]);
@@ -131,7 +131,7 @@ export default async function (t) {
     t.eq('release, a fresh save: a tap on night 2 does not start it', await g.ev(() => window.__engine.sceneName), 'journey');
     const open = await P(g, () => [1, 2, 3, 4].map((n) => geo.nightOpen(n)));
     t.eq('release, a fresh save: only night 1 is open', open, [true, false, false, false]);
-    const [x, y] = await roofAt(g, 0); await g.tap(x, y); await g.frames(2);
+    const [x, y] = await roofAt(g, 0); await g.tap(x, y); await g.until(() => window.__engine.sceneName !== 'journey', 90);
     await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.score = 100; S.clock = 0.02; return 1; });
     await g.until(() => !!window.__engine.game.scenes.play.state.dawn, 200);
     t.eq('release: night 1 cleared opens night 2 and no further', await P(g, () => [1, 2, 3, 4].map((n) => geo.nightOpen(n))), [true, true, false, false]);

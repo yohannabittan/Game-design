@@ -124,6 +124,10 @@ const TUNING = {
   // long; cap, y: the lettering's cap height and line (stage units); stand: the share of his wind-up lesson 5's men are held at (short of the glint)
   lesson: { dx: 125, guard: 185, ph: 4, glint: 0.8, leap: 0.14, slow: 0.7, misses: 3, tries: 2, star: [125, 125, 235], run: 200, read: 1.1, brush: 0.4,
     fade: 0.45, next: 1.1, end: 1.6, cap: 17, y: 80, stand: 0.4 },
+  // v0.9 B, the journey's trip: run: his running speed (stage units/s); crouch, air, land: each leap's three parts (s); max: the longest a trip
+  // may take (s; a longer one is quickened to fit); hop: how high a leap rises above the straight line between the roofs; stand: where he stands
+  // on a roof (from its middle); edge: where he takes off (from the roof's middle); catch: where he lands (from the next roof's middle); cad: strides a second
+  trip: { run: 480, crouch: 0.07, air: 0.2, land: 0.06, max: 1.15, hop: 30, stand: 32, edge: 30, catch: 24, cad: 5 },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -1537,6 +1541,7 @@ const snd = (() => {
     drum: () => { tone(64, 1.1, 0.8, 'sine', { solo: true, slide: 40 }); burst(220, 0.35, 0.55, 'lowpass', { solo: true, to: 60 }); tone(110, 0.3, 0.25, 'triangle', { solo: true, slide: 55, dl: 0.02 }); },
     shimmer: () => { [1318, 1760, 2637].forEach((f, i) => tone(f, 1.8, 0.04, 'sine', { solo: true, dl: i * 0.22 })); },
     ping: () => { tone(1320, 0.3, 0.12, 'sine', { slide: 1760 }); tone(2640, 0.16, 0.05, 'sine'); burst(5200, 0.05, 0.25, 'highpass'); }, // a disarm: the grip struck, a bright ring, no flesh
+    step: () => { burst(260, 0.08, 0.12, 'lowpass', { solo: true, to: 90 }); tone(95, 0.07, 0.08, 'sine', { solo: true, slide: 60 }); }, // v0.9 B: a soft footfall on a rooftop
   };
 })();
 const buzz = (ms) => { if (EN) EN.haptic(ms); };
@@ -3526,6 +3531,62 @@ const nightOpen = (id) => EN.channel !== 'release' || id === 1 || !!sealsGot(id 
 const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
 const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
 const jBack = (E) => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 });
+// v0.9 B: his trip from rooftop i to rooftop j, a path of parts on a clock: for each rooftop between, a run along the roof, a crouch, a leap and a
+// landing; then the few steps to where he stands. Kept apart from the scene, so it could grow into a run the player plays.
+function tripPath(i, j) {
+  const R = T.trip, d = Math.sign(j - i), segs = [], add = (k, dur, o) => segs.push({ k, dur, ...o });
+  let x = JR[i][0] + R.stand, y = JR[i][1] + 1;
+  for (let a = i; a !== j; a += d) {
+    const b = a + d, e = JR[a][0] + d * R.edge, l = JR[b][0] - d * R.catch, y1 = JR[b][1] + 1;
+    add('run', Math.abs(e - x) / R.run, { x0: x, x1: e, y0: y, y1: y });
+    add('crouch', R.crouch, { x0: e, x1: e, y0: y, y1: y });
+    add('air', R.air, { x0: e, x1: l, y0: y, y1 });
+    add('land', R.land, { x0: l, x1: l, y0: y1, y1, roof: b });
+    x = l; y = y1;
+  }
+  add('run', Math.abs(JR[j][0] + R.stand - x) / R.run, { x0: x, x1: JR[j][0] + R.stand, y0: y, y1: y });
+  const all = segs.reduce((a, q) => a + q.dur, 0), k = Math.min(1, R.max / all); let t0 = 0;
+  for (const q of segs) { q.dur *= k; q.t0 = t0; t0 += q.dur; }
+  return { from: i, to: j, d, segs, dur: t0, t: 0, lands: 0 };
+}
+function tripAt(P, t) { // where he is at t, his facing, which part and how far into it, and his speed (for the sash)
+  const q = P.segs.find((s) => t < s.t0 + s.dur) || P.segs[P.segs.length - 1], u = q.dur ? clamp((t - q.t0) / q.dur, 0, 1) : 1, H = q.k === 'air' ? T.trip.hop : 0;
+  const x = lerp(q.x0, q.x1, u), y = lerp(q.y0, q.y1, u) - H * 4 * u * (1 - u), dur = q.dur || 1;
+  return { k: q.k, u, t, x, y, f: q.k === 'run' && q.x1 !== q.x0 ? Math.sign(q.x1 - q.x0) : P.d, vx: (q.x1 - q.x0) / dur, vy: (q.y1 - q.y0 - H * 4 * (1 - 2 * u)) / dur };
+}
+// his figure on the trip, drawn: a black silhouette in his straw hat, the katana sheathed at his hip, his sash streaming behind him. Angles are
+// from straight down, + toward where he faces; legs [thigh, shin], arms [upper, fore]; hip: the hip's height above (x, y)
+function tripPose(Q) {
+  const R = T.trip, bend = (e) => [[1.15 * e, -0.75 * e], [0.95 * e, -0.9 * e]];
+  if (Q.k === 'run') { const ph = Q.t * R.cad * 2 * Math.PI, s = Math.sin(ph), c = Math.cos(ph), leg = (s, c) => [0.75 * s, 0.75 * s - 0.25 - 0.9 * Math.max(0, c)]; return { lean: 0.38, legs: [leg(s, c), leg(-s, -c)], arms: [[-0.8 * s, -0.8 * s + 1.3], [0.5, 1.9]] }; }
+  if (Q.k === 'crouch') { const e = easeOut(Q.u); return { lean: 0.25 + 0.35 * e, legs: bend(e), arms: [[-0.9 * e, -0.3 * e + 0.6], [0.5, 1.9]] }; }
+  if (Q.k === 'land') { const e = 0.9 * (1 - ease(Q.u)); return { lean: 0.25 + 0.3 * e, legs: bend(e), arms: [[0.9 * e, 1.6 * e], [0.5, 1.9]] }; }
+  const u = Q.u, K = [ // the leap: pushed off, tucked, reaching for the roof
+    { legs: [[0.9, 0.35], [-0.55, -0.9]], arms: [[1.6, 2.2], [0.5, 1.9]] },
+    { legs: [[1.45, -0.35], [1.15, -0.6]], arms: [[2.3, 2.9], [0.6, 2]] },
+    { legs: [[0.75, 0.25], [0.45, 0.05]], arms: [[1.3, 1.9], [0.5, 1.9]] }];
+  const [a, b, w] = u < 0.45 ? [K[0], K[1], ease(u / 0.45)] : [K[1], K[2], ease((u - 0.45) / 0.55)], m = (p, q) => p.map((r, i) => r.map((v, k) => lerp(v, q[i][k], w)));
+  return { lean: 0.42, legs: m(a.legs, b.legs), arms: m(a.arms, b.arms), air: Math.min(1, u * 6, (1 - u) * 6) };
+}
+function tripFig(Q, col) {
+  const O = tripPose(Q), dir = (a, l) => [Math.sin(a) * l, Math.cos(a) * l], add = (p, v) => [p[0] + v[0], p[1] + v[1]];
+  const reach = (L) => Math.max(...L.map(([a, b]) => Math.cos(a) * 11 + Math.cos(b) * 11)), hip = [0, -lerp(reach(O.legs), 21, O.air || 0)];
+  const up = [Math.sin(O.lean), -Math.cos(O.lean)], rot = (p) => [p[0] * -up[1] + p[1] * -up[0], p[0] * up[0] + p[1] * -up[1]], sh = add(hip, [up[0] * 15, up[1] * 15]), hd = add(sh, [up[0] * 5, up[1] * 5]);
+  cx.save(); cx.translate(Q.x, Q.y); cx.scale(Q.f, 1);
+  const w = [-Q.vx * Q.f * 0.012 - 0.5, -Q.vy * 0.012 + 0.9], wl = Math.hypot(w[0], w[1]), base = add(hip, rot([-3, -2])); // the sash streams against his motion, and droops
+  for (const [n, ph, sp] of [[6, 0, 0], [5, 2, 0.35]]) {
+    const v = [w[0] / wl, w[1] / wl], pv = [-v[1], v[0]], pts = [];
+    for (let i = 0; i <= n; i++) { const wv = Math.sin(Q.t * 19 + i * 1.2 + ph) * 0.9 * i / n; pts.push([base[0] + v[0] * 2.9 * i + pv[0] * (wv + sp * i), base[1] + v[1] * 2.9 * i + pv[1] * (wv + sp * i)]); }
+    for (let i = 0; i < n; i++) line([pts[i], pts[i + 1]], 4.2 - 2.8 * i / n, col);
+  }
+  for (const L of [O.legs[1], O.legs[0]]) { const k = add(hip, dir(L[0], 11)); line([hip, k, add(k, dir(L[1], 11))], 3.6, col); }
+  line([add(hip, rot([8, -4])), add(hip, rot([-12, 2]))], 2, col); // the katana, sheathed
+  line([hip, sh], 7.5, col);
+  for (const A of O.arms) { const e = add(sh, dir(A[0], 7.5)); line([sh, e, add(e, dir(A[1], 6.5))], 2.8, col); }
+  cx.fillStyle = col; disc(hd[0], hd[1], 3.6);
+  const hc = add(hd, [up[0] * 1.5, up[1] * 1.5]); poly([[-11.5, 1.5], [0, -4.5], [11.5, 1.5], [0, 2.4]].map((p) => add(hc, rot(p)))); // the straw hat
+  cx.restore();
+}
 function jRoof(x, ridge, hw, open) { // a rooftop: curved eaves, a ridge with its ends turned up, the moon on its edge when the night is open
   const eave = ridge + 22, base = H + 40;
   cx.fillStyle = BLK; cx.fillRect(x - hw + 12, eave - 2, 2 * hw - 24, base - eave);
@@ -3575,21 +3636,29 @@ function journeyDraw() {
     if (sv.best) { cx.font = 'bold 13px system-ui,sans-serif'; cx.fillStyle = 'rgba(251,238,221,0.85)'; cx.fillText(String(sv.best), x0, rg + 72); }
   });
   const li = Math.max(0, NIGHTS.findIndex((N) => N.id === journey.last)), A = ART.im['ronin-ready'], P = RP.ready;
-  if (A && ART.ron.ok) { const [x0, rg] = JR[li], sc = 0.05, ro = rimOff(x0 + 32); for (const [dx, dy, t] of [[ro[0], ro[1], '#f6cfba'], [0, 0, BLK]]) blit(P.file, x0 + 32 + dx, rg + 1 + dy, P.fx, P.by, sc, 1, 1, t); }
+  if (A && ART.ron.ok && !journey.trip) { const [x0, rg] = JR[li], sc = 0.05, ro = rimOff(x0 + 32); for (const [dx, dy, t] of [[ro[0], ro[1], '#f6cfba'], [0, 0, BLK]]) blit(P.file, x0 + 32 + dx, rg + 1 + dy, P.fx, P.by, sc, 1, 1, t); }
 }
 const journey = {
   last: 4,
-  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 4) || 4; this.pick = null; },
-  update(dt, E) { EN = E; artTick(dt); this.t += dt; },
+  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 4) || 4; this.pick = null; this.trip = null; },
+  update(dt, E) {
+    EN = E; artTick(dt); this.t += dt;
+    const P = this.trip; if (!P) return;
+    P.t += dt; const n = P.segs.filter((q) => q.k === 'land' && P.t >= q.t0).length;
+    if (n > P.lands) { P.lands = n; snd.step(); }
+    if (P.t >= P.dur) this.go(E, P.to);
+  },
+  go(E, i) { this.trip = null; NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone() }); }, // v0.7: night 1's first time begins with the lesson
   render(ctx, E) {
     if (portrait(E)) { turnCard(ctx, E); return; }
     const v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; DS = v.s * E.dpr; now = this.t;
-    const key = NIGHTS.map((N) => `${nightOpen(N.id)}${nightSave(N.id).best}${Object.keys(sealsGot(N.id)).sort()}`).join('|') + this.last + ART.ron.ok;
+    const key = NIGHTS.map((N) => `${nightOpen(N.id)}${nightSave(N.id).best}${Object.keys(sealsGot(N.id)).sort()}`).join('|') + this.last + ART.ron.ok + !!this.trip;
     ctx.drawImage(layerFor('journey', E, v, key, journeyDraw), 0, 0, E.w, E.h);
     ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
     let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
     const M = jMoon(k), pu = 0.5 + 0.5 * Math.sin(this.t * 3);
     if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(M.x, M.y, M.r + 5 + 3 * pu, 0, 7); cx.stroke(); }
+    if (this.trip) { const Q = tripAt(this.trip, this.trip.t), ro = rimOff(Q.x); tripFig({ ...Q, x: Q.x + ro[0] * 0.45, y: Q.y + ro[1] * 0.45 }, RIMC); tripFig(Q, BLK); } // v0.9 B
     ctx.restore();
     const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
     ctx.save(); ctx.strokeStyle = PAPER; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 12); ctx.lineTo(b.x + 20, b.y + 22); ctx.lineTo(b.x + 30, b.y + 32); ctx.stroke(); ctx.restore();
@@ -3597,10 +3666,15 @@ const journey = {
   },
   onTap(p, E) {
     if (this.t < T.over.menuGrace) return;
+    if (this.trip) { this.go(E, this.trip.to); return; } // v0.9 B: a second tap anywhere skips the trip
     if (E.hit(jBack(E), p)) { E.setScene('menu'); return; }
     if (E.hit(jLesson(E), p)) { E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
     const v = fit(E);
-    for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone() }); return; } // v0.7: night 1's first time begins with the lesson
+    const li = Math.max(0, NIGHTS.findIndex((N) => N.id === this.last));
+    for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { // v0.9 B: he leaps there first, unless he is there, or the paintings never came
+      if (i === li || !ART.ron.ok) this.go(E, i); else { snd.init(); this.trip = tripPath(li, i); }
+      return;
+    }
   },
 };
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin
