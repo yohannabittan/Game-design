@@ -104,3 +104,27 @@ C at high, 1536 x 512, like `katana.png`: grip left, tip right, drawn 1459 px lo
 - **gpt-image-2 follows a green ground and a "half-and-half" brief well on the first try**: six of the nine images were kept first time. The place needed three tries for layout, not for style.
 - **Two paintings of the same man** came out right from "paint it again as a lined old man, exactly the same composition", but not exactly registered: always measure the eyes and fit, as here.
 - **The brief:** the model name (gpt-image-1.5 is gone; gpt-image-2 used) is still out of date in the brief and the ledger's header.
+
+---
+
+# Step 3, a painted moon
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38c.png (allow a minute after the push). Per option: at game size (874 x 402) behind the hermitage layers (back, home, ground) and `ronin-ready` at 150 px, and the moon alone on grey; then per option six tiles of the moon at 256 px on the game's sky: plain, orange (middle), blood moon, and the dawn's character (cut from `frames-v10/dawn.png`) in black on plain, red on orange, white on the void side's grey.
+
+Files: `moon-A.png`, `-B`, `-C` in `docs/art/candidates/ronin/`, **1024 x 1024 RGBA**, the disc filling the canvas with about a 1% margin (round, so the corners are transparent). `candidates.json` has them as pack 38c. Three images, medium, about US$0.12 (ledger total US$86.53).
+
+| | Look |
+| --- | --- |
+| A | barely there: a few very faint patches, a breath of tone toward the limb |
+| B | clear seas and highlands in soft-edged grey-ivory, a couple of small ray marks (upper left, lower right) |
+| C | bolder, almost brushed: the seas laid in as broad dry-brush strokes with bristle streaks round the rim |
+
+**Made:** gpt-image-2, medium, a green ground keyed in code. All three came out **pale warm ivory (about `#fdf0e1`) with a grey-ivory surface** and a thin soft limb glow, and **all three have a quiet, nearly empty middle**, as asked. They are flat and graphic rather than photographic; B comes closest to a real moon and C is the most hand-made.
+
+**Tinting:** the sheet tints by **multiplying** the whole disc (orange `240,165,115`, blood `206,40,44`, void-side grey `165,165,172`). Multiplying keeps the seas as darker patches inside the tint, so the surface survives in every colour. The tiles show the seas stay visible on the blood moon in B and C and nearly vanish in A (which is the point of A).
+
+**The character reads on all three:** black, red and white strokes are legible on every option, and the middle stays clear. The detail near the rim lies behind the character's outer strokes only at the edges, so nothing competes with it. My lean is **B** (a moon with a real surface that still holds a character); C if the designer wants it to look painted by the same hand as the brush.
+
+**Against the place:** in front of the hermitage a moon at 320 px (the sheet's guess at the game's moon) reads as painted, and its pale warmth sits well beside the pale rim of the rocks. The moon is **brighter and more detailed than anything else on the stage** with B and C; the ronin in front of it still has a clear outline.
+
+**What I would tell the next session:** ask for "nearly colourless, the game tints it" and the model obeys; ask for the quiet middle in words and it complies; **the disc is a perfect circle, so the game can mask or scale it freely.** The code-drawn halo rings of the void side and the moon's glow stay in code.

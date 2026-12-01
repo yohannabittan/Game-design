@@ -140,5 +140,57 @@
     "brush-C.png"
    ]
   }
+ },
+ "pack39": {
+  "pack": "39",
+  "note": "the seven seals, three directions (A crests, B pressed stamps, C brushed); 1024x1024 cut-outs; sword/blood/fire = the way of blood levels 1-3, earth alone, wind/light/void = the way of mercy levels 1-3; see HANDOFF-ronin-pack39.md",
+  "assets": {
+   "seal-sword": [
+    "seal-sword-A.png",
+    "seal-sword-B.png",
+    "seal-sword-C.png"
+   ],
+   "seal-blood": [
+    "seal-blood-A.png",
+    "seal-blood-B.png",
+    "seal-blood-C.png"
+   ],
+   "seal-fire": [
+    "seal-fire-A.png",
+    "seal-fire-B.png",
+    "seal-fire-C.png"
+   ],
+   "seal-earth": [
+    "seal-earth-A.png",
+    "seal-earth-B.png",
+    "seal-earth-C.png"
+   ],
+   "seal-wind": [
+    "seal-wind-A.png",
+    "seal-wind-B.png",
+    "seal-wind-C.png"
+   ],
+   "seal-light": [
+    "seal-light-A.png",
+    "seal-light-B.png",
+    "seal-light-C.png"
+   ],
+   "seal-void": [
+    "seal-void-A.png",
+    "seal-void-B.png",
+    "seal-void-C.png"
+   ]
+  }
+ },
+ "pack38c": {
+  "pack": "38c",
+  "note": "step 3: a painted moon, three options, 1024x1024 pale cut-outs for the game to tint; see HANDOFF-ronin-pack38.md",
+  "assets": {
+   "moon": [
+    "moon-A.png",
+    "moon-B.png",
+    "moon-C.png"
+   ]
+  }
  }
 }
