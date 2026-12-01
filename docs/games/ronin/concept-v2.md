@@ -291,3 +291,7 @@ The first v0.10 builder was stopped when the designer interrupted to add this (i
 
 **The seven seals, named (the designer, 2026-12-01):** "How about: Ronin, base, earth. +1 wind, +2 light, +3 void. -1 sword, -2 blood, -3 fire." Adopted, with the signs as given here: up is toward void (a disarm, a parry), down is toward fire (a kill).
 
+**On the plan's weak points (the designer, 2026-12-01),** answering the orchestrator's six: "Yes, neck cuts, head cuts, half cuts are needed for the deepest fire, I agree. I think we can forget about points, and if you make it to the end the character is fully painted, and how it's painted depends on the alignment valence. Yeah, parry can be a positive, but it ends that person, I agree. You're right, I should keep playing. Mm, so far in my replays of a night I didn't feel much staleness, but if you want to add a bit of randomising you can, just be careful about the rate of enemies coming. And yeah, if we have the way of the wind then we should not have a stage called wind."
+
+Taken into `prd-v0.10.md`: the deeper fire needs neck cuts and halvings; points decide nothing and a cleared night's character is whole; a parry counts once a man; no shuffling for now; night 2 becomes 嵐, storm. And: stop after the balance and let the designer play what exists.
+

@@ -22,7 +22,8 @@ Everything in v0.2 to v0.9 holds unless this changes it. **How a stroke is judge
 ## 1. The balance
 
 - One number a night, starting at 0, never shown as a number or a gauge.
-- **What moves it** (a table in `TUNING`): a man disarmed, +2; a parry, +1; a man killed by a lesser cut, -1; killed by a neck cut or cut clean through, -2. **Up is toward void, down is toward fire** (the designer's last word on the signs, with the names of the seals; their first sketch of the rule had them the other way). Bullet time counts each man by the same table when it resolves. Nothing else moves it.
+- **What moves it** (a table in `TUNING`): a man disarmed, +2; a parry, +1, **once for each man** (the designer: "parry can be a positive, but it ends that person": parrying the same man again adds nothing); a man killed by a lesser cut (the game's graze), -1; killed by a neck cut or cut clean in half (the game's neck and clean), -2.
+- **The deeper fire needs excess** (the designer: "neck cuts, head cuts, half cuts are needed for the deepest fire"): lesser cuts alone take the number no lower than the night's first number (the sword seal); only neck cuts and men cut clean in half carry it on down to blood and fire. **Up is toward void, down is toward fire** (the designer's last word on the signs, with the names of the seals; their first sketch of the rule had them the other way). Bullet time counts each man by the same table when it resolves. Nothing else moves it.
 - The first lesson keeps no balance and he looks as he does today.
 
 ## 2. Seven levels, for the dawn's brushed character
@@ -72,7 +73,7 @@ What already flies, flashes and sounds in a fight takes on the side he is on, in
   - void's side: the character turns white (wind); it glows (light, the change the sword saint's way has today); a halo rings it (void).
 - He stands in the ending as the number left him.
 - **The words name the way and the seal:** "the way of fire", "the way of earth", "the way of void", and under it the seal's own name. The counts read **"fell"** and **"went home"** in place of casualties and disarmed, here and under the score.
-- **The score no longer decides a seal.** It still fills the character's strokes against the night's threshold, and the best is still saved.
+- **Points decide nothing** (the designer: "I think we can forget about points; if you make it to the end the character is fully painted, and how it's painted depends on the alignment"). A cleared night's character is brushed whole, every stroke; its level (section 2) is how it is painted. A lost night's character is brushed only as far as the night got (the share of the night he survived), as v0.5 has it, and takes no level. The score, the call-outs and the shattering chain stay on the screen as they are, as juice; the best score is still saved. (Whether the score stays on screen at all is the designer's to say later.)
 - **The export's result line carries the balance** (`bal=`) and the level (`lv=`), so the numbers above can be tuned from real nights.
 
 ## 7. Seven seals, one a run, up to three a night; the save
@@ -86,9 +87,13 @@ The designer: "I also think it's better to have these 7 levels of seals. But may
 - Bump the save version and `migrate`: a ronin's seal becomes earth; a sword saint's becomes wind; a samurai's without a sword saint's becomes sword. Unlocking the next night is unchanged (any clear).
 - For section 4's unlocking, "a seal of that way held" means a night whose place for that way is filled.
 
+## 7b. Night 2 is no longer "wind"
+
+The designer: "if we have the way of the wind then we should not have a stage called wind." Wind is now a seal. Night 2 becomes **嵐, "storm"** (its rule, the gusts that bend a thrown kunai, is unchanged). 嵐 is 山 over 風, twelve strokes; author it as the others were and check it stroke by stroke against the same open stroke-order dataset used only as a reference (it is in it). As v0.6 ruled, a character that could not be checked does not ship: if so, keep 風 and say so. Marked, like the others, to be checked by a reader of Japanese before a release.
+
 ## 8. Scope fence
 
-Not in v0.10: abilities at the levels (`story.md`, "Tiers and powers": the next step, to be tried in the hand first), the last stages (painting with the shogun; fighting himself), the opening night with the brush, the story's lines, the road in place of the rooftops, any new painting, any change to bullet time's look, to scoring, or to how strokes are judged.
+Not in v0.10: shuffled waves on a replay (the designer has not felt staleness; if added later, the rate of arrivals must not change); abilities at the levels (`story.md`, "Tiers and powers": the next step, to be tried in the hand first), the last stages (painting with the shogun; fighting himself), the opening night with the brush, the story's lines, the road in place of the rooftops, any new painting, any change to bullet time's look, to scoring, or to how strokes are judged.
 
 ## 9. Acceptance
 
@@ -101,6 +106,9 @@ Not in v0.10: abilities at the levels (`story.md`, "Tiers and powers": the next 
 7. The counts read "fell" and "went home"; the ending names the way; the journey shows three seals a night with their levels; the export line carries `bal=` and `lv=`.
 8. A v5 save loads with its seals mapped as section 7 says, and nights stay unlocked.
 9. Play is unchanged: the stored night hashes in the checks do not change, and the score for the same strokes is the same.
+9b. Parrying one man three times moves the number once. A night of grazes alone ends no deeper than the sword seal; the same night with neck cuts or clean halvings reaches blood and fire.
+9c. A cleared night's character is brushed whole whatever the score; a lost night's as far as the night got.
+9d. Night 2 ends on 嵐 (or, unchecked, 風) and is called "storm" on the journey and at dawn.
 10. Frame time with eight fighters on the roof is no worse than before (say how the robe's change is prepared, and what runs per frame).
 11. The first lesson shows no change in him and keeps no balance.
 12. From the real game: `frames-v10/steps.png` (him, seven panels: three steps each way and 0), `frames-v10/dawn.png` (the dawn's character at the seven levels) and `frames-v10/turn.gif` (a night that goes red and then turns white, to dawn and its seal).
