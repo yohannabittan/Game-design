@@ -25,9 +25,11 @@ Everything in v0.2 to v0.9 holds unless this changes it. **How a stroke is judge
 - **What moves it** (a table in `TUNING`): a man killed by a neck cut or cut clean through, +2; killed by a lesser cut, +1; a man disarmed, -2; a parry, -1. Bullet time counts each man by the same table when it resolves. Nothing else moves it.
 - The first lesson keeps no balance and he looks as he does today.
 
-## 2. Seven levels
+## 2. Seven levels, for the dawn's brushed character
 
-| Level | The way | The look |
+The designer: "depending on how negative or positive you end, there are levels to the character also", meaning the brushed character at dawn ("I meant the brushed character"), and: "we should make the red character more fiery and bloody both."
+
+| Level | The way | The brushed character at dawn |
 | --- | --- | --- |
 | -3 | void | white + glowing + halo |
 | -2 | void | white + glowing |
@@ -37,20 +39,17 @@ Everything in v0.2 to v0.9 holds unless this changes it. **How a stroke is judge
 | +2 | fire | red + blood |
 | +3 | fire | red + blood + fire |
 
-- **Each night has three numbers** (in `NIGHTS`), one for each level: first guesses 10, 25, 45 on night 1; 12, 30, 55 on night 2; 15, 35, 65 on night 3; 20, 45, 80 on night 4. The level is where the number stands against them, on either side of 0.
-- **The same ladder dresses two things:** him, as the night is fought, and the dawn's brushed character, by where the number ends.
+- **Each night has three numbers** (in `NIGHTS`), one for each level: first guesses 10, 25, 45 on night 1; 12, 30, 55 on night 2; 15, 35, 65 on night 3; 20, 45, 80 on night 4. The level is where the number stands at dawn against them, on either side of 0.
 
 ## 3. Him: his look follows the number, both ways, as it moves
 
-It is a picture of where the number stands now, not a record: everything recedes as the number comes back toward 0, and a night can turn from one side to the other. Changes ease in over about half a second. Between 0 and the first level the change is already under way (he darkens toward red or pales toward white), so a glance tells which way the night is going.
+As the designer described him: "the demon's robe gets bloodied and the sword saint goes more white. I like the glowing red eyes and a red trail to the sword." He has three steps each way, at the same three numbers as the levels above.
 
-- **Red (+1):** his robe turns from black to a deep red inside his own outline; his eyes glow red; a red trail to the sword; his sash reddens; the moon warms.
-- **Red + blood (+2):** dark spatter across the robe, the blade's edge wet, a heavier red trail, the moon redder.
-- **Red + blood + fire (+3):** embers rising from him, his sash tails flickering like flame, a thin ember-bright rim on his outline, a lick of flame in the sword's trail, a blood moon. Fire here is light and movement on and around him: no horns, spikes or tall flame shapes behind him.
-- **White (-1):** his robe pales from black through ash to white inside his own outline; his sash white and still; the sword's trail a single pale brushed line.
-- **White + glowing (-2):** a soft glow and a pale rim on his whole outline, a few pale motes drifting.
-- **White + glowing + halo (-3):** a halo: a thin pale ring behind his head, and a ring round the moon.
-- His hat and blade stay readable against the moon at every level. The robe's change never draws outside his painted outline, in any pose, facing either way, and is prepared ahead of time, not worked out per frame.
+It is a picture of where the number stands now, not a record ("his look shows the number he is on now"): everything recedes as the number comes back toward 0, and a night can turn from one side to the other. Changes ease in over about half a second, and are already under way before the first number, so a glance tells which way the night is going.
+
+- **Fire side:** his robe gets bloodied, dark red spatter inside his own outline, a little at the first step and heavy at the third; his eyes glow red, faint at first and burning by the third; a red trail to the sword and the blade's edge wet; his sash reddens; the moon warms to a blood moon at the third step. No horns, spikes or flame shapes.
+- **Void side:** he goes more white, his robe paling from black through ash to white inside his own outline, with a soft pale rim at the third step; his sash white and still; the sword's trail a single pale brushed line; a thin pale ring round the moon, a second at the third step; a few pale motes.
+- His hat and blade stay readable against the moon at every step. The robe's change never draws outside his painted outline, in any pose, facing either way, and is prepared ahead of time, not worked out per frame.
 
 ## 4. Unlocking the deeper levels
 
@@ -84,16 +83,16 @@ Not in v0.10: abilities at the levels (`story.md`, "Tiers and powers": the next 
 
 ## 9. Acceptance
 
-1. With every level open, a scripted night of clean kills climbs through red, red + blood, red + blood + fire, and one of disarms through white, white + glowing, white + glowing + halo, at 844x390 and 667x375; each level is plainly different from the last in a still, and each has the things its row in section 3 names.
+1. With every level open, a scripted night of clean kills takes him through the three steps of the fire side, and one of disarms through the three of the void side, at 844x390 and 667x375; each step is plainly different from the last in a still, and each has what section 3 names.
 2. A night that reaches fire's second level and then turns ends in void looking white, with no red or blood left on him, and earns a void seal and no other.
 3. The level follows the number against the night's three numbers exactly, on each of the four nights (one below a number is the level beneath); a lost night gives no seal.
 4. On a fresh save a night cannot show or earn beyond level 1; with one seal of a way held, level 2 of that way opens; with three, level 3.
 5. The robe's change never draws outside his painted outline, in any pose, facing either way.
-6. The dawn's character is dressed by the same ladder (seven stills, one per level).
+6. The dawn's brushed character shows the seven levels of section 2 (seven stills, one per level): red; red + blood; red + blood + fire; black; white; white + glowing; white + glowing + halo.
 7. The counts read "fell" and "went home"; the ending names the way; the journey shows three seals a night with their levels; the export line carries `bal=` and `lv=`.
 8. A v5 save loads with its seals mapped as section 7 says, and nights stay unlocked.
 9. Play is unchanged: the stored night hashes in the checks do not change, and the score for the same strokes is the same.
 10. Frame time with eight fighters on the roof is no worse than before (say how the robe's change is prepared, and what runs per frame).
 11. The first lesson shows no change in him and keeps no balance.
-12. From the real game: `frames-v10/steps.png` (seven panels, one per level), `frames-v10/dawn.png` (the dawn's character at the seven levels) and `frames-v10/turn.gif` (a night that goes red and then turns white, to dawn and its seal).
+12. From the real game: `frames-v10/steps.png` (him, seven panels: three steps each way and 0), `frames-v10/dawn.png` (the dawn's character at the seven levels) and `frames-v10/turn.gif` (a night that goes red and then turns white, to dawn and its seal).
 13. `npm run check ronin` and `npm run smoke` pass.

@@ -283,3 +283,5 @@ On the road and hermitage stills: "I like these sketches a lot, they're very coo
 
 The first v0.10 builder was stopped when the designer interrupted to add this (its work, nearly complete on the first draft of the PRD, is kept in `wt-ronin17` and the scratchpad). Not restarted without the designer's word.
 
+**"I meant the brushed character" (the designer, 2026-12-01).** The seven levels (white + glowing + halo ... red + blood + fire) are the dawn's brushed character, by where the number ends; "the red character more fiery and bloody both" is the red brushed character. He himself stays as they first described him: the robe bloodied, the saint more white, the glowing red eyes and the red trail. `prd-v0.10.md` corrected.
+
