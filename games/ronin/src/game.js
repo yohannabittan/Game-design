@@ -117,7 +117,7 @@ const TUNING = {
     // v0.8, the other five painted: five: each man's height in his guard (stage units, before his few percent); wlen: his weapon from the fist
     // to its tip (stage units), as long as v0.4's drawn one reached, so his steel sits where it did; trail: the strike's sweep (seconds)
     five: { slash: 145, spear: 150, brute: 175, armor: 150, heavy: 170 }, wlen: { slash: 88, spear: 180, brute: 104, armor: 88, heavy: 150 }, trail: 0.16, sashW: 14 }, // sashW: the half-width of the armoured samurai's red sash and the heavy's orange one (painting pixels), drawn: the surest place to cut him
-  perfLog: { on: true, slowMs: 25, busy: 6, gapMs: 250, skipSecs: 1, bin: 0.5, bins: 240 }, // the phone's frame time, written on the night's ledger line (read only: never feeds the game)
+  perfLog: { on: true, slowMs: 25, busy: 6, gapMs: 250, skipSecs: 1, bin: 0.5, bins: 240, reWin: 3 }, // reWin (v0.11.1): frames after a repaint of the dark its cost is looked for in; the phone's frame time, written on the night's ledger line (read only: never feeds the game)
   // v0.6, 風: the first gust (night seconds), each gust's length and the still air between (s); show: a gust blows this long, seen, before it
   // bends a kunai; ramp: its rise and fall; bend: the most a kunai's path bows at mid-flight (stage units, rising into a headwind, dropping
   // with a tailwind); shift: the share of that by which it arrives higher or lower; speed: a tailwind's share faster (a headwind's slower);
@@ -328,7 +328,9 @@ function sdAt(m, sx, sy) { const i = Math.floor((sx - m.x0) / m.cs), j = Math.fl
 
 // ---------- the run state. S is the whole run; `now` is its clock in real seconds (bullet time does not slow it).
 let S = null, now = 0, EN = null;
-function newPerf() { return { h: new Int32Array(T.perfLog.bins + 1), n: 0, sum: 0, slow: 0, bn: 0, bsum: 0, most: 0, t0: -1, last: -1 }; }
+// v0.11.1: what the last frame drew that costs (night 3): men laid down from the dark layer, runs of them, rims made, repaints of the dark picture
+const WORK = { dark: 0, runs: 0, re: 0, rims: 0 };
+function newPerf() { return { h: new Int32Array(T.perfLog.bins + 1), n: 0, sum: 0, slow: 0, bn: 0, bsum: 0, most: 0, t0: -1, last: -1, dn: 0, dsum: 0, dslow: 0, dmost: 0, re: 0, rwin: 0, rslow: 0 }; }
 function perfTick(n) { // one rendered frame: the gap since the last one, binned; the first second and gaps from the background are skipped
   const P = T.perfLog, f = S.pf, t = performance.now();
   if (f.t0 < 0) f.t0 = t;
@@ -338,12 +340,16 @@ function perfTick(n) { // one rendered frame: the gap since the last one, binned
   f.h[Math.min(P.bins, Math.floor(d / P.bin))]++; f.n++; f.sum += d;
   if (d > P.slowMs) f.slow++;
   if (n >= P.busy) { f.bn++; f.bsum += d; }
+  if (WORK.re) { f.re++; f.rwin = P.reWin; } // the gap just ended held the last frame's work; a repaint's cost can land a frame or two later
+  if (f.rwin > 0) { f.rwin--; if (d > P.slowMs) f.rslow++; }
+  if (WORK.dark) { f.dn++; f.dsum += d; if (d > P.slowMs) f.dslow++; if (WORK.dark > f.dmost) f.dmost = WORK.dark; }
 }
 function perfResult() {
   const P = T.perfLog, f = S.pf; if (!P.on || !f.n) return null;
   let c = 0, i = 0; const goal = f.n * 0.95; while (i < P.bins && c + f.h[i] < goal) c += f.h[i++];
   const r1 = (v) => Math.round(v * 10) / 10, out = { ms: r1(f.sum / f.n), p95: r1((i + 0.5) * P.bin), slow: Math.round(100 * f.slow / f.n), most: f.most };
   if (f.bn) out.msBusy = r1(f.bsum / f.bn);
+  if (f.dn || f.re) Object.assign(out, { slowN: f.slow, msDark: f.dn ? r1(f.dsum / f.dn) : 0, darkN: f.dn, slowDark: f.dslow, darkMost: f.dmost, re: f.re, slowRe: f.rslow }); // v0.11.1, night 3: where its time goes
   return out;
 }
 function newRun() {
@@ -1744,17 +1750,22 @@ function drawFore() { // the roofs, far and near, and the one he stands on (v0.4
   cx.fillStyle = BLK; [[VL + 12, 1], [VR - 12, -1]].forEach(([x, d]) => { cx.beginPath(); cx.moveTo(x - d * 18, GY + 14); cx.lineTo(x - d * 16, GY - 8); cx.quadraticCurveTo(x, GY - 6, x + d * 5, GY - 40); cx.quadraticCurveTo(x - d * 7, GY - 16, x - d * 2, GY + 14); cx.fill(); });
 }
 // The world is the same picture every frame outside the bullet-time fade: painted once per screen size into a canvas (night, and blood moon).
-const worldCache = { key: '', night: null, blood: null };
+// v0.11.1: its two canvases are kept and painted over, never made again; on night 3 a lantern's step repaints only that lantern's pool, and
+// bullet time (whose blood-moon picture has no dark in it) no longer throws the night's picture away.
+const worldCache = { key: '', night: null, blood: null, lv: null };
 function worldLayer(E, view, blood) {
-  const dark = NT.twist === 'shadow' && S && !S.dawn, key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}|${NT.id}|${dark ? shadeKey(E, view) : ''}`; // v0.4 B3: redrawn as the moon reddens; v0.6: for each night's place, and as its lanterns go out
+  const dark = NT.twist === 'shadow' && S && !S.dawn, key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}|${NT.id}|${dark ? shadeBase(E, view, 0) : ''}`; // v0.4 B3: redrawn as the moon reddens; v0.6: for each night's place, and as its lanterns go out
   if (worldCache.key !== key) { worldCache.key = key; worldCache.night = worldCache.blood = null; }
-  const slot = blood ? 'blood' : 'night';
-  if (!worldCache[slot]) {
-    const c = document.createElement('canvas'); c.width = Math.round(E.w * E.dpr); c.height = Math.round(E.h * E.dpr);
-    const keep = cx, iv = IV; cx = c.getContext('2d'); IV = blood ? 1 : 0;
-    cx.setTransform(E.dpr * view.s, 0, 0, E.dpr * view.s, E.dpr * view.ox, E.dpr * view.oy); drawWorld();
-    if (dark && !blood) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(shadeLayer(E, view), 0, 0); } // v0.6, 影: the roof and the sky in the dark
-    cx = keep; IV = iv; worldCache[slot] = c;
+  const slot = blood ? 'blood' : 'night', lv = dark && !blood ? lanternLevels() : null;
+  let part = null;
+  if (worldCache[slot] && lv) { part = dirtyRect(worldCache.lv, lv, E, view); if (part && !part[2]) return worldCache[slot]; }
+  if (!worldCache[slot] || part) {
+    const c = canvasFor('world-' + slot, E), keep = cx, iv = IV; cx = part ? c.getContext('2d') : fresh(c); IV = blood ? 1 : 0;
+    if (part) { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.clearRect(...part); cx.beginPath(); cx.rect(...part); cx.clip(); }
+    stageOn(cx, E, view); drawWorld();
+    if (lv) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(shadeLayer(E, view), 0, 0); WORK.re++; } // v0.6, 影: the roof and the sky in the dark
+    if (part) cx.restore();
+    cx = keep; IV = iv; worldCache[slot] = c; if (lv) worldCache.lv = lv;
   }
   return worldCache[slot];
 }
@@ -2621,9 +2632,11 @@ function drawScene(ctx, E, v) {
   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
   if (!rp) { cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
   if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; if (ART.ron.ok) drawRonStanding(S.rn, o); else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); }
-  for (const e of S.fighters.slice().sort((a, b) => a.y - b.y)) {
-    if (!darkDraw(e, E, v)) drawFighter(e); // v0.6, 影: in the dark, darkened from outside
-    if (e.state === 'tell') { const tp = clamp(e.st / e.wt, 0, 1); cx.strokeStyle = IV > 0.5 ? `rgba(255,60,70,${0.3 + 0.5 * tp})` : `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(e.x, midY(e), (34 * (1 - tp) + 14) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); }
+  const tellRing = (e) => { if (e.state !== 'tell') return; const tp = clamp(e.st / e.wt, 0, 1); cx.strokeStyle = IV > 0.5 ? `rgba(255,60,70,${0.3 + 0.5 * tp})` : `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(e.x, midY(e), (34 * (1 - tp) + 14) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); };
+  const fs = S.fighters.slice().sort((a, b) => a.y - b.y);
+  for (let i = 0; i < fs.length;) {
+    const n = darkRun(fs, i, E, v); // v0.6, 影: in the dark, darkened from outside (v0.11.1: a run of them at once)
+    if (n) { for (let k = i; k < i + n; k++) tellRing(fs[k]); i += n; } else { drawFighter(fs[i]); tellRing(fs[i++]); }
   }
   if (NT.twist === 'shadow') drawShadow(); // v0.6, 影: the dark beyond the moonlit middle, and what still shows in it
   if (T.hand.show) for (const e of S.fighters) { const h = handW(e); if (!h) continue; cx.strokeStyle = '#39ff6a'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = '#39ff6a'; disc(h[0], h[1], 1.2); }
@@ -3508,54 +3521,104 @@ function shadeAt(x, y) { // how dark it is here (0 to TUNING.shadow.max)
   return Sh.max * k * (1 - IV);
 }
 const nightDim = (e) => 1 - shadeAt(e.x, midY(e)) / T.shadow.max;
-const SHADE = { c: null, key: '' };
-const shadeKey = (E, v) => `${E.w}|${E.h}|${E.dpr}|${v.s}|${Math.round(IV * 50)}|` + placeLanterns().map((_, i) => lanternLevel(i)).join(',');
-function shadeLayer(E, v) { // the dark at the screen's size: a coarse grid of shadeAt, smoothed once; redrawn only when a lantern or bullet time changes it
-  const key = shadeKey(E, v); if (SHADE.key === key) return CANV.shade;
+const SHADE = { c: null, base: '', lv: null };
+const shadeBase = (E, v, iv = IV) => `${E.w}|${E.h}|${E.dpr}|${v.s}|${Math.round(iv * 50)}`;
+const lanternLevels = () => placeLanterns().map((_, i) => lanternLevel(i));
+function dirtyRect(was, lv, E, v) { // v0.11.1: the device-pixel box the dark can have changed in, from lantern levels `was` to `lv`: null for all of it, w 0 for none
+  if (!was || was.length !== lv.length) return null;
+  const Sh = T.shadow, mg = 2 * Sh.cell, k = E.dpr * v.s; let a = null;
+  placeLanterns().forEach(([lx], i) => { if (was[i] === lv[i]) return; const b = [lx - Sh.pool[1] - mg, GY - 50 - Sh.pool[1] / 0.8 - mg, lx + Sh.pool[1] + mg, GY - 50 + Sh.pool[1] / 0.8 + mg]; a = a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b; });
+  if (!a) return [0, 0, 0, 0];
+  const W_ = Math.round(E.w * E.dpr), H_ = Math.round(E.h * E.dpr), x0 = clamp(Math.floor(a[0] * k + E.dpr * v.ox), 0, W_), y0 = clamp(Math.floor(a[1] * k + E.dpr * v.oy), 0, H_);
+  const r = [x0, y0, clamp(Math.ceil(a[2] * k + E.dpr * v.ox), 0, W_) - x0, clamp(Math.ceil(a[3] * k + E.dpr * v.oy), 0, H_) - y0];
+  return r[2] > 0 && r[3] > 0 ? r : [0, 0, 0, 0];
+}
+function shadeLayer(E, v) { // the dark at the screen's size: a coarse grid of shadeAt, smoothed once; redrawn only when a lantern or bullet time changes it (v0.11.1: a lantern's step, only its pool)
+  const base = shadeBase(E, v), lv = lanternLevels(), F = canvasFor('shade', E);
+  const part = SHADE.base === base && SHADE.F === F ? dirtyRect(SHADE.lv, lv, E, v) : null; if (part && !part[2]) return F;
   const Sh = T.shadow, cs = Sh.cell, x0 = Math.floor((VL - 20) / cs) * cs, y0 = Math.floor((VT - 20) / cs) * cs, nx = Math.ceil((VR + 20 - x0) / cs) + 1, ny = Math.ceil((VB + 20 - y0) / cs) + 1;
-  SHADE.key = key; let c = SHADE.c; if (!c || c.width !== nx || c.height !== ny) { c = SHADE.c = document.createElement('canvas'); c.width = nx; c.height = ny; }
+  SHADE.base = base; SHADE.lv = lv; SHADE.F = F; let c = SHADE.c; if (!c || c.width !== nx || c.height !== ny) { c = SHADE.c = document.createElement('canvas'); c.width = nx; c.height = ny; }
   const x = c.getContext('2d'), im = x.createImageData(nx, ny), d = im.data;
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const o = (j * nx + i) * 4, a = shadeAt(x0 + i * cs, y0 + j * cs); d[o] = 5; d[o + 1] = 3; d[o + 2] = 8; d[o + 3] = Math.round(255 * a); }
   x.putImageData(im, 0, 0);
-  const F = canvasFor('shade', E), fx = fresh(F); stageOn(fx, E, v); fx.imageSmoothingEnabled = true; fx.drawImage(c, x0 - cs / 2, y0 - cs / 2, nx * cs, ny * cs);
+  let fx; if (part) { fx = F.getContext('2d'); fx.save(); fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over'; fx.clearRect(...part); fx.beginPath(); fx.rect(...part); fx.clip(); } else fx = fresh(F);
+  stageOn(fx, E, v); fx.imageSmoothingEnabled = true; fx.drawImage(c, x0 - cs / 2, y0 - cs / 2, nx * cs, ny * cs); if (part) fx.restore();
   return F;
 }
 // The roof and the sky are darkened once, in the world's own cached picture (worldLayer, or over the live world while bullet time comes and
 // goes); a fighter standing in the dark is drawn as he always is, into a scratch layer, darkened there by the same dark, and laid down
-// (darkDraw, from the fighter loop); then what the dark leaves of him (nightLights) and the lanterns.
+// (darkRun, from the fighter loop); then what the dark leaves of him (his rim, nightLights) and the lanterns.
+// v0.11.1, for the phone: every man in a run of them in the dark goes into the one layer, darkened and laid down together (one change of
+// drawing target each way per run, not two per man), and the rims are all made before any is laid down (rimBatch).
 function regionOf(e, c) { // a fighter's box on the screen, in device pixels: [x, y, w, h]
   const m = cx.getTransform(), r = 150 * e.sc / K, q0 = m.transformPoint({ x: e.x - r, y: e.y - 1.9 * r }), q1 = m.transformPoint({ x: e.x + r, y: e.y + 0.35 * r });
   const x = clamp(Math.floor(Math.min(q0.x, q1.x)), 0, c.width), y = clamp(Math.floor(Math.min(q0.y, q1.y)), 0, c.height);
   return [x, y, clamp(Math.ceil(Math.abs(q1.x - q0.x)), 0, c.width - x), clamp(Math.ceil(Math.abs(q1.y - q0.y)), 0, c.height - y)];
 }
-function darkDraw(e, E, v) { // false: he is in the light, draw him as usual
-  if (NT.twist !== 'shadow' || e.dead || shadeAt(e.x, midY(e)) < 0.01) return false;
-  const L = shadeLayer(E, v), c = canvasFor('darkF', E), x = c.getContext('2d'), m = cx.getTransform(), [rx, ry, rw, rh] = regionOf(e, c);
-  if (rw < 1 || rh < 1) return true;
-  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(rx, ry, rw, rh); x.setTransform(m);
-  const keep = cx; cx = x; drawFighter(e); cx = keep;
-  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-atop'; x.drawImage(L, rx, ry, rw, rh, rx, ry, rw, rh); x.globalCompositeOperation = 'source-over';
-  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.drawImage(c, rx, ry, rw, rh, rx, ry, rw, rh); cx.restore();
-  return true;
+const inDark = (e) => NT.twist === 'shadow' && !e.dead && shadeAt(e.x, midY(e)) >= 0.01;
+function darkRun(fs, i, E, v) { // how many men from fs[i] on are drawn here, in the dark; 0: fs[i] is in the light, draw him as usual. A run ends
+  // after a man winding up, so his ring is drawn over him before the next man is, as it always was
+  let j = i; while (j < fs.length && inDark(fs[j])) if (fs[j++].state === 'tell') break;
+  if (j === i) return 0;
+  const c = canvasFor('darkF', E), x = c.getContext('2d'), m = cx.getTransform(), R = [];
+  const U = []; // the run's boxes, merged until none overlaps another: each pixel is cleared, darkened and laid down once
+  for (let k = i; k < j; k++) {
+    const e = fs[k], r = regionOf(e, c);
+    if (r[2] < 1 || r[3] < 1) continue;
+    R.push([e, r]); let b = [r[0], r[1], r[0] + r[2], r[1] + r[3]];
+    for (let q = U.length - 1; q >= 0; q--) { const o = U[q]; if (o[0] < b[2] && b[0] < o[2] && o[1] < b[3] && b[1] < o[3]) { b = [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])]; U.splice(q, 1); q = U.length; } }
+    U.push(b);
+  }
+  if (!R.length) return j - i;
+  const box = U.map((b) => [b[0], b[1], b[2] - b[0], b[3] - b[1]]); WORK.dark += R.length; WORK.runs++;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; for (const u of box) x.clearRect(...u);
+  const keep = cx; cx = x;
+  for (const [e, r] of R) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.beginPath(); x.rect(...r); x.clip(); x.setTransform(m); drawFighter(e); x.restore(); } // each in his own box, as before
+  cx = keep;
+  const L = shadeLayer(E, v); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; for (const u of box) x.drawImage(L, ...u, ...u); x.globalCompositeOperation = 'source-over';
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; for (const u of box) cx.drawImage(c, ...u, ...u); cx.restore();
+  return j - i;
 }
-function drawShadow() {
-  for (const e of S.fighters) { const a = 1 - nightDim(e); if (a > 0.04 && !e.dead && e.state !== 'climb' && e.x > VL - 60 && e.x < VR + 60) nightLights(e, a); }
+function drawShadow() { // each man's rim, then his lights, over every man drawn. The rims are made first, side by side in one scratch layer
+  // (as many as fit; then the next ones), so the screen is drawn to without a change of target between them (v0.11.1)
+  const ms = S.fighters.filter((e) => 1 - nightDim(e) > 0.04 && !e.dead && e.state !== 'climb' && e.x > VL - 60 && e.x < VR + 60);
+  for (let i = 0; i < ms.length;) { const n = rimBatch(ms, i); for (let k = i; k < i + n; k++) { rimLay(ms[k]); nightLights(ms[k], 1 - nightDim(ms[k])); } i += n; }
   placeLanterns().forEach(([x, y], i) => lantern(x, y, lanternLit(i)));
 }
-function rimPass(e, a, sil) { // his moonlit rim alone (his shape moved toward the moon, less his shape), laid over the dark at a; sil(dx, dy, tint) draws his shape
-  const c = canvasFor('rim', EN), x = c.getContext('2d'), m = cx.getTransform(), ro = rimOff(e.x), q0 = m.transformPoint({ x: e.x - 150, y: e.y - 240 }), q1 = m.transformPoint({ x: e.x + 150, y: e.y + 40 });
-  const rx = clamp(Math.floor(Math.min(q0.x, q1.x)), 0, c.width), ry = clamp(Math.floor(Math.min(q0.y, q1.y)), 0, c.height), rw = clamp(Math.ceil(Math.abs(q1.x - q0.x)), 0, c.width - rx), rh = clamp(Math.ceil(Math.abs(q1.y - q0.y)), 0, c.height - ry);
-  if (rw < 1 || rh < 1) return;
-  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(rx, ry, rw, rh); x.setTransform(m);
-  const keep = cx; cx = x; sil(ro[0], ro[1], RIMC); x.globalCompositeOperation = 'destination-out'; sil(0, 0, BLK); x.globalCompositeOperation = 'source-over'; cx = keep; GC = BLK;
-  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = a; cx.drawImage(c, rx, ry, rw, rh, rx, ry, rw, rh); cx.restore();
+function rimBox(e, m) { // his rim's box on the screen, in device pixels (m: the screen's transform)
+  const c = canvasFor('rim', EN), q0 = m.transformPoint({ x: e.x - 150, y: e.y - 240 }), q1 = m.transformPoint({ x: e.x + 150, y: e.y + 40 });
+  const rx = clamp(Math.floor(Math.min(q0.x, q1.x)), 0, c.width), ry = clamp(Math.floor(Math.min(q0.y, q1.y)), 0, c.height);
+  return [rx, ry, clamp(Math.ceil(Math.abs(q1.x - q0.x)), 0, c.width - rx), clamp(Math.ceil(Math.abs(q1.y - q0.y)), 0, c.height - ry)];
+}
+const RIMAT = new WeakMap(); // where each man's rim is in the layer this frame
+function rimBatch(ms, i) { // makes the rims of ms[i] on, each in its own place in the layer (his shape moved toward the moon, less his shape), as many as fit: how many
+  const c = canvasFor('rim', EN), x = c.getContext('2d'), m = cx.getTransform(), keep = cx; let px = 0, py = 0, row = 0, k = i;
+  cx = x;
+  for (; k < ms.length; k++) {
+    const e = ms[k], r = rimBox(e, m); RIMAT.delete(e); if (r[2] < 1 || r[3] < 1) continue;
+    if (px + r[2] > c.width) { px = 0; py += row; row = 0; }
+    if (py + r[3] > c.height) { if (k > i) break; px = py = 0; }
+    const sx = px - r[0], sy = py - r[1], ro = rimOff(e.x), sil = silOf(e); RIMAT.set(e, [px, py, r]);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(px, py, r[2], r[3]);
+    x.save(); x.beginPath(); x.rect(px, py, r[2], r[3]); x.clip(); x.setTransform(m.a, m.b, m.c, m.d, m.e + sx, m.f + sy);
+    sil(ro[0], ro[1], RIMC); x.globalCompositeOperation = 'destination-out'; sil(0, 0, BLK); x.restore();
+    px += r[2]; row = Math.max(row, r[3]);
+  }
+  cx = keep; GC = BLK; WORK.rims += k - i;
+  return Math.max(1, k - i);
+}
+function rimLay(e) { // his rim, from the layer, at his lit share
+  const q = RIMAT.get(e); if (!q) return; const [px, py, r] = q;
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1 - nightDim(e); cx.drawImage(canvasFor('rim', EN), px, py, r[2], r[3], r[0], r[1], r[2], r[3]); cx.restore();
+}
+function silOf(b) { // his shape, as sil(dx, dy, tint): moved by (dx, dy) and filled with tint
+  if (painted(b)) { const P = NP[npose(b)], pv = npiv(b, P); return (dx, dy, tint) => blit(P.file, pv[0] + dx, pv[1] + dy, P.cx, P.cy, nsc(b), b.f, 1, tint); }
+  if (figP(b)) { const P = fpz(b), Wp = fWeapon(b); return (dx, dy, tint) => { cx.save(); cx.translate(dx, dy); if (Wp) pieceAt(Wp, tint); blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), b.f, 1, tint); cx.restore(); }; } // v0.8 joined: a painted man's rim
+  const P = pose(b); return (dx, dy, tint) => { cx.save(); cx.translate(b.x + dx, b.y + dy); cx.scale(b.f * b.sc, b.sc); GC = tint; fighterShapes(b, P); cx.restore(); };
 }
 const swingGlint = (e) => !e.dead && !S.pk && ((e.state === 'tell' && e.wt > 0 && e.st >= e.wt * leadOf(e)) || (e.state === 'strike' && !e.done));
-function nightLights(b, a) { // what the dark leaves of him: the moonlit rim of his shape, his eyes, his steel's glint, a blow's ring, at a
+function nightLights(b, a) { // what else the dark leaves of him (his rim is laid just before, drawShadow): his eyes, his steel's glint, a blow's ring, at a
   const st = b.state, tp = st === 'tell' ? clamp(b.st / b.wt, 0, 1) : (st === 'strike' || st === 'cr' ? 1 : 0), fl = 0.6 + 0.4 * Math.sin(now * 50);
-  if (painted(b)) { const P = NP[npose(b)], pv = npiv(b, P); rimPass(b, a, (dx, dy, tint) => blit(P.file, pv[0] + dx, pv[1] + dy, P.cx, P.cy, nsc(b), b.f, 1, tint)); }
-  else if (figP(b)) { const P = fpz(b), Wp = fWeapon(b); rimPass(b, a, (dx, dy, tint) => { cx.save(); cx.translate(dx, dy); if (Wp) pieceAt(Wp, tint); blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), b.f, 1, tint); cx.restore(); }); } // v0.8 joined: a painted man's rim
-  else { const P = pose(b); rimPass(b, a, (dx, dy, tint) => { cx.save(); cx.translate(b.x + dx, b.y + dy); cx.scale(b.f * b.sc, b.sc); GC = tint; fighterShapes(b, P); cx.restore(); }); }
   cx.save(); cx.globalAlpha = a;
   if (painted(b)) {
     const P = NP[npose(b)];
@@ -3783,6 +3846,7 @@ const play = {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
     const P = S.pause, sk = S.shake; if (P) S.shake = 0; // paused: the picture holds still
     if (T.perfLog.on && !S.over && !P) perfTick(S.fighters.length);
+    WORK.dark = WORK.runs = WORK.re = WORK.rims = 0;
     (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
     if (!P) impactDraw(ctx, E, this.view); // v0.4 B5
     S.shake = sk;
