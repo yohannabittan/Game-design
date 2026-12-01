@@ -107,6 +107,24 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - **The three ways are fire, earth and void** (the designer: "I like fire, earth and void"): fire is red, earth the middle, void white and the highest.
 - **Seven levels for the dawn's brushed character** (the designer; "I meant the brushed character"): white + glowing + halo; white + glowing; white; black; red; red + blood; red + blood + fire. He himself: the robe bloodied on the fire side, more white on the void side, red eyes and a red trail. In `prd-v0.10.md`.
 
+## The past in panels (the designer, 2026-12-01)
+
+His own ink paintings of that night, shown a piece at a time. Asked for by the designer after the first; Art Pack 38, step 4. In the order of the night:
+
+| | Panel | When the player sees it (a first plan) |
+| --- | --- | --- |
+| 1 | The dying lord's request (`flashback-1`, painted) | the first dawn |
+| 2 | He notices the boy | early |
+| 3 | The old lord's end | early |
+| 4 | He tears off his clan's insignia | early |
+| 5 | He walks into the wilderness | early |
+| 6 | His students, who want the boy dead | **held back** until the night of the crest |
+| 7 | He disarms them | with 6 |
+| 8 | They are punished | after the reveal |
+| 9 | Their vow to kill their master | after the reveal |
+
+The early panels keep the false answer alive (the boy, grown, has sent men). Nothing with the students in it may be shown before the crest.
+
 ## What the seals unlock (the designer, 2026-12-01)
 
 "We can have memories that tell two stories. The ground seals unlock normal stuff. The demonic and saint ones unlock powers and crazy aesthetic stuff. I like the cave having the scrolls with all the characters, and maybe that should also be displayed somehow in a more fun way in the main menu. The seals should show if you got level 1, 2 or 3."
