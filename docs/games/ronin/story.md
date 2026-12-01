@@ -65,6 +65,7 @@ What follows from it (the orchestrator's reading, to be agreed):
 
 - **He is a painter now.** The game's one verb is a drawn stroke, the score is ink, and every dawn already ends on a brushed character: the brush was the game's subject before it had a story. The character at dawn is his own painting.
 - **The brush night is bloodless by its nature.** A brush cannot cut: a stroke on the hand disarms, a stroke on the blade is stopped, a stroke on the body leaves a slash of black ink across him and puts him down. Ink where the later nights have blood. It is the natural home of the first lesson (v0.7's steps, re-dressed), and the purest white night in the game.
+- **His face (the designer):** "Also, we can have his face in the flashback melt away into his current face, showing he's aged." The flashback ends on his young face in ink; the ink runs and leaves the same face aged: the one time his face is seen.
 - **How he takes it up (the designer):** "Maybe he should be wary of the sword when he picks it up, slowly looking at it with respect, and then he pulls it out of the scabbard quickly and it rings beautifully, and then he cuts the flame of a candle and puts it back in his sheath, showing his still well-honed mastery."
 - **Taking the katana from its hiding place is the moment killing becomes possible.** The player should feel it: the first red in the game comes after it.
 - **Agreed by the designer:** "we keep the flashback short at first, and then over time discover additional pieces of the flashback."

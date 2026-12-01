@@ -28,6 +28,7 @@ Night 1 is no longer a rooftop. It is **his hermitage: a hidden home on a rock s
   - **Back in the sheath,** slow again, and the click. In the dark that the candle leaves, the past is brushed.
   - The player should feel that this is when killing becomes possible: the first red in the game comes on the next night.
 - Then a few seconds of the past, as an ink painting brushed before the player's eyes: a dying man's request, a boy spared. Only that. His students' part in that night is kept for a later night (`story.md`).
+- **The way back to the present is his face.** The designer: "Also, we can have his face in the flashback melt away into his current face, showing he's aged." The flashback's last image is his young face, brushed in ink; the ink runs, as wet ink does, and what it leaves is the same face grown old. It is the only time the game shows his face: everywhere else he is a silhouette under a hat. Then the hat's shadow falls across it and he is the silhouette again.
 - Then the night's character, as every dawn.
 
 ## 4. What it needs

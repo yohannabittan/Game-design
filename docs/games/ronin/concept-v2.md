@@ -313,3 +313,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **The flame is his to cut (the designer, 2026-12-01):** asked whether the stroke through the candle should be the player's own: "Watch him, it's cinematic."
 
+**The face (the designer, 2026-12-01):** "Also, we can have his face in the flashback melt away into his current face, showing he's aged."
+
