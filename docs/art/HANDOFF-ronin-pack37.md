@@ -138,3 +138,29 @@ Eleven poses at first: the spearman's four lost the banner stub (redone with it 
 ## Cost
 18 poses at high (US$0.18) = US$3.24 and 4 weapon pictures at medium (US$0.08) = US$0.32: **US$3.56 for session X** (7 images discarded). Ledger total **US$82.33 of the US$120 budget** (with session Y's rows).
 **The brief:** nothing wrong beyond Y's note on "the other foot forward". The `candidates.json` was not touched (these are finals, not options).
+
+# Step 3: the heavy's armour made visible
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-37z.png (old and new of each pose large; then the five new at game size, 170 px, on the red sky and moon beside the ronin (150 px) and the armoured samurai, the nodachi in his fists, shown at 2x)
+
+Overwritten in `docs/art/final/ronin/`: `heavy-{guard,walk,tell,strike,reel}.png` (1024 x 1024, transparent, facing right). The old paintings are kept as `docs/art/candidates/ronin/heavy-{guard,walk,tell,strike,reel}-plain.png`. Each new pose was painted from its own old painting (high, images/edits), so it is the same figure, pose and scale; the mane, hood and ragged coat are kept. Added: a snarling metal mask with bared teeth (brow and jaw rimmed pale), two layered pauldrons of three or four stacked plates, and a plated collar and chest plate at the open coat front. The mask and pauldrons read as armour at 170 px, the plates because their edges carry the pale rim.
+
+## Plate boxes (pixels on the 1024 image, by eye on a 50 px grid, good to about 15 px; "x0-x1, y0-y1")
+Near pauldron = the large one on the shoulder nearest us (it flares over the mane); far pauldron = the smaller one on the far shoulder. Where the arm hides a plate it is listed as hidden.
+| File | Mask | Near pauldron | Far pauldron | Chest plate / collar |
+| --- | --- | --- | --- | --- |
+| heavy-guard | 490-600, 90-200 | 330-500, 135-300 | 600-690, 180-290 | 480-610, 195-310 |
+| heavy-walk | 530-605, 90-190 (face half in the hood) | 370-520, 150-285 | 600-680, 170-290 | 500-600, 190-300 |
+| heavy-tell | 570-645, 90-200 | 445-550, 115-200 (the raised arm's shoulder) | 650-705, 185-260 | 570-655, 200-390 |
+| heavy-strike | 570-635, 145-250 | 370-540, 145-260 | hidden by the arm | 550-600, 360-480 (a plated front panel) |
+| heavy-reel | 215-300, 75-200 | 100-300, 195-340 | 360-500, 150-290 | 240-440, 280-420 |
+
+## Did the weapon fist move? No
+Method: the fists and the coat hem and feet (everything from 110 px above the soles down) are the **old pixels**, composited over the new painting with a hard seam, and the head, mask, shoulders and chest are the new. A shift test of the final against the old (fist, feet and the far hand in `-reel`) gives 0 px in every pose (guard fist 2 px). So the points in the Step 2 tables stand unchanged: guard 690, 410; walk 717, 397; tell 371, 97 (both fists behind the head); strike 832, 333; reel's open hand 768, 115. The head and the mane's outline are the same too (outline overlap with the old painting 87 to 89 percent, the rest being the new plates and mask widening the front by about 40 px at the snout and the near pauldron).
+
+## What went wrong
+The model first gave `-tell` a forearm and fist hanging at the front that the old painting does not have (both fists are behind his head); that arm was cut and the old, arm-less coat front restored. The first keying left grey patches on `-reel`'s arm and translucent ghosts at the seams: now the plate lines are keyed by local contrast, the seam is hard, and a 3 px moonlit rim is redrawn on every pose's outline. The weak spot: where the old and new outlines meet at the fist or the hem the edge can step by a few pixels; invisible at game size.
+
+## Cost and the brief
+5 images at high (about US$0.18 each, no retries) = **US$0.90**, below the brief's US$1 to 1.50. Ledger total recomputed: **US$83.23 of the US$120 budget**.
+**The brief:** nothing wrong. A tip: the pose's own painting as the reference holds the pose well enough that the only thing to guard is added limbs (the tell's extra fist).
