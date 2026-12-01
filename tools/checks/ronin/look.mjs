@@ -25,7 +25,7 @@ export default async function (t) {
   const r44 = fr[0].k * 44; // 44 units at his size (each man is within a few percent of his kind's)
   t.ok('his blow lands where it always did: on the first frame he is within 44 units (at his size) of the ronin', hitAt > 0 && Math.abs(fr[hitAt].x - 437) <= r44 + 0.01 && Math.abs(fr[hitAt - 1].x - 437) > r44, JSON.stringify(fr.map((r) => [Math.round(r.x), r.done])));
 
-  // 2. the sash through every pose: cuts each way, the follow-through, exposed, and a sheathe
+  // 2. the sash through every pose: cuts each way, the hold after each (v0.9: no follow-through painting), exposed, and a sheathe
   const c = await duel(t, {});
   await P(c, () => { S.inv = 99; return 1; });
   const scr = (p) => c.ev(([x, y]) => window.__engine.game.scenes.play.geo.toScreen(x, y), p);
@@ -46,7 +46,7 @@ export default async function (t) {
     await c.frames(1); await sample(); await c.up(B.x, B.y); await run(40);
   }
   await P(c, () => { S.rn.exp = 0.4; S.rn.expMax = 0.5; return 1; }); await run(40);
-  t.ok('the sash tails never rise more than 5 units above where they are pinned, in any pose', rise2 <= 5.01 && seen.has('down') && seen.has('up') && seen.has('across') && seen.has('follow') && seen.has('exposed'), `${rise2.toFixed(2)} in ${worst}; poses ${[...seen]}`);
+  t.ok('the sash tails never rise more than 5 units above where they are pinned, in any pose', rise2 <= 5.01 && seen.has('down') && seen.has('up') && seen.has('across') && seen.has('exposed'), `${rise2.toFixed(2)} in ${worst}; poses ${[...seen]}`);
   t.ok('the sash tails bend but never fold back on themselves', fold >= 1.7, `closest across a joint ${fold.toFixed(2)} segments`);
   const calm = await P(c, () => { const out = []; for (let i = 0; i < 200; i++) { window.__engine.game.scenes.play.update(1 / 60, window.__engine); if (i > 140) out.push(geo.cloth()); } return out; });
   let jit = 0; for (let i = 1; i < calm.length; i++) calm[i].forEach((ch, j) => ch.forEach((q, k) => { jit = Math.max(jit, Math.hypot(q[0] - calm[i - 1][j][k][0], q[1] - calm[i - 1][j][k][1])); }));

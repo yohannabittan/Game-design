@@ -82,7 +82,7 @@ const TUNING = {
   tap: { px: 14, secs: 0.4, hold: 0.3 }, // hold: a cancelled touch is kept this long, then closed without a cut, a miss or a tap
   hitstop: { kill: 0.07, parry: 0.05, clank: 0.1, hurt: 0.1, kunai: 0.05, disarm: 0.06, clang: 0.07 },
   // the paintings (v0.3): ronin, ninja: stage units per painting pixel (150 and 110 units tall); kunai: grip to tip; blade: the katana from the
-  // tsuba; reach: how far his hands follow the finger from the pose's grip; follow: how long the follow-through pose holds; smear: how long the last
+  // tsuba; reach: how far his hands follow the finger from the pose's grip; smear: how long the last
   // pose's ghost shows after a snap; bob: his breath; sink: his soles below the roof's ridge line; climbK: a painted climber starts this much lower
   // (he is taller); cell: the hit test's grid, painting pixels; wait: seconds the menu waits for the paintings; cloth: the sash tails (cosmetic);
   // sash: their weight, the breeze and its flutter (stage units per frame squared), the pull toward hanging, the damping per frame, how far
@@ -94,9 +94,13 @@ const TUNING = {
   // trailing toe this far into it (stage units)
   // katW: the painted katana's width against its length (1: as painted), so it reads as broad as v0.3's drawn blade; katRim: its dark edge
   // (stage units), so the pale steel holds its shape over the moon; katRoll: the narrowest the blade gets as the wrist rolls it over
-  paint: { ronin: 0.161, ninja: 0.175, runLift: 10, runSink: 8, kunai: 24, blade: 82, reach: 6, follow: 0.2, smear: 0.035, bob: 0.006, sink: 3, climbK: 1.45, cell: 8, wait: 4, cloth: true,
+  paint: { ronin: 0.161, ninja: 0.175, runLift: 10, runSink: 8, kunai: 24, blade: 82, reach: 6, smear: 0.035, bob: 0.006, sink: 3, climbK: 1.45, cell: 8, wait: 4, cloth: true,
     sash: { grav: 0.25, wind: 0.1, flut: 0.05, spring: 0.1, damp: 0.86, lag: 0.3, rise: 5, bend: 1.75, snap: 5, kick: 2.5 },
     hopLift: 34, hopTilt: 0.6, hopVx: 120, hopLand: 10, katW: 1.18, katRim: 0.5, katRoll: 0.25,
+    // v0.9, the end of a stroke: hold: the blade stays where the finger lifted (seconds); back: then he returns to guard, eased; ghost: the cut
+    // pose fades out over this as the guard comes in; win: the finger's speed at the lift is measured over its last this-many seconds; a flick
+    // (faster than fast, stage units a second) carries on along its line by its speed times k (k grows with speed to kMax, kMax at ref), at most far
+    release: { hold: 0.25, back: 0.35, ghost: 0.16, win: 0.06, fast: 450, k: 0.05, kMax: 0.06, ref: 900, far: 40, trail: 0.06, turn: 36 },
     // v0.8, the other five painted: five: each man's height in his guard (stage units, before his few percent); wlen: his weapon from the fist
     // to its tip (stage units), as long as v0.4's drawn one reached, so his steel sits where it did; trail: the strike's sweep (seconds)
     five: { slash: 145, spear: 150, brute: 175, armor: 150, heavy: 170 }, wlen: { slash: 88, spear: 180, brute: 104, armor: 88, heavy: 150 }, trail: 0.16, sashW: 14 }, // sashW: the half-width of the armoured samurai's red sash and the heavy's orange one (painting pixels), drawn: the surest place to cut him
@@ -208,7 +212,7 @@ const rad = (d) => d * Math.PI / 180;
 // painting's own pixels, facing right.
 const CROP = {
   'ronin-ready': [290, 43, 0.75], 'ronin-windup': [114, 28, 0.75], 'ronin-cut-down': [171, 208, 0.75], 'ronin-cut-up': [232, 32, 0.75],
-  'ronin-cut-across': [131, 55, 0.75], 'ronin-follow': [127, 467, 0.75], 'ronin-exposed': [188, 53, 0.75], 'ronin-sheathe': [322, 39, 0.75],
+  'ronin-cut-across': [131, 55, 0.75], 'ronin-exposed': [188, 53, 0.75], 'ronin-sheathe': [322, 39, 0.75],
   // v0.8, the other five (Art Pack 37): each pose cropped round his painting at half size; each weapon cropped round the piece
   'swordsman-guard': [172, 14, 0.5], 'swordsman-walk': [135, 26, 0.5], 'swordsman-tell': [239, 28, 0.5], 'swordsman-strike': [84, 260, 0.5], 'swordsman-reel': [58, 103, 0.5],
   'spearman-guard': [119, 83, 0.5], 'spearman-walk': [90, 137, 0.5], 'spearman-tell': [69, 63, 0.5], 'spearman-strike': [38, 245, 0.5], 'spearman-reel': [50, 77, 0.5],
@@ -229,7 +233,6 @@ const RP = {
   down: { file: 'ronin-cut-down', fx: 494, by: 835, T: [810, 370], a: 35, es: 1, sF: [780, 380], sN: [700, 330], hip: [532, 490], back: [390, 505] },
   up: { file: 'ronin-cut-up', fx: 508, by: 973, T: [870, 95], a: -50, es: -1, sF: [835, 75], sN: [740, 200], hip: [560, 445], back: [469, 460] },
   across: { file: 'ronin-cut-across', fx: 484, by: 957, T: [985, 238], a: -5, es: 1, sF: [900, 250], sN: null, hip: [370, 505], back: [282, 520] },
-  follow: { file: 'ronin-follow', fx: 515, by: 962, T: [1010, 688], a: 20, es: 1, sF: [952, 676], sN: null, free: [[410, 665], [362, 672]], one: 1, hip: [553, 758], back: [419, 773] },
   exposed: { file: 'ronin-exposed', fx: 662, by: 884, T: [790, 270], a: -20, es: 1, sF: [737, 287], sN: null, free: [[225, 328], [186, 334]], one: 1, hip: [590, 395], back: [449, 410] },
   sheathe: { file: 'ronin-sheathe', fx: 527, by: 974, M: [565, 410], a: 158, es: 1, sF: [585, 385], sN: null, one: 1, hip: [520, 430], back: [414, 445] },
 };
@@ -1261,13 +1264,13 @@ function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cu
     const hw = [Sh[0] + ddx / dist * Ra, Sh[1] + ddy / dist * Ra];
     Object.assign(t, { w: 1, rate: 30, crouch: 7, fwd: 6, knee: 1.4, wide: 7, lean: 0.16 * R.face, eyes: true, hand: ronL(bx, GY, so, hw), xt: clamp(F.x - R.face * 62 - RX, -40, 40) });
     t.al = Math.atan2(F.y - hw[1], F.x - hw[0]) - (R.sg ? R.sg * 0.9 * clamp(1 - S.strokeLen / 50, 0, 1) : 0);
-    R.swAl = t.al; R.swHand = t.hand; R.swX = t.xt; R.rel = 0;
+    R.swAl = t.al; R.swHand = t.hand; R.swX = t.xt; R.rel = 0; R.liftT = now;
   }
   else if (pk && (pk.ph === 'in' || pk.ph === 'draw')) { mode = 'coil'; Object.assign(t, { hand: [16, -34], crouch: 9, knee: 1.5, wide: 8, fwd: 3, lean: 0.1 * R.face, al: readyW(R.face) + (R.face > 0 ? 0.3 : -0.3) + 0.03 * Math.sin(now * 3), eyes: true }); }
-  else if (R.rel >= 0 && R.rel < 0.45 && R.sg) { // follow-through, then back to ready
-    mode = 'follow'; R.rel += dt; const u = R.rel, a = u < 0.16;
-    Object.assign(t, { w: a ? 1 : 0, rate: a ? 22 : 9, crouch: a ? 7 : 5, fwd: a ? 6 : 2, knee: 1.3, eyes: true, lean: (a ? 0.22 : 0.04) * R.face });
-    if (a) { t.al = R.swAl + R.sg * 0.55 * easeOut(u / 0.16); t.xt = R.swX; t.hand = R.swHand || R.hand; } // a flick he never caught up with still reaches its cut
+  else if (R.rel >= 0 && R.sg && R.rel < T.paint.release.hold + T.paint.release.back && (R.rel > 0 || relStart(R))) { // v0.9: the blade holds where the finger lifted, then he returns to guard
+    mode = 'release'; R.rel += dt; const a = R.rel < T.paint.release.hold;
+    Object.assign(t, { w: a ? 1 : 0, rate: a ? 30 : 9, crouch: a ? 7 : 5, fwd: a ? 6 : 2, knee: 1.3, eyes: true, lean: (a ? 0.16 : 0.04) * R.face });
+    if (a) { t.al = R.swAl; t.xt = R.swX; t.hand = R.swHand || R.hand; }
   }
   else { R.rel = -1; if (R.fcool <= 0) { const s = nearestSide(); if (s && s !== R.face) { setFace(s); R.fcool = 0.4; } } }
   if (pk && pk.ph === 'fall') R.fcool = Math.max(R.fcool, 0.5);
@@ -1280,7 +1283,7 @@ function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cu
   // the edge leads the cut: the wrist rolls so the cutting side is the one the blade is turning toward, and the spine trails
   if (dt > 0) {
     const rate = wrapA(alL - R.pal) / dt;
-    if (mode === 'swing') { if (R.sg && Math.abs(rate) > T.ronin.roll) R.eft = Math.sign(rate); } else if (mode !== 'follow') R.eft = 1;
+    if (mode === 'swing') { if (R.sg && Math.abs(rate) > T.ronin.roll) R.eft = Math.sign(rate); } else if (mode !== 'release') R.eft = 1;
     R.ef = chs(R.ef, R.eft, T.ronin.rollRate, dt);
   }
   R.pal = alL;
@@ -1288,7 +1291,7 @@ function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cu
   const aura = S.focus >= 1 || (pk && (pk.ph === 'in' || pk.ph === 'draw'));
   R.o = { face: f, al: alL, ef: R.ef, hand: R.hand, bl: 78, crouch: R.crouch, knee: R.knee, fwd: R.fwd, lean: R.lean + S.rlean, stance: R.wide, br: t.br, exp: R.exp > 0 ? R.exp / R.expMax : 0, eyes: t.eyes || S.focus >= 1, aura: aura ? 0.7 + 0.3 * Math.sin(now * 6) : 0 };
   const G = ronPaint(R, mode, dt);
-  if (mode === 'swing' || mode === 'parry' || (mode === 'follow' && R.rel < 0.2)) { // the blade's arc, for its trail: the tip and a point two-fifths down
+  if (mode === 'swing' || mode === 'parry' || (mode === 'release' && R.rel < T.paint.release.trail)) { // the blade's arc, for its trail: the tip and a point two-fifths down
     if (ART.ron.ok) { const u = [Math.cos(G.al), Math.sin(G.al)]; R.tr.push({ tx: G.H[0] + u[0] * G.bl, ty: G.H[1] + u[1] * G.bl, mx: G.H[0] + u[0] * G.bl * 0.75, my: G.H[1] + u[1] * G.bl * 0.75, t: now }); }
     else {
       const bx = RX + R.x + S.rstep, o = R.o, h = o.hand, ux = Math.cos(o.al), uy = Math.sin(o.al), tp = ronW(bx, GY, o, [h[0] + ux * 78, h[1] + uy * 78]), md = ronW(bx, GY, o, [h[0] + ux * 60, h[1] + uy * 60]);
@@ -1296,6 +1299,19 @@ function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cu
     }
   }
   while (R.tr.length && now - R.tr[0].t > 0.22) R.tr.shift();
+}
+// v0.9: where the blade ends when the finger lifts: where the finger left it, or a little further along a flick's own line, never turned down.
+// After a parry it stays on the parry. Anything else (a stagger, being exposed) goes straight back to guard.
+function relStart(R) {
+  const C = T.paint.release, tr = S.trail;
+  if (R.mode === 'parry') { R.relP = 'across'; R.relTo = [R.bx, R.by]; R.holdAl = R.pAl; return true; }
+  if (R.mode !== 'swing' || !tr.length) { R.rel = -1; return false; }
+  const F = tr[tr.length - 1]; let o = F;
+  for (let i = tr.length - 1; i >= 0 && R.liftT - tr[i].t <= C.win; i--) o = tr[i];
+  const dt = Math.max(0.016, F.t - o.t), vx = (F.x - o.x) / dt, vy = (F.y - o.y) / dt, sp = Math.hypot(vx, vy);
+  const ext = sp > C.fast ? Math.min(C.far, sp * Math.min(C.kMax, C.k * sp / C.ref)) : 0;
+  R.relP = R.cutP; R.relTo = sp > 1 ? [F.x + vx / sp * ext, F.y + vy / sp * ext] : [F.x, F.y]; R.holdAl = R.pAl;
+  return true;
 }
 function sheathe() { // he turns his back on them, raises the blade across his body and slides it home slowly; the click lands as the hilt meets the mouth
   const R = S.rn, pk = S.pk, t = pk.t;
@@ -1329,7 +1345,7 @@ function ronGeom(p, f, ax, ay, sy, dyn) {
 }
 function ronPaint(R, mode, dt) {
   const pk = S.pk; let p = 'ready';
-  if (mode === 'swing') p = R.cutP; else if (mode === 'parry') p = 'across'; else if (mode === 'follow') p = R.rel < T.paint.follow ? 'follow' : 'ready';
+  if (mode === 'swing') p = R.cutP; else if (mode === 'parry') p = 'across'; else if (mode === 'release') p = R.rel < T.paint.release.hold ? R.relP : 'ready';
   else if (mode === 'exposed' || mode === 'stagger') p = 'exposed'; else if (mode === 'coil') p = 'windup'; else if (mode === 'sheathe') p = 'sheathe';
   if (pk && pk.ph === 'fall' && !pk.fizzle) p = 'sheathe'; // he stands sheathed while they fall
   const f = R.face, ax = RX + R.x + S.rstep, ay = GY + T.paint.sink, sy = p === 'ready' ? 1 + T.paint.bob * Math.sin(now * 2.4) : 1;
@@ -1341,10 +1357,20 @@ function ronPaint(R, mode, dt) {
     // the painted edge leads: it turns to the side the blade is sweeping toward at once, and the wrist rolls it broad again
     if (dt > 0) { const w = wrapA(R.pAl - a0) / dt; if (Math.abs(w) > T.ronin.roll) { if (Math.sign(w) !== R.pet) R.pe = 0; R.pet = Math.sign(w); } R.pe = chs(R.pe || 0, 1, T.ronin.rollRate, dt); }
     dyn = { to, al: R.pAl };
+  } else if (mode === 'release') { // v0.9: held where the finger lifted (turning on to a flick's end), then eased back to the guard's angle
+    const C = T.paint.release;
+    if (R.rel < C.hold) {
+      const to = R.relTo, H = ronGeom(p, f, ax, ay, sy, { to }).H;
+      R.pAl += wrapA(Math.atan2(to[1] - H[1], to[0] - H[0]) - R.pAl) * (1 - Math.exp(-C.turn * dt)); R.holdAl = R.pAl;
+      dyn = { to, al: R.pAl };
+    } else dyn = { al: R.holdAl + wrapA(ronGeom('ready', f, ax, ay, sy).al - R.holdAl) * ease((R.rel - C.hold) / C.back) };
   } else if (p === 'sheathe') dyn = { L: pk && pk.ph === 'fall' ? 0 : R.sheL };
   const G = ronGeom(p, f, ax, ay, sy, dyn);
-  if (mode === 'swing') G.es = ART.kat.ok ? (R.pet || f) * Math.max(R.pe || 0, T.paint.katRoll) : (R.ef || 1) * f; else { R.pAl = G.al; R.pet = G.es > 0 ? 1 : -1; R.pe = 1; }
-  if (R.g && (R.g.p !== p || R.g.f !== f)) R.sm = { G: R.g, t: now }; // a snap: the last pose's ghost and the blade's sweep, for a moment
+  const es = () => (ART.kat.ok ? (R.pet || f) * Math.max(R.pe || 0, T.paint.katRoll) : (R.ef || 1) * f);
+  if (mode === 'swing') G.es = es();
+  else if (mode === 'release') { if (R.rel < T.paint.release.hold) G.es = R.holdEs = es(); else G.es = R.holdEs + (G.es - R.holdEs) * ease((R.rel - T.paint.release.hold) / T.paint.release.back); }
+  else { R.pAl = G.al; R.pet = G.es > 0 ? 1 : -1; R.pe = 1; }
+  if (R.g && (R.g.p !== p || R.g.f !== f)) R.sm = { G: R.g, t: now, dur: mode === 'release' ? T.paint.release.ghost : 0 }; // a snap: the last pose's ghost and the blade's sweep, for a moment; back to guard, a slow fade
   R.g = G;
   return G;
 }
@@ -1794,12 +1820,12 @@ function fanDraw(G0, G) { // the swept sector between the last pose's blade and 
   cx.fillStyle = 'rgba(255,232,224,0.22)'; cx.beginPath(); cx.arc(pv[0], pv[1], r1, from, from + d, d < 0); cx.arc(pv[0], pv[1], r0, from + d, from, d > 0); cx.closePath(); cx.fill();
   cx.strokeStyle = 'rgba(255,248,244,0.8)'; cx.lineWidth = 1.1; cx.beginPath(); cx.arc(pv[0], pv[1], r1, from, from + d, d < 0); cx.stroke();
 }
-const smearOn = (R) => R.sm && now - R.sm.t < T.paint.smear;
+const smearOn = (R) => R.sm && now - R.sm.t < (R.sm.dur || T.paint.smear);
 function drawRonStanding(R, o) { // the ronin where he stands: a snap shows the last pose's ghost for a moment
-  if (smearOn(R)) { const a0 = cx.globalAlpha; cx.globalAlpha = a0 * 0.45; drawRonPaint(R.sm.G); cx.globalAlpha = a0; }
+  if (smearOn(R)) { const a0 = cx.globalAlpha; cx.globalAlpha = a0 * 0.45 * (R.sm.dur ? 1 - (now - R.sm.t) / R.sm.dur : 1); drawRonPaint(R.sm.G); cx.globalAlpha = a0; }
   drawRonPaint(R.g, { cloth: true, aura: o.aura ? 0.85 : 0 });
 }
-function drawRonBlade(R, o) { if (smearOn(R)) fanDraw(R.sm.G, R.g); drawRonKatana(R.g, o.exp); }
+function drawRonBlade(R, o) { if (smearOn(R) && !R.sm.dur) fanDraw(R.sm.G, R.g); drawRonKatana(R.g, o.exp); }
 // the replay's dash: the cut-across painting, its hands on the stroke, the blade along it
 function dashGeom(x, y, ang) { const f = Math.cos(ang) >= 0 ? 1 : -1, H = ronGeom('across', f, 0, 0, 1).H; return ronGeom('across', f, x - H[0], y - H[1], 1, { al: ang }); }
 // the painted ninja: his painting, the kunai in his fist, the ties of his head-wrap streaming from the knot, his eyes, and the glint of his swing

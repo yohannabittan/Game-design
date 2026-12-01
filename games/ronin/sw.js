@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v14';
+const CACHE_VERSION = 'ronin-v15';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -25,7 +25,6 @@ const ASSETS = [
   './assets/ronin-exposed.webp',
   './assets/ronin-fallen.webp',
   './assets/ronin-kneel.webp',
-  './assets/ronin-follow.webp',
   './assets/ronin-ready.webp',
   './assets/ronin-sheathe.webp',
   './assets/ronin-windup.webp',

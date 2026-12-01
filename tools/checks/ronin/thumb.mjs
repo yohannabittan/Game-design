@@ -21,10 +21,10 @@ export default async function (t) {
     await g.cut([[x - 10, y - 55], [x + 10, y + 55]], per);
     await g.frames(20);
     const log = await g.ev(() => window.__pose), f = await g.f(id);
-    const swung = log.filter((q) => q.mode === 'swing' || q.mode === 'follow');
+    const swung = log.filter((q) => q.mode === 'swing' || q.mode === 'release');
     const reach = Math.max(...log.map((q) => Math.hypot(q.hand[0] - 17, q.hand[1] + 37)));
     t.ok(`a ${per + 1}-frame flick kills, and the ronin's swing shows`, (!f || f.dead) && swung.length >= 3 && reach > 6, `modes ${[...new Set(log.map((q) => q.mode))]}, hand moved ${reach.toFixed(1)}`);
-    t.ok(`a ${per + 1}-frame flick: he is already swinging during the hit-stop`, log.some((q) => q.hs && (q.mode === 'swing' || q.mode === 'follow')), JSON.stringify(log.slice(0, 8).map((q) => q.mode + (q.hs ? '*' : ''))));
+    t.ok(`a ${per + 1}-frame flick: he is already swinging during the hit-stop`, log.some((q) => q.hs && (q.mode === 'swing' || q.mode === 'release')), JSON.stringify(log.slice(0, 8).map((q) => q.mode + (q.hs ? '*' : ''))));
   }
 
   // pointercancel mid-stroke: no release (no miss, the chain kept); the next touch closes it and cuts at once
