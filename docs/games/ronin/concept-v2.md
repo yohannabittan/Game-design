@@ -337,3 +337,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **Painted, not drawn in code (the designer, 2026-12-01),** on the orchestrator's suggestion that the radial seals be drawn in code for exact symmetry: "I'm surprised you told it to draw it in code. I think it's more fun as painting. Even if there's geometry involved, it's more of a vibe than an exact shape I want." The session was stopped, the brief changed (paint them; symmetry felt, not measured; no seal drawn in code), and a new session opened. A rule to keep: for this designer, art is painted for its feeling; code is for cutting out and composing.
 
+**Where the seals' geometry comes from (the designer, 2026-12-01):** "I also think the designs I mentioned are heavily inspired by classic Japanese geometric patterns, like the seed of the Kusanagi story." Taken into the art brief as the sources to draw on, in place of the series: the curved jewel of the regalia and the comma crests made from it, the six-pointed basket-weave star, the interlocked circles of the seven-treasures pattern, the hemp-leaf star, the wave scales, the backs of bronze mirrors.
+
