@@ -197,3 +197,10 @@ Then 道, "the way": an endless night for the score.
 ## The morning after (the designer, 2026-12-01)
 
 "Ok we're really getting somewhere amazing." After the night's four builds went live (the fall and the reveal, the journey, the first lesson, the five painted fighters) and a first play of night 1: cleared on the second try with 3534, at 60 frames a second on the phone (`playtests/2026-12-01-v08-journey.md`).
+
+**Three details from that play (the designer, 2026-12-01; to be talked through and planned, not built yet):**
+
+- "When I let go of the stroke, the samurai does a kind of downward swing which feels unnatural, since the end of the stroke is where I want it to end." (In the code: on release the blade carries on about 30 degrees past the stroke's last angle for 0.16 s, shows the painted follow pose for 0.2 s, then goes back to ready.)
+- "Selecting a rooftop, maybe it should make him jump from roof to roof."
+- "The roofs all seem quite similar to each other. I haven't played them all, but have you done other styles, like multi-level, yet?" (Not yet: the four nights are one flat stage dressed four ways, with the same arrivals.)
+
