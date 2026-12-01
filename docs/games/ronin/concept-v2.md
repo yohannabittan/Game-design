@@ -269,3 +269,5 @@ On the road and hermitage stills: "I like these sketches a lot, they're very coo
 
 "I have other ideas for the flavour of the game. I think that there are two paths that unlock different things: the path of blood and vengeance, and the path of mercy. Rather than being like one then the other, maybe they are opposed. And the more bloodthirsty and violent you are, the more you unlock kind of like the demon side of upgrades, which could just be aesthetic. And the more merciful and saintly you are, the more you get the holy sword saint upgrades. And maybe at the end, depending on which path you unlocked, there's an extra stage: in which the demon kills the shogun and fights himself, and the sword saint instead paints with the shogun."
 
+**The shogun, and a question (the designer, 2026-12-01):** "The shogun in the mercy path learns mercy from the samurai. One question I have is: are we doing this like automatic alignment? But if we replay and do both paths, how do they coexist? That's a question I have."
+

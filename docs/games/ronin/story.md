@@ -79,7 +79,8 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - **Score stays skill; the share decides the path.** Clean kills and disarms both score. Who "fell" against who "went home", over the whole road, moves him one way or the other.
 - **The upgrades are looks first** (the designer: "could just be aesthetic"), drawn in code over his paintings where possible: his eyes, his sash (already cloth drawn in code), the blade's trail, what flies from a cut, the moon, the ink.
 - **The last stage is the reward for committing.** White: he paints with the shogun, the brush of the first night come back (the characters are already stroke paths, so a stage of drawn strokes is close to what exists). Red: he kills the shogun and then fights himself.
-- **Who waits at the end** is therefore the shogun.
+- **Who waits at the end** is therefore the shogun. The designer: "The shogun in the mercy path learns mercy from the samurai."
+- **Open, raised by the designer:** is the path automatic, and if a player replays and walks both, how do the two coexist? (The orchestrator's proposal: automatic within a night, by how you fought; each night keeps a red seal and a white seal, earned on separate plays; looks and the last stage unlock from each colour's seals, so both sets can be held at once.)
 
 ## Still open (the designer's to decide)
 
