@@ -1,7 +1,7 @@
 // Verifier, v0.10 (the balance): literal v3/v4/v5 saves as the base build writes them, mapped as the PRD's section 7 says and stable across
 // reloads; one seal a run in three places a night (deeper replaces shallower, never the reverse); deeper levels locked on a fresh save;
 // the level at each night's three numbers, one short and exactly on; the parry once a man; lesser cuts' floor; no score on screen.
-import { boot } from './_kit.mjs';
+import { boot, again } from './_kit.mjs';
 import { run, RX, across } from './_verify-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
@@ -161,7 +161,7 @@ export default async function (t) {
     t.ok('end to end: it dawns', await wait(), '');
     const a = await st();
     t.ok('first void night on a fresh save: 30 on night 1 is wind (level 1), not light', a.lv === 1 && a.seal === 'wind' && JSON.stringify(a.saved.seals) === '{"void":"wind"}', JSON.stringify(a));
-    await e.tap(422, 120); await e.frames(3); await e.tap(422, 120); await e.frames(3);
+    await e.tap(422, 120); await e.frames(3); await again(e); await e.frames(3); // v0.11: the dawn's "again" button
     const b = await st();
     t.ok('tap to go again: a new night, the number 0, void now opens level 2', b.scene === 'play' && !b.over && b.bal === 0 && b.deep.void === 2 && b.deep.fire === 1 && b.shown === 0, JSON.stringify(b));
     await P(e, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = []; S.bal = 30; S.clock = 0.01; return 1; });

@@ -1,7 +1,7 @@
 // The night (PRD 15.1, 15.11, 15.12): the scene fills the screen at both phone sizes with the HUD inside the safe area; nothing strikes
-// without being seen first and showing a tell; 60 seconds or three hearts end the run; one tap retries; the best survives a reload;
+// without being seen first and showing a tell; 60 seconds or three hearts end the run; "again" retries (v0.11); the best survives a reload;
 // v0.1's save starts fresh.
-import { duel, put, boot, S } from './_kit.mjs';
+import { duel, put, boot, S, again } from './_kit.mjs';
 
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
@@ -39,12 +39,12 @@ export default async function (t) {
     const log = await g.ev(() => ({ bad: window.__log.bad, tells: window.__log.tells, strikes: window.__log.strikes, lives: window.__engine.game.scenes.play.state.lives }));
     t.ok(`${w}x${h}: nothing strikes without being seen first and a full tell`, log.bad.length === 0 && log.strikes > 2, JSON.stringify(log));
     t.eq(`${w}x${h}: three hearts lost ends the run`, log.lives, 0);
-    // one tap retries, but not in the first moment (a stroke in flight doesn't retry by accident)
+    // "again" retries (v0.11), but not in the first moment (a stroke in flight doesn't retry by accident)
     await g.tap(w / 2, h / 2);
     t.ok(`${w}x${h}: a tap at once does not retry`, await g.ev(() => window.__engine.game.scenes.play.state.over));
-    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); await g.tap(w / 2, h / 2); // v0.4 B: once the ending has played
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); await again(g); // v0.4 B: once the ending has played; v0.11: on "again"
     const fresh = await S(g, (S) => ({ over: S.over, score: S.score, lives: S.lives, clock: S.clock, scene: window.__engine.sceneName }));
-    t.ok(`${w}x${h}: one tap starts a fresh night`, !fresh.over && fresh.lives === 3 && fresh.clock > 59 && fresh.scene === 'play', JSON.stringify(fresh));
+    t.ok(`${w}x${h}: "again" starts a fresh night`, !fresh.over && fresh.lives === 3 && fresh.clock > 59 && fresh.scene === 'play', JSON.stringify(fresh));
   }
 
   // 60 seconds end it, the best is saved and survives a reload; v0.1's save starts fresh

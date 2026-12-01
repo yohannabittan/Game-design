@@ -1,8 +1,8 @@
 // v0.4 B, the three ways (prd-v0.4.md, B acceptance 1 to 4): the incense shows the time left and never flashes; when it is out nobody new
 // comes and the ones on the roof are let finish; the roof clearing brings the dawn, a lost night the snapped stick; each way is earned by its
 // rule and they stack (v0.10: one seal by the balance); the seals survive a reload and an old save loads; the moon follows the balance; the ending's words, seals and
-// menu button never overlap, at both phone sizes; a tap in the first second does nothing, one after it finishes the ending, then one goes again.
-import { duel, put, boot, S } from './_kit.mjs';
+// menu button never overlap, at both phone sizes; a tap in the first second does nothing, one after it finishes the ending, then (v0.11) only "again" goes again.
+import { duel, put, boot, S, again } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const ready = (g) => g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 1500);
@@ -64,8 +64,8 @@ export default async function (t) {
   // the seals are kept, the best of them; they survive a reload; an old (v0.3) save loads and keeps its best
   {
     const g = await duel(t, {});
-    await night(g, { score: 100, kills: 0 }); await ready(g); await g.tap(422, 120); await g.frames(3);
-    await night(g, { score: 7500, dis: 12, bal: 24 }); await ready(g); await g.tap(422, 120); await g.frames(3);
+    await night(g, { score: 100, kills: 0 }); await ready(g); await again(g); await g.frames(3); // v0.11: the dawn's "again"
+    await night(g, { score: 7500, dis: 12, bal: 24 }); await ready(g); await again(g); await g.frames(3);
     await night(g, { score: 10, kills: 12, bal: -24 });
     const seals = await g.ev(() => window.__engine.save.get('nights', {})[4].seals); // v0.6: per night
     t.eq('the seals fill the night\'s three places across plays: earth, wind, sword', seals, { earth: 'earth', void: 'wind', fire: 'sword' });
@@ -93,10 +93,10 @@ export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await duel(t, { w, h });
     await night(g, { score: 7501, kills: 0, dis: 71, bal: 142 }); await ready(g); await g.frames(2);
-    const L = await P(g, () => { const E = window.__engine, r = P.menuRect(E), b = S.dawn.boxes.map((q) => { const a = geo.toScreen(q[0], q[1]), c = geo.toScreen(q[2], q[3]); return [a.x, a.y, c.x, c.y]; }); return { b, menu: [r.x, r.y, r.x + r.w, r.y + r.h], w: E.w, h: E.h }; });
-    const all = [...L.b, L.menu], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    const L = await P(g, () => { const E = window.__engine, r = P.menuRect(E), a = P.againRect(E), b = S.dawn.boxes.map((q) => { const a = geo.toScreen(q[0], q[1]), c = geo.toScreen(q[2], q[3]); return [a.x, a.y, c.x, c.y]; }); return { b, menu: [r.x, r.y, r.x + r.w, r.y + r.h], again: [a.x, a.y, a.x + a.w, a.y + a.h], w: E.w, h: E.h }; });
+    const all = [...L.b, L.menu, L.again], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     const bad = []; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (hit(all[i], all[j])) bad.push([i, j]);
-    t.ok(`${w}x${h}: the way by its seal, the counts, the seal, "tap to go again" and the menu button: none overlap`, L.b.length === 4 && !bad.length, JSON.stringify({ bad, all }));
+    t.ok(`${w}x${h}: the way by its seal, the counts, the seal, its name (v0.11), and the again and journey buttons: none overlap`, L.b.length === 4 && !bad.length, JSON.stringify({ bad, all }));
     t.ok(`${w}x${h}: and all are on the screen`, all.every((q) => q[0] >= 0 && q[1] >= 0 && q[2] <= L.w && q[3] <= L.h), JSON.stringify(all));
   }
   // taps: none in the first second; one after it finishes the ending at once; then one goes again
@@ -112,6 +112,8 @@ export default async function (t) {
     const b = await dawn(g);
     t.ok('a tap after it finishes the ending at once', b.skip && b.t >= b.readyAt && (await P(g, () => S.over)), JSON.stringify(b));
     await ready(g); await g.tap(422, 120); await g.frames(2);
-    t.ok('then a tap goes again', await P(g, () => !S.over && !S.dawn && S.clock > 59), '');
+    t.ok('then a tap that is not on a button does nothing (v0.11)', await P(g, () => S.over && !!S.dawn), '');
+    await again(g);
+    t.ok('and "again" goes again', await P(g, () => !S.over && !S.dawn && S.clock > 59), '');
   }
 }

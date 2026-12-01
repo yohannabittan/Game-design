@@ -58,9 +58,10 @@ export default async function (t) {
     await g.cut([[RX - 120, 200], [RX + 120, 220]], 3);
     t.ok('a stroke on the end card does not retry', (await g.r()).over, '');
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); // v0.4 B: once the ending has played
-    await g.press(RX, 200, 3, 1);
+    const ag = await g.ev(() => { const E = window.__engine, P = E.game.scenes.play, r = P.againRect(E), v = P.view; return [(r.x + r.w / 2 - v.ox) / v.s, (r.y + r.h / 2 - v.oy) / v.s]; }); // v0.11: on the dawn's "again"
+    await g.press(ag[0], ag[1], 3, 1);
     const r = await g.r();
-    t.ok('a tap (3 px wobble) on the end card retries', !r.over && r.score === 0 && r.best === 55, JSON.stringify(r));
+    t.ok('a tap (3 px wobble) on the end card\'s "again" retries', !r.over && r.score === 0 && r.best === 55, JSON.stringify(r));
   }
 
   // held upright: a card on the canvas, and the night's clock waits

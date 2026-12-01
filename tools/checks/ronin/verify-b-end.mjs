@@ -1,6 +1,7 @@
 // Verifier, build B (the end of a night): the night always ends; the ronin can still lose after the incense is out; taps and strokes at the
 // dawn; the menu button; ten fast retries leak nothing; impact frames never more than three a second and none when switched off.
 import { boot } from '../exact.mjs';
+import { again } from './_kit.mjs';
 
 const P = '(window.__engine.game.scenes.play)';
 const st = (g) => g.ev(() => { const p = window.__engine.game.scenes.play, S = p.state; return { over: S.over, clock: S.clock, lives: S.lives, fighters: S.fighters.length, shots: S.shots.length, dawn: S.dawn && { t: S.dawn.t, top: S.dawn.top, lost: S.dawn.lost, skip: !!S.dawn.skip, ways: S.dawn.ways }, overAt: S.overAt, now: S.now, scene: window.__engine.sceneName, pk: !!S.pk }; });
@@ -34,7 +35,7 @@ export default async function (t) {
     // 2. retry ten times fast: state leaks
     for (let i = 0; i < 10; i++) {
       await empty(g); await g.ev(() => { const S = window.__engine.game.scenes.play.state; S.clock = 0.05; S.kills = 7; S.score = 100; S.imp = { at: S.now, left: 2, cuts: [] }; });
-      await g.until(() => window.__engine.game.scenes.play.state.dawn, 100); await ready(g); await g.tap(w / 2, h / 2); await g.frames(2);
+      await g.until(() => window.__engine.game.scenes.play.state.dawn, 100); await ready(g); await again(g); await g.frames(2); // v0.11: the dawn's "again" button
     }
     const lk = await g.ev(() => { const S = window.__engine.game.scenes.play.state; return { kills: S.kills, score: S.score, imp: S.imp, impLog: S.impLog, dawn: S.dawn, over: S.over, lives: S.lives, clock: S.clock, moon: window.__engine.game.scenes.play.geo.moon(), inc: window.__engine.game.scenes.play.geo.incense() }; });
     t.ok(`${tag}: ten fast retries leak no state`, lk.kills === 0 && lk.score === 0 && !lk.imp && !lk.dawn && !lk.over && lk.lives === 3 && lk.clock > 59 && lk.moon === '#fdf0e1', JSON.stringify(lk));

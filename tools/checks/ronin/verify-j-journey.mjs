@@ -1,5 +1,5 @@
 // Verifier, v0.6: the journey as a thumb uses it, and the unlocking in the release channel.
-import { boot, noLesson } from './_kit.mjs';
+import { boot, noLesson, again } from './_kit.mjs';
 
 const SHOTS = process.env.VSHOTS || '';
 const sc = (g) => g.ev(() => window.__engine.sceneName);
@@ -53,8 +53,8 @@ export default async function (t) {
     await end(g, 100, 2);
     const mr = await g.ev(() => window.__engine.game.scenes.play.menuRect(window.__engine));
     await shot(g, `end1-${tag}`);
-    await g.tap(w / 2, h * 0.3); await g.frames(3);
-    t.ok(`${tag}: "tap to go again" replays the same night`, (await sc(g)) === 'play' && (await g.ev(() => window.__engine.game.scenes.play.state.night.id)) === 1);
+    await again(g); await g.frames(3); // v0.11: the dawn's "again" button
+    t.ok(`${tag}: "again" replays the same night`, (await sc(g)) === 'play' && (await g.ev(() => window.__engine.game.scenes.play.state.night.id)) === 1);
     await end(g, 100, 2);
     await g.tap(mr.x + mr.w / 2, mr.y + mr.h / 2); await g.frames(3);
     t.eq(`${tag}: menu returns to the journey`, await sc(g), 'journey');

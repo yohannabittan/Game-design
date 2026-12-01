@@ -10,7 +10,9 @@ const TUNING = {
   bg: '#0a0709',
   stage: { w: 874, h: 402, ground: 326, ronin: 437, upper: 150, upperEnd: 140, fig: 1.18 }, // upper: how far above the ground the higher roofs stand
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
-  over: { wait: 0.45, menuW: 88, menuH: 44, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; the menu button's size and its distance from the corner, in screen pixels; menuGrace: the menu ignores taps this long after it opens
+  over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
+  pause: { w: 52, h: 44, pad: 10, top: 6, veil: 0.74, bw: 200, bh: 50, row: 62, cap: 21 }, // v0.11: the pause button top right (screen pixels from the safe edge), its veil, and its three choices' boxes; the dawn's two buttons share bw and bh
+  card: { row: 44, icon: 34, cap: 15, w: 236, faint: 0.3 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint
   // v0.4 B, the three ways. incense: the stick (stage units), its ember, smoke and ash; the last `last` seconds the ember brightens and pulses
   // at `pulse` Hz. dawn: seconds from the roof clearing (ash: the last ash falls; the bell; first light opening; the sheathe starts and runs at
   // sheRate; hud: the fight's HUD fades; cam: the view settles on the moon; brush; saint: the sky darkens first; lock: no skip before this),
@@ -1511,7 +1513,7 @@ function step(dtR) {
 
 // ---------- sound: synthesised, through one master gain and a low-pass so the world can go quiet in bullet time
 const snd = (() => {
-  let ac = null, mg, lp, nb, windG, tinG, playing = false;
+  let ac = null, mg, lp, nb, windG, tinG, pg, playing = false, held = false; // pg: everything passes through it, shut while the night is paused
   const on = () => ac && EN && !EN.audio.muted;
   function quiet(q, mute) {
     if (!ac) return; const t = ac.currentTime, m = EN.audio.muted;
@@ -1522,14 +1524,15 @@ const snd = (() => {
     const c = EN && EN.audio.ctx; if (!c || c === ac) return;
     try {
       ac = c; nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      mg = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; mg.connect(lp); lp.connect(ac.destination);
+      pg = ac.createGain(); pg.gain.value = held ? 0 : 1; pg.connect(ac.destination);
+      mg = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; mg.connect(lp); lp.connect(pg);
       const w = ac.createBufferSource(); w.buffer = nb; w.loop = true; const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 380; wf.Q.value = 0.7;
       windG = ac.createGain(); windG.gain.value = 0; w.connect(wf); wf.connect(windG); windG.connect(mg); w.start();
-      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 1318; tinG = ac.createGain(); tinG.gain.value = 0; o.connect(tinG); tinG.connect(ac.destination); o.start();
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 1318; tinG = ac.createGain(); tinG.gain.value = 0; o.connect(tinG); tinG.connect(pg); o.start();
       quiet(0);
     } catch (e) { ac = null; }
   }
-  const out = (solo) => (solo ? ac.destination : mg);
+  const out = (solo) => (solo ? pg : mg);
   function burst(freq, dur, vol, type, o = {}) {
     if (!on()) return; const t = ac.currentTime + (o.dl || 0);
     const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = type || 'highpass'; f.frequency.value = freq;
@@ -1544,6 +1547,7 @@ const snd = (() => {
   }
   return {
     init, quiet, setPlaying(v) { playing = v; quiet(0); },
+    hold(v) { held = v; if (ac) pg.gain.setTargetAtTime(v ? 0 : 1, ac.currentTime, 0.015); }, // v0.11: the pause silences everything at once
     cut: (c) => { burst(3200, 0.1, 0.55); burst(6000, 0.05, 0.25); tone(150, 0.14, 0.45, 'sine', { slide: 60 }); tone(520 * Math.pow(1.06, Math.min(c, 12)), 0.14, 0.12, 'triangle'); },
     clang: (solo) => { const o = { solo }; tone(1900, 0.45, 0.22, 'triangle', o); tone(2720, 0.5, 0.12, 'sine', o); tone(3380, 0.3, 0.08, 'sine', o); burst(4500, 0.07, 0.35, 'bandpass', o); },
     hurt: () => { tone(120, 0.35, 0.6, 'sine', { slide: 45 }); burst(500, 0.25, 0.5, 'lowpass'); tone(70, 0.4, 0.4, 'sawtooth', { slide: 40 }); },
@@ -2346,7 +2350,7 @@ function drawHUD(hud) { // hearts and the shuriken top left, the counts top righ
     cx.fillStyle = `rgba(255,250,235,${0.7 + 0.3 * pu})`; cx.font = 'bold 11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('READY: tap', sx, sy + 46);
   }
   cx.textAlign = 'right'; cx.textBaseline = 'middle'; // v0.10: no score and no best on the screen; who fell and who went home
-  if (S.kills || S.disarms) { cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.75; cx.fillStyle = PAPER; cx.fillText(`fell ${S.kills} · went home ${S.disarms}`, r - 4, t + 16); cx.globalAlpha = 1; }
+  if (S.kills || S.disarms) { cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.75; cx.fillStyle = PAPER; cx.fillText(`fell ${S.kills} · went home ${S.disarms}`, r - 4 - (T.pause.w + 8) / ((play.view && play.view.s) || 1), t + 16); cx.globalAlpha = 1; } // v0.11: left of the pause button
   incense(t + 10); // v0.4 B1: the night running out, a stick of incense along the top
   cx.textAlign = 'center';
 }
@@ -3234,15 +3238,40 @@ function sealPath(s) {
   }
   cx.closePath();
 }
-function sealIcon(kind, s, col) {
+function sealIcon(kind, s, col) { // v0.11: redrawn to say its name at the journey's size: an enso, a sun, gusts, a mountain, a katana, drops, a flame
   const u = s / 38; cx.strokeStyle = col; cx.fillStyle = col; cx.lineWidth = 3 * u; cx.lineCap = 'round'; cx.lineJoin = 'round';
-  if (kind === 'earth') { cx.beginPath(); cx.moveTo(0, -10 * u); cx.lineTo(-13 * u, 4 * u); cx.lineTo(13 * u, 4 * u); cx.closePath(); cx.stroke(); cx.beginPath(); cx.moveTo(-4 * u, 10 * u); cx.lineTo(4 * u, 10 * u); cx.stroke(); }
-  else if (kind === 'sword') { cx.beginPath(); cx.moveTo(-10 * u, 12 * u); cx.quadraticCurveTo(2 * u, 2 * u, 11 * u, -12 * u); cx.quadraticCurveTo(5 * u, 2 * u, -7 * u, 13 * u); cx.closePath(); cx.fill(); cx.stroke(); }
-  else if (kind === 'blood') { cx.beginPath(); cx.moveTo(0, -13 * u); cx.bezierCurveTo(4 * u, -5 * u, 10 * u, 0, 10 * u, 5 * u); cx.arc(0, 5 * u, 10 * u, 0, Math.PI); cx.bezierCurveTo(-10 * u, 0, -4 * u, -5 * u, 0, -13 * u); cx.fill(); }
-  else if (kind === 'fire') { cx.beginPath(); cx.moveTo(0, -14 * u); cx.bezierCurveTo(6 * u, -6 * u, 12 * u, 0, 9 * u, 8 * u); cx.quadraticCurveTo(6 * u, 13 * u, 0, 13 * u); cx.quadraticCurveTo(-7 * u, 13 * u, -9 * u, 7 * u); cx.bezierCurveTo(-11 * u, 1 * u, -6 * u, -3 * u, -5 * u, -8 * u); cx.quadraticCurveTo(-2 * u, -3 * u, 0, -14 * u); cx.fill(); }
-  else if (kind === 'wind') { for (const k of [-1, 0, 1]) { cx.beginPath(); cx.moveTo(-12 * u, k * 7 * u); cx.bezierCurveTo(-5 * u, (k * 7 - 5) * u, 2 * u, (k * 7 + 5) * u, 12 * u, (k * 7 - 1) * u); cx.stroke(); } }
-  else if (kind === 'light') { cx.beginPath(); cx.arc(0, 0, 5 * u, 0, 7); cx.fill(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; cx.beginPath(); cx.moveTo(Math.cos(a) * 8.5 * u, Math.sin(a) * 8.5 * u); cx.lineTo(Math.cos(a) * 13 * u, Math.sin(a) * 13 * u); cx.stroke(); } }
-  else { cx.lineWidth = 3.4 * u; cx.beginPath(); cx.arc(0, 0, 10 * u, -1.2, 4.6); cx.stroke(); }
+  const shape = (pts) => { cx.beginPath(); pts.forEach(([x, y], i) => (i ? cx.lineTo(x * u, y * u) : cx.moveTo(x * u, y * u))); cx.closePath(); cx.fill(); };
+  if (kind === 'earth') { shape([[-14, 10], [-5, -8], [-1, -2], [4, -10], [14, 10]]); cx.fillRect(-15 * u, 10 * u, 30 * u, 2.4 * u); } // a mountain on the ground
+  else if (kind === 'sword') { // a katana, point up and right: the curved blade, the guard, the grip
+    cx.beginPath(); cx.moveTo(-4 * u, 4 * u); cx.quadraticCurveTo(5 * u, -2 * u, 13 * u, -13 * u); cx.quadraticCurveTo(8 * u, -2 * u, -2 * u, 6 * u); cx.closePath(); cx.fill();
+    cx.lineWidth = 3.2 * u; cx.beginPath(); cx.moveTo(-8 * u, 1 * u); cx.lineTo(-1 * u, 8 * u); cx.stroke();
+    cx.lineWidth = 3.6 * u; cx.beginPath(); cx.moveTo(-5.5 * u, 6.5 * u); cx.lineTo(-12 * u, 13 * u); cx.stroke();
+  }
+  else if (kind === 'blood') { // a drop, and a smaller one falling
+    cx.beginPath(); cx.moveTo(-3 * u, -12 * u); cx.bezierCurveTo(1 * u, -4 * u, 7 * u, 1 * u, 7 * u, 6 * u); cx.arc(-3 * u, 6 * u, 10 * u, 0, Math.PI); cx.bezierCurveTo(-13 * u, 1 * u, -7 * u, -4 * u, -3 * u, -12 * u); cx.fill();
+    cx.beginPath(); cx.moveTo(10 * u, -9 * u); cx.bezierCurveTo(11.5 * u, -6 * u, 13.5 * u, -4 * u, 13.5 * u, -2 * u); cx.arc(10 * u, -2 * u, 3.5 * u, 0, Math.PI); cx.bezierCurveTo(6.5 * u, -4 * u, 8.5 * u, -6 * u, 10 * u, -9 * u); cx.fill();
+  }
+  else if (kind === 'fire') { // a flame with a second tongue
+    cx.beginPath(); cx.moveTo(1 * u, -15 * u); cx.bezierCurveTo(8 * u, -6 * u, 13 * u, 0, 10 * u, 8 * u); cx.quadraticCurveTo(7 * u, 14 * u, 0, 14 * u); cx.quadraticCurveTo(-8 * u, 14 * u, -10 * u, 7 * u); cx.bezierCurveTo(-12 * u, 0, -8 * u, -4 * u, -7 * u, -10 * u); cx.quadraticCurveTo(-3 * u, -4 * u, -2 * u, -6 * u); cx.quadraticCurveTo(-1 * u, -10 * u, 1 * u, -15 * u); cx.fill();
+  }
+  else if (kind === 'wind') { // three gusts, each curling at its end
+    cx.lineWidth = 2.8 * u;
+    for (const [y, x0, x1, up] of [[-7, -13, 6, 1], [0, -14, 11, 0], [7, -11, 3, -1]]) {
+      cx.beginPath(); cx.moveTo(x0 * u, y * u); cx.lineTo(x1 * u, y * u);
+      if (up) cx.arc(x1 * u, (y - up * 3.6) * u, 3.6 * u, up > 0 ? Math.PI / 2 : -Math.PI / 2, up > 0 ? -Math.PI * 0.75 : Math.PI * 0.75, up > 0);
+      cx.stroke();
+    }
+  }
+  else if (kind === 'light') { // a sun: a disc and eight pointed rays
+    cx.beginPath(); cx.arc(0, 0, 5.5 * u, 0, 7); cx.fill();
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, c = Math.cos(a), n = Math.sin(a); shape([[c * 8 - n * 2.2, n * 8 + c * 2.2], [c * 14.5, n * 14.5], [c * 8 + n * 2.2, n * 8 - c * 2.2]]); }
+  }
+  else { // void: the enso, one brushed circle, thick where it starts, thinning to its open end
+    const a0 = -0.55, a1 = a0 + Math.PI * 1.82, N = 40, R = 11.5; cx.beginPath();
+    for (let i = 0; i <= N; i++) { const a = lerp(a0, a1, i / N), r = R + 0.4 * Math.sin(i); cx.lineTo(Math.cos(a) * r * u, Math.sin(a) * r * u); }
+    for (let i = N; i >= 0; i--) { const a = lerp(a0, a1, i / N), r = R - lerp(5.2, 1, i / N); cx.lineTo(Math.cos(a) * r * u, Math.sin(a) * r * u); }
+    cx.closePath(); cx.fill();
+  }
 }
 const SEAL_COL = { // fill, edge, mark, and its name's ink at dawn
   fire: ['#e2471f', '#8c1a08', '#ffe2a8', '#ff7a3c'], blood: ['#7a0812', '#3e0207', '#ff8f8f', '#e0303a'], sword: ['#c42630', '#7e0f18', PAPER, '#ff5a52'],
@@ -3263,7 +3292,7 @@ const okObj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : null
 const nightSave = (id) => { const o = okObj((okObj(EN.save.get('nights', {})) || {})[id]); return { best: o && +o.best > 0 ? +o.best : 0, seals: (o && okObj(o.seals)) || {} }; };
 function nightStore(id, patch) { const all = Object.assign({}, okObj(EN.save.get('nights', {}))); all[id] = Object.assign(nightSave(id), patch); EN.save.set('nights', all); }
 const sealsGot = (id = NT.id) => nightSave(id).seals; // v0.6: kept per night
-function endWords(ctx, E, v, D) { // beside the character: the way, then the seal's name, who fell and who went home; the seal; then "tap to go again"
+function endWords(ctx, E, v, D) { // beside the character: the way, then the seal's name, who fell and who went home; the seal and (v0.11) its name under it
   const a = sstep(D.nameAt, D.nameAt + T.ending.text, D.t), b = sstep(D.textAt, D.textAt + T.ending.text, D.t); if (a <= 0) return;
   const M = endMoon(1), hud = v.hud, lx = (hud.l + M.x - M.r) / 2, rx = (hud.r + M.x + M.r) / 2, y = 188;
   const say = (txt, x, yy, font, col, al, boxes) => {
@@ -3277,7 +3306,8 @@ function endWords(ctx, E, v, D) { // beside the character: the way, then the sea
     else say(D.said[0], lx, y + 16, 'bold 15px system-ui,sans-serif', PAPER, al, boxes);
     say(`fell ${D.cas} · went home ${D.dis}`, lx, y + 50, 'bold 12px system-ui,sans-serif', PAPER, 0.8 * bl, boxes);
     cx.globalAlpha = 1;
-    D.ways.forEach((w, i) => { const sy = y - 14 + i * 46; seal(w, rx, sy, 36, sstep(D.sealAt[i], D.sealAt[i] + 0.14, D.t), i); boxes.push([rx - 22, sy - 22, rx + 22, sy + 22]); });
+    D.ways.forEach((w, i) => { const sy = y - 14 + i * 46, u = sstep(D.sealAt[i], D.sealAt[i] + 0.14, D.t); seal(w, rx, sy, 36, u, i); boxes.push([rx - 22, sy - 22, rx + 22, sy + 22]);
+      if (u > 0) { const col = SEAL_COL[w][3], I = inkWord('seal', w.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); cx.globalAlpha = u; cx.shadowColor = 'rgba(8,6,8,0.9)'; cx.shadowBlur = 4 * DS; cx.drawImage(I.c, rx - I.W / 2, sy + 34 - I.H / 2, I.W, I.H); cx.shadowBlur = 0; cx.globalAlpha = 1; boxes.push([rx - I.w / 2, sy + 34 - I.cap / 2, rx + I.w / 2, sy + 34 + I.cap / 2]); } }); // v0.11: its name under it
     cx.restore(); return boxes;
   };
   let boxes;
@@ -3285,7 +3315,6 @@ function endWords(ctx, E, v, D) { // beside the character: the way, then the sea
     const c = layerFor('words', E, v, `${NT.id}|${D.top}|${D.seal}|${D.cas}|${D.dis}|${D.ways}`, () => { CANV.wordBoxes = words(1, 1); });
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore(); boxes = CANV.wordBoxes.slice();
   } else boxes = words(a, b);
-  if (now - S.overAt > T.over.wait) { cx.save(); say('tap to go again', hud.r - 62, hud.t + 26, 'bold 17px system-ui,sans-serif', PAPER, 0.9 + 0.1 * Math.sin(now * 4), boxes); cx.restore(); }
   D.boxes = boxes;
 }
 
@@ -3651,49 +3680,102 @@ function lessonDraw(ctx, E, v) {
   ctx.restore();
   const r = lessonSkip(E); E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('skip', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER });
 }
-// ---------- scenes
+// ---------- v0.11 (prd-v0.11.md, B1 and B2): the pause, the dawn's two buttons and the card of the seven seals. Their words are brushed in the
+// call-outs' capitals; each button is a dark box like the others, 44 px or more.
+defG('J', 0.66, 'M.66,0 L.66,.78 L.46,1 L.18,1 L0,.82');
+Object.assign(CAP, { menu: T.pause.cap, pbtn: 18, seal: T.card.cap });
+const LADDER = ['void', 'light', 'wind', 'earth', 'sword', 'blood', 'fire']; // the card's order, top to bottom
+const pauseRect = (E) => { const P = T.pause; return { x: E.w - P.w - P.pad - E.safe.right, y: E.safe.top + P.top, w: P.w, h: P.h }; };
+const pauseRows = (E) => { const P = T.pause; return ['resume', 'again', 'journey'].map((k, i) => ({ k, x: E.w / 2 - P.bw / 2, y: E.h / 2 + (i - 1) * P.row - P.bh / 2, w: P.bw, h: P.bh })); };
+const dawnRects = (E) => { const o = T.over, y = E.h - o.menuH - o.menuPad - E.safe.bottom; return { journey: { x: o.menuPad + E.safe.left, y, w: o.menuW, h: o.menuH }, again: { x: E.w - o.menuW - o.menuPad - E.safe.right, y, w: o.menuW, h: o.menuH } }; };
+const sealRect = (E, v) => { const D = S.dawn; if (!D || D.lost || !D.ways.length) return null; const M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 174, r = 30; return { x: (x - r) * v.s + v.ox, y: (y - r) * v.s + v.oy, w: 2 * r * v.s, h: 2 * r * v.s }; }; // the dawn's seal (endWords), screen pixels
+const dawnReady = () => S.over && now - S.overAt > T.over.wait;
+const canPause = (E) => !S.lesson && !S.pause && !portrait(E) && !dawnReady();
+const heldOn = (id) => { const o = {}; for (const k of Object.values(sealsGot(id))) o[k] = true; return o; };
+function inkButton(ctx, E, r, word, al = 1) {
+  ctx.save(); ctx.globalAlpha = al; E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.62)', 'rgba(251,238,221,0.42)');
+  const I = inkWord(word === 'I I' ? 'pbtn' : 'menu', word.toUpperCase()), k = Math.min(1, (r.w - 14) / I.w);
+  ctx.drawImage(I.c, r.x + r.w / 2 - I.W * k / 2, r.y + r.h / 2 - I.H * k / 2, I.W * k, I.H * k); ctx.restore();
+}
+function pauseDraw(ctx, E) {
+  ctx.save(); ctx.fillStyle = `rgba(6,2,8,${T.pause.veil})`; ctx.fillRect(0, 0, E.w, E.h); ctx.restore();
+  for (const r of pauseRows(E)) inkButton(ctx, E, r, r.k);
+}
+function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon with its name; those held on that night in full ink, the rest faint
+  const C = T.card, hh = LADDER.length * C.row + 20, x0 = RX - C.w / 2, y0 = H / 2 - hh / 2, ix = x0 + 26 + C.icon / 2;
+  ctx.save(); ctx.fillStyle = 'rgba(6,2,8,0.7)'; ctx.fillRect(0, 0, E.w, E.h);
+  ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); cx = ctx;
+  cx.fillStyle = '#150b10'; rrect(x0, y0, C.w, hh, 12); cx.fill(); cx.strokeStyle = 'rgba(251,238,221,0.4)'; cx.lineWidth = 1.2; cx.stroke();
+  LADDER.forEach((k, i) => {
+    const y = y0 + 10 + C.row * (i + 0.5), col = SEAL_COL[k][3], I = inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]);
+    cx.globalAlpha = held[k] ? 1 : C.faint; seal(k, ix, y, C.icon, 1, i);
+    cx.drawImage(I.c, ix + C.icon / 2 + 22 - I.cap / 2, y - I.H / 2, I.W, I.H); cx.globalAlpha = 1;
+  });
+  ctx.restore();
+}
 const play = {
   state: null,
   enter(E, o = {}) {
     EN = E; if (o.lesson) NT = NIGHTS[0]; // v0.7: the lesson is on night 1's rooftop
-    artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.state = newRun(); snd.init(); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
+    artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.pickId = null; this.cardId = null; this.state = newRun(); snd.init(); snd.hold(false); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
+    INC.flakes = []; INC.burnt = 0; INC.at = 0; // v0.11: nothing of the night left by "again" falls into this one
     if (o.lesson) S.lesson = lessonBegin();
   },
-  exit() { snd.setPlaying(false); },
-  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E)) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits
+  exit() { snd.hold(false); snd.setPlaying(false); },
+  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
+  onPause() { if (S && !S.lesson && !S.pause && !dawnReady()) this.pauseNow(); }, // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
+  pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
   render(ctx, E) {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
-    if (T.perfLog.on && !S.over) perfTick(S.fighters.length);
+    const P = S.pause, sk = S.shake; if (P) S.shake = 0; // paused: the picture holds still
+    if (T.perfLog.on && !S.over && !P) perfTick(S.fighters.length);
     (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
-    impactDraw(ctx, E, this.view); // v0.4 B5
+    if (!P) impactDraw(ctx, E, this.view); // v0.4 B5
+    S.shake = sk;
     if (S.lesson) lessonDraw(ctx, E, this.view); // v0.7
-    if (S.over && now - S.overAt > T.over.wait) { // the way back to the menu, bottom left inside the safe area, away from "tap to go again"
-      const r = this.menuRect(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1); ctx.globalAlpha = al;
-      E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.6)', 'rgba(251,238,221,0.45)'); E.text('menu', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER, alpha: al }); ctx.globalAlpha = 1;
+    if (dawnReady()) { // v0.11: again and journey, bottom right and left, inside the safe area
+      const R = dawnRects(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1);
+      inkButton(ctx, E, R.journey, 'journey', al); inkButton(ctx, E, R.again, 'again', al);
     }
+    if (P) pauseDraw(ctx, E); else if (canPause(E)) inkButton(ctx, E, pauseRect(E), 'I I', 0.9);
+    if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id));
   },
-  menuRect(E) { const o = T.over; return { x: o.menuPad + E.safe.left, y: E.h - o.menuH - o.menuPad + 4 - E.safe.bottom, w: o.menuW, h: o.menuH }; },
+  menuRect(E) { return dawnRects(E).journey; }, // the checks' name for the dawn's journey button
+  againRect(E) { return dawnRects(E).again; },
   onPointerDown(p, E) {
     snd.init();
     if (portrait(E)) return;
-    if (S.over) { // the end card is up: only a fresh tap retries, and the menu button goes to the menu
-      const ready = now - S.overAt > T.over.wait; this.again = ready && !E.hit(this.menuRect(E), p) ? { id: p.id, t: now } : null; this.menuId = ready && E.hit(this.menuRect(E), p) ? p.id : null; return;
+    if (S.card) { this.cardId = p.id; return; } // v0.11: a touch closes the seven seals, and does nothing else
+    if (S.pause) { this.pickId = p.id; return; } // v0.11: a choice is made where the touch lifts
+    if (canPause(E) && E.hit(pauseRect(E), p)) { this.pauseNow(); return; } // v0.11: never a stroke, never the bullet-time tap
+    if (S.over) { // the dawn: only its two buttons and its seal answer
+      const ready = dawnReady(), R = dawnRects(E), sr = sealRect(E, this.view);
+      this.again = ready && E.hit(R.again, p) ? p.id : null; this.menuId = ready && E.hit(R.journey, p) ? p.id : null; this.sealId = ready && sr && E.hit(sr, p) ? p.id : null; return;
     }
     if (S.lesson && E.hit(lessonSkip(E), p)) { S.lesson.skipId = p.id; return; } // v0.7: skip, top right
     if (S.down) { if (S.heldAt < 0) return; closeHeld(); } // one thumb at a time
     S.pid = p.id; const q = toStage(this.view, p); strokeDown(q.x, q.y);
   },
   onPointerMove(p) {
-    if (!S.down || p.id !== S.pid) return;
+    if (S.pause || S.card || !S.down || p.id !== S.pid) return;
     const q = toStage(this.view, p); thumbMove(q.x, q.y, Math.hypot(p.x - p.startX, p.y - p.startY));
   },
   onPointerUp(p, E) {
+    const on = (r) => !p.cancelled && E.hit(r, p) && E.hit(r, { x: p.startX, y: p.startY }); // began and lifted on it
+    if (S.card) { if (p.id === this.cardId) { S.card = null; this.cardId = null; } return; }
+    if (S.pause) {
+      if (p.id !== this.pickId) return; this.pickId = null;
+      const r = pauseRows(E).find(on); if (!r) return;
+      if (r.k === 'resume') { S.pause = null; snd.hold(false); } else E.setScene(r.k === 'again' ? 'play' : 'journey'); // leaving writes nothing: no result, seal or best
+      return;
+    }
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.lesson && S.lesson.skipId === p.id) { S.lesson.skipId = null; if (!p.cancelled && E.hit(lessonSkip(E), p)) lessonEnd(); return; } // v0.7
-    if (S.over) {
-      const a = this.again, m = this.menuId; this.again = null; this.menuId = null;
-      if (m === p.id && !p.cancelled && E.hit(this.menuRect(E), p) && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px * 2) { E.setScene('journey'); return; } // v0.6: back to the journey
-      if (a && !E.hit(this.menuRect(E), p) && a.id === p.id && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px && now - a.t < T.tap.secs) E.setScene('play');
+    if (S.over) { // v0.11: a touch that is not on a button or the seal does nothing
+      const R = dawnRects(E), sr = sealRect(E, this.view), a = this.again, m = this.menuId, sl = this.sealId; this.again = this.menuId = this.sealId = null;
+      if (m === p.id && on(R.journey)) E.setScene('journey');
+      else if (a === p.id && on(R.again)) E.setScene('play');
+      else if (sl === p.id && sr && on(sr)) S.card = { at: now };
       return;
     }
     if (!S.down || p.id !== S.pid) return;
@@ -3715,6 +3797,7 @@ const nightOpen = (id) => EN.channel !== 'release' || id === 1 || Object.keys(se
 const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
 const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
 const jBack = (E) => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 });
+const jSeals = (i, v) => { const [x, y] = JR[i]; return { x: (x - 44) * v.s + v.ox, y: (y + 46 - 25) * v.s + v.oy, w: 88 * v.s, h: 50 * v.s }; }; // v0.11: a night's three seals, screen pixels
 // v0.9 B: his trip from rooftop i to rooftop j, a path of parts on a clock: for each rooftop between, a run along the roof, a crouch, a leap and a
 // landing; then the few steps to where he stands. Kept apart from the scene, so it could grow into a run the player plays.
 function tripPath(i, j) {
@@ -3823,7 +3906,7 @@ function journeyDraw() {
 }
 const journey = {
   last: 4,
-  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 4) || 4; this.pick = null; this.trip = null; },
+  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 4) || 4; this.pick = null; this.trip = null; this.card = null; },
   update(dt, E) {
     EN = E; artTick(dt); this.t += dt;
     const P = this.trip; if (!P) return;
@@ -3846,13 +3929,18 @@ const journey = {
     const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
     ctx.save(); ctx.strokeStyle = PAPER; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 12); ctx.lineTo(b.x + 20, b.y + 22); ctx.lineTo(b.x + 30, b.y + 32); ctx.stroke(); ctx.restore();
     const l = jLesson(E); E.roundRect(l.x, l.y, l.w, l.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('lesson', l.x + l.w / 2, l.y + l.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.7
+    if (this.card) sealCard(ctx, E, v, heldOn(this.card)); // v0.11
   },
+  onPointerDown(p) { this.shut = null; if (this.card) this.cardId = p.id; },
+  onPointerUp(p) { if (this.card && p.id === this.cardId) { this.card = null; this.shut = p; } }, // v0.11: any touch closes the seven seals
   onTap(p, E) {
     if (this.t < T.over.menuGrace) return;
+    if (p === this.shut || this.card) { this.shut = null; return; } // v0.11: the touch that closed the seven seals does nothing else
     if (this.trip) { this.go(E, this.trip.to); return; } // v0.9 B: a second tap anywhere skips the trip
     if (E.hit(jBack(E), p)) { E.setScene('menu'); return; }
     if (E.hit(jLesson(E), p)) { E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
     const v = fit(E);
+    for (let i = 0; i < NIGHTS.length; i++) if (nightOpen(NIGHTS[i].id) && E.hit(jSeals(i, v), p)) { this.card = NIGHTS[i].id; return; } // v0.11: its seals open the card, never the night
     const li = Math.max(0, NIGHTS.findIndex((N) => N.id === this.last));
     for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { // v0.9 B: he leaps there first, unless he is there, or the paintings never came
       if (i === li || !ART.ron.ok) this.go(E, i); else { snd.init(); this.trip = tripPath(li, i); }
@@ -3921,6 +4009,10 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
   lesson: () => { const L = S && S.lesson; return L ? { i: L.i, sub: L.sub || '', line: L.line && L.line.str, next: L.next, busy: L.busy || !!L.cur, slow: L.slow, miss: L.miss, e: L.e && S.fighters.includes(L.e) ? L.e.id : null } : null; },
   shots: () => S.shots.filter((k) => !k.dead).map((k) => ({ x: k.x, y: k.y, held: !!k.held, by: k.by ? k.by.id : null })), // v0.10.1
   LW, lessonSkip, jLesson, lessonDone: () => lessonDone(), lessonGo: (i) => { lessonGo(S.lesson, i, false); S.lesson.c = lessonCounts(); }, lessonBox: (str) => { const I = inkWord('lesson', str); return { w: I.w + I.cap, h: I.cap * 1.3, y: T.lesson.y }; },
+});
+Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
+  pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => jSeals(i, fit(EN)), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
+  sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
 });
 export const game = {
   slug: 'ronin',

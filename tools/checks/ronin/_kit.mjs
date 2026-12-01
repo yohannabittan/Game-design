@@ -49,3 +49,5 @@ export async function into(g, from, to, past = 10, frames = 4) {
 // a point d stage units beyond p, on the line from the body's middle through p
 export const outside = (body, p, d = 50) => { const m = mid(body), L = Math.hypot(p[0] - m[0], p[1] - m[1]) || 1; return [p[0] + (p[0] - m[0]) / L * d, p[1] + (p[1] - m[1]) / L * d]; };
 export const tapStage = async (g, p) => { const v = await g.ev(([x, y]) => window.__engine.game.scenes.play.geo.toScreen(x, y), p); await g.tap(v.x, v.y); };
+// v0.11: the dawn's "again" button, tapped (a touch anywhere else no longer goes again)
+export const again = async (g) => { const r = await g.ev(() => window.__engine.game.scenes.play.againRect(window.__engine)); await g.tap(r.x + r.w / 2, r.y + r.h / 2); };

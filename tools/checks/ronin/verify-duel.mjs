@@ -1,6 +1,7 @@
 // The verifier's checks for Ronin v0.2 (prd-v0.2.md section 15), written from the acceptance list, plus the sloppy-thumb and
 // edge cases that broke it. Stage units; a fighter is placed on an empty roof unless a check needs the waves.
 import { run, RX, mid, across } from './_verify-kit.mjs';
+import { again } from './_kit.mjs';
 
 export default async function (t) {
   // 3. a body cut kills each unarmoured kind, from either side of him, at the hips (clear of the weapon)
@@ -195,15 +196,15 @@ export default async function (t) {
     t.ok('the last heart in bullet time still gets the replay, the sheathe and the fall, then the run ends', r.over && r.lives === 0 && ['zip', 'rest', 'fall'].every((p) => phases.includes(p)) && phases.indexOf('fall') < phases.length, `phases ${phases}, over ${r.over}`);
     t.ok('and what was cut still scores', atOver.kills === 1 && atOver.lastBT === 1 && r.score > 40 && atOver.ts === 1, JSON.stringify({ ...atOver, score: r.score }));
   }
-  // 12. three hearts end it; 60 s end it; one tap retries; the best survives a reload; a v0.1 save starts fresh
+  // 12. three hearts end it; 60 s end it; "again" retries; the best survives a reload; a v0.1 save starts fresh
   {
     const g = await run(t);
     await g.S(() => { S.score = 77; S.lives = 1; S.inv = 0; return 1; });
     await g.put('slash', RX + 70, { still: true, tell: 0.99 }); await g.until(() => window.__engine.game.scenes.play.state.over, 60);
     let r = await g.r(); t.ok('the last heart ends the run', r.over && r.lives === 0, JSON.stringify(r));
     await g.press(RX, 200); t.ok('a tap too soon after the end does not retry', (await g.r()).over, '');
-    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); await g.press(RX, 200); r = await g.r(); // v0.4 B: once the ending has played
-    t.ok('one tap retries', !r.over && r.lives === 3 && r.score === 0 && r.best === 77, JSON.stringify(r));
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 900); await again(g); r = await g.r(); // v0.4 B: once the ending has played; v0.11: on the dawn's "again"
+    t.ok('"again" retries', !r.over && r.lives === 3 && r.score === 0 && r.best === 77, JSON.stringify(r));
     const stored = await g.ev(() => localStorage.getItem('game:ronin'));
     const g2 = await t.boot({ slug: 'ronin', w: 667, h: 375, raw: JSON.parse(stored) });
     t.eq('the best survives a reload', await g2.ev(() => (window.__engine.save.get('nights', {})[4] || {}).best), 77); // v0.6: per night
