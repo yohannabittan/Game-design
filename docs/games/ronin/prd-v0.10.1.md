@@ -64,3 +64,12 @@ The fire side's numbers (proposed from the same play; waiting on the designer). 
 5. The lesson's full-speed parry runs slower than a night, and three misses move the lesson on; a fresh player who never parries still reaches night 1.
 6. The lesson shows the three leanings with their ticks, in lines of no more than about eight words, readable at 667x375.
 7. `npm run check ronin` and `npm run smoke` pass. A GIF from the real game, `frames-v10/trail.gif`: thirty fast strokes on the fire side, and the screen clear after.
+
+## 8. v0.10.2, from the verifier after landing (2026-12-01)
+
+In the lesson's parry step, while the first kunai is held in the air, the lesson waits for the player to cut it and nothing else moves it on: a player who does nothing waits for ever, and one who keeps cutting the thrower is reset each time with "THE KUNAI, NOT THE MAN." Every other step of the lesson also waits for its act, by design, but this is the one whose target is small and new.
+
+- After about five seconds of waiting, or one wrong stroke, **a pale ring pulses on the held kunai** (the ring lesson 3 puts on the hand), so the eye is led to it.
+- After three wrong strokes, or about fifteen seconds, **the lesson lets the kunai go** and carries on into the step's second half, which already never holds a player (three misses move it on).
+- Acceptance: a player who never strokes at all, and one who only ever cuts the thrower, both reach night 1 without using skip; the verifier's check (`tools/checks/ronin/verify-lesson2.mjs`) passes with nothing marked known.
+

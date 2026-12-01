@@ -122,4 +122,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-01,Ronin v0.10: the balance (blood and mercy),build,claude-opus-5-5,90,yes,,107,+1 a man who falls and -1 one who goes home; his look follows it both ways; the juice takes the flavour; red, white or black seal at dawn; save v6
 2026-12-01,Ronin v0.10 verifier,verify,claude-sonnet-5-5,20,yes,,,the save from v4 and v5; one seal a run and three places; unlocking; a parry once a man; the sword floor; the screen without points; storm
 2026-12-01,Ronin v0.10.1: fixes from the balance's first play,build,claude-opus-5-5,60,yes,,24,the trail that stays on screen; the dawn's ghost; one way named at dawn; a kinder kunai parry; the lesson teaches the leanings
-2026-12-01,Ronin v0.10.1 lesson verifier,verify,claude-sonnet-5-5,15,,,,the lesson's new parry step and leaning lines as a careless newcomer; after landing
+2026-12-01,Ronin v0.10.1 lesson verifier,verify,claude-sonnet-5-5,15,yes,,,the lesson's new parry step and leaning lines as a careless newcomer; after landing
+2026-12-01,Ronin v0.10.2: the lesson's held kunai never waits for ever,build,claude-sonnet-5-5,20,,,,a hint ring on the held kunai after a few seconds; released after three wrong strokes or a long wait
