@@ -277,3 +277,5 @@ On the road and hermitage stills: "I like these sketches a lot, they're very coo
 
 **Weights, tiers, powers, names (the designer, 2026-12-01),** answering the orchestrator's list of ambiguities: "I was thinking that a neck cut or a slashed in half is more bloodthirsty than needed. And a parry is also merciful, but less so than a disarm maybe. The number can grow depending on the night. His look shows the number he is on now. I like the idea that when you unlock more seals you can get more looks, at +10, +20, +30 potentially. Also, do you think we could have unholy abilities or holy abilities at +-10, +-20, +-30? Like a demon can heal by eating a heart or something, and a saint can launch a holy wave that disarms one side or something. Maybe we can borrow from Musashi and say something like: the way of darkness, the way of void, the way of light."
 
+**The names are open (the designer, 2026-12-01):** "Ok, if void is the highest then ronin shouldn't be void. Maybe saint should be void. We can talk about different options like this." Until picked, the middle reads "the way of the ronin"; darkness and light are working names for the two ends.
+
