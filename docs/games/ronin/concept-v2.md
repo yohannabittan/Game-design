@@ -193,3 +193,7 @@ Then 道, "the way": an endless night for the score.
 ## The night of 2026-11-30 (the designer)
 
 "You pick. Builds go live. I know we said 2 builds, but here are two other things you should plan and build also: the tutorial, and some more levels." Planned as `prd-v0.6.md` (the journey: four nights, moon, wind, shadow, the way) and `prd-v0.7.md` (the first lesson); the order and state are in `NIGHT-PLAN-2026-11-30.md`.
+
+## The morning after (the designer, 2026-12-01)
+
+"Ok we're really getting somewhere amazing." After the night's four builds went live (the fall and the reveal, the journey, the first lesson, the five painted fighters) and a first play of night 1: cleared on the second try with 3534, at 60 frames a second on the phone (`playtests/2026-12-01-v08-journey.md`).
