@@ -287,3 +287,5 @@ The first v0.10 builder was stopped when the designer interrupted to add this (i
 
 **Seven seals, each with a name (the designer, 2026-12-01):** "I also think it's better to have these 7 levels of seals. But maybe the 7 each have their own names." Names to be picked; the v0.10 build stays stopped until the designer says to restart it.
 
+**Seals (the designer, 2026-12-01):** "One per run, up to 3 per level." Read as: a cleared night gives the one seal of the level it ends on; each night holds up to three, one place for each way (fire's side, earth, void's side), a deeper seal replacing a shallower one of the same way. Working names: void, wind, water; earth; ember, blood, fire.
+

@@ -69,13 +69,20 @@ What already flies, flashes and sounds in a fight takes on the side he is on, in
   - fire: the character turns red (+1); blood runs across it (+2, the change the samurai's way has today); flames lick its strokes and embers rise (+3);
   - void: the character turns white (-1); it glows (-2, the change the sword saint's way has today); a halo rings it (-3).
 - He stands in the ending as the number left him.
-- **The words name the way:** "the way of fire", "the way of earth", "the way of void". The counts read **"fell"** and **"went home"** in place of casualties and disarmed, here and under the score.
+- **The words name the way and the seal:** "the way of fire", "the way of earth", "the way of void", and under it the seal's own name. The counts read **"fell"** and **"went home"** in place of casualties and disarmed, here and under the score.
 - **The score no longer decides a seal.** It still fills the character's strokes against the night's threshold, and the best is still saved.
 - **The export's result line carries the balance** (`bal=`) and the level (`lv=`), so the numbers above can be tuned from real nights.
 
-## 7. The save
+## 7. Seven seals, one a run, up to three a night; the save
 
-Each night keeps, for good: whether the earth seal is held, and the deepest level reached in fire and in void (0 to 3 each). Bump the save version and `migrate`: a ronin's seal becomes earth; a sword saint's becomes void at level 1; a samurai's without a sword saint's becomes fire at level 1. The journey screen shows three seals a night as it shows three today, in black, red and white, each with its level marked small (one, two or three marks). Unlocking the next night is unchanged (any clear).
+The designer: "I also think it's better to have these 7 levels of seals. But maybe the 7 each have their own names." And: "One per run, up to 3 per level."
+
+- **Seven seals,** one for each level of section 2, each with its own name. Working names until the designer picks (Musashi's five rings, with ember and blood to make three on the fire side): **void, wind, water** (levels -3, -2, -1); **earth** (0); **ember, blood, fire** (+1, +2, +3).
+- **One a run:** a cleared night gives the one seal of the level it ends on, and no other.
+- **Up to three a night:** each night has three places, one for each way: the fire side's, earth's, and the void side's. A deeper seal of the same way takes the place of a shallower one; a shallower one never replaces a deeper.
+- The journey screen shows the three places a night as it shows three seals today, each seal in its colour and recognisably its own (ember, blood and fire are three different seals, as are water, wind and void).
+- Bump the save version and `migrate`: a ronin's seal becomes earth; a sword saint's becomes water; a samurai's without a sword saint's becomes ember. Unlocking the next night is unchanged (any clear).
+- For section 4's unlocking, "a seal of that way held" means a night whose place for that way is filled.
 
 ## 8. Scope fence
 
