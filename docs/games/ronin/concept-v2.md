@@ -273,3 +273,5 @@ On the road and hermitage stills: "I like these sketches a lot, they're very coo
 
 **The balance (the designer, 2026-12-01):** on the two-paths still and the seals proposal (automatic within a night; a red and a white seal per night, earned on separate plays; looks and the last stage unlock from each colour's seals): "Ok, sounds good. But one thing I'd say is: you can start going red and then reverse and go white in a single night, because it's like bloody acts are a +1 and holy acts are a -1. 0 is the black ronin, and a certain +10 or -10 is the red or white seal."
 
+**The look of the two paths (the designer, 2026-12-01):** "At a high level I agree with the path, but I think the demon's robe gets bloodied and the sword saint goes more white. I like the glowing red eyes and a red trail to the sword. I like flavouring the juice." Written up with the balance as `prd-v0.10.md` (no horns, spikes or flame; the robe is what changes most; the fight's effects take the side's flavour).
+
