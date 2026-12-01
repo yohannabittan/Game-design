@@ -213,3 +213,5 @@ Then 道, "the way": an endless night for the score.
 Next, as sketches before any build: a touchable page for the end of a stroke (today's, and the proposals, on a switch), and stills of the places.
 - "Or like a shogun's palace, where there's an emperor sitting in the back and people drop from the roof and run around from the staircase." (The palace hall: a lord seated at the back, watching; fighters from the beams above and from stairs in the wings. A natural last place: he could be who rises at the end.)
 
+**The end of a stroke, picked (the designer, 2026-12-01):** "b is good." Version B of `sketches/ronin-release.html`: the blade stops where the finger stops, holds a beat, returns to guard unhurried; a flick finishes along its own line. Planned with the roof-to-roof leap as `prd-v0.9.md`.
+
