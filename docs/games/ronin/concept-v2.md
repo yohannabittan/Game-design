@@ -259,3 +259,5 @@ So: the attack, the counter-attack, the father's request, the bullet time on his
 
 **The road (the designer, 2026-12-01):** "Ok, then I think that the first level should actually be a far away hidden house in the mountains. Maybe he lives by himself in a grotto next to a waterfall. And then he goes back towards village, then city, then palace. What do you think?"
 
+**The opening (the designer, 2026-12-01):** "I think we should also have a starting scene where it's like: he's painting in his cave, he's a bit older. Then ninjas appear and you defeat them with your brush. At the end of the night you get the katana from its hiding place, and you flash back to long ago when you spared the enemy."
+

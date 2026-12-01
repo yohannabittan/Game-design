@@ -56,6 +56,18 @@ The journey is a road from solitude back into the world, and each place is a dif
 
 The journey screen becomes this road seen as one long landscape, mountains on one side and the palace on the other, in place of four rooftops; the leap between rooftops (v0.9 B) becomes his walk along it.
 
+## The opening (the designer, 2026-12-01)
+
+"He's painting in his cave, he's a bit older. Then ninjas appear and you defeat them with your brush. At the end of the night you get the katana from its hiding place, and you flash back to long ago when you spared the enemy."
+
+What follows from it (the orchestrator's reading, to be agreed):
+
+- **He is a painter now.** The game's one verb is a drawn stroke, the score is ink, and every dawn already ends on a brushed character: the brush was the game's subject before it had a story. The character at dawn is his own painting.
+- **The brush night is bloodless by its nature.** A brush cannot cut: a stroke on the hand disarms, a stroke on the blade is stopped, a stroke on the body leaves a slash of black ink across him and puts him down. Ink where the later nights have blood. It is the natural home of the first lesson (v0.7's steps, re-dressed), and the purest white night in the game.
+- **Taking the katana from its hiding place is the moment killing becomes possible.** The player should feel it: the first red in the game comes after it.
+- **The flashback shows only the sparing of the boy,** which sets up the false answer ("the boy would be a man by now"). His students' part in that night is kept back for the night of the crest.
+- **Cheap to make:** the ronin's paintings hold the katana as a separate piece, so the brush is one new piece in the same hands; the kneeling pose exists (he kneels at his painting); a cave backdrop; ink for blood in code.
+
 ## Still open (the designer's to decide)
 
 - **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)
