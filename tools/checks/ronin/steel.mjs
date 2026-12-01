@@ -28,7 +28,7 @@ export default async function (t) {
     const want = await S(g, (S, T) => { const e = S.fighters[0]; return T.attacks[e.atk].range * e.sc; });
     t.ok(`${w}x${h}: the one he hit lunges in and strikes with no wind-up left, while the ronin is still exposed`, struck && Math.abs(struck.x - 437) < want && jump < 12 && struck.exp > 0, JSON.stringify({ struck, jump, want }));
     // while exposed: a stroke through another body does nothing, and is drawn grey
-    const id2 = await put(g, { kit: 'hop', dx: -140 });
+    const id2 = await put(g, { kit: 'throw', dx: -140 });
     const b2 = await shape(g, id2, 'body');
     const v = await g.ev(([x, y]) => window.__engine.game.scenes.play.geo.toScreen(x, y), mid(b2));
     await g.down(v.x, v.y - 30); await g.frames(1); await g.move(v.x, v.y); await g.frames(1);
@@ -47,7 +47,7 @@ export default async function (t) {
 
   // each weapon's exposed time (PRD 7): a stroke from outside onto the steel in his hand
   const g = await duel(t, {});
-  for (const [kit, want, dx] of [['hop', 0.3, 130], ['slash', 0.5, 130], ['spear', 0.7, 190], ['brute', 0.7, 150], ['heavy', 0.7, 170]]) {
+  for (const [kit, want, dx] of [['throw', 0.3, 130], ['slash', 0.5, 130], ['spear', 0.7, 190], ['brute', 0.7, 150], ['heavy', 0.7, 170]]) {
     await clear(g);
     const id = await put(g, { kit, dx, tell: 0.1 });
     const edges = await shape(g, id, 'edges'), body = await shape(g, id, 'body');

@@ -13,7 +13,7 @@ export default async function (t) {
   // 1. rings on every weapon hand on the roof, and the hand wins in both orders; nothing resolves early
   {
     const g = await run(t);
-    const a = await g.put('slash', RX + 150, { still: true }), b = await g.put('brute', RX - 170, { still: true }), c = await g.put('hop', RX + 290, { still: true });
+    const a = await g.put('slash', RX + 150, { still: true }), b = await g.put('brute', RX - 170, { still: true }), c = await g.put('throw', RX + 290, { still: true });
     await g.frames(5); await start(g);
     let s = await bt(g);
     t.ok('in bullet time every fighter on the roof has a weapon hand with a ring', s.rings.length === 3, JSON.stringify(s));
@@ -42,7 +42,7 @@ export default async function (t) {
   // 2. a clang ends it on the frame it happens
   {
     const g = await run(t);
-    const a = await g.put('slash', RX + 150, { still: true }); await g.put('hop', RX - 200, { still: true });
+    const a = await g.put('slash', RX + 150, { still: true }); await g.put('throw', RX - 200, { still: true });
     await g.frames(5); await start(g);
     const fa = await g.f(a), m = mid(fa.sw);
     const sp = await g.S(() => [geo.toScreen(arg[0] - 40, arg[1]), geo.toScreen(arg[0] + 10, arg[1])], m);
@@ -66,7 +66,7 @@ export default async function (t) {
   // 4. a man already disarmed and running is not caught, has no ring and doesn't count; nor does one who arrives mid-way
   {
     const g = await run(t);
-    const a = await g.put('slash', RX + 120, { still: true }), b = await g.put('hop', RX - 200, { still: true });
+    const a = await g.put('slash', RX + 120, { still: true }), b = await g.put('throw', RX - 200, { still: true });
     await g.frames(5);
     await g.cut(down(await hand(g, a)), 3); await g.frames(2);
     const fa = await g.f(a);
@@ -79,7 +79,7 @@ export default async function (t) {
     t.ok('a man arriving mid-way is not caught: still one, one ring', s.total === 1 && !s.rings.includes(n), JSON.stringify(s));
   }
   // 5. once everyone is cut, nothing is left to do: how long until the replay?
-  for (const kits of [['hop'], ['hop', 'slash', 'brute']]) {
+  for (const kits of [['throw'], ['throw', 'slash', 'brute']]) {
     const g = await run(t);
     const ids = []; for (const [i, k] of kits.entries()) ids.push(await g.put(k, RX + (i % 2 ? -1 : 1) * (150 + 60 * i), { still: true }));
     await g.frames(5); await start(g);

@@ -25,7 +25,7 @@ export default async function (t) {
     let bad = [];
     for (const side of [1, -1]) for (let i = 0; i < 8; i++) for (const hgt of [45, 60, 75]) for (const dir of [1, -1]) {
       await g.ev(() => { const S = window.__engine.game.scenes.play.state; S.fighters = []; S.rn.exp = 0; S.inv = 99; });
-      const id = await put(g, { kit: 'hop', dx: side * 160 });
+      const id = await put(g, { kit: 'throw', dx: side * 160 });
       await g.ev(([id, ph]) => { const e = window.__engine.game.scenes.play.state.fighters.find((f) => f.id === id); e.ph = ph; e.state = 'adv'; }, [id, i * 0.785]);
       await g.frames(1);
       const x = await g.ev((id) => window.__engine.game.scenes.play.state.fighters.find((f) => f.id === id).x, id);

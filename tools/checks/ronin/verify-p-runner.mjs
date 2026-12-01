@@ -7,7 +7,7 @@ import { duel } from './_kit.mjs';
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await duel(t, { w, h });
-    for (const kit of ['hop', 'throw', 'slash', 'spear', 'brute', 'armor', 'heavy']) for (const s of [1, -1]) for (const st of ['reel', 'flee']) {
+    for (const kit of ['throw', 'throw', 'slash', 'spear', 'brute', 'armor', 'heavy']) for (const s of [1, -1]) for (const st of ['reel', 'flee']) {
       const p = await g.ev(([kit, s, st]) => {
         const P = window.__engine.game.scenes.play, S = P.state, G = P.geo;
         S.fighters = []; S.parts = []; S.rn.exp = 0; S.inv = 99; S.hs = 0;

@@ -17,7 +17,7 @@ export const put = (g, o) => g.ev((o) => {
   const P = window.__engine.game.scenes.play, T = window.__engine.game.TUNING;
   const b = P.geo.spawn({ kit: o.kit, s: o.dx < 0 ? -1 : 1 });
   b.x = T.stage.ronin + o.dx;
-  if (!o.move) { b.speed = 0; b.gt = 99; }
+  if (!o.move) { b.speed = 0; b.gt = 99; if (o.kit === 'throw' && o.tell == null && Math.abs(o.dx) < 250) b.held = true; } // v0.11: a thrower inside his range winds up at once; held, he stands
   if (o.tell != null) { b.state = 'tell'; b.wt = 100; b.st = 100 * o.tell; }
   return b.id;
 }, o);

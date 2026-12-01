@@ -7,7 +7,7 @@ import { duel, S } from './_kit.mjs';
 const geo = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, T = window.__engine.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 // a ninja frozen in the pose of a state (marked: his update waits), at dx from the ronin
 const pin = (g, o) => geo(g, () => {
-  const e = geo.spawn({ kit: arg.kit || 'hop', s: arg.dx < 0 ? -1 : 1 }); e.x = 437 + arg.dx; e.speed = 0; e.gt = 99; e.marked = true; e.ph = arg.ph || 0;
+  const e = geo.spawn({ kit: arg.kit || 'throw', s: arg.dx < 0 ? -1 : 1 }); e.x = 437 + arg.dx; e.speed = 0; e.gt = 99; e.marked = true; e.ph = arg.ph || 0;
   if (arg.state) { e.state = arg.state; e.st = arg.st || 0; e.wt = arg.wt || 100; if (arg.state === 'fly' || arg.state === 'leap') e.y = 290; }
   return e.id;
 }, o);
@@ -48,7 +48,7 @@ export default async function (t) {
   t.ok('his forearms reach his sleeves when he stands and when he is exposed', Object.values(held).every((a) => a.every((l) => l < 34)), JSON.stringify(held));
 
   // 5. a stroke through any visible part kills, in every pose and arrival; a stroke wide of his painting by more than the cut radius does not
-  const poses = [['run-1', { ph: 1.5 }], ['run-2', { ph: -1.5 }], ['tell', { state: 'tell', st: 1 }], ['strike', { state: 'fly', done: true }], ['reel', { state: 'stagger' }], ['climbing', { state: 'climb', st: 0.95, wt: 1 }]];
+  const poses = [['run-1', { ph: 1.5 }], ['run-2', { ph: -1.5 }], ['tell', { state: 'tell', st: 1 }], ['strike', { state: 'strike', st: 0.01, done: true }], ['reel', { state: 'stagger' }], ['climbing', { state: 'climb', st: 0.95, wt: 1 }]];
   for (const [name, o] of poses) {
     await clear(g);
     const probe = await pin(g, { dx: 170, ...o });
@@ -90,7 +90,7 @@ export default async function (t) {
     await clear(g);
     const id = await pin(g, { dx: 170, ...o });
     const s = await geo(g, () => { const e = S.fighters.find((x) => x.id === arg), k = geo.nKunai(e).s, b = geo.bodySeg(e), m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], t = [k[2], k[3]], L = Math.hypot(t[0] - m[0], t[1] - m[1]); return [[t[0] + (t[0] - m[0]) / L * 45, t[1] + (t[1] - m[1]) / L * 45], [t[0] - (t[0] - m[0]) / L * 3, t[1] - (t[1] - m[1]) / L * 3]]; }, id);
-    await geo(g, () => { S.fighters[0].marked = false; return 1; });
+    await geo(g, () => { const e = S.fighters[0]; e.marked = false; if (e.state === 'adv') e.held = true; return 1; }); // v0.11: a thrower this close winds up at once; held, he stays in his run
     await stroke(g, s[0], s[1], 3);
     const r = await geo(g, () => ({ exp: S.rn.expMax, open: S.rn.exp > 0, st: S.fighters[0] && S.fighters[0].state, dead: !S.fighters.length || S.fighters[0].dead }), id);
     t.ok(`a stroke onto the painted kunai (${name}) is steel: ${want}`, !r.dead && (want === 'exposed' ? r.open && r.exp === 0.3 : !r.open && (r.st === 'knock' || r.st === 'recover')), JSON.stringify(r));
@@ -103,7 +103,7 @@ export default async function (t) {
   const b = await geo(g, () => geo.bodySeg(S.fighters[0]));
   const A = [b[0] - 40, (b[1] + b[3]) / 2 - 30], B = [b[0] + 40, (b[1] + b[3]) / 2 + 20];
   await stroke(g, A, B, 2);
-  const hv = await geo(g, () => S.halves.map((h) => ({ px: h.px, py: h.py, dx: h.dx, dy: h.dy })));
+  const hv = await geo(g, () => S.halves.map((h) => ({ px: h.clips[0].px, py: h.clips[0].py, dx: h.clips[0].ny, dy: -h.clips[0].nx }))); // v0.11: each piece keeps the lines it was cut along
   const dir = [(B[0] - A[0]) / Math.hypot(B[0] - A[0], B[1] - A[1]), (B[1] - A[1]) / Math.hypot(B[0] - A[0], B[1] - A[1])];
   t.ok('the cut ninja splits in two along the stroke', !(await alive(g, sid)) && hv.length === 2 && hv.every((h) => Math.abs(h.dx * dir[1] - h.dy * dir[0]) < 0.05 && Math.abs((h.px - A[0]) * dir[1] - (h.py - A[1]) * dir[0]) < 1.5), JSON.stringify({ hv, dir }));
 

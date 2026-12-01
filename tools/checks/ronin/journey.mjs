@@ -42,10 +42,10 @@ export default async function (t) {
   {
     const g = await boot({ slug: 'ronin', w: 844, h: 390 });
     const k = await g.ev(() => { const G = window.__engine.game.scenes.play.geo, E = window.__engine, out = {}; for (const n of [1, 2, 3, 4]) { G.pickNight(n); E.setScene('play'); out[n] = [...new Set(E.game.scenes.play.state.waves.flatMap((w) => w.items.map((i) => i.kit)))].sort(); } return out; });
-    t.eq('night 1: ninjas only', k[1], ['hop']);
-    t.eq('night 2: ninjas and throwers', k[2], ['hop', 'throw']);
-    t.eq('night 3: ninjas, throwers and swordsmen', k[3], ['hop', 'slash', 'throw']);
-    t.eq('night 4: all seven kinds', k[4], ['armor', 'brute', 'heavy', 'hop', 'slash', 'spear', 'throw']);
+    t.eq('night 1: ninjas only (v0.11: every ninja throws)', k[1], ['throw']);
+    t.eq('night 2: ninjas only, in the wind', k[2], ['throw']);
+    t.eq('night 3: ninjas and swordsmen', k[3], ['slash', 'throw']);
+    t.eq('night 4: all six kinds', k[4], ['armor', 'brute', 'heavy', 'slash', 'spear', 'throw']);
     await g.close();
   }
   // 2: night 4 is the v0.5 night, as v0.8 judges it: the same strokes on the same seeded night give the same night, frame by frame (the hash is v0.5's, taken
@@ -61,7 +61,7 @@ export default async function (t) {
       dumps.push(await g.ev(() => { const S = window.__engine.game.scenes.play.state, r = (v) => Math.round(v * 100) / 100; return [S.score, S.kills, S.disarms, S.lives, r(S.clock), S.wi, S.over ? 1 : 0, S.fighters.map((e) => [e.kit, r(e.x), r(e.y), e.state]), S.shots.map((s) => [r(s.x), r(s.y)])]; }));
       if (dumps.at(-1)[6]) break;
     }
-    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), '9ca698ca1ad8'); // v0.8: the painted five's hit zones change these strokes' night by design (v0.5's was 7686f121dbd1)
+    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), '587f7e08a348'); // v0.11: every ninja throws and the kills have new names, so these strokes' night changes by design (v0.10's was 9ca698ca1ad8); v0.8: the painted five's hit zones change these strokes' night by design (v0.5's was 7686f121dbd1)
     await g.close();
   }
 
@@ -109,7 +109,7 @@ export default async function (t) {
     const sch = await P(g, () => { const out = []; for (let i = 0; i < 6; i++) { const at = T.shadow.out[T.shadow.order[i]]; S.clock = S.night.secs - (at - T.shadow.gutter - 0.05); const a = geo.lanternLit(i); S.clock = S.night.secs - (at + T.shadow.die + 0.05); out.push([a, geo.lanternLit(i)]); } S.clock = S.night.secs; return out; });
     t.ok(`${w}x${h}: each lantern burns until its time and is out just after`, sch.every(([a, b]) => a === 1 && b === 0), JSON.stringify(sch));
     await P(g, () => { S.clock = S.night.secs - (Math.max(...T.shadow.out) + 1); return 1; }); // every lantern out
-    const ids = { slash: await put(g, { kit: 'slash', dx: -265, tell: 0.9 }), hop: await put(g, { kit: 'hop', dx: 270 }), mid: await put(g, { kit: 'slash', dx: 75 }) };
+    const ids = { slash: await put(g, { kit: 'slash', dx: -265, tell: 0.9 }), hop: await put(g, { kit: 'throw', dx: 270 }), mid: await put(g, { kit: 'slash', dx: 75 }) };
     await g.frames(2);
     const dim = await P(g, () => S.fighters.map((e) => +geo.nightDim(e).toFixed(2)));
     t.ok(`${w}x${h}: with the lanterns out, a fighter beyond the moonlit middle is in the dark, one near the ronin in the light`, dim[0] < 0.1 && dim[1] < 0.1 && dim[2] > 0.9, JSON.stringify(dim));

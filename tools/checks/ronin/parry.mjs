@@ -14,7 +14,7 @@ async function past(g, s, off) {
 }
 export default async function (t) {
   const tries = [ // [kit, share of wind-up, units clear of his steel, parries?]
-    ['hop', 0.3, 0, true], ['hop', 0.1, 0, false], ['hop', 0.3, 8, true], ['hop', 0.3, 16, false], ['hop', 0.7, 3, true], ['hop', 0.7, 8, true],
+    ['throw', 0.3, 0, true], ['throw', 0.1, 0, false], ['throw', 0.3, 8, true], ['throw', 0.3, 16, false], ['throw', 0.7, 3, true], ['throw', 0.7, 8, true],
     ['slash', 0.4, 0, false], ['slash', 0.7, 0, true],
   ];
   const got = [];

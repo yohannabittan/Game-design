@@ -1,16 +1,16 @@
 // Bullet time (PRD 15.9, 15.10): six clean kills fill the shuriken and it waits for a tap; bullet time slows the fighters on screen to a
-// fifth and brings no new ones; blades stop the stroke; the stroke has a reach; when it ends the strokes replay at full speed, the sheath
+// fifth and brings no new ones; blades stop the stroke; v0.11: its seconds, not its line, end it; when it ends the strokes replay at full speed, the sheath
 // clicks, the cut ones fall and the score counts.
 import { duel, put, fighter, shape, mid, cut, into, outside, tapStage, S } from './_kit.mjs';
 
-const bt = (g) => S(g, (S) => ({ ph: S.pk && S.pk.ph, ts: S.ts, focus: +S.focus.toFixed(3), marks: S.pk ? S.pk.marks.length : 0, used: S.pk ? Math.round(S.pk.used) : 0, clangs: S.pk ? S.pk.clangs.length : 0, down: S.down, n: S.fighters.length, wi: S.wi, score: S.score }));
+const bt = (g) => S(g, (S) => ({ ph: S.pk && S.pk.ph, ts: S.ts, focus: +S.focus.toFixed(3), marks: S.pk ? S.pk.marks.length : 0, clangs: S.pk ? S.pk.clangs.length : 0, down: S.down, n: S.fighters.length, wi: S.wi, score: S.score }));
 const reach = (ph) => `() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === '${ph}'; }`;
 
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await duel(t, { w, h });
     for (let i = 0; i < 6; i++) {
-      const id = await put(g, { kit: 'hop', dx: i % 2 ? -150 : 150 });
+      const id = await put(g, { kit: 'throw', dx: i % 2 ? -150 : 150 });
       await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90);
       await g.frames(6);
       if (i === 4) t.ok(`${w}x${h}: five kills leave the shuriken short`, (await bt(g)).focus < 1, JSON.stringify(await bt(g)));
@@ -19,9 +19,9 @@ export default async function (t) {
     await tapStage(g, [437, 150]);
     t.eq(`${w}x${h}: a tap with nobody on the roof does nothing`, (await bt(g)).ph, null);
     await g.frames(180);
-    const a = await put(g, { kit: 'hop', dx: 330, move: true }), b = await put(g, { kit: 'slash', dx: -200, tell: 0.1 });
+    const a = await put(g, { kit: 'throw', dx: 330, move: true }), b = await put(g, { kit: 'slash', dx: -200, tell: 0.1 });
     t.ok(`${w}x${h}: it waits, full, until a tap`, (await bt(g)).focus === 1 && (await bt(g)).ph === null);
-    await S(g, (S) => { S.waves = [{ items: [{ kit: 'hop', s: 1, arr: 'walk', d: 0, j: 0.5, seed: 3 }], gap: 9 }]; S.wi = 0; S.wtimer = 0.05; return true; });
+    await S(g, (S) => { S.waves = [{ items: [{ kit: 'throw', s: 1, arr: 'walk', d: 0, j: 0.5, seed: 3 }], gap: 9 }]; S.wi = 0; S.wtimer = 0.05; return true; });
     await tapStage(g, [437, 150]);
     t.eq(`${w}x${h}: the tap starts bullet time`, (await bt(g)).ph, 'in');
     await g.until(reach('draw'), 60);
@@ -29,12 +29,16 @@ export default async function (t) {
     const st = await bt(g);
     t.ok(`${w}x${h}: time runs at a fifth for the fighters on screen`, st.ts === 0.2 && Math.abs(x0 - x1) > 0 && Math.abs(x0 - x1) < 142 * 1.8 * 0.5 * 0.2 + 1, JSON.stringify({ ts: st.ts, moved: x1 - x0 }));
     t.ok(`${w}x${h}: bullet time brings no new fighters`, st.n === 2 && st.wi === 0, JSON.stringify(st));
-    // the reach: a long stroke high above them all runs dry at the blade's reach, and with nothing cut bullet time fizzles
-    const v = await g.ev(() => { const G = window.__engine.game.scenes.play.geo; return [G.toScreen(120, 60), G.toScreen(760, 60), G.toScreen(120, 90)]; });
-    const dx = v[1].x - v[0].x, dy = v[2].y - v[0].y;
-    await g.stroke(v[0].x, v[0].y, [[0, 0, 0], [6, dx, 0], [12, 0, dy], [18, dx, dy]]);
-    const d = await S(g, (S) => ({ used: S.pk && Math.round(S.pk.used), ph: S.pk && S.pk.ph, fizzle: S.pk && !!S.pk.fizzle }));
-    t.ok(`${w}x${h}: the stroke ends at the blade's reach (950)`, d.used === 950 && d.ph === 'fall' && d.fizzle, JSON.stringify(d));
+    // v0.11 A2b: the line's length ends nothing: three full screen-widths high above them all, and bullet time still draws; with nothing
+    // cut it fizzles only when its seconds run out, and the ring and the bar read the time left
+    const v = await g.ev(() => { const G = window.__engine.game.scenes.play.geo; return [G.toScreen(20, 60), G.toScreen(854, 60), G.toScreen(20, 90)]; });
+    const dx = v[1].x - v[0].x, dy = v[2].y - v[0].y, left0 = await S(g, (S, T, P) => P.geo.btLeft());
+    await g.stroke(v[0].x, v[0].y, [[0, 0, 0], [6, dx, 0], [12, 0, dy], [18, dx, dy], [24, 0, dy * 2]]);
+    const d = await S(g, (S, T, P) => ({ ph: S.pk && S.pk.ph, fizzle: S.pk && !!S.pk.fizzle, left: P.geo.btLeft() }));
+    t.ok(`${w}x${h}: three screen-widths of line in one bullet time end nothing, and the time left runs down`, d.ph === 'draw' && !d.fizzle && d.left < left0 && d.left > 0.5, JSON.stringify({ d, left0 }));
+    const end = await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return !p || p.ph !== 'draw'; }, 400);
+    const f = await S(g, (S) => ({ ph: S.pk && S.pk.ph, fizzle: S.pk && !!S.pk.fizzle, t: S.pk && S.pk.t }));
+    t.ok(`${w}x${h}: with nothing cut, bullet time fizzles when its seconds run out`, end && f.ph === 'fall' && f.fizzle, JSON.stringify(f));
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 200);
     // the swordsman's blade stops a stroke drawn into it, and the clang ends bullet time at once (v0.4 A3); nothing was cut, so it fizzles
     await S(g, (S) => { S.focus = 1; return true; });
@@ -49,7 +53,7 @@ export default async function (t) {
   // the replay: three caught mid-stride, one stroke through all three bodies (below their hands); nothing resolves until the time ends; then the
   // full-speed replay, the sheathe and click, the fall
   const g = await duel(t, {});
-  const ids = [await put(g, { kit: 'hop', dx: -130 }), await put(g, { kit: 'hop', dx: 110 }), await put(g, { kit: 'hop', dx: 220 })];
+  const ids = [await put(g, { kit: 'throw', dx: -130 }), await put(g, { kit: 'throw', dx: 110 }), await put(g, { kit: 'throw', dx: 220 })];
   await S(g, (S) => { S.focus = 1; return true; });
   await tapStage(g, [437, 120]);
   await g.until(reach('draw'), 60);

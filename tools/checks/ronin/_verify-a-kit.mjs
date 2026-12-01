@@ -1,7 +1,7 @@
 // The verifier's A helpers (skipped as a check file): a fighter of each kind held in one pose, and a stroke at a stage point, judged by what he did.
 import { boot } from '../exact.mjs';
 export const RX = 437;
-export const KITS = ['hop', 'throw', 'slash', 'spear', 'brute', 'armor', 'heavy'];
+export const KITS = ['throw', 'slash', 'spear', 'brute', 'armor', 'heavy'];
 
 export async function open(t, w = 844, h = 390, dpr = 1) {
   const g = await t.boot({ slug: 'ronin', w, h, dpr });
@@ -22,7 +22,7 @@ export const POSES = {
   'hop-up': () => ({ state: 'adv', ph: 1.2, hopping: true, yUp: 40, vy: -60, far: 1 }),
   'tell-early': (T, k) => ({ state: 'tell', wt: T.attacks[T.fighters[k].atk].wind, st: T.attacks[T.fighters[k].atk].wind * 0.25 }),
   'tell-glint': (T, k) => ({ state: 'tell', wt: T.attacks[T.fighters[k].atk].wind, st: T.attacks[T.fighters[k].atk].wind * 0.85 }),
-  'strike': (T, k) => { const A = T.attacks[T.fighters[k].atk]; return k === 'hop' ? { state: 'fly', st: 0.15, done: false, vx: 0, vy: -100, yUp: 30 } : { state: 'strike', st: Math.max(0.001, A.hit * 0.5), done: false }; },
+  'strike': (T, k) => { const A = T.attacks[T.fighters[k].atk]; return { state: 'strike', st: Math.max(0.001, A.hit * 0.5), done: false }; },
   'recover': () => ({ state: 'recover', st: 0, rec: 99, vx: 0, vy: 0 }),
 };
 // a fighter of kit, at dx from the ronin, held in pose; returns his id and hand (stage) or null

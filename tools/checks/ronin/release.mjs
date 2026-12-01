@@ -74,7 +74,7 @@ export default async function (t) {
     for (const wait of [null, 3, 22]) {
       let m = 'ready';
       if (wait != null) { const B = await drag(g, [470, 290], [620, 160], 6); await g.up(B.x, B.y); await g.frames(wait); m = (await ron(g)).mode; }
-      const nid = await put(g, { kit: 'hop', dx: -150 });
+      const nid = await put(g, { kit: 'throw', dx: -150 });
       const c = mid(await shape(g, nid, 'body')), A = await toScr(g, [c[0] - 4, c[1] - 70]), C = await toScr(g, [c[0] + 4, c[1] + 20]);
       await g.down(A.x, A.y);
       let at = -1;

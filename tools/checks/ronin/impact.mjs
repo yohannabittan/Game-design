@@ -8,20 +8,20 @@ export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
     // a burst: ten kills as fast as strokes allow
     const g = await duel(t, { w, h });
-    const first = await put(g, { kit: 'hop', dx: 140 });
+    const first = await put(g, { kit: 'throw', dx: 140 });
     await cut(g, mid(await shape(g, first, 'body')), Math.PI / 2, 90, 3);
     const f0 = await log(g);
     t.ok(`${w}x${h}: a kill shows an impact frame`, f0.log.length === 1, JSON.stringify(f0));
     let shown = 0; for (let i = 0; i < 4; i++) { if ((await log(g)).left > 0) shown++; await g.frames(1); }
     t.ok(`${w}x${h}: it shows for one or two frames`, (await log(g)).left === 0 && shown <= 2, `shown ${shown}`);
-    for (let i = 0; i < 9; i++) { const id = await put(g, { kit: 'hop', dx: i % 2 ? -140 : 140 }); await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90, 2); await g.frames(3); }
+    for (let i = 0; i < 9; i++) { const id = await put(g, { kit: 'throw', dx: i % 2 ? -140 : 140 }); await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90, 2); await g.frames(3); }
     const b = await log(g), gaps = b.log.slice(1).map((v, i) => v - b.log[i]);
     t.ok(`${w}x${h}: under a burst of kills, never more than three a second`, b.kills === 10 && b.log.length >= 2 && b.log.length < 10 && gaps.every((x) => x >= 1 / 3 - 1e-9), JSON.stringify({ kills: b.kills, at: b.log.map((x) => +x.toFixed(3)) }));
   }
   // bullet time: three cut, one impact frame for the group when it resolves
   {
     const g = await duel(t, {});
-    await put(g, { kit: 'hop', dx: -130 }); await put(g, { kit: 'hop', dx: 110 }); await put(g, { kit: 'hop', dx: 220 });
+    await put(g, { kit: 'throw', dx: -130 }); await put(g, { kit: 'throw', dx: 110 }); await put(g, { kit: 'throw', dx: 220 });
     await S(g, (S) => { S.focus = 1; return true; });
     await tapStage(g, [437, 120]);
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
@@ -42,7 +42,7 @@ export default async function (t) {
     t.eq('a tap on it turns impact frames off, saved', await g.ev(() => window.__engine.save.get('impact', true)), false);
     t.eq('and does not start a night', await g.ev(() => window.__engine.sceneName), 'menu');
     await g.ev(() => { const E = window.__engine; E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; }); await g.frames(2);
-    const id = await put(g, { kit: 'hop', dx: 140 });
+    const id = await put(g, { kit: 'throw', dx: 140 });
     await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90, 3);
     const l = await log(g);
     t.ok('off: a kill shows no impact frame', l.kills === 1 && l.log.length === 0, JSON.stringify(l));

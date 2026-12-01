@@ -140,7 +140,7 @@ export default async function (t) {
     const g = await fresh(t); await toNight1(g); await waitStep(g, 0);
     let m = await man(g); await cutBody(g, m); await g.frames(12);
     const k1 = await P(g, () => ({ l: geo.lesson(), c: geo.calls().at(-1), lv: S.lv }));
-    t.ok('the first kill: no line about it, its call-out red with its ticks, and he leans that way', k1.l.line === 'DRAW THROUGH HIM.' && !k1.l.next && k1.c.ink === 'fire' && k1.c.ticks === 2 && k1.lv < 0, JSON.stringify(k1));
+    t.ok('the first kill: no line about it, its call-out red with its ticks, and he leans that way', k1.l.line === 'DRAW THROUGH HIM.' && !k1.l.next && k1.c.ink === 'fire' && k1.c.ticks === 1 && k1.lv < 0 /* v0.11: a body stroke is CUT, one tick */, JSON.stringify(k1));
     await P(g, () => geo.lessonGo(2)); await waitStep(g, 2); m = await man(g); await cutHand(g, m); await g.frames(4);
     const d1 = await P(g, () => ({ c: geo.calls().at(-1) }));
     await g.frames(20);
@@ -164,7 +164,7 @@ export default async function (t) {
     const a = await fresh(t); await toNight1(a); await P(a, () => { geo.lessonGo(2); return 1; }); await a.frames(30);
     const inL = await ring(a);
     const b = await fresh(t); await menuReady(b); await noLesson(b); await toNight1(b);
-    await P(b, () => { S.waves = []; S.pending = []; const e = geo.spawn({ kit: 'hop', s: 1 }); e.x = 437 + T.lesson.guard; e.f = -1; e.speed = 0; e.gt = 99; e.state = 'adv'; e.ph = T.lesson.ph; e.held = true; return 1; }); await b.frames(30);
+    await P(b, () => { S.waves = []; S.pending = []; const e = geo.spawn({ kit: 'throw', s: 1 }); e.x = 437 + T.lesson.guard; e.f = -1; e.speed = 0; e.gt = 99; e.state = 'adv'; e.ph = T.lesson.ph; e.held = true; return 1; }); await b.frames(30);
     const inN = await ring(b);
     const diff = inL.px.reduce((s, v, i) => s + Math.abs(v - inN.px[i]), 0) / 12;
     t.ok('lesson 3 draws a ring round his fist; the same man in a night has none', Math.hypot(inL.h[0] - inN.h[0], inL.h[1] - inN.h[1]) < 6 && diff > 60, JSON.stringify({ diff, inL, inN }));
@@ -179,7 +179,7 @@ export default async function (t) {
       if (!lessonFirst) await noLesson(g);
       await toNight1(g);
       if (lessonFirst) { await P(g, () => { geo.lessonGo(5); return 1; }); await g.until(() => !window.__engine.game.scenes.play.state.lesson, 400); await g.frames(3); }
-      await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; for (const [dx, seed] of [[-185, 5], [185, 6], [330, 7]]) { const e = geo.spawn({ kit: 'hop', s: Math.sign(dx), seed }); e.x = 437 + dx; e.speed = 0; e.gt = 99; e.ph = 4; } return 1; });
+      await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; for (const [dx, seed] of [[-185, 5], [185, 6], [330, 7]]) { const e = geo.spawn({ kit: 'throw', s: Math.sign(dx), seed }); e.x = 437 + dx; e.speed = 0; e.gt = 99; e.ph = 4; } return 1; });
       await g.frames(2);
       const ids = await P(g, () => S.fighters.map((e) => e.id)), out = [];
       const snap = () => P(g, () => [S.score, S.kills, S.disarms, S.exposures || 0, S.parries, S.chain, S.lives, S.focus]);

@@ -33,7 +33,7 @@ export default async function (t) {
   // 2: the table, the nights' numbers, a parry once a man, the lesser cut's floor
   {
     const g = await duel(t, {}); await noLesson(g);
-    t.eq('the acts: sent home +2, parry +1, lesser cut -1, neck and clean -2, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, graze: -1, neck: -2, clean: -2, deflect: 0 });
+    t.eq('the acts (v0.11): sent home +2, parry +1, CUT -1, BEHEADED -2, BUTCHERED -3, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, cut: -1, behead: -2, butcher: -3, deflect: 0 });
     t.eq('each night\'s three numbers', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [[10, 25, 45], [12, 30, 55], [15, 35, 65], [20, 45, 80]]);
     await quiet(g, 1, OPEN);
     const id = await put(g, { kit: 'slash', dx: 140 }), id2 = await put(g, { kit: 'slash', dx: -140 });
@@ -42,15 +42,15 @@ export default async function (t) {
     t.ok('one man parried three times moves the number once: PARRY pale with a tick, then grey with none', p1.bal === 1 && p1.calls.map((c) => c.ink + c.ticks).join() === 'void1,none0,none0', JSON.stringify(p1));
     await P(g, () => { geo.act('parry', arg); return 1; }, id2);
     t.eq('a second man parried moves it again', await P(g, () => S.bal), 2);
-    await P(g, () => { S.bal = 0; S.calls = []; for (let i = 0; i < 16; i++) geo.act('graze', null); return 1; });
+    await P(g, () => { S.bal = 0; S.calls = []; for (let i = 0; i < 16; i++) geo.act('cut', null); return 1; });
     const gz = await P(g, () => ({ bal: S.bal, calls: geo.calls() }));
-    t.ok('sixteen lesser cuts on night 1 stop at -10 (the sword\'s floor): CUT red with a tick, then grey', gz.bal === -10 && gz.calls[0].str === 'CUT' && gz.calls[0].ink === 'fire' && gz.calls[0].ticks === 1 && gz.calls[10].ink === 'none' && gz.calls[10].ticks === 0, JSON.stringify({ bal: gz.bal, c: gz.calls.slice(8, 11) }));
+    t.ok('sixteen CUTs on night 1 stop at -10 (the sword\'s floor): CUT red with a tick, then grey', gz.bal === -10 && gz.calls[0].str === 'CUT' && gz.calls[0].ink === 'fire' && gz.calls[0].ticks === 1 && gz.calls[10].ink === 'none' && gz.calls[10].ticks === 0, JSON.stringify({ bal: gz.bal, c: gz.calls.slice(8, 11) }));
     await g.frames(60); const lv1 = await P(g, () => geo.balance().level);
-    await P(g, () => { for (let i = 0; i < 18; i++) geo.act('neck', null); return 1; }); await g.frames(60);
+    await P(g, () => { for (let i = 0; i < 18; i++) geo.act('behead', null); return 1; }); await g.frames(60);
     const nk = await P(g, () => geo.balance());
-    t.ok('grazes alone end at the sword; neck cuts carry it on to fire', lv1 === -1 && nk.bal === -46 && nk.level === -3, JSON.stringify({ lv1, nk }));
-    await P(g, () => { S.bal = -10; for (let i = 0; i < 5; i++) geo.act('graze', null); return 1; });
-    t.eq('below the floor a lesser cut moves nothing', await P(g, () => S.bal), -10);
+    t.ok('CUTs alone end at the sword; beheadings carry it on to fire (v0.11)', lv1 === -1 && nk.bal === -46 && nk.level === -3, JSON.stringify({ lv1, nk }));
+    await P(g, () => { S.bal = -10; for (let i = 0; i < 5; i++) geo.act('cut', null); return 1; });
+    t.eq('below the floor a CUT moves nothing', await P(g, () => S.bal), -10);
   }
   // 3: the level against each night's three numbers, exactly (one below a number is the level beneath)
   {

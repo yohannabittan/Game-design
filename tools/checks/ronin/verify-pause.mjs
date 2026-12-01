@@ -45,7 +45,7 @@ export default async function (t) {
   await g.close();
   const b = await duel(t, {});
   for (const ph of ['in', 'draw', 'zip', 'rest', 'fall']) {
-    const id = await put(b, { kit: 'hop', dx: 150 }); void id;
+    const id = await put(b, { kit: 'throw', dx: 150 }); void id;
     await P(b, () => { S.focus = 1; S.inv = 1e9; return 1; });
     await b.tap(437 * 0.9, 150); await b.frames(1);
     let ok = await P(b, () => !!S.pk);

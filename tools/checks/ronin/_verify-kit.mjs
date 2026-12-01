@@ -21,12 +21,12 @@ export async function run(t, o = {}) {
   // a fighter placed at x; still: he neither walks nor hops; tell: the share of his wind-up already done
   g.put = (kit, x, o = {}) => g.S(() => {
     const e = geo.spawn({ kit: arg.kit, s: arg.x > 437 ? 1 : -1 }); e.x = arg.x;
-    if (arg.o.still) { e.speed = 0; e.gt = 1e9; }
+    if (arg.o.still) { e.speed = 0; e.gt = 1e9; if (e.kit === 'throw' && arg.o.tell == null) e.held = true; } // v0.11: a thrower inside his range winds up at once
     if (arg.o.tell != null) { e.state = 'tell'; e.wt = T.attacks[e.atk].wind; e.st = e.wt * arg.o.tell; }
     return e.id;
   }, { kit, x, o });
   g.f = (id) => g.S(() => { const e = S.fighters.find((f) => f.id === arg); return e ? { state: e.state, x: e.x, dead: !!e.dead, disarmed: !!e.disarmed, cracked: !!e.cracked, pl: e.pl ? Object.keys(e.pl) : null, body: geo.bodySeg(e), sw: geo.swordWorld(e), pole: geo.poleWorld(e), steel: geo.steelEdges(e), plates: geo.plateCaps(e).map((c) => ({ id: c.id, s: c.s, r: c.r })) } : null; }, id);
-  g.r = () => g.S(() => ({ exp: S.rn.exp, lives: S.lives, score: S.score, focus: S.focus, kills: S.kills, pk: S.pk && S.pk.ph, marks: S.pk ? S.pk.marks.length : 0, total: S.pk ? S.pk.total : 0, used: S.pk ? S.pk.used : 0, over: S.over, clock: S.clock, n: S.fighters.filter((e) => !e.dead).length, wi: S.wi, best: S.best, bestBT: S.bestBT }));
+  g.r = () => g.S(() => ({ exp: S.rn.exp, lives: S.lives, score: S.score, focus: S.focus, kills: S.kills, pk: S.pk && S.pk.ph, marks: S.pk ? S.pk.marks.length : 0, total: S.pk ? S.pk.total : 0, over: S.over, clock: S.clock, n: S.fighters.filter((e) => !e.dead).length, wi: S.wi, best: S.best, bestBT: S.bestBT }));
   g.full = () => g.S(() => { S.focus = 1; return 1; });
   return g;
 }

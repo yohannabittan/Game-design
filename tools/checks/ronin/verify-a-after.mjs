@@ -7,7 +7,7 @@ const hand = (g, id) => g.S(() => geo.handW(S.fighters.find((e) => e.id === arg)
 const down = (p) => [[p[0], p[1] - 40], [p[0], p[1] + 40]];
 
 export default async function (t) {
-  for (const [w, h] of [[844, 390], [667, 375]]) for (const kit of ['hop', 'throw', 'slash', 'spear', 'brute', 'armor', 'heavy']) {
+  for (const [w, h] of [[844, 390], [667, 375]]) for (const kit of ['throw', 'throw', 'slash', 'spear', 'brute', 'armor', 'heavy']) {
     const g = await run(t, { w, h });
     // he walks in from the right, with another of his kind behind him; the ronin can be hurt
     const a = await g.put(kit, RX + 160), b = await g.put('slash', RX + (kit === 'spear' ? 340 : 260), { still: true }); // v0.8: the painted spearman draws his halberd back in his wind-up, fists well behind him, so the man behind stands clear of the chop
@@ -49,7 +49,7 @@ export default async function (t) {
   }
 
   // the spring back: each kind lands a blow and is then well away, and his next blow comes only after a full tell
-  for (const kit of ['hop', 'slash', 'spear', 'brute', 'armor', 'heavy']) {
+  for (const kit of ['slash', 'spear', 'brute', 'armor', 'heavy']) { // v0.11: the ninja's blow is a thrown kunai now; he never closes to land one
     const g = await run(t);
     const a = await g.put(kit, RX + 200);
     await g.S(() => { S.inv = 0; S.lives = 9; return 1; });
@@ -72,7 +72,7 @@ export default async function (t) {
   // two men on either side, both landing blows: no two hearts inside a second
   {
     const g = await run(t);
-    await g.put('slash', RX + 160); await g.put('brute', RX - 160); await g.put('hop', RX + 260);
+    await g.put('slash', RX + 160); await g.put('brute', RX - 160); await g.put('throw', RX + 260);
     await g.S(() => { S.inv = 0; S.lives = 9; window.__lost = []; return 1; });
     let last = 9; const at = [];
     for (let i = 0; i < 900; i++) { await g.frames(1); const s = await g.S(() => ({ l: S.lives, now: S.now })); if (s.l < last) { at.push(s.now); last = s.l; } if (s.l <= 3) break; }

@@ -7,7 +7,7 @@ export default async function (t) {
   // 3. a body cut kills each unarmoured kind, from either side of him, at the hips (clear of the weapon)
   {
     const g = await run(t);
-    for (const kit of ['hop', 'throw', 'slash', 'spear', 'brute']) for (const dir of [1, -1]) {
+    for (const kit of ['throw', 'throw', 'slash', 'spear', 'brute']) for (const dir of [1, -1]) {
       await g.S(() => { S.fighters = []; S.rn.exp = 0; return 1; });
       const id = await g.put(kit, RX + 190, { still: true }); await g.frames(1);
       const e = await g.f(id), y = e.body[1] - 14, x = e.body[0];
@@ -42,7 +42,7 @@ export default async function (t) {
     }
     // while exposed: a stroke through a second fighter's body does nothing
     await g.S(() => { S.fighters = []; S.rn.exp = 0; S.inv = 9; return 1; });
-    const a = await g.put('slash', RX + 140, { still: true, tell: 0.15 }), b = await g.put('hop', RX - 150, { still: true }); await g.frames(1);
+    const a = await g.put('slash', RX + 140, { still: true, tell: 0.15 }), b = await g.put('throw', RX - 150, { still: true }); await g.frames(1);
     let e = await g.f(a); const s = e.steel[0].s; await g.cut(across(s, [s[0] + (s[2] - s[0]) * 0.9, s[1] + (s[3] - s[1]) * 0.9], 24), 1);
     const eb = await g.f(b), y = eb.body[1] - 14;
     await g.cut([[eb.body[0] + 45, y], [eb.body[0] - 45, y]], 2); await g.frames(2);
@@ -94,18 +94,18 @@ export default async function (t) {
     await g.frames(90);
     t.eq('a kunai not cut costs a heart', (await g.r()).lives, 2);
   }
-  // 9 and 10. six clean kills fill it; it waits for a tap; bullet time brings no new fighters; a blade stops the stroke; reach is limited;
+  // 9 and 10. six clean kills fill it; it waits for a tap; bullet time brings no new fighters; a blade stops the stroke; v0.11: the line's length is not limited;
   // then the replay, the sheathe, the fall, and the score
   {
     const g = await run(t);
     for (let i = 0; i < 6; i++) {
-      const id = await g.put('hop', RX + 190, { still: true }); await g.frames(1);
+      const id = await g.put('throw', RX + 190, { still: true }); await g.frames(1);
       const e = await g.f(id), y = e.body[1] - 14; await g.cut([[e.body[0] + 45, y], [e.body[0] - 45, y]], 2); await g.frames(10);
     }
     let r = await g.r(); t.eq('six clean kills fill the shuriken', r.focus, 1);
     await g.frames(180); t.eq('a full shuriken waits', (await g.r()).focus, 1);
-    await g.S(() => { S.waves = [{ items: [{ kit: 'hop', s: 1, arr: 'walk', d: 0, j: 0.5, seed: 3 }], gap: 1 }]; S.wi = 0; S.wtimer = 0.05; return 1; });
-    const a = await g.put('slash', RX + 200, { still: true }), b = await g.put('hop', RX - 200, { still: true });
+    await g.S(() => { S.waves = [{ items: [{ kit: 'throw', s: 1, arr: 'walk', d: 0, j: 0.5, seed: 3 }], gap: 1 }]; S.wi = 0; S.wtimer = 0.05; return 1; });
+    const a = await g.put('slash', RX + 200, { still: true }), b = await g.put('throw', RX - 200, { still: true });
     await g.press(RX, 60); r = await g.r();
     t.eq('a tap starts bullet time', r.pk, 'in');
     await g.frames(200); r = await g.r();
@@ -115,13 +115,13 @@ export default async function (t) {
     await g.cut([[s[0] - 20, s[1] - 30], [s[0] - 20, s[1] + 30]], 3);
     r = await g.r(); t.ok('a blade stops the bullet-time stroke, cuts nobody, and the clang ends bullet time (v0.4 A3)', r.pk === 'fall' && r.marks === 0, JSON.stringify(r));
     await g.frames(100); await g.S(() => { S.focus = 1; return 1; }); await g.press(RX, 60); await g.frames(40);
-    // cut the ninja, then a long scribble runs out of reach
+    // cut the ninja, then a long scribble: v0.11 A2b, the line's length ends nothing; the seconds do
     const eb = await g.f(b), y = eb.body[1] - 14;
     await g.cut([[eb.body[0] + 40, y], [eb.body[0] - 40, y]], 3);
     r = await g.r(); t.eq('a bullet-time stroke through a body marks him', r.marks, 1);
     const s0 = r.score, zig = []; for (let i = 0; i < 40; i++) zig.push([RX - 300 + (i % 2) * 120, 30 + i * 2]);
     await g.cut(zig, 1); r = await g.r();
-    t.ok('the bullet-time strokes have a limited reach', r.used <= 950 + 1 && r.pk !== 'draw', `used ${r.used}, phase ${r.pk}`);
+    t.ok('a long bullet-time scribble (about 4800 units) ends nothing: bullet time draws on (v0.11 A2b)', r.pk === 'draw', `phase ${r.pk}`);
     const phases = [];
     for (let i = 0; i < 900; i++) { const q = await g.r(); if (phases[phases.length - 1] !== q.pk) phases.push(q.pk); if (!q.pk && i > 5) break; await g.frames(1); }
     r = await g.r();
@@ -173,7 +173,7 @@ export default async function (t) {
   // bullet time with everyone cut: the replay should not wait out the clock
   {
     const g = await run(t);
-    const a = await g.put('hop', RX + 150, { still: true }), b = await g.put('hop', RX - 150, { still: true });
+    const a = await g.put('throw', RX + 150, { still: true }), b = await g.put('throw', RX - 150, { still: true });
     await g.full(); await g.frames(1); await g.press(RX, 60);
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     const ea = await g.f(a), y = (ea.body[1] + ea.body[3]) / 2;
@@ -185,7 +185,7 @@ export default async function (t) {
   {
     const g = await run(t);
     await g.S(() => { S.lives = 1; S.inv = 0; S.score = 40; return 1; });
-    const a = await g.put('hop', RX - 150, { still: true }); await g.put('slash', RX + 70, { still: true, tell: 0.5 });
+    const a = await g.put('throw', RX - 150, { still: true }); await g.put('slash', RX + 70, { still: true, tell: 0.5 });
     await g.full(); await g.frames(1); await g.press(RX, 60);
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     const ea = await g.f(a), y = ea.body[1] - 14;

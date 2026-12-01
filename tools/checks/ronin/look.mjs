@@ -1,29 +1,21 @@
-// The painted figures' look (v0.3, second round): the hop strike is a leap (drawn well above the roof, tilted along its path, landing in a crouch)
-// with his blow on the same frame as before; the sash tails hang from his back, never fold, never rise past the hip, settle calmly; the menu
+// The painted figures' look (v0.3, second round; v0.11: the ninja throws, never leaps); the sash tails hang from his back, never fold, never rise past the hip, settle calmly; the menu
 // says "tap to begin" only when a tap will begin; the focus meter is the painted shuriken, and the drawn one if its painting will not load.
 import { duel } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 
 export default async function (t) {
-  // 1. the hop's leap: frame by frame from his wind-up to his landing
+  // 1. v0.11: the ninja throws and never leaps: from the edge to his throw his feet stay on the roof, and the kunai leaves only after a whole wind-up
   const g = await duel(t, {});
-  await P(g, () => { S.inv = 99; const b = geo.spawn({ kit: 'hop', s: 1 }); b.x = 437 + 220; return 1; });
-  await g.until(() => { const e = window.__engine.game.scenes.play.state.fighters[0]; return e && e.state === 'fly'; }, 600);
+  await P(g, () => { S.inv = 99; const b = geo.spawn({ kit: 'throw', s: 1 }); b.x = 437 + 420; return 1; });
   const fr = [];
-  for (let i = 0; i < 40; i++) {
-    const r = await P(g, () => { const e = S.fighters[0]; if (!e) return null; const pts = geo.paintPts(e, 300); return { k: e.sc / 1.18, st: e.state, t: e.st, x: e.x, vy: e.vy, done: e.done, rot: geo.nrot(e), pose: geo.npose(e), low: Math.max(...pts.map((q) => q[1])) }; });
-    if (!r) break; fr.push(r); if (r.st !== 'fly') break;
+  for (let i = 0; i < 200; i++) {
+    const r = await P(g, () => { const e = S.fighters[0]; return e && { st: e.state, t: e.st, wt: e.wt, y: e.y, x: e.x, shots: S.shots.length }; });
+    if (!r) break; fr.push(r); if (r.shots) break;
     await g.frames(1);
   }
-  const fly = fr.filter((r) => r.st === 'fly'), lift = 326 - Math.min(...fly.map((r) => r.low));
-  t.ok('the hop strike is drawn as a leap: his painting clears the roof by more than 30 units at the top of it', lift > 30, `highest lowest pixel ${lift.toFixed(1)} above the roof`);
-  const rise = fly.filter((r) => r.vy < -60 && r.pose === 'strike'), fall = fly.filter((r) => r.vy > 60 && r.pose === 'strike');
-  t.ok('rising he is tilted nose up, falling nose down (he leaps from the right, facing left)', rise.length > 2 && fall.length > 2 && rise.every((r) => r.rot > 0.05) && fall.every((r) => r.rot < -0.05), JSON.stringify(fly.map((r) => r.rot.toFixed(2))));
-  t.ok('his feet meet the roof in the landing crouch', fr[fr.length - 1].pose === 'tell' && fly[fly.length - 1].pose === 'tell', JSON.stringify(fr.slice(-3).map((r) => r.pose)));
-  const hitAt = fr.findIndex((r) => r.done);
-  const r44 = fr[0].k * 44; // 44 units at his size (each man is within a few percent of his kind's)
-  t.ok('his blow lands where it always did: on the first frame he is within 44 units (at his size) of the ronin', hitAt > 0 && Math.abs(fr[hitAt].x - 437) <= r44 + 0.01 && Math.abs(fr[hitAt - 1].x - 437) > r44, JSON.stringify(fr.map((r) => [Math.round(r.x), r.done])));
+  const at = fr.findIndex((r) => r.shots), tells = fr.slice(0, at).filter((r) => r.st === 'tell');
+  t.ok('a ninja walking in throws (no leap): his feet never leave the roof, and the kunai flies after a wind-up seen on screen', at > 0 && fr.every((r) => r.y >= 325.9) && tells.length >= 0.68 * 60 && fr[at - 1].x < 874, JSON.stringify({ at, tells: tells.length, states: [...new Set(fr.map((r) => r.st))] }));
 
   // 2. the sash through every pose: cuts each way, the hold after each (v0.9: no follow-through painting), exposed, and a sheathe
   const c = await duel(t, {});

@@ -125,20 +125,20 @@ export default async function (t) {
   const seq = await P(g, () => { const o = []; const f = (k, id) => { const b0 = S.bal; geo.act(k, id); o.push([k, S.bal - b0, geo.calls().at(-1)]); }; f('parry', arg[0]); f('parry', arg[0]); f('parry', arg[0]); f('parry', arg[1]); f('disarm', arg[0]); f('deflect', arg[0]); return o; }, [a, b]);
   t.eq('parry thrice on one man moves once; a second man counts; disarm +2; a deflect moves nothing', seq.map(([k, d]) => [k, d]), [['parry', 1], ['parry', 0], ['parry', 0], ['parry', 1], ['disarm', 2], ['deflect', 0]]);
   t.eq('ticks and ink follow the weight (grey, no tick, when nothing moved)', seq.map(([, , c]) => [c.ticks, c.ink]), [[1, 'void'], [0, 'none'], [0, 'none'], [1, 'void'], [2, 'void'], [0, 'own']]);
-  const gz = await P(g, () => { S.bal = -8; const o = []; for (let i = 0; i < 4; i++) { const b0 = S.bal; geo.act('graze', null); o.push([S.bal - b0, geo.calls().at(-1).ticks, geo.calls().at(-1).ink]); } geo.act('neck', null); o.push(S.bal); S.bal = -10; geo.act('clean', null); o.push(S.bal); return o; });
-  t.eq('lesser cuts stop at -10 (night 1 sword), grey with no tick; a neck goes on to -12, a clean to -14', gz, [[-1, 1, 'fire'], [-1, 1, 'fire'], [0, 0, 'none'], [0, 0, 'none'], -12, -12]);
+  const gz = await P(g, () => { S.bal = -8; const o = []; for (let i = 0; i < 4; i++) { const b0 = S.bal; geo.act('cut', null); o.push([S.bal - b0, geo.calls().at(-1).ticks, geo.calls().at(-1).ink]); } geo.act('behead', null); o.push(S.bal); S.bal = -10; geo.act('butcher', null); o.push(S.bal); return o; });
+  t.eq('CUTs stop at -10 (night 1 sword), grey with no tick; BEHEADED goes on to -12, BUTCHERED from -10 to -13 (v0.11)', gz, [[-1, 1, 'fire'], [-1, 1, 'fire'], [0, 0, 'none'], [0, 0, 'none'], -12, -13]);
 
   // ---- the first lesson keeps no number; bullet time counts each man by the same table when it resolves
   {
     const l = await t.boot({ slug: 'ronin', raw: { __v: 6, data: {} } });
     const { toNight1 } = await import('./_lesson-kit.mjs'); await toNight1(l);
-    const r = await P(l, () => { const o = { lesson: !!S.lesson }; const e = geo.spawn({ kit: 'slash', s: 1 }); geo.act('disarm', e.id); geo.act('neck', e.id); o.bal = S.bal; o.b = geo.balance(); return o; });
+    const r = await P(l, () => { const o = { lesson: !!S.lesson }; const e = geo.spawn({ kit: 'slash', s: 1 }); geo.act('disarm', e.id); geo.act('behead', e.id); o.bal = S.bal; o.b = geo.balance(); return o; });
     t.ok('first lesson: it is the lesson, and acts move no number, level 0', r.lesson && r.bal === 0 && r.b.level === 0, JSON.stringify(r));
   }
   {
     const b = await run(t);
     const RN = [RX + 150, RX - 170, RX + 290];
-    const ids = [await b.put('slash', RN[0], { still: true }), await b.put('hop', RN[1], { still: true }), await b.put('hop', RN[2], { still: true })];
+    const ids = [await b.put('slash', RN[0], { still: true }), await b.put('throw', RN[1], { still: true }), await b.put('throw', RN[2], { still: true })];
     await b.frames(5); await b.full(); await b.press(RX, 60);
     await b.until(() => window.__engine.game.scenes.play.state.pk && window.__engine.game.scenes.play.state.pk.ph === 'draw', 60);
     const f0 = await b.f(ids[0]), h0 = await b.S(() => geo.handW(S.fighters.find((e) => e.id === arg)), ids[0]);
@@ -147,7 +147,7 @@ export default async function (t) {
     const marks = await b.S(() => S.pk.marks.map((m) => m.k));
     await b.until(() => window.__engine.game.scenes.play.state.calls.length >= 3, 900);
     const res = await b.S(() => ({ bal: S.bal, calls: geo.calls().map((c) => c.kind) }));
-    const tab = { disarm: 2, neck: -2, clean: -2, graze: -1, parry: 1, deflect: 0 };
+    const tab = { disarm: 2, behead: -2, butcher: -3, cut: -1, parry: 1, deflect: 0 }; // v0.11
     t.ok('bullet time: three men marked (one hand, two bodies), each counted once by the table', marks.length === 3 && res.calls.length === 3 && res.bal === res.calls.reduce((a, k) => a + tab[k], 0), JSON.stringify({ marks, res }));
   }
 

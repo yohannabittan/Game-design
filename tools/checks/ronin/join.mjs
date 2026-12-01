@@ -12,12 +12,13 @@ export default async function (t) {
     const g = await run(t, { w, h });
     await g.S(() => { S.inv = 99; S.lives = 3; S.impLog = []; return 1; });
     const moon0 = await g.S(() => geo.moon());
-    for (const [kit, x] of [['slash', RX + 170], ['hop', RX - 170], ['brute', RX + 190]]) {
+    for (const [kit, x] of [['slash', RX + 170], ['throw', RX - 170], ['brute', RX + 190]]) {
       const id = await g.put(kit, x, { still: true }); await g.frames(3);
       await g.cut(down(await hand(g, id)), 3); await g.frames(2);
       const f = await g.f(id);
       t.ok(`${w}x${h}: the ${kit} chopped through his fist is disarmed`, f && f.disarmed && !f.dead, JSON.stringify(f && f.state));
     }
+    await g.S(() => { for (const e of S.fighters) e.held = false; return 1; }); // v0.11: the thrower was held so he would not wind up; sent home, he runs
     const mid = await g.S(() => ({ night: geo.night(), imp: (S.impLog || []).length, moon: geo.moon() }));
     t.ok(`${w}x${h}: B reads A's counts: 3 disarmed, no casualties`, mid.night.dis === 3 && mid.night.cas === 0, JSON.stringify(mid.night));
     t.ok(`${w}x${h}: no impact frame for a disarm`, mid.imp === 0, JSON.stringify(mid));
@@ -32,7 +33,7 @@ export default async function (t) {
     const g = await run(t);
     await g.S(() => { S.inv = 99; return 1; });
     const m0 = await g.S(() => geo.moon());
-    const id = await g.put('hop', RX + 170, { still: true }); await g.frames(3);
+    const id = await g.put('throw', RX + 170, { still: true }); await g.frames(3);
     const f = await g.f(id), y = Math.max(f.body[1], f.body[3]) - 12;
     await g.cut([[f.body[0] - 40, y], [f.body[0] + 40, y]], 3); await g.frames(2);
     const r = await g.S(() => ({ night: geo.night(), moon: geo.moon(), imp: (S.impLog || []).length }));
@@ -42,7 +43,7 @@ export default async function (t) {
   {
     const g = await run(t);
     await g.S(() => { S.inv = 99; S.impLog = []; return 1; });
-    const ids = [await g.put('slash', RX + 150, { still: true }), await g.put('brute', RX - 170, { still: true }), await g.put('hop', RX + 290, { still: true })];
+    const ids = [await g.put('slash', RX + 150, { still: true }), await g.put('brute', RX - 170, { still: true }), await g.put('throw', RX + 290, { still: true })];
     await g.frames(5); await g.full(); await g.press(RX, 60);
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     await g.press(RX, 60); await g.frames(3);

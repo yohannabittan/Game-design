@@ -28,14 +28,14 @@ const toHand = (g, id) => geo(g, () => {
 }, id);
 
 export default async function (t) {
-  const KITS = [['hop', { ph: 1.5 }], ['hop', { ph: -1.5 }], ['hop', { state: 'tell', st: 20 }], ['throw', { state: 'tell', st: 20 }], ['slash', {}], ['armor', {}], ['heavy', {}], ['spear', {}], ['brute', {}]];
+  const KITS = [['throw', { ph: 1.5 }], ['throw', { ph: -1.5 }], ['throw', { state: 'tell', st: 20 }], ['throw', { state: 'tell', st: 20 }], ['slash', {}], ['armor', {}], ['heavy', {}], ['spear', {}], ['brute', {}]];
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await duel(t, { w, h });
     for (const [kit, o] of KITS) for (const dx of [-170, 170]) {
       await clear(g);
       const id = await pin(g, { kit, dx: kit === 'spear' ? Math.sign(dx) * 230 : dx, ...o }); // v0.8: out of the spearman's reach, or he winds up at once and his painted fists go back
       const [A, H] = await toHand(g, id);
-      await geo(g, () => { S.fighters[0].marked = false; S.fighters[0].speed = 0; return 1; });
+      await geo(g, () => { const e = S.fighters[0]; e.marked = false; e.speed = 0; if (e.kit === 'throw' && e.state === 'adv') e.held = true; return 1; }); // v0.11: a thrower this close winds up at once
       await stroke(g, A, H, 3); await g.frames(2);
       const r = await geo(g, () => { const e = S.fighters[0]; return { dis: !!(e && e.disarmed), st: e && e.state, dead: !e || e.dead, exp: S.rn.exp, blood: S.parts.filter((p) => p.k === 'drop').length, wpn: S.parts.filter((p) => p.k === 'wpn' || p.k === 'pole').length, hand: e && geo.handW(e) }; });
       t.ok(`${w}x${h}: a stroke that first meets his hand disarms the ${kit}${o.state ? ' (' + o.state + ')' : ''} facing ${dx < 0 ? 'right' : 'left'}: the weapon flies, no blood`, r.dis && !r.dead && r.exp === 0 && r.blood === 0 && r.wpn > 0 && r.hand === null && r.st === 'reel', JSON.stringify(r));
@@ -56,7 +56,7 @@ export default async function (t) {
   t.ok('he runs off the way he came, never hurts the ronin, and leaves the roof', gone && lives === 3 && away, JSON.stringify({ gone, lives, away }));
 
   // the ninja's kunai holds one point against his chest through the run (A2)
-  const rel = await geo(g, () => { S.fighters = []; const out = []; for (const ph of [1.5, -1.5]) { const e = geo.spawn({ kit: 'hop', s: 1 }); e.x = 600; e.ph = ph; const k = geo.nKunai(e), b = geo.bodySeg(e); out.push([geo.npose(e), k.g[0] - b[2], k.g[1] - (b[1] + b[3]) / 2, k.a]); } S.fighters = []; return out; });
+  const rel = await geo(g, () => { S.fighters = []; const out = []; for (const ph of [1.5, -1.5]) { const e = geo.spawn({ kit: 'throw', s: 1 }); e.x = 600; e.ph = ph; const k = geo.nKunai(e), b = geo.bodySeg(e); out.push([geo.npose(e), k.g[0] - b[2], k.g[1] - (b[1] + b[3]) / 2, k.a]); } S.fighters = []; return out; });
   t.ok('the run pair holds the kunai fist at one point against his chest, pointing forward', rel[0][0] !== rel[1][0] && Math.hypot(rel[0][1] - rel[1][1], rel[0][2] - rel[1][2]) < 12 && Math.abs(rel[0][3] - rel[1][3]) < 0.01 && Math.abs(Math.cos(rel[0][3])) > 0.95, JSON.stringify(rel));
 
   // A1b: a blow that lands springs him back about hit.back, then he comes in again with a full tell
@@ -73,12 +73,12 @@ export default async function (t) {
   t.ok('a blow that lands: he springs back about hit.back, then begins a full tell', hitX != null && far > back * 0.8 && tellSt != null && tellSt < 0.05, JSON.stringify({ hitX, far, tellSt }));
 
   // A1c: grown men. Standing, every drawn fighter's head is at least at the ronin's shoulder; the painted ninja crouching is no child either
-  const tall = await geo(g, () => { S.fighters = []; const out = {}; for (const kit of ['slash', 'armor', 'heavy', 'spear', 'brute']) { const e = geo.spawn({ kit, s: 1 }); e.x = 600; const b = geo.bodySeg(e); out[kit] = Math.round(326 - Math.min(b[1], b[3])); } const e = geo.spawn({ kit: 'hop', s: 1 }); e.x = 600; e.state = 'tell'; e.wt = 1; out.ninjaTell = Math.round(326 - Math.min(...geo.paintPts(e, 400).map((q) => q[1]))); S.fighters = []; return out; });
+  const tall = await geo(g, () => { S.fighters = []; const out = {}; for (const kit of ['slash', 'armor', 'heavy', 'spear', 'brute']) { const e = geo.spawn({ kit, s: 1 }); e.x = 600; const b = geo.bodySeg(e); out[kit] = Math.round(326 - Math.min(b[1], b[3])); } const e = geo.spawn({ kit: 'throw', s: 1 }); e.x = 600; e.state = 'tell'; e.wt = 1; out.ninjaTell = Math.round(326 - Math.min(...geo.paintPts(e, 400).map((q) => q[1]))); S.fighters = []; return out; });
   t.ok('grown men: a drawn fighter\'s head stands at least 105 units (the ronin\'s shoulder is about 120), a crouching ninja at least 100', Object.entries(tall).every(([k, v]) => v >= (k === 'ninjaTell' ? 100 : 105)), JSON.stringify(tall));
 
   // A4: what each cut scores, at the chain's multiplier; a clank breaks the chain
   await clear(g); await geo(g, () => { S.score = 0; S.chain = 0; return 1; });
-  id = await pin(g, { kit: 'hop', dx: 170, ph: 1.5 }); [A, H] = await toHand(g, id); await geo(g, () => { S.fighters[0].marked = false; return 1; });
+  id = await pin(g, { kit: 'throw', dx: 170, ph: 1.5 }); [A, H] = await toHand(g, id); await geo(g, () => { S.fighters[0].marked = false; S.fighters[0].held = true; return 1; }); // v0.11: held, a thrower this close does not wind up
   await stroke(g, A, H, 3); await g.frames(3);
   r = await geo(g, () => ({ score: S.score, chain: S.chain, call: S.calls.map((c) => c.kind) }));
   t.ok('a disarm scores 60 at x1 and calls DISARMED!', r.score === 60 && r.chain === 1 && r.call.includes('disarm'), JSON.stringify(r));
@@ -88,16 +88,16 @@ export default async function (t) {
   const s0 = await S(g, (S) => S.score);
   await stroke(g, [bs[2] + 60, bs[3] + 14], [bs[2] - 60, bs[3] + 14], 3); await g.frames(3);
   r = await geo(g, () => ({ score: S.score, call: S.calls.map((c) => c.kind) }));
-  t.ok('a cut through the neck scores 40 at x1.1 (44) and calls THE NECK!', r.score - s0 === 44 && r.call.includes('neck'), JSON.stringify({ r, s0 }));
+  t.ok('a cut through the neck scores 40 at x1.1 (44) and calls BEHEADED (v0.11)', r.score - s0 === 44 && r.call.includes('behead'), JSON.stringify({ r, s0 }));
   await clear(g); await geo(g, () => { S.chain = 0; S.calls = []; return 1; });
-  id = await pin(g, { kit: 'hop', dx: -170, ph: -1.5 });
+  id = await pin(g, { kit: 'throw', dx: -170, ph: -1.5 });
   const nb = await geo(g, () => geo.bodySeg(S.fighters[0])), m = [(nb[0] + nb[2]) / 2, (nb[1] + nb[3]) / 2 + 8], s1 = await S(g, (S) => S.score);
   await stroke(g, [m[0] + 30, m[1] - 60], [m[0] - 30, m[1] + 60], 3); await g.frames(3);
   r = await geo(g, () => ({ score: S.score, call: S.calls.map((c) => c.kind), kills: S.kills }));
-  t.ok('a clean halving through his middle scores 25 and calls CLEAN!', r.score - s1 === 25 && r.call.includes('clean'), JSON.stringify({ r, s1 }));
+  t.ok('a halving through his middle scores 25 and calls CUT (v0.11: CLEAN is retired)', r.score - s1 === 25 && r.call.includes('cut'), JSON.stringify({ r, s1 }));
   await clear(g); await geo(g, () => { S.chain = 5; return 1; });
-  id = await pin(g, { kit: 'hop', dx: 190, ph: 1.5 });
-  const kn = await geo(g, () => geo.nKunai(S.fighters[0]).s); await geo(g, () => { S.fighters[0].marked = false; return 1; });
+  id = await pin(g, { kit: 'throw', dx: 190, ph: 1.5 });
+  const kn = await geo(g, () => geo.nKunai(S.fighters[0]).s); await geo(g, () => { S.fighters[0].marked = false; S.fighters[0].held = true; return 1; }); // v0.11: held, a thrower this close does not wind up
   await stroke(g, [kn[2] - 80, kn[3] + 1], [kn[2] + 10, kn[3] + 1], 3); await g.frames(2);
   r = await geo(g, () => ({ chain: S.chain, exp: S.rn.exp }));
   t.ok('a clank on his kunai breaks the chain (v0.10: unseen, no shatter)', r.chain === 0 && r.exp > 0, JSON.stringify(r));
@@ -108,7 +108,7 @@ export default async function (t) {
   // everyone on the roof was disarmed and nobody cut
   const bt = async (list, plan) => {
     await geo(g, () => { S.fighters = []; S.calls = []; S.focus = 1; S.inv = 99; S.noBlood = -9; S.pk = null; S.ts = 1; return 1; });
-    const ids = []; for (const o of list) ids.push(await geo(g, () => { const e = geo.spawn({ kit: 'hop', s: arg.dx < 0 ? -1 : 1 }); e.x = 437 + arg.dx; e.speed = 0; e.gt = 99; e.ph = arg.ph; return e.id; }, o));
+    const ids = []; for (const o of list) ids.push(await geo(g, () => { const e = geo.spawn({ kit: 'throw', s: arg.dx < 0 ? -1 : 1 }); e.x = 437 + arg.dx; e.speed = 0; e.gt = 99; e.ph = arg.ph; e.held = true; return e.id; }, o)); // v0.11: held in his run
     const v = await g.ev(() => window.__engine.game.scenes.play.geo.toScreen(437, 110)); await g.tap(v.x, v.y);
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     for (const [i, what] of plan) {

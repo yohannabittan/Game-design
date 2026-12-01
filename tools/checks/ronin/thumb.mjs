@@ -15,7 +15,7 @@ export default async function (t) {
   // a flick over in two or three frames: the kill's hit-stop must not hide the swing
   for (const per of [1, 2]) {
     const g = await run(t);
-    const id = await g.put('hop', RX + 150, { still: true }); await g.frames(30);
+    const id = await g.put('throw', RX + 150, { still: true }); await g.frames(30);
     await watch(g);
     const e = await g.f(id), x = e.body[0], y = (e.body[1] + e.body[3]) / 2;
     await g.cut([[x - 10, y - 55], [x + 10, y + 55]], per);
@@ -40,7 +40,7 @@ export default async function (t) {
     r = await g.S(() => ({ down: S.down, chain: S.chain, pk: S.pk }));
     t.ok('a held stroke closes on its own with no miss', !r.down && r.chain === 3 && !r.pk, JSON.stringify(r));
     // cancelled again, and a new thumb comes straight down on a fighter
-    const id = await g.put('hop', RX + 150, { still: true }); await g.frames(1);
+    const id = await g.put('throw', RX + 150, { still: true }); await g.frames(1);
     await g.down(a.x, a.y); await g.frames(1); await g.move(b.x, b.y); await g.frames(1);
     await g.ev(([x, y]) => window.__replay.fire('cancel', x, y, 7), [b.x, b.y]); await g.frames(1);
     const e = await g.f(id), y = (e.body[1] + e.body[3]) / 2;

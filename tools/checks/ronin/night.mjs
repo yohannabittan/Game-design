@@ -49,7 +49,7 @@ export default async function (t) {
 
   // 60 seconds end it, the best is saved and survives a reload; v0.1's save starts fresh
   const g = await duel(t, {});
-  const id = await put(g, { kit: 'hop', dx: 160 });
+  const id = await put(g, { kit: 'throw', dx: 160 });
   await S(g, (S) => { S.score = 123; S.clock = 0.1; return true; });
   await g.frames(12);
   t.ok('the clock out with a fighter on the roof: the night waits for him (v0.4 B)', !(await S(g, (S) => S.over)));

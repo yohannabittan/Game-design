@@ -10,7 +10,7 @@ async function tally(g, kills, gapFrames) {
     raf(f);
   });
   const ids = [];
-  for (let i = 0; i < kills; i++) ids.push(await put(g, { kit: i % 2 ? 'slash' : 'hop', dx: (i % 2 ? 1 : -1) * (60 + 20 * Math.floor(i / 2)) }));
+  for (let i = 0; i < kills; i++) ids.push(await put(g, { kit: i % 2 ? 'slash' : 'throw', dx: (i % 2 ? 1 : -1) * (60 + 20 * Math.floor(i / 2)) }));
   await S(g, (S) => { S.inv = 99; return true; });
   for (const id of ids) {
     const sh = await g.ev((id) => { const P = window.__engine.game.scenes.play, e = P.state.fighters.find((f) => f.id === id); return e ? P.geo.bodySeg(e) : null; }, id);

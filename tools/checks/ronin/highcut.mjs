@@ -1,5 +1,5 @@
 // A fighter you can see is cut by one stroke through his drawn body: on the higher roof, crouching, mid-drop, on the beam, at the top of
-// a hop or a leap, and climbing (only once he shows above the edge). Both phone sizes.
+// a leap, and climbing (only once he shows above the edge). Both phone sizes.
 import { duel, mid, cut, fighter, S } from './_kit.mjs';
 
 // a fighter of `kit` held in `state` at dx from the ronin; y is where his feet are
@@ -17,11 +17,10 @@ export default async function (t) {
   const phases = [
     ['on the higher roof', { kit: 'throw', state: 'walkh', up: 150 }],
     ['crouching to drop', { kit: 'throw', state: 'cr', up: 150 }],
-    ['running the beam', { kit: 'hop', state: 'run', up: 150 }],
+    ['running the beam', { kit: 'throw', state: 'run', up: 150 }],
     ['mid-drop', { kit: 'throw', state: 'leap', up: 90 }],
-    ['at the top of a leap', { kit: 'hop', state: 'leap', up: 150 }],
-    ['at the top of a hop', { kit: 'hop', state: 'fly', up: 60 }],
-    ['climbing, head above the edge', { kit: 'hop', state: 'climb', up: 0, st: 0.8 }],
+    ['at the top of a leap', { kit: 'throw', state: 'leap', up: 150 }],
+    ['climbing, head above the edge', { kit: 'throw', state: 'climb', up: 0, st: 0.8 }],
   ];
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await duel(t, { w, h });
@@ -38,7 +37,7 @@ export default async function (t) {
       }
     }
     // the exception: a climber whose head is still under the roof's edge can't be cut
-    const id = await place(g, { kit: 'hop', dx: 170, state: 'climb' });
+    const id = await place(g, { kit: 'throw', dx: 170, state: 'climb' });
     const b = await shape(g, id);
     await cut(g, b, Math.PI / 2, 90);
     await g.frames(6);

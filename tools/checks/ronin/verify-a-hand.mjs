@@ -6,7 +6,7 @@ export default async function (t) {
   const g = await open(t, 844, 390);
   const T = await g.S(() => ({ attacks: T.attacks, fighters: T.fighters }));
   // the same chop (straight down through the fist's centre), only its length and speed changed
-  for (const [kit, pn] of [['hop', 'walk-a'], ['hop', 'tell-early'], ['throw', 'walk-b'], ['slash', 'walk-a'], ['brute', 'walk-a'], ['heavy', 'walk-a']]) {
+  for (const [kit, pn] of [['throw', 'walk-a'], ['throw', 'tell-early'], ['throw', 'walk-b'], ['slash', 'walk-a'], ['brute', 'walk-a'], ['heavy', 'walk-a']]) {
     const got = [];
     for (const L of [20, 25, 30, 40, 60]) for (const n of [1, 2, 4]) {
       const id = await place(g, kit, 1, POSES[pn](T, kit)); await g.frames(2);

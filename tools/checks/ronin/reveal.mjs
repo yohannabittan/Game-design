@@ -7,7 +7,7 @@ const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.s
 const at = (g, t) => g.until((t) => window.__engine.game.scenes.play.state.dawn.t >= t, 1500, t);
 async function lose(g, score) { // the last heart taken by a swordsman's blow, with two more men on the roof
   await P(g, () => { S.score = arg; S.lives = 1; S.inv = 0; return 1; }, score);
-  await put(g, { kit: 'spear', dx: 190 }); await put(g, { kit: 'hop', dx: -150 });
+  await put(g, { kit: 'spear', dx: 190 }); await put(g, { kit: 'throw', dx: -150 });
   await put(g, { kit: 'slash', dx: 66, tell: 0.999 }); await P(g, () => { const e = S.fighters[S.fighters.length - 1]; e.wt = 0.2; e.st = 0.2; return 1; });
   return g.until(() => window.__engine.game.scenes.play.state.dawn, 200);
 }
