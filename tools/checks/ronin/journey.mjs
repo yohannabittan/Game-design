@@ -48,7 +48,7 @@ export default async function (t) {
     t.eq('night 4: all seven kinds', k[4], ['armor', 'brute', 'heavy', 'hop', 'slash', 'spear', 'throw']);
     await g.close();
   }
-  // 2: night 4 is the v0.5 night: the same strokes on the same seeded night give the same night, frame by frame (the hash is v0.5's, taken
+  // 2: night 4 is the v0.5 night, as v0.8 judges it: the same strokes on the same seeded night give the same night, frame by frame (the hash is v0.5's, taken
   // from the main checkout before v0.6 with this same script; it holds while the waves, the fighters and the judging are unchanged)
   {
     const g = await boot({ slug: 'ronin', w: 844, h: 390 });
@@ -61,7 +61,7 @@ export default async function (t) {
       dumps.push(await g.ev(() => { const S = window.__engine.game.scenes.play.state, r = (v) => Math.round(v * 100) / 100; return [S.score, S.kills, S.disarms, S.lives, r(S.clock), S.wi, S.over ? 1 : 0, S.fighters.map((e) => [e.kit, r(e.x), r(e.y), e.state]), S.shots.map((s) => [r(s.x), r(s.y)])]; }));
       if (dumps.at(-1)[6]) break;
     }
-    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), '7686f121dbd1');
+    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), '9ca698ca1ad8'); // v0.8: the painted five's hit zones change these strokes' night by design (v0.5's was 7686f121dbd1)
     await g.close();
   }
 
@@ -114,7 +114,7 @@ export default async function (t) {
     const dim = await P(g, () => S.fighters.map((e) => +geo.nightDim(e).toFixed(2)));
     t.ok(`${w}x${h}: with the lanterns out, a fighter beyond the moonlit middle is in the dark, one near the ronin in the light`, dim[0] < 0.1 && dim[1] < 0.1 && dim[2] > 0.9, JSON.stringify(dim));
     // the drawn frame: the dark man's body is dark, the glint of his blade in its swing is bright; nothing else is lit near his body
-    const spot = await P(g, () => { const e = S.fighters[0], b = geo.bodySeg(e), sw = geo.swordWorld(e); return { body: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], tip: [sw[2], sw[3]] }; });
+    const spot = await P(g, () => { const e = S.fighters[0], b = geo.bodySeg(e), sw = geo.swordWorld(e), W = geo.figP(e) && geo.fWeapon(e); return { body: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], tip: W ? W.steel[Math.round((W.steel.length - 1) * 0.6)] : [sw[2], sw[3]] }; }); // v0.8: a painted man's swing glints where it does by day, 0.6 down his steel
     const body = await pixel(g, ...spot.body), glint = await pixel(g, ...spot.tip), side = await pixel(g, 80, 300);
     t.ok(`${w}x${h}: in the dark his body is dark and the glint on his blade, in its swing, is bright in the drawn frame`, body < 60 && glint > 200 && side < 40, JSON.stringify({ body, glint, side }));
     // bullet time lights the roof

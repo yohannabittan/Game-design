@@ -62,7 +62,7 @@ export default async function (t) {
   await clear(g);
   let id = await put(g, { kit: 'armor', dx: 150 });
   let pl = await shape(g, id, 'plates'), body = await shape(g, id, 'body');
-  const chest = pl.find((p) => p.id === 'chest'), c = mid(chest.s);
+  const chest = pl.find((p) => p.id === 'helm'), c = mid(chest.s); // v0.8: his helmet (the painted chest plate is at his low guard's fist height, where the blade or his hand is met first)
   await into(g, [c[0] - 70, c[1]], c, 4, 3); // from the front, at chest height: his guard keeps his hand behind the blade and the plates (v0.4 A1d)
   let f = await fighter(g, id), r = await ronin(g);
   t.ok('a stroke on a plate exposes for 0.6 s, the plate falls and the rest cracks', r.expMax === 0.6 && f && f.plates === 3 && f.cracked && !f.dead, JSON.stringify({ f, r }));
@@ -71,23 +71,49 @@ export default async function (t) {
   await cut(g, mid(body), Math.PI / 2, 90);
   await g.frames(4);
   t.ok('after a plate, the next cut kills him', !(await fighter(g, id)), JSON.stringify(await fighter(g, id)));
+  // his chest plate: in his stride it is the front of him below his arm; a stroke rising into it from in front bites back for 0.6 s and it
+  // falls (in his low guard his fists and arm stand in front of it, and a stroke there meets them first: prd-v0.8 2b)
+  await clear(g);
+  id = await put(g, { kit: 'armor', dx: 150 });
+  await g.ev((id) => { const e = window.__engine.game.scenes.play.state.fighters.find((x) => x.id === id); e.ph = 4.3; e.x0 = e.x - 1; e.marked = true; }, id);
+  { const cp = mid((await shape(g, id, 'plates')).find((p) => p.id === 'chest').s); await into(g, [cp[0] - 50, cp[1] + 50], cp, 4, 3); }
+  f = await fighter(g, id); r = await ronin(g);
+  const gone = await g.ev((id) => { const e = window.__engine.game.scenes.play.state.fighters.find((x) => x.id === id); return e ? Object.keys(e.pl) : null; }, id);
+  t.ok('a stroke on his chest plate exposes for 0.6 s and the chest plate falls', r.expMax === 0.6 && f && !f.dead && f.cracked && gone && !gone.includes('chest'), JSON.stringify({ f, r, gone }));
   // the sash: one stroke across the waist, from behind him, kills at once
   await clear(g);
   const xs = (await ronin(g)).exposures;
   id = await put(g, { kit: 'armor', dx: 150 });
-  const sash = await g.ev((id) => { const e = window.__engine.game.scenes.play.state.fighters.find((x) => x.id === id); return [e.x, e.y - 27.2 * e.sc]; }, id); // the sash's middle, 3 above the hip
+  const sash = await g.ev((id) => { const P = window.__engine.game.scenes.play, e = P.state.fighters.find((x) => x.id === id); return P.geo.sash(e) || [e.x, e.y - 27.2 * e.sc]; }, id); // the sash's middle (v0.8: the red band drawn on his painting)
   await into(g, [sash[0] + 60, sash[1]], [sash[0] - 20, sash[1]], 0, 4);
   await g.frames(4);
   r = await ronin(g);
   t.ok('a stroke through the red sash kills the armoured samurai at once', !(await fighter(g, id)) && r.exposures === xs, JSON.stringify(r));
-  // the heavy: the same plates bite back for 0.8 s
+  // the heavy (v0.8, Pack 37 step 3): his painted mask, pauldrons and chest plate are his plates, with v0.2's rule; his orange sash kills at once
   await clear(g);
   id = await put(g, { kit: 'heavy', dx: 170 });
   pl = await shape(g, id, 'plates');
-  const hc = mid(pl.find((p) => p.id === 'chest').s);
-  await into(g, [hc[0] - 70, hc[1]], hc, 4, 3);
+  t.eq('the painted heavy has four plates: mask, both pauldrons, chest', pl.map((p) => p.id).sort(), ['chest', 'mask', 'padF', 'padR']);
+  { const m = mid(pl.find((p) => p.id === 'mask').s); await into(g, [m[0] - 60, m[1] - 40], m, 4, 3); }
+  f = await fighter(g, id); r = await ronin(g);
+  t.ok('a stroke on the heavy\'s mask exposes for 0.8 s, the plate falls and the rest cracks', r.expMax === 0.8 && f && f.plates === 3 && f.cracked && !f.dead, JSON.stringify({ f, r }));
+  await g.until(() => window.__engine.game.scenes.play.state.rn.exp === 0 && window.__engine.game.scenes.play.state.hs <= 0, 200);
+  body = await shape(g, id, 'body');
+  await cut(g, mid(body), Math.PI / 2, 90); await g.frames(4);
+  t.ok('after a plate, the next cut kills the heavy', !(await fighter(g, id)), JSON.stringify(await fighter(g, id)));
+  await clear(g);
+  const xh = (await ronin(g)).exposures;
+  id = await put(g, { kit: 'heavy', dx: 170 });
+  const hs = await g.ev((id) => { const P = window.__engine.game.scenes.play; return P.geo.sash(P.state.fighters.find((x) => x.id === id)); }, id);
+  await into(g, [hs[0] + 70, hs[1]], [hs[0] - 20, hs[1]], 0, 4); await g.frames(4);
   r = await ronin(g);
-  t.eq("the heavy's plate exposes for 0.8 s", r.expMax, 0.8);
+  t.ok('a stroke through the heavy\'s sash from behind kills him at once', !(await fighter(g, id)) && r.exposures === xh, JSON.stringify(r));
+  await clear(g);
+  id = await put(g, { kit: 'heavy', dx: 170 });
+  const hh = await g.ev((id) => { const P = window.__engine.game.scenes.play; return P.geo.handW(P.state.fighters.find((x) => x.id === id)); }, id);
+  await into(g, [hh[0] - 60, hh[1]], hh, 4, 3);
+  r = await ronin(g); f = await fighter(g, id);
+  t.ok("the heavy's low guard: a frontal stroke at his fist meets the nodachi (0.7 s)", r.expMax === 0.7 && f && !f.disarmed && !f.dead, JSON.stringify({ f, r }));
 
   // the halberd's pole: cut, never punished, and he is disarmed (v0.4 A1)
   await clear(g);

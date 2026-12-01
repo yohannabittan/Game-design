@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v12';
+const CACHE_VERSION = 'ronin-v13';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -30,6 +30,37 @@ const ASSETS = [
   './assets/ronin-sheathe.webp',
   './assets/ronin-windup.webp',
   './assets/shuriken.webp',
+  // v0.8: the other five, painted
+  './assets/swordsman-guard.webp',
+  './assets/swordsman-walk.webp',
+  './assets/swordsman-tell.webp',
+  './assets/swordsman-strike.webp',
+  './assets/swordsman-reel.webp',
+  './assets/spearman-guard.webp',
+  './assets/spearman-walk.webp',
+  './assets/spearman-tell.webp',
+  './assets/spearman-strike.webp',
+  './assets/spearman-reel.webp',
+  './assets/brute-guard.webp',
+  './assets/brute-walk.webp',
+  './assets/brute-tell.webp',
+  './assets/brute-strike.webp',
+  './assets/brute-reel.webp',
+  './assets/armoured-guard.webp',
+  './assets/armoured-walk.webp',
+  './assets/armoured-tell.webp',
+  './assets/armoured-strike.webp',
+  './assets/armoured-reel.webp',
+  './assets/heavy-guard.webp',
+  './assets/heavy-walk.webp',
+  './assets/heavy-tell.webp',
+  './assets/heavy-strike.webp',
+  './assets/heavy-reel.webp',
+  './assets/swordsman-katana.webp',
+  './assets/spearman-halberd.webp',
+  './assets/brute-club.webp',
+  './assets/armoured-katana.webp',
+  './assets/heavy-nodachi.webp',
 ];
 
 self.addEventListener('install', (event) => {

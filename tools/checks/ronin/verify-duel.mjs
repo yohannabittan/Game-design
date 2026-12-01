@@ -50,14 +50,15 @@ export default async function (t) {
     await g.press(RX, 80, 2, 1);
     t.eq('exposed, a tap with a full shuriken starts bullet time', (await g.r()).pk, 'in');
   }
-  // 6. a plate exposes, drops, and the next cut kills; the sash kills at once (armoured samurai and masked heavy)
+  // 6. a plate exposes, drops, and the next cut kills; the sash kills at once (the armoured samurai and, v0.8 Pack 37 step 3, the heavy's painted armour)
   {
     const g = await run(t);
-    for (const [kit, plate, want] of [['armor', 'helm', 0.6], ['heavy', 'mask', 0.8]]) {
+    for (const [kit, plate, want] of [['armor', 'helm', 0.6], ['heavy', 'mask', 0.8]]) { // v0.8: the heavy's mask, from in front and above (from behind, his mane is body and meets the stroke first: prd-v0.8 2b)
       await g.S(() => { S.fighters = []; S.rn.exp = 0; S.inv = 9; return 1; });
       const id = await g.put(kit, RX + 190, { still: true }); await g.frames(1);
       const e = await g.f(id), c = e.plates.find((p) => p.id === plate).s;
-      await g.cut([[c[0] + 50, c[1]], [c[0] - 30, c[1]]], 2);
+      const m = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
+      await g.cut(kit === 'heavy' ? [[m[0] - 55, m[1] - 20], [m[0] + 4, m[1] + 2]] : [[c[0] + 50, c[1]], [c[0] - 30, c[1]]], 2);
       const r = await g.r(), f = await g.f(id);
       t.ok(`the ${kit}'s ${plate} bounces the stroke and drops`, r.exp > want - 0.1 && !f.pl.includes(plate) && f.cracked, `exposed ${r.exp.toFixed(2)}, plates ${f.pl}`);
       await g.S(() => { S.rn.exp = 0; const e = S.fighters[0]; e.state = 'adv'; e.speed = 0; e.gt = 1e9; e.x = 437 + 190; return 1; }); await g.frames(1);
@@ -66,7 +67,7 @@ export default async function (t) {
       const f3 = await g.f(id); t.ok(`once cracked, a chest cut kills the ${kit}`, !f3 || f3.dead, `state ${f3 && f3.state}`);
       await g.S(() => { S.fighters = []; S.rn.exp = 0; return 1; });
       const id2 = await g.put(kit, RX + 190, { still: true }); await g.frames(1);
-      const f4 = await g.f(id2), ys = f4.body[1] - 14;
+      const f4 = await g.f(id2), sh = await g.S(() => geo.sash(S.fighters.find((e) => e.id === arg)), id2), ys = sh ? sh[1] : f4.body[1] - 14; // v0.8: the sash drawn on his painting
       await g.cut([[f4.body[0] + 45, ys], [f4.body[0] - 45, ys]], 2); await g.frames(8);
       const f5 = await g.f(id2); t.ok(`a sash cut kills the ${kit} at once`, (!f5 || f5.dead) && (await g.r()).exp === 0, `state ${f5 && f5.state}`);
     }

@@ -10,9 +10,17 @@ async function stroke(g, a, b, frames = 3) {
   const p = await g.ev(([a, b]) => { const G = window.__engine.game.scenes.play.geo; return [G.toScreen(a[0], a[1]), G.toScreen(b[0], b[1])]; }, [a, b]);
   await g.stroke(p[0].x, p[0].y, [[0, 0, 0], [frames, p[1].x - p[0].x, p[1].y - p[0].y]]);
 }
-// a stroke into his hand from outside: of 16 directions, the one whose start is furthest from his body and his steel, ending at the hand
+// a stroke into his hand from outside: of 16 directions, the one whose start is furthest from his body and his steel, ending at the hand.
+// v0.8: a painted man's body is his painting, which a capsule round his axis no longer describes: of the directions whose stroke the game
+// itself judges to meet his hand first (firstTouch), the one that reaches the hand with the most room before anything else
 const toHand = (g, id) => geo(g, () => {
-  const e = S.fighters.find((q) => q.id === arg), h = geo.handW(e), b = geo.bodySeg(e), st = geo.steelEdges(e).map((w) => w.s).concat(geo.swordWorld(e) ? [geo.swordWorld(e)] : [], geo.plateCaps(e).map((c) => c.s));
+  const e = S.fighters.find((q) => q.id === arg), h = geo.handW(e);
+  if (geo.figP(e)) {
+    let best = null, bs = -1;
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, A = [h[0] + Math.cos(a) * 45, h[1] + Math.sin(a) * 45], t = geo.firstTouch(e, A[0], A[1], h[0], h[1], false); if (!t.hand) continue; const o = Math.min(...['steel', 'plate', 'body'].map((k) => (t[k] ? t[k].u : 2))) - t.hand.u; if (o > bs) { bs = o; best = A; } }
+    return [best, h];
+  }
+  const b = geo.bodySeg(e), st = geo.steelEdges(e).map((w) => w.s).concat(geo.swordWorld(e) ? [geo.swordWorld(e)] : [], geo.plateCaps(e).map((c) => c.s));
   const d = (p, s) => { const dx = s[2] - s[0], dy = s[3] - s[1], l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / l)) : 0; return Math.hypot(p[0] - s[0] - dx * u, p[1] - s[1] - dy * u); };
   let best = null, bs = -1;
   for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, A = [h[0] + Math.cos(a) * 45, h[1] + Math.sin(a) * 45]; let m = 1e9; for (let k = 0; k <= 6; k++) { const p = [A[0] + (h[0] - A[0]) * k / 10, A[1] + (h[1] - A[1]) * k / 10]; m = Math.min(m, d(p, b), ...st.map((s) => d(p, s))); } if (m > bs) { bs = m; best = A; } }
@@ -25,7 +33,7 @@ export default async function (t) {
     const g = await duel(t, { w, h });
     for (const [kit, o] of KITS) for (const dx of [-170, 170]) {
       await clear(g);
-      const id = await pin(g, { kit, dx, ...o });
+      const id = await pin(g, { kit, dx: kit === 'spear' ? Math.sign(dx) * 230 : dx, ...o }); // v0.8: out of the spearman's reach, or he winds up at once and his painted fists go back
       const [A, H] = await toHand(g, id);
       await geo(g, () => { S.fighters[0].marked = false; S.fighters[0].speed = 0; return 1; });
       await stroke(g, A, H, 3); await g.frames(2);

@@ -10,7 +10,7 @@ export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) for (const kit of ['hop', 'throw', 'slash', 'spear', 'brute', 'armor', 'heavy']) {
     const g = await run(t, { w, h });
     // he walks in from the right, with another of his kind behind him; the ronin can be hurt
-    const a = await g.put(kit, RX + 160), b = await g.put('slash', RX + 260, { still: true });
+    const a = await g.put(kit, RX + 160), b = await g.put('slash', RX + (kit === 'spear' ? 340 : 260), { still: true }); // v0.8: the painted spearman draws his halberd back in his wind-up, fists well behind him, so the man behind stands clear of the chop
     await g.S(() => { S.inv = 0; S.lives = 3; return 1; });
     await g.frames(3);
     const hd = await hand(g, a);
