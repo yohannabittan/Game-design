@@ -9,6 +9,8 @@ export async function duel(t, { w = 844, h = 390, save, raw, waves = false, dpr 
   return g;
 }
 export { boot };
+// v0.7: a fresh save meets the lesson when it first starts night 1; a check about the night itself marks it done first
+export const noLesson = (g) => g.ev(() => { window.__engine.save.set('lessonDone', true); });
 export const S = (g, fn) => g.ev(`(${fn})(window.__engine.game.scenes.play.state, window.__engine.game.TUNING, window.__engine.game.scenes.play)`);
 // a fighter of `kit` at dx from the ronin (stage units, + is right), standing still unless move; tell: hold him at that share of his wind-up
 export const put = (g, o) => g.ev((o) => {

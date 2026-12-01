@@ -1,5 +1,5 @@
 // Verifier, v0.6: the journey as a thumb uses it, and the unlocking in the release channel.
-import { boot } from './_kit.mjs';
+import { boot, noLesson } from './_kit.mjs';
 
 const SHOTS = process.env.VSHOTS || '';
 const sc = (g) => g.ev(() => window.__engine.sceneName);
@@ -13,7 +13,7 @@ export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const tag = `${w}x${h}`;
     const g = await t.boot({ slug: 'ronin', w, h });
-    await ready(g); await lift(g);
+    await ready(g); await lift(g); await noLesson(g); // v0.7: the lesson has its own checks (lesson.mjs)
     await shot(g, `title-${tag}`);
     // title -> journey: one tap; journey -> night: one tap
     await g.tap(w / 2, h / 2); await g.frames(3);

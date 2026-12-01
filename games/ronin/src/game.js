@@ -109,6 +109,14 @@ const TUNING = {
   // the dark's grid (stage units)
   shadow: { out: [5, 12, 19, 26, 33, 40], order: [0, 2, 4, 5, 3, 1], gutter: 0.6, die: 0.5, max: 0.93, mid: [135, 215], midUp: 70, midY: 1.3, pool: [55, 120], cell: 6 },
   waves: { gap: 4.4, gapStep: 0.12, gapMin: 2.6, gapJit: 0.4, size: 5, sizeLate: 6, late: 10, count: 60 },
+  // v0.7, the first lesson: dx: where a lesson's ninja stands (stage units from the ronin), guard: where he stands with his kunai held out
+  // (clear of the ronin's blade); ph: the run painting he is held in then (the one with a foot on the roof); glint: the share of his wind-up he starts from in lesson 4; leap: how far into his leap (s) he is held; slow: lesson 4's speed
+  // once `misses` blows have landed at full speed; tries: wrong strokes in "now strike his blade" before lesson 2 moves on; star: where lesson
+  // 5's three stop (stage units from the ronin) and how fast they come; read: the least time a line is shown before the next replaces it;
+  // brush: how long a line takes to brush in; fade: the dimming between steps; next: the pause after a pass; end: "now the night" holds this
+  // long; cap, y: the lettering's cap height and line (stage units); stand: the share of his wind-up lesson 5's men are held at (short of the glint)
+  lesson: { dx: 125, guard: 185, ph: 4, glint: 0.8, leap: 0.14, slow: 0.7, misses: 3, tries: 2, star: [125, 125, 235], run: 200, read: 1.1, brush: 0.4,
+    fade: 0.45, next: 1.1, end: 1.6, cap: 17, y: 80, stand: 0.4 },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -631,6 +639,7 @@ function updShots(dt) {
 
 // ---------- the ronin is hurt; the run ends
 function hurt(side) {
+  if (S.lesson) { lessonHurt(); return; } // v0.7: in the lesson a blow does no harm
   if (S.inv > 0 || S.lives <= 0) return;
   const rn = S.rn;
   S.rstep = -side * 22; S.rlean = -side * 0.4; rn.stag = 0.42; rn.fcool = 0.6; setFace(side);
@@ -677,6 +686,7 @@ const mult = () => 1 + T.score.chainStep * Math.min(S.chain, T.score.chainCap);
 const WORD = { clean: 'CLEAN', neck: 'THE NECK', disarm: 'DISARMED', parry: 'PARRY', deflect: 'DEFLECT' };
 let cutAng = 0; // the line of the cut being scored, for its call-out's underline
 function award(kind, x, y, k = 1, delay = 0) {
+  if (S.lesson) { if (kind !== 'graze') callout(kind, x, y, 0, delay); return 0; } // v0.7: the lesson names the cut and scores nothing
   const pts = Math.round(T.score[kind] * k * mult());
   S.score += pts; S.chain++; S.bestChain = Math.max(S.bestChain, S.chain); S.chainAt = now + delay;
   callout(kind, x, y, pts, delay);
@@ -711,7 +721,7 @@ function rewardKill(e, px, py, dx, dy, limb) {
   gainFocus(T.focus.perKill);
 }
 function gainFocus(a) { // a charge you bank: full, it waits until you spend it
-  if (S.pk) return;
+  if (S.pk || S.lesson) return; // v0.7: the lesson fills the shuriken itself, in lesson 5
   if (S.focus < 1) { S.focus = Math.min(1, S.focus + a); if (S.focus > 0.999) { S.focus = 1; S.readyAt = now; snd.ready(); buzz(20); } }
   else S.score += T.score.full;
 }
@@ -862,6 +872,7 @@ function strokeTest(ax, ay, bx, by) {
     if (!k) continue;
     if (k === 'body' && t.body.halo && handAhead(e, bx, by, dx, dy)) { if (!pend) e.halo = { id: S.strokeId, b: t.body, dx, dy, at: now }; S.strokeHit = true; continue; }
     e.halo = null;
+    if (k === 'hand' && e.noHand) { const w = steelEdges(e)[0]; if (!w) continue; k = 'steel'; t.steel = { u: t.hand.u, w, p: { x: t.hand.x, y: t.hand.y } }; } // v0.7, lessons 2 and 4: his fist is steel, not a hand to strike
     if (k === 'plate') { plateBounce(e, t.plate.h); stop = t.plate.h; break; }
     if (k === 'steel') {
       if (inSwing(e)) { e.parry = S.strokeId; S.strokeHit = true; parry(e, t.steel.w.s); continue; }
@@ -887,7 +898,7 @@ function settleHalos(all) { // a halo graze that never reached his hand: it kill
 // ---------- bullet time: the banked focus spent; the fight already on screen slows to a fifth
 const targetsNow = () => S.fighters.filter((e) => !e.dead && !e.gone && !e.disarmed && !hid(e));
 function tryTrigger(x, y) {
-  if (S.pk || S.over || S.focus < 1 || !targetsNow().length) return false;
+  if (S.pk || S.over || S.focus < 1 || !targetsNow().length || (S.lesson && !lessonReady())) return false;
   S.tapFx = { x, y, t: now }; startBT(); return true;
 }
 function startBT() {
@@ -955,12 +966,12 @@ function releaseFall() { // after the sheathe, everything resolves together: the
   impact(ms.filter((m) => m.k !== 'dis').map((m) => [m.px, m.py, m.dx, m.dy])); // v0.4 B: one impact frame for the group's dead; none for the disarmed
   for (const e of S.fighters) if (e.peak && !e.dead) e.peak = e.marked = false; // the ones he missed keep fighting where they are
   const clean = dis === n && n >= pk.total && pk.total >= T.bt.allMin;
-  if (clean) { S.score += T.bt.noBlood; total += T.bt.noBlood; S.noBlood = now; }
+  if (clean) { if (!S.lesson) { S.score += T.bt.noBlood; total += T.bt.noBlood; } S.noBlood = now; }
   pk.last = { d: dis, c: n - dis, n: pk.total, at: now };
   S.btDone++;
   if (n > S.lastBT || (n === S.lastBT && pk.total < S.lastTotal)) { S.lastBT = n; S.lastTotal = pk.total; }
-  if (n > S.bestBT) { S.bestBT = n; S.btNew = true; EN.save.set('bestBT', n); }
-  S.floats.push({ x: RX, y: 150, txt: '+' + total, age: 0, max: 2.0, size: 30, col: clean ? '#fff4cf' : PAPER, delay: 0.25 + n * 0.12 });
+  if (n > S.bestBT && !S.lesson) { S.bestBT = n; S.btNew = true; EN.save.set('bestBT', n); }
+  if (!S.lesson) S.floats.push({ x: RX, y: 150, txt: '+' + total, age: 0, max: 2.0, size: 30, col: clean ? '#fff4cf' : PAPER, delay: 0.25 + n * 0.12 });
   S.flash = 1; S.shake = dis === n ? 8 : 26; S.focus = 0; snd.fall(n - dis); if (dis) snd.ping(); snd.quiet(0); buzz(120);
   pk.ph = 'fall'; pk.t = 0;
   if (dis < n) for (let i = 0; i < 3; i++) addDecal(RX + (Math.random() - 0.5) * 260, GY - 140 + (Math.random() - 0.5) * 200, 70 + Math.random() * 50, 2.2, true);
@@ -1271,19 +1282,20 @@ function step(dtR) {
   if (S.heldAt >= 0 && now - S.heldAt > T.tap.hold) closeHeld();
   if (S.dawn) { dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it
   if (S.hs > 0) { S.hs -= dtR; updRonin(dtR, true); return; }
-  if (S.pk) stepBT(dtR); else S.ts = 1;
+  if (S.lesson && lessonStep()) return; // v0.7: the lesson's controller; true when it has handed over to night 1
+  if (S.pk) stepBT(dtR); else S.ts = S.lesson && S.lesson.slow ? T.lesson.slow : 1;
   const dt = dtR * S.ts;
   updRonin(dtR);
   if (S.over) { fx(dt); return; }
   if (S.inv > 0) S.inv -= dtR; if (S.hurtT > 0) S.hurtT -= dtR;
-  if (!S.pk) { // the night's clock and new fighters both wait while bullet time lasts
+  if (!S.pk && !S.lesson) { // the night's clock and new fighters both wait while bullet time lasts (and through the lesson)
     S.clock = Math.max(0, S.clock - dtR); if (!S.clock) { S.wtimer = 1e9; S.pending.length = 0; } // v0.4 B: the incense is out, nobody new comes
     S.wtimer -= dtR;
     if (S.wtimer <= 0 && S.wi < S.waves.length) { const w = S.waves[S.wi++]; w.items.forEach((it) => S.pending.push({ at: it.d, it })); S.wtimer = w.gap; }
     for (let i = S.pending.length - 1; i >= 0; i--) { const p = S.pending[i]; p.at -= dtR; if (p.at <= 0) { spawn(p.it, VL, VR); S.pending.splice(i, 1); } }
   }
   settleHalos(false);
-  for (const e of S.fighters) if (!e.dead) updFighter(e, dt);
+  for (const e of S.fighters) if (!e.dead && !e.held) updFighter(e, dt); // held: only the lesson holds a fighter in his pose
   updShots(dt);
   S.fighters = S.fighters.filter((e) => !e.dead && !e.gone);
   if (!S.clock && !S.pk && !S.fighters.length && !S.shots.length) finish(); // v0.4 B: the incense is out and the roof is clear: dawn
@@ -2286,7 +2298,7 @@ function drawScene(ctx, E, v) {
   if (S.redFlash > 0) { const g = cx.createRadialGradient(RX, H / 2, H * 0.3, RX, H / 2, W * 0.6); g.addColorStop(0, 'rgba(184,36,44,0)'); g.addColorStop(1, `rgba(184,36,44,${S.redFlash * 0.9})`); cx.fillStyle = g; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   if (S.flash > 0) { cx.fillStyle = `rgba(255,250,235,${Math.min(1, S.flash) * (pk && pk.ph === 'rest' ? 0.15 : 0.55)})`; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   drawNoBlood();
-  if (!S.over) { drawHUD(v.hud); drawChain(v.hud); }
+  if (!S.over && !S.lesson) { drawHUD(v.hud); drawChain(v.hud); } // v0.7: the lesson has no hearts, score or incense
   ctx.restore();
 }
 
@@ -3095,10 +3107,149 @@ function nightLights(b, a) { // what the dark leaves of him: the moonlit rim of 
   cx.restore();
 }
 
+// ---------- v0.7, the first lesson (prd-v0.7.md). Six short steps on night 1's rooftop, before night 1: the real fight, with real ninjas
+// spawned and held here (a held fighter is not updated: he waits in his pose, time all but stopped for him), and every stroke judged by
+// strokeTest exactly as in a night. This controller only watches what the fight did (the run's counts of kills, disarms, parries, clanks, and
+// blows that landed) and says the next line. S.lesson set: hurt, award, gainFocus, the clock and the HUD look at it, so nothing costs a
+// heart, scores, burns the incense or writes to the export.
+const LW = { // the lesson's words: one line on screen at a time, at most about eight words
+  body: 'DRAW THROUGH HIM.',
+  steel: 'HIS BLADE STOPS YOURS.', open: 'STEEL BLOCKS. YOU ARE OPEN.', round: 'GO ROUND IT.', hitIt: 'NOW STRIKE HIS BLADE.',
+  hand: 'STRIKE HIS HAND, AND HE RUNS.', only: 'ONLY THE HAND.', dis: 'DISARMED. NO BLOOD.',
+  glint: 'WHEN IT GLINTS, MEET IT.', notMan: 'MEET THE BLADE, NOT THE MAN.', full: 'AGAIN, AT FULL SPEED.', leap: 'MEET THE BLADE AS HE LEAPS.',
+  star: 'SIX CUTS FILL THE STAR. NOW TAP.', spare: 'A HAND, AND HE IS SPARED.', hands: 'TRY FOR THE HANDS.',
+  night: 'NOW THE NIGHT.',
+};
+// the letters the call-outs never needed
+[['B', 0.8, 'M0,1 L0,0 L.55,0 L.75,.15 L.75,.35 L.55,.5 L0,.5 M.55,.5 L.8,.65 L.8,.85 L.6,1 L0,1'], ['G', 0.8, 'M.8,.2 L.62,0 L.2,0 L0,.2 L0,.8 L.2,1 L.62,1 L.8,.8 L.8,.55 L.45,.55'],
+  ['O', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z'], ['U', 0.8, 'M0,0 L0,.8 L.2,1 L.6,1 L.8,.8 L.8,0'], ['W', 1.05, 'M0,0 L.26,1 L.525,.35 L.79,1 L1.05,0'],
+  ['X', 0.8, 'M0,0 L.8,1 M.8,0 L0,1'], [',', 0.16, 'M.12,.84 L.02,1.12']].forEach((g) => defG(...g));
+CAP.lesson = T.lesson.cap;
+const lessonDone = () => !!EN.save.get('lessonDone', false);
+const lessonSkip = (E) => ({ x: E.w - 82 - E.safe.right, y: E.safe.top + 6, w: 72, h: 44 }); // top right: the lesson shows no score there
+const jLesson = (E) => ({ x: E.w - 102 - E.safe.right, y: E.safe.top + 6, w: 92, h: 44 }); // the journey's way back into it, top right
+function lessonBegin() { return { i: -1, line: null, old: null, next: null, wait: null, cur: null, busy: false, slow: false, miss: 0, tries: 0, f: {}, e: null, hurts: 0, c: null, skipId: null }; }
+const lessonCounts = () => ({ k: S.kills, d: S.disarms, p: S.parries, x: S.exposures || 0, h: S.lesson.hurts });
+function lessonHurt() { S.lesson.hurts++; S.redFlash = Math.max(S.redFlash, 0.3); S.shake = Math.max(S.shake, 7); snd.nope(); } // his blow lands, and does nothing
+function lessonEnd() { EN.save.set('lessonDone', true); NT = NIGHTS[0]; EN.setScene('play'); } // skipping counts as done
+function lessonSay(L, str, now_) {
+  if (L.line && L.line.str === str) { L.next = null; return; }
+  if (L.line && !now_ && now - L.line.t < T.lesson.read) { L.next = str; return; } // a new line only once the last has been read
+  L.old = L.line ? { str: L.line.str, t: now } : null; L.line = { str, t: now }; L.next = null;
+}
+const lessonAfter = (L, secs, fn) => { L.busy = true; L.wait = { at: now + secs, fn }; };
+const lessonDim = (L, fn) => { L.cur = { t: now, fn, done: false }; }; // the roof dims, the step changes under it, and it clears
+// a ninja for the lesson: crouch (lesson 1: his kunai raised behind him, his body open), guard (2, 3: his kunai held out at you), leap (4: he
+// springs at once and is held in the air at the glint), come (4 at full speed: he walks in and fights as in a night), walk (5: in from the edge)
+function lessonMan(dx, how) {
+  const s = Math.sign(dx) || 1, e = spawn({ kit: 'hop', s, arr: 'walk', j: 0.5, seed: 31 + S.idc, d: 0 }, VL, VR);
+  e.f = -s; e.speed = 0; e.gt = 99; if (how !== 'walk') e.x = RX + dx;
+  e.noHand = S.lesson.i === 1 || S.lesson.i === 3; // the blade lessons offer only the blade (prd-v0.7 2b)
+  if (how === 'crouch') { e.state = 'recover'; e.rec = 1e9; e.held = true; }
+  else if (how === 'guard') { e.state = 'adv'; e.ph = T.lesson.ph; e.held = true; }
+  else if (how === 'leap') { e.state = 'tell'; e.wt = atkOf(e).wind; e.st = e.wt * T.lesson.glint; }
+  else if (how === 'come') e.speed = T.fighters.hop.speed;
+  else if (how === 'walk') { e.speed = T.lesson.run; e.stop = Math.abs(dx); }
+  return e;
+}
+const lessonAlive = (e) => e && !e.dead && !e.disarmed && S.fighters.includes(e);
+// lesson 5's tap: only once every man still standing is on the roof and held
+function lessonReady() { const L = S.lesson, m = S.fighters.filter((f) => !f.dead && !f.disarmed && !f.gone); return L.i === 4 && !L.busy && !L.cur && m.length > 0 && m.every((f) => f.held); }
+function lessonClear() { S.fighters = []; S.halves = []; S.calls = []; S.shots = []; S.decals = []; S.parts = []; S.slashes = []; S.rn.exp = 0; }
+function lessonReset(L, how, dx = how === 'guard' ? T.lesson.guard : T.lesson.dx) { lessonDim(L, () => { lessonClear(); L.e = lessonMan(dx, how); L.busy = false; L.f.held = false; }); }
+function lessonStar(L) { // lesson 5: the shuriken full, three ninjas coming at once
+  lessonClear(); S.focus = 1; S.readyAt = now; L.f.bt = false; L.d0 = S.disarms;
+  const [a, b, c] = T.lesson.star; L.men = [lessonMan(a, 'walk'), lessonMan(-b, 'walk'), lessonMan(c, 'walk')]; L.men[2].x += 70;
+}
+function lessonGo(L, i, dim = true) {
+  const set = () => {
+    lessonClear(); L.i = i; L.busy = false; L.f = {}; L.miss = 0; L.tries = 0; L.slow = false; L.e = null;
+    if (i === 0) { L.e = lessonMan(T.lesson.dx, 'crouch'); lessonSay(L, LW.body, true); }
+    if (i === 1) { L.e = lessonMan(T.lesson.guard, 'guard'); lessonSay(L, LW.steel, true); }
+    if (i === 2) { L.e = lessonMan(T.lesson.guard, 'guard'); lessonSay(L, LW.hand, true); }
+    if (i === 3) { L.e = lessonMan(T.lesson.dx, 'leap'); L.sub = 'held'; lessonSay(L, LW.glint, true); }
+    if (i === 4) { lessonStar(L); lessonSay(L, LW.star, true); }
+    if (i === 5) { lessonSay(L, LW.night, true); lessonAfter(L, T.lesson.end, lessonEnd); }
+  };
+  if (dim) lessonDim(L, set); else set();
+}
+function lessonMiss(L) { L.miss++; lessonSay(L, LW.leap); if (L.miss >= T.lesson.misses) L.slow = true; } // after three, he comes a little slower: nobody is stuck
+function lessonStep() {
+  const L = S.lesson; if (!L.c) L.c = lessonCounts();
+  const c = lessonCounts(), o = L.c; L.c = c;
+  const ev = { kill: c.k > o.k, dis: c.d > o.d, parry: c.p > o.p, clank: c.x > o.x, hurt: c.h > o.h }, e = L.e;
+  for (const f of S.fighters) if (f.held && (f.dead || f.disarmed)) f.held = false;
+  if (L.next && now - L.line.t >= T.lesson.read) lessonSay(L, L.next, true);
+  if (L.cur && !L.cur.done && now - L.cur.t >= T.lesson.fade / 2) { L.cur.done = true; L.cur.fn(); }
+  if (L.cur && now - L.cur.t >= T.lesson.fade) L.cur = null;
+  if (L.wait && now >= L.wait.at) { const fn = L.wait.fn; L.wait = null; fn(); if (EN.scene !== play || S.lesson !== L) return true; }
+  if (L.i < 0) { lessonGo(L, 0, false); return false; }
+  if (L.busy || L.cur) return false;
+  if (L.i === 0) { // 1. draw through him: only a kill passes
+    if (ev.kill) lessonAfter(L, T.lesson.next, () => lessonGo(L, 1));
+    else if (ev.dis || ev.clank) lessonAfter(L, 0.9, () => lessonReset(L, 'crouch'));
+  } else if (L.i === 1) { // 2. his blade stops yours: a clank, shown, then a cut that goes round it (or, if they went round it first, a clank asked for)
+    if (ev.clank) {
+      e.held = false; lessonSay(L, LW.open, true); L.f.clank = true; // he sees you open, and comes (his blow does nothing)
+      lessonAfter(L, 1.5, () => { if (L.f.kill) lessonGo(L, 2); else { lessonReset(L, 'guard'); lessonSay(L, LW.round); } });
+    } else if (ev.kill || ev.dis) {
+      if (L.f.clank && ev.kill) lessonAfter(L, T.lesson.next, () => lessonGo(L, 2));
+      else if (L.f.kill && ++L.tries >= T.lesson.tries) lessonAfter(L, T.lesson.next, () => lessonGo(L, 2)); // two misses at his blade: move on
+      else { if (ev.kill) L.f.kill = true; lessonSay(L, L.f.clank ? LW.round : LW.hitIt); lessonAfter(L, 0.9, () => lessonReset(L, 'guard')); }
+    }
+  } else if (L.i === 2) { // 3. strike his hand: only a disarm passes
+    if (ev.dis) { lessonSay(L, LW.dis, true); lessonAfter(L, 1.6, () => lessonGo(L, 3)); }
+    else if (ev.kill) { lessonSay(L, LW.only); lessonAfter(L, 0.9, () => lessonReset(L, 'guard')); }
+    else if (ev.clank) { e.held = false; lessonSay(L, LW.only); lessonAfter(L, 1.5, () => lessonReset(L, 'guard')); }
+  } else if (L.i === 3) { // 4. the parry: held at the glint, then at full speed until it is made in time
+    if (L.sub === 'held' && !L.f.held && lessonAlive(e) && e.state === 'fly' && e.st >= T.lesson.leap) { e.held = true; L.f.held = true; }
+    if (ev.parry) {
+      if (L.sub === 'held') { L.sub = 'full'; e.held = false; e.speed = T.fighters.hop.speed; lessonSay(L, LW.full, true); }
+      else lessonAfter(L, T.lesson.next, () => lessonGo(L, 4));
+    } else if (ev.kill || ev.dis) {
+      if (L.sub === 'held') { if (ev.kill) lessonSay(L, LW.notMan); lessonAfter(L, 0.9, () => lessonReset(L, 'leap')); }
+      else { lessonMiss(L); lessonAfter(L, 0.9, () => lessonReset(L, 'come', 230)); }
+    } else if (ev.hurt && L.sub === 'full') lessonMiss(L); // he springs back and comes again by himself
+  } else if (L.i === 4) { // 5. bullet time: they stop mid-attack where they stand; the tap freezes them; any result passes, a bloodless try is offered once more
+    for (const f of S.fighters) if (!f.held && f.stop && f.state === 'adv' && !f.disarmed && Math.abs(f.x - RX) <= f.stop) { f.state = 'tell'; f.wt = atkOf(f).wind; f.st = f.wt * T.lesson.stand; f.held = true; }
+    if (S.pk && !L.f.bt) { L.f.bt = true; for (const f of S.fighters) f.held = true; lessonSay(L, LW.spare, true); }
+    else if (!S.pk && L.f.bt) {
+      if (S.disarms === L.d0 && !L.f.again) { L.f.again = true; lessonSay(L, LW.hands); lessonAfter(L, 1.6, () => lessonDim(L, () => { lessonStar(L); L.busy = false; })); }
+      else lessonAfter(L, 1.8, () => lessonGo(L, 5));
+    } else if (!S.pk && !S.fighters.some((f) => !f.dead && !f.disarmed)) lessonAfter(L, 0.9, () => lessonDim(L, () => { lessonStar(L); L.busy = false; })); // all cut by hand before the tap: again
+  }
+  // no step is left with nobody to act on: a step's man dead, disarmed or gone with nothing pending (one stroke that parried and cut him) comes back
+  if (L.i >= 0 && L.i <= 3 && !L.busy && !L.cur && !lessonAlive(L.e)) {
+    if (L.i === 3) lessonReset(L, L.sub === 'held' ? 'leap' : 'come', L.sub === 'held' ? T.lesson.dx : 230); else lessonReset(L, L.i === 0 ? 'crouch' : 'guard');
+  }
+  return false;
+}
+function lessonLine(str, y, age, al) { // one line in the call-outs' brushed capitals, laid down left to right, dark-edged so it reads on the moon
+  const I = inkWord('lesson', str), u = clamp(age / T.lesson.brush, 0, 1); if (al <= 0 || u <= 0) return;
+  cx.save(); cx.translate(RX, y); cx.globalAlpha = al; cx.beginPath(); cx.rect(-I.W / 2, -I.H / 2, I.W * u, I.H); cx.clip();
+  cx.shadowColor = 'rgba(10,7,9,0.95)'; cx.shadowBlur = 6 * DS; for (let k = 0; k < 2; k++) cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H);
+  cx.shadowBlur = 2 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.restore();
+}
+function lessonDraw(ctx, E, v) {
+  const L = S.lesson, Y = T.lesson.y;
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); cx = ctx;
+  if (L.i === 2 && lessonAlive(L.e) && !S.pk) { const h = handW(L.e); if (h) { const pu = 0.5 + 0.5 * Math.sin(now * 4), r = T.hand.r + 2 * pu; cx.strokeStyle = 'rgba(10,7,9,0.7)'; cx.lineWidth = 3.6; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.stroke(); cx.strokeStyle = `rgba(255,244,232,${0.7 + 0.3 * pu})`; cx.lineWidth = 1.6; cx.stroke(); } } // lesson 3's ring on his fist: the only one outside bullet time
+  if (L.cur) { const k = clamp((now - L.cur.t) / T.lesson.fade, 0, 1); cx.fillStyle = `rgba(6,2,8,${0.8 * (k < 0.5 ? k * 2 : 2 - 2 * k)})`; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
+  if (L.i === 4) { const { l, t } = v.hud, sx = l + 28, sy = t + 66; shuriken(sx, sy, 24); if (!S.pk && S.focus >= 1 && lessonReady()) { const pu = 0.5 + 0.5 * Math.sin(now * 3.5); cx.strokeStyle = `rgba(255,255,255,${0.35 + 0.4 * pu})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(sx, sy, 24 * (1.35 + 0.25 * pu), 0, Math.PI * 2); cx.stroke(); } }
+  if (L.old) { const a = 1 - (now - L.old.t) / 0.25; if (a > 0) lessonLine(L.old.str, Y, 9, a); else L.old = null; }
+  if (L.line && !L.old) lessonLine(L.line.str, Y, now - L.line.t - 0.05, 1);
+  for (let k = 0; k < 5; k++) { cx.fillStyle = 'rgba(10,7,9,0.8)'; disc(RX + (k - 2) * 13, Y + 20, 4); cx.fillStyle = k <= L.i ? PAPER : 'rgba(251,238,221,0.3)'; disc(RX + (k - 2) * 13, Y + 20, 2.6); } // how far along
+  ctx.restore();
+  const r = lessonSkip(E); E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('skip', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER });
+}
 // ---------- scenes
 const play = {
   state: null,
-  enter(E) { EN = E; artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.state = newRun(); snd.init(); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id); },
+  enter(E, o = {}) {
+    EN = E; if (o.lesson) NT = NIGHTS[0]; // v0.7: the lesson is on night 1's rooftop
+    artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.state = newRun(); snd.init(); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
+    if (o.lesson) S.lesson = lessonBegin();
+  },
   exit() { snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E)) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits
   render(ctx, E) {
@@ -3106,6 +3257,7 @@ const play = {
     if (T.perfLog.on && !S.over) perfTick(S.fighters.length);
     (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
     impactDraw(ctx, E, this.view); // v0.4 B5
+    if (S.lesson) lessonDraw(ctx, E, this.view); // v0.7
     if (S.over && now - S.overAt > T.over.wait) { // the way back to the menu, bottom left inside the safe area, away from "tap to go again"
       const r = this.menuRect(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1); ctx.globalAlpha = al;
       E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.6)', 'rgba(251,238,221,0.45)'); E.text('menu', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER, alpha: al }); ctx.globalAlpha = 1;
@@ -3118,6 +3270,7 @@ const play = {
     if (S.over) { // the end card is up: only a fresh tap retries, and the menu button goes to the menu
       const ready = now - S.overAt > T.over.wait; this.again = ready && !E.hit(this.menuRect(E), p) ? { id: p.id, t: now } : null; this.menuId = ready && E.hit(this.menuRect(E), p) ? p.id : null; return;
     }
+    if (S.lesson && E.hit(lessonSkip(E), p)) { S.lesson.skipId = p.id; return; } // v0.7: skip, top right
     if (S.down) { if (S.heldAt < 0) return; closeHeld(); } // one thumb at a time
     S.pid = p.id; const q = toStage(this.view, p); strokeDown(q.x, q.y);
   },
@@ -3127,6 +3280,7 @@ const play = {
   },
   onPointerUp(p, E) {
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
+    if (S.lesson && S.lesson.skipId === p.id) { S.lesson.skipId = null; if (!p.cancelled && E.hit(lessonSkip(E), p)) lessonEnd(); return; } // v0.7
     if (S.over) {
       const a = this.again, m = this.menuId; this.again = null; this.menuId = null;
       if (m === p.id && !p.cancelled && E.hit(this.menuRect(E), p) && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px * 2) { E.setScene('journey'); return; } // v0.6: back to the journey
@@ -3219,12 +3373,14 @@ const journey = {
     ctx.restore();
     const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
     ctx.save(); ctx.strokeStyle = PAPER; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 12); ctx.lineTo(b.x + 20, b.y + 22); ctx.lineTo(b.x + 30, b.y + 32); ctx.stroke(); ctx.restore();
+    const l = jLesson(E); E.roundRect(l.x, l.y, l.w, l.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('lesson', l.x + l.w / 2, l.y + l.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.7
   },
   onTap(p, E) {
     if (this.t < T.over.menuGrace) return;
     if (E.hit(jBack(E), p)) { E.setScene('menu'); return; }
+    if (E.hit(jLesson(E), p)) { E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
     const v = fit(E);
-    for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { NT = NIGHTS[i]; E.setScene('play'); return; }
+    for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone() }); return; } // v0.7: night 1's first time begins with the lesson
   },
 };
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin
@@ -3276,14 +3432,20 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
   pickNight: (id) => { if (id != null) NT = nightOf(id); return NT.id; },
   night: () => ({ cleared: nightCleared(), score: nightScore(), cas: nightCasualties(), dis: nightDisarmed() }), moon: (cap) => moonPale(cap), incense: () => INC.last, strokesFor, impactRect,
 });
+Object.assign(play.geo, { // v0.7, for the checks and the filming script: the lesson as it stands, its words, the skip and journey buttons
+  lesson: () => { const L = S && S.lesson; return L ? { i: L.i, sub: L.sub || '', line: L.line && L.line.str, next: L.next, busy: L.busy || !!L.cur, slow: L.slow, miss: L.miss, e: L.e && S.fighters.includes(L.e) ? L.e.id : null } : null; },
+  LW, lessonSkip, jLesson, lessonDone: () => lessonDone(), lessonGo: (i) => { lessonGo(S.lesson, i, false); S.lesson.c = lessonCounts(); }, lessonBox: (str) => { const I = inkWord('lesson', str); return { w: I.w + I.cap, h: I.cap * 1.3, y: T.lesson.y }; },
+});
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 4,
+  saveVersion: 5,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
-    // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's
+    // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
+    // seal anywhere has played, and does not meet the lesson first
     let d = from < 2 ? {} : (from < 3 ? { ...data, seals: {}, impact: true } : data);
     if (from < 4) { const { best, seals, ...rest } = d; const b = +best > 0 ? +best : 0, s = okObj(seals) || {}; d = { ...rest, nights: b || Object.keys(s).length ? { 4: { best: b, seals: s } } : {} }; }
+    if (from < 5 && (+d.bestBT > 0 || Object.values(okObj(d.nights) || {}).some((o) => okObj(o) && (+o.best > 0 || Object.keys(okObj(o.seals) || {}).length > 0)))) d = { ...d, lessonDone: true };
     return d;
   },
   TUNING,

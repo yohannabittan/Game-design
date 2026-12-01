@@ -3,7 +3,7 @@
 // kunai cut from the air is a deflect; the lanterns go out on time and a fighter in the dark is rim, eyes and glint, his glint drawn; unlocking
 // in the release channel; seals and bests per night across a reload, a v0.5 save on night 4; each ending's character; the export line.
 import { createHash } from 'node:crypto';
-import { boot, put } from './_kit.mjs';
+import { boot, put, noLesson } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const menuReady = async (g) => { for (let i = 0; i < 100 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await g.frames(1); } };
@@ -11,7 +11,7 @@ const JR = [[122, 300], [304, 262], [486, 222], [668, 184]];
 const roofAt = (g, i) => g.ev((i) => { const E = window.__engine, s = Math.min(E.w / 874, E.h / 402), ox = (E.w - 874 * s) / 2, oy = (E.h - 402 * s) / 2, J = [[122, 300], [304, 262], [486, 222], [668, 184]][i]; return [J[0] * s + ox, (J[1] - 98) * s + oy]; }, i);
 async function play(t, n, { w = 844, h = 390, raw, rel } = {}) { // boot, the title, the journey, the night's rooftop
   const g = await t.boot({ slug: 'ronin', w, h, raw });
-  await menuReady(g);
+  await menuReady(g); await noLesson(g); // v0.7: the lesson has its own checks (lesson.mjs)
   if (rel) await g.ev(() => { window.__engine.channel = 'release'; });
   await g.tap(w / 2, h / 2); await g.frames(12);
   const [x, y] = await roofAt(g, n - 1); await g.tap(x, y); await g.frames(2);
@@ -152,7 +152,7 @@ export default async function (t) {
     await g.close();
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
     const n = await g2.ev(() => window.__engine.save.get('nights', {}));
-    t.ok('after a reload: night 2 keeps its own best and three seals, night 4 its v0.5 ones', stored.__v === 4 && n[2].best === 4700 && n[2].seals.saint && n[2].seals.samurai && n[2].seals.ronin && n[4].best === 6120 && !n[4].seals.saint && !n[1] && !n[3], JSON.stringify(n));
+    t.ok('after a reload: night 2 keeps its own best and three seals, night 4 its v0.5 ones', stored.__v === 5 && n[2].best === 4700 && n[2].seals.saint && n[2].seals.samurai && n[2].seals.ronin && n[4].best === 6120 && !n[4].seals.saint && !n[1] && !n[3], JSON.stringify(n));
     await g2.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await g2.frames(2);
     t.eq('and night 2 shows its best in play', await P(g2, () => S.best), 4700);
     t.eq('reload: no console errors', g2.errors(), []);
