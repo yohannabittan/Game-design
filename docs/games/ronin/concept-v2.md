@@ -225,3 +225,29 @@ The jumping run and its art are set aside for later. Next is to find, with the d
 
 **The premise, picked (the designer, 2026-12-01):** "I like the sword-master of a great house, teacher hunted by his own students. I think there should be a bit of tension about why you're coming for the master. There has to be a tension with the lord as to why he wants to hunt you down." (The orchestrator's proposal: he was the sword-master of a great house; his lord gave an order he would not carry out and he walked away; the lord sends his own students after him each night as he walks back to the castle; the score is ink, one character a night of his answer to the lord; the counts at dawn become "went home" and "fell".) Still to find: what the order was, why the lord cannot let him live, and why he walks toward the castle instead of away.
 
+## The story, in the designer's words (2026-12-01)
+
+"Ok, let me share an idea with you.
+
+You're the sword master of the shogun or some important character. You're known throughout the land as the greatest swordsman, but you are older now.
+
+One night the enemy do a surprise attack, and only you and your elite students are there by chance (one of each enemy type? later bosses?).
+
+You defeat the enemy forces despite overwhelming odds.
+
+You are then sent to counter-attack the enemy.
+
+When you get there the enemy acknowledges your superiority and asks you not to kill his son, and then performs seppuku.
+
+Your team wants to kill him. You're honour-bound. You bullet-time disarm all of them and walk away, leaving behind your insignia of the clan.
+
+You go home. And then your students start showing up.
+
+You fight your way back to the palace. Disarming and killing.
+
+Every time you face your student boss you can hit them multiple times in the hand to disarm them, and disarm and get the white victory. This makes a key mechanic and skill part around disarming bosses.
+
+What do you think of this?"
+
+This replaces the orchestrator's version of the order (a raid on a house that had surrendered; the lord as the first student). Kept from it so far, unless the designer says otherwise: the score as ink, one character a night; "went home" and "fell".
+
