@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v23';
+const CACHE_VERSION = 'ronin-v24';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -29,6 +29,7 @@ const ASSETS = [
   './assets/ronin-sheathe.webp',
   './assets/ronin-windup.webp',
   './assets/shuriken.webp',
+  './assets/moon.webp', // v0.11.2: the painted moon
   // v0.8: the other five, painted
   './assets/swordsman-guard.webp',
   './assets/swordsman-walk.webp',

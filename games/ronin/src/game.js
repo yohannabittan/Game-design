@@ -19,7 +19,9 @@ const TUNING = {
   // and for a lost night (snap, cam, brush). ending: the brush's thresholds (score for strokes 1 to 4; the last earned may run part-way and
   // dry, if at least minPart), seconds per stroke and between, the text and each seal; crane: how far the roof sinks as the view rises;
   // zoom, moonDy: the moon grows and settles. moon: casualties for a full blood moon; endTint: the most of it left in the ending, so red ink
-  // still reads. impact: frames shown, at most perSec a second.
+  // still reads; disc: the painted moon's radius over its file's half-width; keep: how many tinted moons are kept ready; depth: how much a deep colour
+  // deepens the painted seas, seas: the painting's mean darkening, given back (v0.11.2). impact:
+  // frames shown, at most perSec a second.
   incense: { len: 160, w: 8, last: 10, pulse: 0.6, ash: 3.5, drift: 52, rise: 24 },
   // v0.5: a lost night is the ronin's fall (lost: seconds from the last blow): the hit-stop; his katana flies (sword: from, landing) and
   // stands in the roof `swordX` behind him; he reels back `reel` stage units; kneels; the fighters back away `backDist` and fade (back);
@@ -37,7 +39,7 @@ const TUNING = {
     samurai: { drops: 0.32, spread: 0.95 }, red: { fade: 0.7 }, fire: { rise: 0.8 }, saint: { dark: 0.45, per: 0.36, stagger: 0.24 }, ronin: { still: 0.6 }, lost: { grey: 0.7 },
     crane: 92, zoom: 0.1, moonDy: 12 },
   ways: { samurai: 7500 }, // the score that brushes the whole character (v0.6: night 4's; each night has its own, NIGHTS)
-  moon: { endTint: 0.45 },
+  moon: { endTint: 0.45, disc: 0.992, keep: 6, depth: 1, seas: 0.07 },
   // v0.10, the balance: one number a night, up toward void, down toward fire. acts: what each act on a man moves it by (sent home +2; a parry +1,
   // once for each man; v0.11: CUT down -1, BEHEADED -2, BUTCHERED -3; a kunai cut from the air nothing); a CUT takes it
   // no lower than the night's first number (NIGHTS lv): only excess carries it on down. open: the seals of a way held to open its second and third levels. lead: how far his look
@@ -278,7 +280,7 @@ const KAT = { file: 'katana', guard: [442, 254], tip: [1459, 213],
   mid: [[470, 258], [600, 266], [800, 273], [1000, 272], [1200, 262], [1380, 245], [1455, 216]] };
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false },
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false },
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -286,7 +288,7 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))] };
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))] };
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
     const F = ART[k] || ART.five[k], files = sets[k]; let left = files.length;
@@ -298,7 +300,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ...Object.values(ART.five)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ...Object.values(ART.five)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -329,7 +331,7 @@ function sdAt(m, sx, sy) { const i = Math.floor((sx - m.x0) / m.cs), j = Math.fl
 // ---------- the run state. S is the whole run; `now` is its clock in real seconds (bullet time does not slow it).
 let S = null, now = 0, EN = null;
 // v0.11.1: what the last frame drew that costs (night 3): men laid down from the dark layer, runs of them, rims made, repaints of the dark picture
-const WORK = { dark: 0, runs: 0, re: 0, rims: 0 };
+const WORK = { dark: 0, runs: 0, re: 0, rims: 0, moon: 0, md: 0 }; // moon: tinted moons made (v0.11.2), md: moons drawn this frame
 function newPerf() { return { h: new Int32Array(T.perfLog.bins + 1), n: 0, sum: 0, slow: 0, bn: 0, bsum: 0, most: 0, t0: -1, last: -1, dn: 0, dsum: 0, dslow: 0, dmost: 0, re: 0, rwin: 0, rslow: 0 }; }
 function perfTick(n) { // one rendered frame: the gap since the last one, binned; the first second and gaps from the background are skipped
   const P = T.perfLog, f = S.pf, t = performance.now();
@@ -1723,8 +1725,13 @@ function drawWorld() {
   cx.fillStyle = g; cx.fillRect(L, Tp, Wd, GY - Tp + 2);
   const gr = MR * lerp(2.1, B.gr, iv), h = B.halo; g = cx.createRadialGradient(MCX, MCY, MR * 0.9, MCX, MCY, gr);
   g.addColorStop(0, `rgba(${lerp(255, h[0], iv) | 0},${lerp(226, h[1], iv) | 0},${lerp(204, h[2], iv) | 0},${lerp(0.42, B.haloA, iv)})`); g.addColorStop(1, `rgba(${h[0]},${h[1]},${h[2]},0)`); cx.fillStyle = g; cx.fillRect(MCX - gr, MCY - gr, gr * 2, gr * 2);
-  cx.fillStyle = lc(moonPale(), B.moon, iv); disc(MCX, MCY, MR); // v0.4 B3: the night's blood in it
-  cx.fillStyle = `rgba(226,190,170,${0.16 * (1 - iv)})`; [[-60, -30, 34], [40, 20, 46], [-10, 64, 24], [70, -62, 18]].forEach((c) => disc(MCX + c[0], MCY + c[1], c[2]));
+  if (moonArt()) { // v0.11.2: the painted moon; in bullet time's fade the blood moon over the night's, which is the code moon's colour exactly
+    if (iv < 1) moonDraw(moonPale(), MCX, MCY, MR);
+    if (iv > 0) { const a0 = cx.globalAlpha; cx.globalAlpha = a0 * iv; moonDraw(B.moon, MCX, MCY, MR); cx.globalAlpha = a0; }
+  } else {
+    cx.fillStyle = lc(moonPale(), B.moon, iv); disc(MCX, MCY, MR); // v0.4 B3: the night's blood in it
+    cx.fillStyle = `rgba(226,190,170,${0.16 * (1 - iv)})`; SEAS.forEach((c) => disc(MCX + c[0], MCY + c[1], c[2]));
+  }
   if (iv > 0.02) { cx.strokeStyle = `rgba(255,48,60,${B.ringA * iv})`; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(MCX, MCY, MR + 3, 0, 7); cx.stroke(); }
   drawFore();
 }
@@ -1754,7 +1761,7 @@ function drawFore() { // the roofs, far and near, and the one he stands on (v0.4
 // bullet time (whose blood-moon picture has no dark in it) no longer throws the night's picture away.
 const worldCache = { key: '', night: null, blood: null, lv: null };
 function worldLayer(E, view, blood) {
-  const dark = NT.twist === 'shadow' && S && !S.dawn, key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}|${NT.id}|${dark ? shadeBase(E, view, 0) : ''}`; // v0.4 B3: redrawn as the moon reddens; v0.6: for each night's place, and as its lanterns go out
+  const dark = NT.twist === 'shadow' && S && !S.dawn, key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}|${!!moonArt()}|${NT.id}|${dark ? shadeBase(E, view, 0) : ''}`; // v0.4 B3: redrawn as the moon reddens; v0.6: for each night's place, and as its lanterns go out
   if (worldCache.key !== key) { worldCache.key = key; worldCache.night = worldCache.blood = null; }
   const slot = blood ? 'blood' : 'night', lv = dark && !blood ? lanternLevels() : null;
   let part = null;
@@ -2753,7 +2760,34 @@ const nzTable = (r, n = 64) => { const t = new Float32Array(n); for (let i = 0; 
 // eighths of a step. Mercy rings it with pale lines instead (mercySky), drawn over the cached picture.
 const MOON_PALE = '#fdf0e1', MOON_WARM = '#f2bf98';
 const moonKey = () => Math.round(blood() * 8);
-const moonPale = (cap = 1) => { const r = Math.min(moonKey() / 8, 3 * cap); return r <= 2 ? hexLerp(MOON_PALE, MOON_WARM, r / 2) : hexLerp(MOON_WARM, BTL.moon, r - 2); };
+// in eighths of a step, so each colour is one tint (v0.11.2)
+const moonPale = (cap = 1) => { const r = Math.min(moonKey() / 8, Math.round(24 * cap) / 8); return r <= 2 ? hexLerp(MOON_PALE, MOON_WARM, r / 2) : hexLerp(MOON_WARM, BTL.moon, r - 2); };
+// v0.11.2: the painted moon (assets/moon.webp). Its colour is laid over the painting (multiply, by the colour over the code moon's pale, so the
+// pale moon is the painting as painted and the seas darken with every colour). Each colour at each pixel size is tinted once into its own canvas
+// and the last TUNING.moon.keep are kept, so drawing a moon is one image (the night's and the dawn's growing one share one size, the largest,
+// set down smaller). Should the painting not load, the code moon of v0.4 is drawn.
+const SEAS = [[-60, -30, 34], [40, 20, 46], [-10, 64, 24], [70, -62, 18]];
+const MOONT = new Map();
+const moonArt = () => ART.moon.ok && ART.im.moon;
+function moonTint(col, px) {
+  const key = `${col}|${px}`; let c = MOONT.get(key);
+  if (c) { MOONT.delete(key); MOONT.set(key, c); return c; }
+  const im = ART.im.moon.im, f = (i) => Math.round(255 * Math.min(1, hx2(col, i) / hx2(MOON_PALE, i)));
+  c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, px, px);
+  if (col !== MOON_PALE) { // the deeper the colour, the more the seas are deepened (the painting over itself), its brightness given back in the colour
+    const d = T.moon.depth * (1 - Math.min(f(0), f(1), f(2)) / 255), up = 1 / (1 - d * T.moon.seas), g = (i) => Math.min(255, Math.round(f(i) * up));
+    x.globalCompositeOperation = 'multiply'; if (d > 0) { x.globalAlpha = d; x.drawImage(im, 0, 0, px, px); x.globalAlpha = 1; }
+    x.fillStyle = `rgb(${g(0)},${g(1)},${g(2)})`; x.fillRect(0, 0, px, px); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, px, px);
+  }
+  MOONT.set(key, c); if (MOONT.size > T.moon.keep) MOONT.delete(MOONT.keys().next().value);
+  WORK.moon++;
+  return c;
+}
+function moonDraw(col, x, y, r, seas = SEAS, sa = 0.16) { // col: a #rrggbb; seas: the code moon's, scaled to r, if the painting failed
+  WORK.md++;
+  if (moonArt()) { const R = r / T.moon.disc, px = Math.max(8, Math.round(2 * (r >= MR ? MR * (1 + T.ending.zoom) : r) / T.moon.disc * DS)); cx.drawImage(moonTint(col, px), x - R, y - R, 2 * R, 2 * R); return; }
+  const k = seas === SEAS ? r / MR : 1; cx.fillStyle = col; disc(x, y, r); cx.fillStyle = `rgba(226,190,170,${sa})`; seas.forEach((q) => disc(x + q[0] * k, y + q[1] * k, q[2] * k));
+}
 function mercySky(rx) { // a thin pale ring round the moon, a second at the third step; a few pale motes drifting near him
   const m = mercy() * (1 - IV); if (m < 0.01) return;
   const a1 = clamp(m, 0, 1), a2 = clamp(m - 2, 0, 1), t = now * 0.05;
@@ -2963,8 +2997,7 @@ function endSky(M, fy, dk, lt, c) {
   const fade = 1 - 0.72 * dk, gr = M.r * 2.1;
   g = cx.createRadialGradient(M.x, M.y, M.r * 0.9, M.x, M.y, gr); g.addColorStop(0, `rgba(255,226,204,${0.42 * fade})`); g.addColorStop(1, 'rgba(255,226,204,0)');
   cx.fillStyle = g; cx.fillRect(M.x - gr, M.y - gr, gr * 2, gr * 2);
-  cx.globalAlpha = fade; cx.fillStyle = moonPale(lerp(1, T.moon.endTint, c)); disc(M.x, M.y, M.r);
-  const k = M.r / MR; cx.fillStyle = 'rgba(226,190,170,0.16)'; [[-60, -30, 34], [40, 20, 46], [-10, 64, 24], [70, -62, 18]].forEach((q) => disc(M.x + q[0] * k, M.y + q[1] * k, q[2] * k)); // drawWorld's seas
+  cx.globalAlpha = fade; moonDraw(moonPale(lerp(1, T.moon.endTint, c)), M.x, M.y, M.r); // drawWorld's moon, grown
   cx.globalAlpha = 1;
   if (lt > 0) { // first light: a bright band opening from the middle along the horizon, in front of the low moon, behind the roofs
     const hw = Math.max(2, lt * (Wd / 2 + 60)), ly = hy - 40;
@@ -2996,7 +3029,7 @@ function drawEnd(ctx, E, v) {
   const D = S.dawn, A = T.dawn, c = endCam(D), fy = T.ending.crane * c, M = endMoon(c);
   const dk = D.top === 'saint' ? sstep(D.changeAt, D.changeAt + T.ending.saint.dark, D.t) : 0, lt = D.lost ? 0 : sstep(A.light[0], A.light[1], D.t);
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
-  const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore' + NT.id, drawFore);
+  const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}|${!!moonArt()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore' + NT.id, drawFore);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(fore, sk[0] * v.s * E.dpr, (sk[1] + fy) * v.s * E.dpr); ctx.restore();
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
   if (dk > 0) saintLight(ctx, E, v, M, dk);
@@ -3846,7 +3879,7 @@ const play = {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
     const P = S.pause, sk = S.shake; if (P) S.shake = 0; // paused: the picture holds still
     if (T.perfLog.on && !S.over && !P) perfTick(S.fighters.length);
-    WORK.dark = WORK.runs = WORK.re = WORK.rims = 0;
+    WORK.dark = WORK.runs = WORK.re = WORK.rims = WORK.md = 0;
     (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
     if (!P) impactDraw(ctx, E, this.view); // v0.4 B5
     S.shake = sk;
@@ -3992,8 +4025,7 @@ function jMoonDraw(i, N, open) {
   const M = jMoon(i);
   if (!open) { cx.fillStyle = '#1c0c12'; disc(M.x, M.y, M.r); cx.strokeStyle = 'rgba(246,187,165,0.25)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(M.x, M.y, M.r, 0, 7); cx.stroke(); return; }
   const g = cx.createRadialGradient(M.x, M.y, M.r * 0.9, M.x, M.y, M.r * 1.9); g.addColorStop(0, 'rgba(255,226,204,0.3)'); g.addColorStop(1, 'rgba(255,226,204,0)'); cx.fillStyle = g; cx.fillRect(M.x - M.r * 2, M.y - M.r * 2, M.r * 4, M.r * 4);
-  cx.fillStyle = MOON_PALE; disc(M.x, M.y, M.r);
-  cx.fillStyle = 'rgba(226,190,170,0.16)'; [[-12, -6, 7], [8, 4, 9], [-2, 13, 5]].forEach((q) => disc(M.x + q[0], M.y + q[1], q[2]));
+  moonDraw(MOON_PALE, M.x, M.y, M.r, [[-12, -6, 7], [8, 4, 9], [-2, 13, 5]]);
   const k = 4, Z = M.r * 1.56 * k, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = Math.ceil(2 * M.r * k); // brushed large, then set down small, so every dot keeps its shape
   for (const d of glyphOf(N)) brushDraw(x, brushBuild(d, M.r * k - 0.4325 * Z, M.r * k - 0.51 * Z, Z, INK_TONES.ronin, 1, 1), 1);
   cx.drawImage(c, M.x - M.r, M.y - M.r, 2 * M.r, 2 * M.r);
@@ -4121,7 +4153,7 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
     const bd = pre(A, d).getContext('2d').getImageData(0, 0, pre(A, d).width, pre(A, d).height).data;
     for (const v of ['b1', 'b2', 'b3', 'w']) { const c = preLook(A, f, d, v), ld = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let out_ = 0, on = 0; for (let i = 3; i < ld.length; i += 4) { if (ld[i] > 0 && bd[i] === 0) out_++; if (ld[i] > 0) on++; } out[f + ':' + v] = [out_, on]; } }
     return out; },
-  btr: () => { const B = S.rn.btr; return { n: B.length, live: B.filter((q, i) => i && now - q.t < T.balance.trail && Math.hypot(q.tip[0] - B[i - 1].tip[0], q.tip[1] - B[i - 1].tip[1]) >= 0.3).length, ahead: B.filter((q) => q.t > now).length, keys: new Set(B.map((q) => q.key)).size, now }; }, night: () => ({ cleared: nightCleared(), score: nightScore(), cas: nightCasualties(), dis: nightDisarmed() }), moon: (cap) => moonPale(cap), incense: () => INC.last, strokesFor, impactRect,
+  btr: () => { const B = S.rn.btr; return { n: B.length, live: B.filter((q, i) => i && now - q.t < T.balance.trail && Math.hypot(q.tip[0] - B[i - 1].tip[0], q.tip[1] - B[i - 1].tip[1]) >= 0.3).length, ahead: B.filter((q) => q.t > now).length, keys: new Set(B.map((q) => q.key)).size, now }; }, night: () => ({ cleared: nightCleared(), score: nightScore(), cas: nightCasualties(), dis: nightDisarmed() }), moon: (cap) => moonPale(cap), moonWork: () => ({ made: WORK.moon, md: WORK.md, kept: MOONT.size, art: !!moonArt(), bad: ART.moon.bad }), incense: () => INC.last, strokesFor, impactRect,
 });
 Object.assign(play.geo, { // v0.7, for the checks and the filming script: the lesson as it stands, its words, the skip and journey buttons
   lesson: () => { const L = S && S.lesson; return L ? { i: L.i, sub: L.sub || '', line: L.line && L.line.str, next: L.next, busy: L.busy || !!L.cur, slow: L.slow, miss: L.miss, e: L.e && S.fighters.includes(L.e) ? L.e.id : null } : null; },

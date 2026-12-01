@@ -138,4 +138,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-01,Ronin art Pack 39 step 1c: light a true yin-yang; void simple; fire a six-pointed star,art,claude-sonnet-5-5,30,yes,,,two manners (austere; wild and brushed); three seals repainted in each
 2026-12-01,Ronin v0.11 A verifier,verify,claude-opus-5-5,30,yes,,,the kinds of kill by real strokes; butchery by accident; bullet time's marks and seconds; throwers on every night; the lesson
 2026-12-01,Ronin v0.11.1: night 3 at sixty frames on the phone,build,claude-opus-5-5,60,yes,,26,the darkness prepared ahead as the robe's variants are; a count of per-frame work before and after; proved by the designer's next export
-2026-12-01,Ronin v0.11.2: the painted moon,build,claude-opus-5-5,45,,,,moon B on every night; tinted by the balance and bullet time from prepared copies; the dawn's character still reads
+2026-12-01,Ronin v0.11.2: the painted moon,build,claude-opus-5-5,45,yes,,25,moon B on every night; tinted by the balance and bullet time from prepared copies; the dawn's character still reads
