@@ -261,3 +261,5 @@ So: the attack, the counter-attack, the father's request, the bullet time on his
 
 **The opening (the designer, 2026-12-01):** "I think we should also have a starting scene where it's like: he's painting in his cave, he's a bit older. Then ninjas appear and you defeat them with your brush. At the end of the night you get the katana from its hiding place, and you flash back to long ago when you spared the enemy."
 
+**The flashback, in pieces (the designer, 2026-12-01):** "Yes, I agree: we keep the flashback short at first, and then over time discover additional pieces of the flashback."
+
