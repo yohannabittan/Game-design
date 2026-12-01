@@ -205,7 +205,7 @@ export default async function (t) {
     t.ok('one tap retries', !r.over && r.lives === 3 && r.score === 0 && r.best === 77, JSON.stringify(r));
     const stored = await g.ev(() => localStorage.getItem('game:ronin'));
     const g2 = await t.boot({ slug: 'ronin', w: 667, h: 375, raw: JSON.parse(stored) });
-    t.eq('the best survives a reload', await g2.ev(() => window.__engine.save.get('best', 0)), 77);
+    t.eq('the best survives a reload', await g2.ev(() => (window.__engine.save.get('nights', {})[4] || {}).best), 77); // v0.6: per night
     const g3 = await t.boot({ slug: 'ronin', w: 667, h: 375, raw: { __v: 1, data: { bestChain: 14, bestTime: 41.5, __muted: true } } });
     const d3 = await g3.ev(() => ({ best: window.__engine.save.get('best', 0), chain: window.__engine.save.get('bestChain', null) }));
     t.ok('a v0.1 save loads and starts fresh', d3.best === 0 && d3.chain === null, JSON.stringify(d3));

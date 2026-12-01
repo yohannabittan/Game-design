@@ -19,16 +19,16 @@ export default async function (t) {
     if (old.__v !== 2) old = { __v: 2, data: { best: 777, bestBT: 4 } }; // the base already has seals (build B has landed): a v0.3.1 save by hand
   }
   const g = await t.boot({ slug: 'ronin', raw: old });
-  t.eq('v0.3.1 best kept', await g.ev(() => window.__engine.save.get('best', 0)), 777);
+  t.eq('v0.3.1 best kept', await g.ev(() => ((window.__engine.save.get('nights', {}) || {})[4] || {}).best || 0), 777);
   t.eq('v0.3.1 bestBT kept', await g.ev(() => window.__engine.save.get('bestBT', 0)), 4);
-  t.eq('v0.3.1 seals empty', await g.ev(() => window.__engine.save.get('seals', {})), {});
+  t.eq('v0.3.1 seals empty', await g.ev(() => ((window.__engine.save.get('nights', {}) || {})[4] || {}).seals || {}), {});
   t.eq('v0.3.1 flashes default on', await g.ev(() => window.__engine.save.get('impact', true)), true);
   await g.frames(5); // the menu draws
   // v0.1 save
   const g1 = await t.boot({ slug: 'ronin', raw: { __v: 1, data: { bestChain: 9, bestTime: 12 } } });
   await g1.frames(3);
-  t.eq('v0.1 save: best 0', await g1.ev(() => window.__engine.save.get('best', 0)), 0);
-  t.eq('v0.1 save: seals empty', await g1.ev(() => window.__engine.save.get('seals', {})), {});
+  t.eq('v0.1 save: best 0', await g1.ev(() => ((window.__engine.save.get('nights', {}) || {})[4] || {}).best || 0), 0);
+  t.eq('v0.1 save: seals empty', await g1.ev(() => ((window.__engine.save.get('nights', {}) || {})[4] || {}).seals || {}), {});
   // empty and corrupt
   for (const [name, r] of [['empty', undefined], ['corrupt text', '{{{nope'], ['seals wrong type', { __v: 3, data: { best: 5, seals: 'yes', impact: 'maybe' } }], ['future version', { __v: 9, data: { best: 5 } }]]) {
     let g2; try { g2 = await t.boot({ slug: 'ronin', raw: typeof r === 'string' ? undefined : r }); } catch (e) { t.ok(name + ': boots', false, String(e)); continue; }
@@ -47,15 +47,15 @@ export default async function (t) {
   await g3.ev(() => { const E = window.__engine; E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.clock = 0.05; });
   await g3.until(() => window.__engine.game.scenes.play.state.over, 200);
   const s1 = await raw(g3);
-  t.ok('a clean night with score 0 and nobody dealt with: the ronin stored, no samurai, no saint (v0.5: the saint needs a share disarmed and the score)', s1.data.seals.ronin && !s1.data.seals.saint && !s1.data.seals.samurai, JSON.stringify(s1));
-  t.eq('best 777 not lowered', s1.data.best, 777);
+  t.ok('a clean night with score 0 and nobody dealt with: the ronin stored, no samurai, no saint (v0.5: the saint needs a share disarmed and the score)', s1.data.nights[4].seals.ronin && !s1.data.nights[4].seals.saint && !s1.data.nights[4].seals.samurai, JSON.stringify(s1));
+  t.eq('best 777 not lowered', s1.data.nights[4].best, 777); // v0.6: kept per night; the old best is night 4's
   const g4 = await t.boot({ slug: 'ronin', raw: s1 });
-  t.eq('seals survive a reload', await g4.ev(() => window.__engine.save.get('seals', {})), s1.data.seals);
+  t.eq('seals survive a reload', await g4.ev(() => ((window.__engine.save.get('nights', {}) || {})[4] || {}).seals || {}), s1.data.nights[4].seals);
   // a lost night after: seals stay
   await g4.ev(() => { const E = window.__engine; E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.lives = 1; S.kills = 30; const P = E.game.scenes.play; P.geo.spawn({ kit: 'slash', s: 1 }); });
   await g4.ev(() => { const S = window.__engine.game.scenes.play.state; S.lives = 0; S.fighters = []; S.clock = 20; });
   await g4.frames(2);
   await g4.ev(() => { const S = window.__engine.game.scenes.play; return true; });
   const s2 = await raw(g4);
-  t.eq('a not-yet-finished night leaves seals', s2.data.seals, s1.data.seals);
+  t.eq('a not-yet-finished night leaves seals', s2.data.nights[4].seals, s1.data.nights[4].seals);
 }

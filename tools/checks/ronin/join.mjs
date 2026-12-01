@@ -22,7 +22,7 @@ export default async function (t) {
     t.ok(`${w}x${h}: B reads A's counts: 3 disarmed, no casualties`, mid.night.dis === 3 && mid.night.cas === 0, JSON.stringify(mid.night));
     t.ok(`${w}x${h}: no impact frame for a disarm`, mid.imp === 0, JSON.stringify(mid));
     t.ok(`${w}x${h}: a night of only disarms keeps a pale moon`, mid.moon === moon0, JSON.stringify({ moon0, moon: mid.moon }));
-    await g.S(() => { S.clock = 0.02; S.score = Math.max(S.score, T.ways.saintScore); return 1; }); // v0.5: the saint also needs the samurai's score
+    await g.S(() => { S.clock = 0.02; S.score = Math.max(S.score, T.ways.samurai); return 1; }); // v0.5: the saint also needs the samurai's score
     await g.until(() => window.__engine.game.scenes.play.state.over, 900);
     const d = await g.S(() => S.dawn && { ways: S.dawn.ways, top: S.dawn.top, cas: S.dawn.cas, dis: S.dawn.dis });
     t.ok(`${w}x${h}: the disarmed run off, the roof clears, dawn; the sword saint's way earned by play`, d && d.top === 'saint' && d.ways.includes('saint') && d.dis === 3 && d.cas === 0, JSON.stringify(d));

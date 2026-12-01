@@ -29,10 +29,12 @@ const TUNING = {
   // v0.5, the reveal: ghost (the whole character fades in, as a guide), then the black ink; beat: the pause before the way changes it; then
   // samurai (drops: the splatter's span; spread: the red running out from the drops), saint (dark: the sky darkening; per: each stroke's light;
   // stagger: between strokes' lights), ronin (still: the stillness), lost (grey: dulling to grey); then the name, `name` before the score.
-  ending: { strokes: [0, 2500, 5000, 7500], minPart: 0.15, ghost: 0.45, stroke: 0.45, gap: 0.12, beat: 0.15, text: 0.4, name: 0.45, seal: 0.32,
+  // v0.6: a night's strokes are spread evenly from 0 to its samurai score; a character of n strokes brushes in (4 / n) ** quick of the time
+  // each (stroke, gap, the saint's stagger), a long stroke longer than a dot (half by count, half by length), so 15 strokes take as long as 月's 4.
+  ending: { minPart: 0.15, quick: 1, ghost: 0.45, stroke: 0.45, gap: 0.12, beat: 0.15, text: 0.4, name: 0.45, seal: 0.32,
     samurai: { drops: 0.32, spread: 0.95 }, saint: { dark: 0.45, per: 0.36, stagger: 0.24 }, ronin: { still: 0.6 }, lost: { grey: 0.7 },
     crane: 92, zoom: 0.1, moonDy: 12 },
-  ways: { samurai: 7500, saintShare: 0.7, saintScore: 7500 }, // v0.5: the sword saint: this share of those dealt with disarmed, and this score
+  ways: { samurai: 7500, saintShare: 0.7 }, // v0.5: the sword saint: this share of those dealt with disarmed, and the samurai's score (v0.6: night 4's; each night has its own, NIGHTS)
   moon: { full: 20, endTint: 0.45 },
   impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
@@ -96,6 +98,16 @@ const TUNING = {
     sash: { grav: 0.25, wind: 0.1, flut: 0.05, spring: 0.1, damp: 0.86, lag: 0.3, rise: 5, bend: 1.75, snap: 5, kick: 2.5 },
     hopLift: 34, hopTilt: 0.6, hopVx: 120, hopLand: 10, katW: 1.18, katRim: 0.5, katRoll: 0.25 },
   perfLog: { on: true, slowMs: 25, busy: 6, gapMs: 250, skipSecs: 1, bin: 0.5, bins: 240 }, // the phone's frame time, written on the night's ledger line (read only: never feeds the game)
+  // v0.6, 風: the first gust (night seconds), each gust's length and the still air between (s); show: a gust blows this long, seen, before it
+  // bends a kunai; ramp: its rise and fall; bend: the most a kunai's path bows at mid-flight (stage units, rising into a headwind, dropping
+  // with a tailwind); shift: the share of that by which it arrives higher or lower; speed: a tailwind's share faster (a headwind's slower);
+  // sash: how hard a gust streams the ronin's sash; lantern: how far a full gust swings a lantern (radians); streaks: wisps drawn in a gust
+  wind: { first: 4.5, len: [3.5, 5.5], gap: [2.5, 4.5], show: 0.6, ramp: 0.7, bend: 30, shift: 0.35, speed: 0.15, sash: 0.35, lantern: 0.32, streaks: 26 },
+  // v0.6, 影: when each lantern goes out (night seconds) and which of those times each of the six lanterns takes (left to right; the outermost go first); gutter: it flickers
+  // this long first; die: it fades over this; max: the dark's darkness; mid: the moonlit middle, clear to [0] and dark from [1] (stage units
+  // from the ronin, measured at midUp above the roof, heights stretched by midY); pool: a lit lantern's light, clear to [0], gone at [1]; cell:
+  // the dark's grid (stage units)
+  shadow: { out: [5, 12, 19, 26, 33, 40], order: [0, 2, 4, 5, 3, 1], gutter: 0.6, die: 0.5, max: 0.93, mid: [135, 215], midUp: 70, midY: 1.3, pool: [55, 120], cell: 6 },
   waves: { gap: 4.4, gapStep: 0.12, gapMin: 2.6, gapJit: 0.4, size: 5, sizeLate: 6, late: 10, count: 60 },
 };
 const T = TUNING, ST = T.stage;
@@ -117,16 +129,38 @@ const OPENING = [
 const POOL = [['hop', 'hop', 'slash', 'slash', 'spear', 'throw', 'armor'], [9, 'heavy', 'brute', 'spear'], [11, 'armor', 'heavy', 'slash']]; // the base pool, then [from wave, ...added]
 const ARRIVE = [[0.4, 'walk'], [0.62, 'climb'], [0.82, 'drop'], [1, 'beam']];
 
-function makeWaves(seed) {
-  const r = makeRng(seed), WV = T.waves, out = [];
+// ---------- v0.6, the journey: four nights, each one entry. opening: its first waves, then pool ([kits], then [from wave, ...added]) and
+// sizes (how many at once, by wave; the last repeats; none: night 4's own rule, TUNING.waves); twist: the night's one rule ('wind': gusts bend
+// thrown kunai, TUNING.wind; 'shadow': the lanterns go out, TUNING.shadow); secs: its length; samurai: its score for the samurai's way and the
+// sword saint's, and the brush's strokes are spread evenly from 0 to it; glyph: its character's strokes (GLYPHS); place: its rooftop, drawn
+// in code. Night 4 is the mixed night the game has been until now: today's waves from today's seed, unchanged.
+const NIGHTS = [
+  { id: 1, ch: '月', word: 'moon', glyph: 'moon', place: 'moon', twist: null, secs: 60, samurai: 3000, seed: 101, pool: [['hop']],
+    sizes: [1, 1, 2, 2, 3, 3, 3, 3, 4],
+    opening: [[['hop', 1, 'walk', 0]], [['hop', -1, 'walk', 0]], [['hop', 1, 'walk', 0], ['hop', -1, 'climb', 0.8]], [['hop', -1, 'drop', 0], ['hop', 1, 'walk', 0.6]],
+      [['hop', 1, 'beam', 0], ['hop', -1, 'walk', 0.4], ['hop', 1, 'climb', 1.0]]] },
+  { id: 2, ch: '風', word: 'wind', glyph: 'wind', place: 'wind', twist: 'wind', secs: 60, samurai: 4500, seed: 202, pool: [['hop', 'hop', 'throw']],
+    sizes: [1, 1, 2, 2, 3, 3, 3, 4, 4, 5],
+    opening: [[['hop', 1, 'walk', 0]], [['throw', -1, 'walk', 0]], [['hop', -1, 'walk', 0], ['throw', 1, 'walk', 0.5]], [['throw', 1, 'drop', 0], ['hop', -1, 'climb', 0.6]],
+      [['hop', 1, 'walk', 0], ['throw', -1, 'beam', 0.4], ['hop', -1, 'walk', 0.9]]] },
+  { id: 3, ch: '影', word: 'shadow', glyph: 'shadow', place: 'shadow', twist: 'shadow', secs: 60, samurai: 6000, seed: 303, pool: [['hop', 'hop', 'slash', 'slash', 'throw']],
+    sizes: [1, 1, 2, 2, 3, 3, 4, 4, 4, 5],
+    opening: [[['hop', 1, 'walk', 0]], [['slash', -1, 'walk', 0]], [['hop', -1, 'walk', 0], ['slash', 1, 'walk', 0.6]], [['throw', 1, 'walk', 0], ['hop', -1, 'climb', 0.5]],
+      [['slash', 1, 'walk', 0], ['hop', -1, 'drop', 0.4], ['throw', -1, 'walk', 1.0]]] },
+  { id: 4, ch: '道', word: 'the way', glyph: 'way', place: 'way', twist: null, secs: T.run.secs, samurai: T.ways.samurai, seed: T.run.seed, pool: POOL, opening: OPENING },
+];
+let NT = NIGHTS[3]; // the night being played (the journey picks it; the checks' plain setScene('play') gets night 4, today's night)
+const nightOf = (id) => NIGHTS.find((n) => n.id === +id) || NIGHTS[3];
+function makeWaves(seed, N = NIGHTS[3]) {
+  const r = makeRng(seed), WV = T.waves, out = [], OP = N.opening, PL = N.pool;
   const mk = (kit, s, arr, d) => ({ kit, s, arr, d, j: r(), seed: (r() * 4294967296) >>> 0 });
   for (let i = 0; i < WV.count; i++) {
     const items = [];
-    if (i < OPENING.length) OPENING[i].forEach((h) => items.push(mk(...h)));
+    if (i < OP.length) OP[i].forEach((h) => items.push(mk(...h)));
     else {
-      const pool = POOL[0].slice();
-      for (const [from, ...k] of POOL.slice(1)) if (i >= from) pool.push(...k);
-      const n = i < WV.late ? WV.size : WV.sizeLate;
+      const pool = PL[0].slice();
+      for (const [from, ...k] of PL.slice(1)) if (i >= from) pool.push(...k);
+      const n = N.sizes ? N.sizes[Math.min(i, N.sizes.length - 1)] : i < WV.late ? WV.size : WV.sizeLate;
       let side = r() < 0.5 ? -1 : 1, t = 0;
       for (let k = 0; k < n; k++) {
         const kit = r.pick(pool), q = r();
@@ -274,10 +308,10 @@ function perfResult() {
 function newRun() {
   S = {
     now: 0, fighters: [], shots: [], halves: [], parts: [], decals: [], floats: [], slashes: [], pending: [], calls: [], disarms: 0, chainAt: -9, chainBreak: null, noBlood: -9,
-    waves: makeWaves(T.run.seed), wi: 0, wtimer: T.run.firstWave, idc: 0,
-    score: 0, lives: T.run.hearts, chain: 0, bestChain: 0, focus: 0, clock: T.run.secs, over: false, overAt: 0,
+    night: NT, waves: makeWaves(NT.seed, NT), wi: 0, wtimer: T.run.firstWave, idc: 0,
+    score: 0, lives: T.run.hearts, chain: 0, bestChain: 0, focus: 0, clock: NT.secs, over: false, overAt: 0,
     kills: 0, parries: 0, kunaiCut: 0, btDone: 0, lastBT: 0, lastTotal: 0, newBest: false,
-    best: EN ? EN.save.get('best', 0) : 0, bestBT: EN ? EN.save.get('bestBT', 0) : 0,
+    best: EN ? nightSave(NT.id).best : 0, bestBT: EN ? EN.save.get('bestBT', 0) : 0,
     shake: 0, flash: 0, redFlash: 0, hs: 0, inv: 0, hurtT: 0, heartPop: [0, 0, 0], rstep: 0, rlean: 0, ts: 1, pk: null,
     pf: newPerf(),
     readyAt: -9, tapFx: null, missDust: 0,
@@ -286,6 +320,7 @@ function newRun() {
     rn: { ef: 1, eft: 1, pal: 0, exp: 0, expMax: 1, x: 0, face: 1, w: 0, alW: 0.5, hand: [17, -37], swHand: null, swX: 0, crouch: 5, knee: 1, lean: 0, fwd: 2, wide: 5, sg: 1, sid: -1, rel: -1, brace: 0, bx: 0, by: 0, stag: 0, fcool: 0, bnc: 0, tr: [], o: null, mode: 'ready', sx: 0, g: null, sm: null, pAl: -0.1, cutP: 'across', sheL: 0 },
   };
   now = 0; CL.P = null;
+  twistSetup(); // v0.6: the night's gusts or lanterns, from its seed
   return S;
 }
 
@@ -583,11 +618,11 @@ function updFighter(b, dt) {
 }
 function throwKunai(b) {
   const P = pose(b), Q = NP[npose(b)], h = painted(b) ? nW(b, Q, Q.kn) : toW(b, P.kn ? P.kn.p : P.fh), dx = RX - h[0], dy = GY - 58 - h[1], L = Math.hypot(dx, dy) || 1;
-  b.thrown = 1; S.shots.push({ x: h[0], y: h[1], vx: dx / L * T.move.kunai, vy: dy / L * T.move.kunai, s: b.s, age: 0 }); snd.throw();
+  b.thrown = 1; S.shots.push({ x: h[0], y: h[1], vx: dx / L * T.move.kunai, vy: dy / L * T.move.kunai, s: b.s, age: 0, path: windPath(h, [RX, GY - 58]) }); snd.throw();
 }
 function updShots(dt) {
   for (const k of S.shots) {
-    k.x += k.vx * dt; k.y += k.vy * dt; k.age += dt;
+    if (k.path) shotOnPath(k, dt); else { k.x += k.vx * dt; k.y += k.vy * dt; } k.age += dt;
     if (!k.dead && Math.abs(k.x - RX) < 15 && k.y > GY - 120 && k.y < GY - 4) { k.dead = true; hurt(k.s); }
     if (k.x < -W || k.x > 2 * W) k.dead = true;
   }
@@ -614,8 +649,8 @@ function lastHeartInBT() { // cut down in bullet time: what was cut is still rep
 function finish() {
   if (S.over) return;
   S.over = true; S.overAt = now; S.pk = null; S.ts = 1; S.down = false; snd.quiet(0);
-  if (S.score > S.best) { S.best = S.score; S.newBest = true; EN.save.set('best', S.best); }
-  EN.ledger.add('result', { score: S.score, kills: S.kills, disarms: S.disarms, chain: S.bestChain, bt: S.lastBT, hearts: S.lives, secs: Math.round(T.run.secs - S.clock), ...perfResult() });
+  if (S.score > S.best) { S.best = S.score; S.newBest = true; nightStore(NT.id, { best: S.best }); }
+  EN.ledger.add('result', { night: NT.id, score: S.score, kills: S.kills, disarms: S.disarms, chain: S.bestChain, bt: S.lastBT, hearts: S.lives, secs: Math.round(NT.secs - S.clock), ...perfResult() });
   endBegin(); // v0.4 B: the dawn (or the snapped stick), then the ending
 }
 
@@ -1179,7 +1214,7 @@ function clothStep(dt) {
   CL.P.forEach((p, j) => p.forEach((q, i) => { const v = CL.V[j][i]; v[0] = q[0] - (q[0] - v[0]) * kv; v[1] = q[1] - (q[1] - v[1]) * kv; }));
   for (let s = 0; s < SUBS; s++) {
     CL.t += dts;
-    const wn = WINDN(CL.t / 30), wx = -m * C.wind * (0.6 + 0.8 * wn);
+    const wn = WINDN(CL.t / 30), wx = -m * C.wind * (0.6 + 0.8 * wn) + gustNow() * T.wind.sash; // v0.6: a gust streams it
     CHN.forEach((c, j) => {
       const p = CL.P[j], pv = CL.V[j], pin = pins[j], rs = rest(c, pin), kk = 1 - Math.pow(1 - C.spring, dts), damp = Math.pow(C.damp, dts);
       const dx = pin[0] - p[0][0], dy = pin[1] - p[0][1], snap = Math.hypot(dx, dy) > C.snap, cut = snap && G.p !== 'ready' && G.p !== 'sheathe' && !G.P.still;
@@ -1367,9 +1402,17 @@ function pagoda(x, base) {
   const top = base - 5 * 44; cx.fillRect(x - 2, top - 56, 4, 56); for (let i = 0; i < 4; i++) cx.fillRect(x - 6 + i * 0.8, top - 54 + i * 9, 12 - i * 1.6, 3);
   const g = cx.createLinearGradient(0, base - 120, 0, base); g.addColorStop(0, 'rgba(150,20,30,0)'); g.addColorStop(1, `rgba(150,20,30,${0.4 * (1 - IV) + BTL.pagG * IV})`); cx.fillStyle = g; cx.fillRect(x - 80, base - 120, 160, 120);
 }
-function lantern(x, y, lit = 1) { // lit: v0.5, 0 is out
+const LGLOW = { c: null, ds: 0 };
+function lanternGlow() { // the lantern's red glow, at the screen's pixel size
+  if (LGLOW.c && LGLOW.ds === DS) return LGLOW.c;
+  const n = Math.max(2, Math.ceil(92 * DS)), c = document.createElement('canvas'); c.width = c.height = n;
+  const x = c.getContext('2d'), g = x.createRadialGradient(n / 2, n / 2, 2 * n / 92, n / 2, n / 2, n / 2); g.addColorStop(0, 'rgba(240,50,50,0.4)'); g.addColorStop(1, 'rgba(240,50,50,0)'); x.fillStyle = g; x.fillRect(0, 0, n, n);
+  LGLOW.c = c; LGLOW.ds = DS; return c;
+}
+function lantern(x, y, lit = 1, lean = 0) { // lit: v0.5, 0 is out; lean: v0.6, the wind swings it from its hook (radians)
+  if (lean) { cx.save(); cx.translate(x, y - 8); cx.rotate(lean); cx.translate(-x, 8 - y); lantern(x, y, lit); cx.restore(); return; }
   const fl = 0.85 + 0.15 * Math.sin(now * 7 + x), dim = ((1 - IV) + BTL.lan * IV) * lit;
-  const g = cx.createRadialGradient(x, y + 18, 2, x, y + 18, 46); g.addColorStop(0, `rgba(240,50,50,${0.4 * fl * dim})`); g.addColorStop(1, 'rgba(240,50,50,0)'); cx.fillStyle = g; cx.fillRect(x - 46, y - 30, 92, 96);
+  if (dim > 0.005) { const a0 = cx.globalAlpha; cx.globalAlpha = a0 * fl * dim; cx.drawImage(lanternGlow(), x - 46, y - 28, 92, 92); cx.globalAlpha = a0; } // v0.6: its glow, painted once and placed (night 3 hangs six)
   cx.fillStyle = BLK; cx.fillRect(x - 0.8, y - 8, 1.6, 12); rrect(x - 10, y + 4, 20, 28, 5); cx.fill(); cx.fillRect(x - 8, y + 2, 16, 3); cx.fillRect(x - 8, y + 31, 16, 3);
   cx.fillStyle = lit < 1 ? lc('#2a1416', '#ff7040', lit) : lc('#ff7040', BTL.lanC, IV); for (let j = 0; j < 4; j++) cx.fillRect(x - 7, y + 9 + j * 5.5, 14, 2.4);
 }
@@ -1401,8 +1444,12 @@ function drawWorld() {
 }
 function drawFore() { // the roofs, far and near, and the one he stands on (v0.4 B: the ending draws them under its own sky)
   const iv = IV, L = VL - 10, Wd = VR - VL + 20, B = BTL; let g;
-  roofs(lc('#5a0c18', B.roofF, iv), GY - 2, 22, 54, 3); roofs(lc('#2c0610', B.roofB, iv), GY, 10, 30, 9);
-  pagoda(790, GY - 2);
+  const pl = NT.place; // v0.6: each night's rooftop; night 4's ('way') is the roof as it has always been
+  if (pl === 'moon') { cx.save(); cx.translate(640, GY - 26); cx.scale(0.5, 0.5); pagoda(0, 0); cx.restore(); } // the pagoda far off, still to climb to
+  if (pl === 'wind') { roofs(lc('#4a0a15', B.roofF, iv), GY - 2, 6, 18, 3); roofs(lc('#2c0610', B.roofB, iv), GY, 3, 10, 9); } // higher up: the town drops away
+  else { roofs(lc('#5a0c18', B.roofF, iv), GY - 2, 22, 54, 3); roofs(lc('#2c0610', B.roofB, iv), GY, 10, 30, 9); }
+  if (pl === 'way') pagoda(790, GY - 2);
+  if (pl === 'shadow') courtWall(iv);
   highRoofs();
   cx.fillStyle = lc('#0b0508', B.ground, iv); cx.fillRect(L, GY, Wd, VB - GY + 10);
   g = cx.createLinearGradient(0, GY, 0, GY + 46); g.addColorStop(0, `rgba(228,74,70,${0.32 * (1 - iv) + B.rg * iv})`); g.addColorStop(1, 'rgba(228,74,70,0)'); cx.fillStyle = g; cx.fillRect(L, GY, Wd, 46);
@@ -1419,13 +1466,14 @@ function drawFore() { // the roofs, far and near, and the one he stands on (v0.4
 // The world is the same picture every frame outside the bullet-time fade: painted once per screen size into a canvas (night, and blood moon).
 const worldCache = { key: '', night: null, blood: null };
 function worldLayer(E, view, blood) {
-  const key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}`; // v0.4 B3: redrawn as the moon reddens
+  const dark = NT.twist === 'shadow' && S && !S.dawn, key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}|${NT.id}|${dark ? shadeKey(E, view) : ''}`; // v0.4 B3: redrawn as the moon reddens; v0.6: for each night's place, and as its lanterns go out
   if (worldCache.key !== key) { worldCache.key = key; worldCache.night = worldCache.blood = null; }
   const slot = blood ? 'blood' : 'night';
   if (!worldCache[slot]) {
     const c = document.createElement('canvas'); c.width = Math.round(E.w * E.dpr); c.height = Math.round(E.h * E.dpr);
     const keep = cx, iv = IV; cx = c.getContext('2d'); IV = blood ? 1 : 0;
     cx.setTransform(E.dpr * view.s, 0, 0, E.dpr * view.s, E.dpr * view.ox, E.dpr * view.oy); drawWorld();
+    if (dark && !blood) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(shadeLayer(E, view), 0, 0); } // v0.6, 影: the roof and the sky in the dark
     cx = keep; IV = iv; worldCache[slot] = c;
   }
   return worldCache[slot];
@@ -1805,7 +1853,8 @@ function drawClimb(b) {
 function drawShots() { // a thrown kunai: a streak, a ring, a bright leaf blade: the thing to cut
   for (const k of S.shots) {
     const a = Math.atan2(k.vy, k.vx), L = Math.hypot(k.vx, k.vy) || 1, ux = k.vx / L, uy = k.vy / L;
-    line([[k.x - ux * 42, k.y - uy * 42], [k.x - ux * 6, k.y - uy * 6]], 5, IV > 0.2 ? 'rgba(255,90,100,0.25)' : 'rgba(255,255,255,0.22)'); line([[k.x - ux * 34, k.y - uy * 34], [k.x - ux * 6, k.y - uy * 6]], 1.4, 'rgba(255,255,255,0.8)');
+    if (k.path && k.age < k.path.dur) { const tr = windTrail(k); line(tr, 5, IV > 0.2 ? 'rgba(255,90,100,0.25)' : 'rgba(255,255,255,0.22)'); line(tr.slice(2), 1.4, 'rgba(255,255,255,0.8)'); } // v0.6: a bent kunai's streak follows its bend
+    else { line([[k.x - ux * 42, k.y - uy * 42], [k.x - ux * 6, k.y - uy * 6]], 5, IV > 0.2 ? 'rgba(255,90,100,0.25)' : 'rgba(255,255,255,0.22)'); line([[k.x - ux * 34, k.y - uy * 34], [k.x - ux * 6, k.y - uy * 6]], 1.4, 'rgba(255,255,255,0.8)'); }
     glow(k.x + ux * 6, k.y + uy * 6, 13, 0.5 + 0.3 * Math.sin(now * 30));
     cx.save(); cx.translate(k.x, k.y); cx.rotate(a); cx.strokeStyle = BLK; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(-11, 0); cx.lineTo(0, 0); cx.stroke(); cx.beginPath(); cx.arc(-13.6, 0, 3.2, 0, 7); cx.lineWidth = 1.8; cx.stroke(); cx.restore();
     kunaiLit(k.x, k.y, a, 1.45, 0.6, 0.5 + 0.5 * Math.sin(now * 40));
@@ -2177,16 +2226,17 @@ function drawScene(ctx, E, v) {
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
   if (IV <= 0 || IV >= 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, sk[0] * v.s * E.dpr, sk[1] * v.s * E.dpr); ctx.drawImage(worldLayer(E, v, IV >= 1), 0, 0); ctx.restore(); }
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.translate(sk[0], sk[1]);
-  if (IV > 0 && IV < 1) drawWorld();
-  for (const [x, y] of LANTERNS) lantern(x, y);
+  if (IV > 0 && IV < 1) { drawWorld(); if (NT.twist === 'shadow') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(shadeLayer(E, v), 0, 0); ctx.restore(); } } // v0.6, 影: the dark over the live world
+  drawPlace(); // v0.6: the night's lanterns, banners and wind
   for (const d of S.decals) blot(d);
   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
   if (!rp) { cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
   if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; if (ART.ron.ok) drawRonStanding(S.rn, o); else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); }
   for (const e of S.fighters.slice().sort((a, b) => a.y - b.y)) {
-    drawFighter(e);
+    if (!darkDraw(e, E, v)) drawFighter(e); // v0.6, 影: in the dark, darkened from outside
     if (e.state === 'tell') { const tp = clamp(e.st / e.wt, 0, 1); cx.strokeStyle = IV > 0.5 ? `rgba(255,60,70,${0.3 + 0.5 * tp})` : `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(e.x, midY(e), (34 * (1 - tp) + 14) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); }
   }
+  if (NT.twist === 'shadow') drawShadow(); // v0.6, 影: the dark beyond the moonlit middle, and what still shows in it
   if (T.hand.show) for (const e of S.fighters) { const h = handW(e); if (!h) continue; cx.strokeStyle = '#39ff6a'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = '#39ff6a'; disc(h[0], h[1], 1.2); }
   for (const h of S.halves) drawHalf(h);
   drawShots();
@@ -2322,7 +2372,7 @@ function smoke(x, y, a0) {
   }
 }
 function incense(y) {
-  const I = T.incense, L = I.len, x0 = RX - L / 2, D = S.dawn, k = clamp(S.clock / T.run.secs, 0, 1), dt = clamp(now - INC.at, 0, 0.1);
+  const I = T.incense, L = I.len, x0 = RX - L / 2, D = S.dawn, k = clamp(S.clock / NT.secs, 0, 1), dt = clamp(now - INC.at, 0, 0.1);
   INC.at = now; INC.wind = chs(INC.wind, -(S.rn.face || 1) * (0.6 + 0.8 * WINDN(CL.t / 30)), 1.5, dt); // the sash's wind (clothStep)
   cx.fillStyle = '#2a1a1c'; rrect(x0 - 10, y - 3.5, 10, 7.5, 2); cx.fill(); cx.fillStyle = 'rgba(206,196,186,0.6)'; cx.fillRect(x0 - 9, y - 3.5, 8, 1.6); // a little dish of ash
   cx.fillStyle = 'rgba(241,232,212,0.16)'; cx.fillRect(x0, y - I.w / 2, L, I.w); // faint: the whole night's length
@@ -2337,7 +2387,7 @@ function incense(y) {
   } else {
     stickSeg(x0, xe, y, I.w);
     if (D && !D.lost) g *= 1 - sstep(0, T.dawn.ash, D.t); // the roof is clear: the last of it burns out
-    const burnt = Math.floor((T.run.secs - S.clock) / I.ash); // now and then a flake of ash drops from the ember
+    const burnt = Math.floor((NT.secs - S.clock) / I.ash); // now and then a flake of ash drops from the ember
     if (!D && burnt > INC.burnt && S.clock > 0) INC.flakes.push({ x: xe, t: now }); INC.burnt = burnt;
     if (D && !D.lost && D.t < T.dawn.ash + 0.8) { const u = clamp(D.t / (T.dawn.ash + 0.8), 0, 1); cx.fillStyle = `rgba(190,180,172,${1 - u})`; cx.fillRect(x0 - 1.5 + 2 * u, y - 1.5 + 22 * u * u, 3, 2.4); } // the last ash falls
     else if (g > 0.05) { cx.fillStyle = '#d6cfc8'; cx.fillRect(xe, y - I.w / 2 + 0.4, 10, I.w - 0.8); cx.fillStyle = '#f2ede6'; cx.fillRect(xe, y - I.w / 2 + 0.4, 10, 1.6); } // its pale ash end
@@ -2355,28 +2405,33 @@ function incense(y) {
 const WAYS = ['ronin', 'samurai', 'saint'];
 const WAY_NAME = { lost: 'the night took you', ronin: 'the way of the ronin', samurai: 'the way of the samurai', saint: 'the way of the sword saint' };
 const SHEATHE_CLICK = 1.18; // where sheathe() brings the hilt home
-function strokesFor(score) { // strokes earned in order against the thresholds; the next, if begun far enough, runs part-way and dry
-  const th = T.ending.strokes; let n = 0; while (n < th.length && score >= th[n]) n++;
+const glyphOf = (N = NT) => (GLYPH_OK[N.glyph] ? GLYPHS[N.glyph] : GLYPH_CIRCLE); // v0.6: a character not yet checked brushes the circle
+const quickOf = (N = NT) => Math.min(1, Math.pow(4 / glyphOf(N).length, T.ending.quick));
+function strokesFor(score, N = NT) { // strokes earned in order against the thresholds; the next, if begun far enough, runs part-way and dry
+  const G = glyphOf(N), top = N.samurai;
+  if (G.length === 1) return clamp(score / top, T.ending.minPart, 1); // the circle: more or less closed by the score
+  const th = G.map((_, i) => top * i / (G.length - 1)); let n = 0; while (n < th.length && score >= th[n]) n++;
   if (n >= th.length) return n;
   const part = n ? (score - th[n - 1]) / (th[n] - th[n - 1]) : 0;
   return Math.max(1, n + (part >= T.ending.minPart ? part : 0));
 }
 function endBegin() {
   const lost = !nightCleared(), score = nightScore(), cas = nightCasualties(), dis = nightDisarmed(), A = T.dawn, G = T.ending, dealt = cas + dis;
-  const saint = dealt > 0 && dis / dealt >= T.ways.saintShare && score >= T.ways.saintScore; // v0.5: a share disarmed, and the score
-  const ways = lost ? [] : WAYS.filter((w) => w === 'ronin' || (w === 'samurai' && score >= T.ways.samurai) || (w === 'saint' && saint));
+  const saint = dealt > 0 && dis / dealt >= T.ways.saintShare && score >= NT.samurai; // v0.5: a share disarmed, and the score (v0.6: the night's)
+  const ways = lost ? [] : WAYS.filter((w) => w === 'ronin' || (w === 'samurai' && score >= NT.samurai) || (w === 'saint' && saint));
   const top = lost ? 'lost' : ways[ways.length - 1];
   const D = S.dawn = { t: 0, lost, ways, top, score, cas, dis, strokes: strokesFor(score), strokeAt: [] };
   // v0.5, the reveal: the ghost, the black ink as far as the score reaches, the way's change, then the name, the score and the seals
   let at = D.brushAt = lost ? A.lost.brush : A.brush;
   at += G.ghost;
-  for (let i = 0; i < Math.ceil(D.strokes); i++) { const part = Math.min(1, D.strokes - i), d = G.stroke * Math.max(0.45, part); D.strokeAt.push([at, d, part]); at += d + G.gap; }
-  D.changeAt = at - G.gap + G.beat;
-  const C = G[top], ch = top === 'samurai' ? C.drops + C.spread : top === 'saint' ? C.dark + 3 * C.stagger + C.per : top === 'ronin' ? C.still : C.grey;
+  const GL = glyphOf(), qk = D.quick = quickOf(), n = D.n = GL.length, lens = GL.map((d) => d.pts.reduce((a, p, i) => a + (i ? Math.hypot(p[0] - d.pts[i - 1][0], p[1] - d.pts[i - 1][1]) : 0), 0)), sum = lens.reduce((a, b) => a + b, 0); // v0.6: more strokes, each quicker
+  for (let i = 0; i < Math.ceil(D.strokes); i++) { const part = Math.min(1, D.strokes - i), d = G.stroke * qk * (n === 1 ? 1 : 0.5 + 0.5 * n * lens[i] / sum) * Math.max(0.45, part); D.strokeAt.push([at, d, part]); at += d + G.gap * qk; }
+  D.changeAt = at - G.gap * qk + G.beat;
+  const C = G[top], ch = top === 'samurai' ? C.drops + C.spread : top === 'saint' ? C.dark + (n - 1) * C.stagger * qk + C.per : top === 'ronin' ? C.still : C.grey;
   D.nameAt = D.changeAt + ch; D.textAt = D.nameAt + G.name;
   D.sealAt = ways.map((_, i) => D.textAt + G.text + i * G.seal); D.readyAt = D.textAt + G.text + ways.length * G.seal + 0.2;
   S.overAt = now + D.readyAt - T.over.wait; // "tap to go again" and the menu button wait for the ending
-  if (ways.length) EN.save.set('seals', Object.assign({}, sealsGot(), ...ways.map((w) => ({ [w]: true }))));
+  if (ways.length) nightStore(NT.id, { seals: Object.assign({}, sealsGot(), ...ways.map((w) => ({ [w]: true }))) });
   if (lost) fallBegin(D);
 }
 // ---------- v0.5: the ronin's fall. The last blow's hit-stop (and one impact frame, if they are on, with no red in it); his katana is struck
@@ -2514,14 +2569,16 @@ function drawEnd(ctx, E, v) {
   const D = S.dawn, A = T.dawn, c = endCam(D), fy = T.ending.crane * c, M = endMoon(c);
   const dk = D.top === 'saint' ? sstep(D.changeAt, D.changeAt + T.ending.saint.dark, D.t) : 0, lt = D.lost ? 0 : sstep(A.light[0], A.light[1], D.t);
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
-  const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore', drawFore);
+  const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore' + NT.id, drawFore);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(fore, sk[0] * v.s * E.dpr, (sk[1] + fy) * v.s * E.dpr); ctx.restore();
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
   if (dk > 0) saintLight(ctx, E, v, M, dk);
   inkDraw(ctx, E, v, D, dk); // over the far roofs and the beam, under the ronin
   ctx.save(); ctx.translate(sk[0], sk[1] + fy);
   const L = A.lost, F = D.fall; // v0.5: a lost night's fall
-  LANTERNS.forEach(([x, y], i) => lantern(x, y, F ? 1 - sstep(lerp(L.lanterns[0], L.lanterns[1], i), lerp(L.lanterns[0], L.lanterns[1], i) + L.lanternOut, D.t) : 1));
+  if (NT.place === 'wind') for (const [x, f, k] of BANNERS) banner(x, f, k, 0); // v0.6: the night's banners, hanging in the still air
+  const LS = placeLanterns(); // v0.6: the night's lanterns, as many as are still lit, going out one after the other in a fall
+  LS.forEach(([x, y], i) => { const u = lerp(L.lanterns[0], L.lanterns[1], LS.length > 1 ? i / (LS.length - 1) : 0); lantern(x, y, lanternLit(i) * (F ? 1 - sstep(u, u + L.lanternOut, D.t) : 1)); });
   for (const d of S.decals) blot(d);
   const rx = F ? F.x : RX + S.rn.x + S.rstep, o = S.rn.o, ra = F && !ART.fall.ok ? 1 - sstep(L.fall, L.fall + L.fade, D.t) : 1;
   cx.fillStyle = `rgba(5,5,12,${0.42 * ra})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill();
@@ -2562,6 +2619,62 @@ const GLYPH_MOON = [
   { pts: [[0.29, 0.33], [0.55, 0.318], [0.8, 0.305]], w: 0.07, seed: 47, end: 'stop', press: [[2, 0.22, 0.05]] },
   { pts: [[0.272, 0.578], [0.55, 0.566], [0.8, 0.553]], w: 0.07, seed: 59, end: 'stop', press: [[2, 0.22, 0.05]] },
 ];
+// v0.6: the other nights' characters, in the same form, written for this game (traced by eye against an open stroke-order reference used only to
+// check against; none of its data is here). Each was checked stroke by stroke (count, order, start, end, direction) against that reference;
+// GLYPH_OK names those that passed. One that did not brushes GLYPH_CIRCLE instead. TO BE CHECKED BY A READER OF JAPANESE BEFORE A RELEASE.
+// 風 (wind), 9 strokes: 1 the left side, down and sweeping left; 2 the top and the right side, bowing out to the foot and flicking up; 3 the
+// short left-falling stroke under the top; 4, 5, 6 口 (its left side, its top and right side, its foot); 7 the middle, straight down through
+// it; 8 the foot, rising to the right; 9 the dot.
+const GLYPH_WIND = [
+  { pts: [[0.2, 0.19], [0.22, 0.3], [0.22, 0.46], [0.2, 0.6], [0.15, 0.71], [0.05, 0.82]], w: 0.072, seed: 101, end: 'sweep', press: [], tail: 3 },
+  { pts: [[0.26, 0.21], [0.45, 0.18], [0.655, 0.15], [0.655, 0.15], [0.66, 0.24], [0.645, 0.42], [0.66, 0.6], [0.71, 0.71], [0.79, 0.795], [0.845, 0.805], [0.845, 0.805], [0.865, 0.66]], w: 0.066, seed: 103, end: 'hook', press: [[2, 0.24, 0.03], [9, 0.12, 0.03]], tail: 10 },
+  { pts: [[0.465, 0.27], [0.465, 0.31], [0.41, 0.355], [0.31, 0.41]], w: 0.064, seed: 107, end: 'sweep', press: [], tail: 2 },
+  { pts: [[0.285, 0.505], [0.3, 0.58], [0.32, 0.65]], w: 0.055, seed: 109, end: 'stop', press: [] },
+  { pts: [[0.31, 0.505], [0.43, 0.482], [0.535, 0.462], [0.535, 0.462], [0.52, 0.53], [0.505, 0.57]], w: 0.055, seed: 113, end: 'stop', press: [[2, 0.2, 0.04]] },
+  { pts: [[0.34, 0.62], [0.44, 0.606], [0.54, 0.596]], w: 0.05, seed: 127, end: 'stop', press: [[2, 0.2, 0.05]] },
+  { pts: [[0.41, 0.4], [0.412, 0.55], [0.405, 0.72]], w: 0.056, seed: 131, end: 'stop', press: [] },
+  { pts: [[0.23, 0.785], [0.37, 0.758], [0.52, 0.72]], w: 0.066, seed: 137, end: 'sweep', press: [[0, 0.15, 0.1]], tail: 1 },
+  { pts: [[0.51, 0.67], [0.56, 0.73], [0.58, 0.785]], w: 0.06, seed: 139, end: 'stop', press: [[2, 0.25, 0.08]] },
+];
+// 影 (shadow), 15 strokes: 1 to 4 日 (left side, top and right side, the middle, the foot); 5, 6 亠 (the dot, the long horizontal); 7, 8, 9 口;
+// 10, 11, 12 小 (the middle, down and hooking left; the left dot; the right dot); 13, 14, 15 彡, three strokes falling left, each longer.
+const GLYPH_SHADOW = [
+  { pts: [[0.19, 0.15], [0.21, 0.25], [0.23, 0.34]], w: 0.048, seed: 201, end: 'stop', press: [] },
+  { pts: [[0.21, 0.145], [0.33, 0.132], [0.44, 0.135], [0.44, 0.135], [0.425, 0.22], [0.405, 0.315]], w: 0.048, seed: 203, end: 'stop', press: [[2, 0.2, 0.04]] },
+  { pts: [[0.245, 0.24], [0.3, 0.23], [0.36, 0.22]], w: 0.042, seed: 207, end: 'stop', press: [[2, 0.18, 0.06]] },
+  { pts: [[0.25, 0.33], [0.31, 0.316], [0.37, 0.3]], w: 0.042, seed: 209, end: 'stop', press: [[2, 0.18, 0.06]] },
+  { pts: [[0.27, 0.345], [0.305, 0.36], [0.34, 0.38]], w: 0.05, seed: 211, end: 'stop', press: [[2, 0.25, 0.1]] },
+  { pts: [[0.07, 0.445], [0.27, 0.42], [0.49, 0.39]], w: 0.046, seed: 223, end: 'stop', press: [[2, 0.2, 0.04]] },
+  { pts: [[0.18, 0.5], [0.2, 0.56], [0.23, 0.65]], w: 0.046, seed: 227, end: 'stop', press: [] },
+  { pts: [[0.19, 0.49], [0.3, 0.49], [0.43, 0.472], [0.43, 0.472], [0.42, 0.53], [0.395, 0.57]], w: 0.046, seed: 229, end: 'stop', press: [[2, 0.2, 0.04]] },
+  { pts: [[0.25, 0.62], [0.34, 0.605], [0.44, 0.595]], w: 0.042, seed: 233, end: 'stop', press: [[2, 0.18, 0.06]] },
+  { pts: [[0.32, 0.635], [0.33, 0.7], [0.33, 0.8], [0.32, 0.84], [0.32, 0.84], [0.22, 0.8]], w: 0.052, seed: 239, end: 'hook', press: [], tail: 4 },
+  { pts: [[0.18, 0.68], [0.17, 0.75], [0.13, 0.82]], w: 0.054, seed: 241, end: 'sweep', press: [], tail: 1 },
+  { pts: [[0.4, 0.67], [0.46, 0.71], [0.49, 0.75]], w: 0.05, seed: 251, end: 'stop', press: [[2, 0.25, 0.1]] },
+  { pts: [[0.71, 0.13], [0.7, 0.2], [0.63, 0.29], [0.55, 0.38]], w: 0.06, seed: 257, end: 'sweep', press: [], tail: 2 },
+  { pts: [[0.735, 0.33], [0.71, 0.42], [0.62, 0.52], [0.54, 0.59]], w: 0.062, seed: 263, end: 'sweep', press: [], tail: 2 },
+  { pts: [[0.755, 0.53], [0.72, 0.64], [0.62, 0.78], [0.43, 0.92]], w: 0.066, seed: 269, end: 'sweep', press: [], tail: 2 },
+];
+// 道 (the way), 12 strokes: 1, 2 the two dots; 3 the horizontal; 4 the short left-falling stroke; 5 to 9 目 (left side, top and right side
+// with its little hook, the three horizontals); 10, 11, 12 辶 (the dot; the turn, down, out and down; the long sweep out to the right).
+const GLYPH_WAY = [
+  { pts: [[0.41, 0.14], [0.455, 0.175], [0.48, 0.21]], w: 0.05, seed: 301, end: 'stop', press: [[2, 0.25, 0.1]] },
+  { pts: [[0.645, 0.085], [0.62, 0.14], [0.56, 0.21]], w: 0.05, seed: 303, end: 'stop', press: [] },
+  { pts: [[0.32, 0.3], [0.53, 0.27], [0.77, 0.255]], w: 0.05, seed: 307, end: 'stop', press: [[2, 0.2, 0.04]] },
+  { pts: [[0.5, 0.3], [0.495, 0.34], [0.46, 0.385]], w: 0.046, seed: 311, end: 'sweep', press: [], tail: 1 },
+  { pts: [[0.405, 0.4], [0.42, 0.55], [0.415, 0.72]], w: 0.048, seed: 313, end: 'stop', press: [] },
+  { pts: [[0.43, 0.405], [0.55, 0.385], [0.66, 0.37], [0.66, 0.37], [0.67, 0.52], [0.665, 0.69], [0.665, 0.69], [0.615, 0.675]], w: 0.048, seed: 317, end: 'hook', press: [[2, 0.2, 0.04]], tail: 6 },
+  { pts: [[0.44, 0.505], [0.51, 0.49], [0.58, 0.48]], w: 0.042, seed: 331, end: 'stop', press: [[2, 0.18, 0.06]] },
+  { pts: [[0.44, 0.59], [0.52, 0.575], [0.59, 0.57]], w: 0.042, seed: 337, end: 'stop', press: [[2, 0.18, 0.06]] },
+  { pts: [[0.44, 0.7], [0.52, 0.685], [0.6, 0.67]], w: 0.042, seed: 347, end: 'stop', press: [[2, 0.18, 0.06]] },
+  { pts: [[0.15, 0.16], [0.21, 0.205], [0.25, 0.26]], w: 0.054, seed: 349, end: 'stop', press: [[2, 0.25, 0.1]] },
+  { pts: [[0.06, 0.44], [0.14, 0.43], [0.225, 0.41], [0.225, 0.41], [0.205, 0.5], [0.2, 0.56], [0.235, 0.64], [0.235, 0.68]], w: 0.05, seed: 353, end: 'stop', press: [[2, 0.2, 0.04]] },
+  { pts: [[0.05, 0.75], [0.17, 0.73], [0.27, 0.735], [0.45, 0.8], [0.62, 0.845], [0.83, 0.83]], w: 0.06, seed: 359, end: 'sweep', press: [[4, 0.3, 0.08]], tail: 4 },
+];
+const GLYPHS = { moon: GLYPH_MOON, wind: GLYPH_WIND, shadow: GLYPH_SHADOW, way: GLYPH_WAY };
+const GLYPH_OK = { moon: true, wind: true, shadow: true, way: true };
+// the circle (ensō): one stroke from the lower left, round over the top and back down, closed as far as the score reaches
+const GLYPH_CIRCLE = [{ pts: [[0.2, 0.74], [0.1, 0.5], [0.18, 0.24], [0.43, 0.13], [0.68, 0.22], [0.78, 0.48], [0.7, 0.75], [0.46, 0.88], [0.27, 0.82]], w: 0.085, seed: 71, end: 'sweep', press: [[1, 0.12, 0.08]], tail: 6 }];
 const INK_TONES = { lost: ['#4f4a4d', '#837c7f'], ronin: ['#0a0709', '#33262c'], samurai: ['#5e0a13', '#a31b26'], saint: ['#f3d6c4', '#ffffff'] };
 const NBR = 26; // bristles
 function chaikin(p, n) { for (let k = 0; k < n; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push(mix(a, b, 0.25), mix(a, b, 0.75)); } o.push(p[p.length - 1]); p = o; } return p; }
@@ -2595,10 +2708,10 @@ function brushBuild(def, X0, Y0, Z, tone, wk, part) {
 const inside = (p, off) => (off > 0 ? Math.min(off, p.lp) : Math.max(off, -p.ln));
 function brushDraw(x, B, q) {
   const P = B.P, last = Math.floor(clamp(q, 0, 1) * B.part * (B.n - 1)); if (last < 3) return;
-  const [dark] = B.tone, p0 = P[0], w0 = P[2].w;
+  const [dark] = B.tone, p0 = P[0], w0 = P[2].w, p6 = P[Math.min(6, last)]; // v0.6: small characters (the journey's) have short strokes
   x.fillStyle = dark;
   x.globalAlpha = 0.07; x.beginPath(); x.arc(p0.x, p0.y, w0 * 0.66, 0, 7); x.fill(); // the wet start bleeds a little
-  x.globalAlpha = 0.95; x.beginPath(); x.ellipse(p0.x, p0.y, w0 * 0.5, w0 * 0.42, Math.atan2(P[6].y - p0.y, P[6].x - p0.x), 0, 7); x.fill();
+  x.globalAlpha = 0.95; x.beginPath(); x.ellipse(p0.x, p0.y, w0 * 0.5, w0 * 0.42, Math.atan2(p6.y - p0.y, p6.x - p0.x), 0, 7); x.fill();
   x.globalAlpha = 1; x.beginPath(); // the core, thinning away where the brush is dry
   for (let k = 0; k <= last; k++) { const p = P[k], o = inside(p, p.w * 0.42 * clamp(1 - 1.7 * p.dr, 0, 1)); k ? x.lineTo(p.x + p.nx * o, p.y + p.ny * o) : x.moveTo(p.x + p.nx * o, p.y + p.ny * o); }
   for (let k = last; k >= 0; k--) { const p = P[k], o = inside(p, -p.w * 0.42 * clamp(1 - 1.7 * p.dr, 0, 1)); x.lineTo(p.x + p.nx * o, p.y + p.ny * o); }
@@ -2622,7 +2735,7 @@ function brushDraw(x, B, q) {
 // the ronin's stillness, or a lost night's grey. Each layer of finished strokes is drawn once and kept; only strokes in motion are redrawn.
 function inkSet(D, tone, full) { // the character's strokes, placed on the moon where the view settles: as far as the score reaches, or whole
   const M = endMoon(1), Z = M.r * 1.56, X0 = M.x - 0.4325 * Z, Y0 = M.y - 0.51 * Z; D.box = { X0, Y0, Z };
-  return (full ? GLYPH_MOON.map(() => 1) : D.strokeAt.map((q) => q[2])).map((part, i) => brushBuild(GLYPH_MOON[i], X0, Y0, Z, tone, 1, part));
+  const GL = glyphOf(); return (full ? GL.map(() => 1) : D.strokeAt.map((q) => q[2])).map((part, i) => brushBuild(GL[i], X0, Y0, Z, tone, 1, part));
 }
 const GHOST = '120,94,100'; // the guide's colour
 function strokesLayer(slot, E, v, B, done, curs) { // the finished strokes, drawn once; those in motion over them, each frame
@@ -2678,7 +2791,7 @@ const inkPhase = (D) => { // what the reveal shows at D.t
   const t = D.t, G = T.ending, c = t - D.changeAt, black = [], light = [];
   let done = 0; D.strokeAt.forEach(([a, d], i) => { if (t >= a + d) done = i + 1; else if (t >= a) black.push({ i, q: 1 - Math.pow(1 - (t - a) / d, 1.8) }); });
   let lit = 0; const s = G.saint;
-  if (D.top === 'saint') for (let i = 0; i < 4; i++) { const a = s.dark + i * s.stagger, u = (c - a) / s.per; if (u >= 1) lit = i + 1; else if (u > 0) light.push({ i, q: ease(u) }); }
+  if (D.top === 'saint') for (let i = 0; i < D.n; i++) { const a = s.dark + i * s.stagger * D.quick, u = (c - a) / s.per; if (u >= 1) lit = i + 1; else if (u > 0) light.push({ i, q: ease(u) }); }
   return { t, c, done, black, lit, light, ghost: sstep(D.brushAt, D.brushAt + G.ghost, t) };
 };
 function inkDraw(ctx, E, v, D, dk) {
@@ -2692,14 +2805,14 @@ function inkDraw(ctx, E, v, D, dk) {
   if (settled && D.allKey === ck && CANV.inkOf === D) { ctx.drawImage(CANV.inkAll, 0, 0); ctx.restore(); if (top === 'samurai') { cx = ctx; splatDraw(D, F.c); } return; } // settled: drawn once
   const out = settled ? fresh(canvasFor('inkAll', E)) : ctx;
   const gl = layerFor('ghost', E, v, 'ghost', () => ghostDraw(cx, I.full)); // the guide
-  const grey = top === 'lost' ? sstep(0, G.lost.grey, F.c) : 0, lightAll = top === 'saint' ? sstep(G.saint.dark, G.saint.dark + 3 * G.saint.stagger + G.saint.per, F.c) : 0;
+  const grey = top === 'lost' ? sstep(0, G.lost.grey, F.c) : 0, lightAll = top === 'saint' ? sstep(G.saint.dark, G.saint.dark + (D.n - 1) * G.saint.stagger * D.quick + G.saint.per, F.c) : 0;
   const red = top === 'samurai' ? sstep(G.samurai.drops, G.samurai.drops + G.samurai.spread, F.c) : 0;
   out.globalAlpha = F.ghost * (top === 'lost' ? 1 - grey : top === 'saint' ? 1 - lightAll : 1 - red); out.drawImage(gl, 0, 0);
   const black = strokesLayer('ink', E, v, I.black, F.done, F.black);
   out.globalAlpha = 1 - Math.max(grey, lightAll); for (const l of black) out.drawImage(l, 0, 0);
   if (grey > 0) { out.globalAlpha = grey; out.drawImage(strokesLayer('inkGrey', E, v, I.grey, I.grey.length, [])[0], 0, 0); }
   if (top === 'samurai' && F.c > 0) { // the red runs through the ink from where the blood landed
-    const R = strokesLayer('inkRed', E, v, I.red, 4, [])[0];
+    const R = strokesLayer('inkRed', E, v, I.red, I.red.length, [])[0];
     out.globalAlpha = 1;
     if (F.c >= G.samurai.drops + G.samurai.spread) out.drawImage(R, 0, 0);
     else { const Mk = canvasFor('redMask', E), x = fresh(Mk); stageOn(x, E, v); redMask(x, D, F.c); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.drawImage(R, 0, 0); x.globalCompositeOperation = 'source-over'; out.drawImage(Mk, 0, 0); }
@@ -2722,7 +2835,7 @@ function inkDraw(ctx, E, v, D, dk) {
 }
 
 // ---------- B2: the seals, one per way: the ronin's hat, the samurai's blade, the sword saint's open circle. Pressed in turn under the character;
-// the menu shows the rooftop's best, the ones not yet earned as faint outlines.
+// the journey shows each night's, the ones not yet earned as faint outlines (v0.6).
 const SEAL_WOB = (() => { const r = makeRng(3); return Array.from({ length: 24 }, () => r() - 0.5); })();
 function sealPath(s) {
   const h = s / 2, rr = s * 0.18; cx.beginPath(); let i = 0;
@@ -2747,11 +2860,10 @@ function seal(kind, x, y, s, u, i, ghost) { // u: how far it has been pressed (0
   sealIcon(kind, s, red ? PAPER : '#b51f2a');
   cx.restore();
 }
-const sealsGot = () => { const s = EN.save.get('seals', {}); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }; // a hand-edited save reads as no seals
-function menuSeals(y) {
-  const got = sealsGot();
-  WAYS.forEach((w, i) => { const x = RX + (i - 1) * 34; cx.fillStyle = got[w] ? 'rgba(10,7,9,0.5)' : 'rgba(10,7,9,0.35)'; disc(x, y, 17); seal(w, x, y, 24, 1, i, !got[w]); });
-}
+const okObj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : null); // a hand-edited save reads as nothing kept
+const nightSave = (id) => { const o = okObj((okObj(EN.save.get('nights', {})) || {})[id]); return { best: o && +o.best > 0 ? +o.best : 0, seals: (o && okObj(o.seals)) || {} }; };
+function nightStore(id, patch) { const all = Object.assign({}, okObj(EN.save.get('nights', {}))); all[id] = Object.assign(nightSave(id), patch); EN.save.set('nights', all); }
+const sealsGot = (id = NT.id) => nightSave(id).seals; // v0.6: kept per night
 function endWords(ctx, E, v, D) { // beside the character: the highest way, then the score, disarmed and casualties; the seals; then "tap to go again"
   const a = sstep(D.nameAt, D.nameAt + T.ending.text, D.t), b = sstep(D.textAt, D.textAt + T.ending.text, D.t); if (a <= 0) return;
   const M = endMoon(1), hud = v.hud, lx = (hud.l + M.x - M.r) / 2, rx = (hud.r + M.x + M.r) / 2, y = 188;
@@ -2808,10 +2920,185 @@ function impactDraw(ctx, E, v) {
   ctx.restore();
 }
 
+// =====================================================================================================================================
+// v0.6, the journey (prd-v0.6.md): each night's rooftop, its rule (風: the wind; 影: the shadow), the journey screen and the save per night.
+// Nothing here changes how a stroke is judged. The rest of the file reaches it through one-line hooks marked "v0.6".
+// =====================================================================================================================================
+const nightT = () => (S ? NT.secs - S.clock : 0); // the night's own clock: it waits in bullet time, as the incense does
+
+// ---------- 風, the wind. Gusts come in the night's seeded order (setup only); each blows left or right, shows at once (streaks, the banners
+// and lanterns leaning, the sash streaming) and bends a kunai only once it has shown for `show` seconds. A kunai's path is fixed when it is
+// thrown: it rises into a headwind and drops with a tailwind, by at most `bend` at mid-flight, and arrives `shift` of that higher or lower.
+function twistSetup() {
+  S.gusts = []; S.lanternsOut = [];
+  if (NT.twist === 'wind') {
+    const r = makeRng(NT.seed * 7 + 1), Wd = T.wind; let t = Wd.first, d = r() < 0.5 ? -1 : 1;
+    while (t < NT.secs) { const len = lerp(Wd.len[0], Wd.len[1], r()); S.gusts.push({ t0: t, t1: t + len, d }); t += len + lerp(Wd.gap[0], Wd.gap[1], r()); d = r() < 0.65 ? -d : d; }
+  }
+  if (NT.twist === 'shadow') S.lanternsOut = T.shadow.out.slice();
+}
+function gustAt(tau, late) { // the gust blowing at night time tau, -1 (left) to 1 (right); late: only once it has shown for T.wind.show
+  if (!S || !S.gusts) return 0;
+  const Wd = T.wind;
+  for (const g of S.gusts) if (tau >= g.t0 && tau < g.t1) return g.d * sstep(g.t0 + (late ? Wd.show : 0), g.t0 + (late ? Wd.show + 0.3 : Wd.ramp), tau) * (1 - sstep(g.t1 - Wd.ramp, g.t1, tau));
+  return 0;
+}
+const gustNow = () => (NT.twist === 'wind' && S && !S.dawn ? gustAt(nightT(), false) : 0);
+function windPath(p0, p1) { // the kunai's whole flight, decided now: null in still air
+  if (NT.twist !== 'wind') return null;
+  const w = gustAt(nightT(), true); if (Math.abs(w) < 0.02) return null;
+  const Wd = T.wind, sx = Math.sign(p1[0] - p0[0]) || 1, head = Math.sign(w) !== sx, A = Wd.bend * Math.abs(w) * (head ? -1 : 1); // up (negative) into the wind
+  const end = [p1[0], p1[1] + A * Wd.shift], L = Math.hypot(end[0] - p0[0], end[1] - p0[1]), v = T.move.kunai * (1 + Wd.speed * w * sx);
+  return { p0: p0.slice(), p1: end, A, dur: L / v, w };
+}
+function shotOnPath(k, dt) { // along its fixed curve; past its end it flies on straight
+  const P = k.path, u = (k.age + dt) / P.dur;
+  if (u >= 1) { k.x += k.vx * dt; k.y += k.vy * dt; return; }
+  k.x = lerp(P.p0[0], P.p1[0], u); k.y = lerp(P.p0[1], P.p1[1], u) + 4 * P.A * u * (1 - u);
+  k.vx = (P.p1[0] - P.p0[0]) / P.dur; k.vy = (P.p1[1] - P.p0[1] + 4 * P.A * (1 - 2 * u)) / P.dur;
+}
+function windTrail(k) { // the streak behind a bent kunai: the last 42 stage units of its own path, oldest first
+  const P = k.path, du = 42 / Math.hypot(P.p1[0] - P.p0[0], P.p1[1] - P.p0[1]), u1 = k.age / P.dur - 6 / 42 * du, out = [];
+  for (let i = 0; i <= 8; i++) { const u = Math.max(0, u1 - du * (1 - i / 8)); out.push([lerp(P.p0[0], P.p1[0], u), lerp(P.p0[1], P.p1[1], u) + 4 * P.A * u * (1 - u)]); }
+  return out;
+}
+// where a kunai thrown now would fly, for the checks: its points every 1/60 s until it reaches the ronin
+function windPts(P) { const out = []; for (let t = 0; t <= P.dur + 1e-9; t += 1 / 60) { const u = t / P.dur; out.push([lerp(P.p0[0], P.p1[0], u), lerp(P.p0[1], P.p1[1], u) + 4 * P.A * u * (1 - u)]); } return out; }
+const BANNERS = [[PLX - 64, PY, 1.0], [PLX - 22, PY, 0.82], [W - PLX + 22, PY, 0.82], [W - PLX + 64, PY, 1.0], [214, GY - 30, 0.5], [662, GY - 30, 0.5]]; // [x, foot, size]
+function banner(x, foot, k, g) { // a tall pole and its long streamer: hanging and stirring in still air, streaming out the way a gust blows
+  const ht = 150 * k, top = foot - ht, a = Math.abs(g), dir = g ? Math.sign(g) : (x < RX ? -1 : 1), n = 9, len = 92 * k, th0 = Math.PI / 2 - dir * Math.PI / 2 * 0.9 * ease(a);
+  cx.fillStyle = BLK; cx.fillRect(x - 1.3 * k, top - 4 * k, 2.6 * k, ht + 4 * k); disc(x, top - 4 * k, 2.4 * k);
+  const L = [], R = []; let p = [x, top + 2 * k];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, th = th0 + Math.sin(now * (3 + 7 * a) - i * 0.9 + x) * (0.06 + 0.16 * a) * u + (1 - a) * 0.12 * u * dir, w = (9 - 6.5 * u) * k, nx = -Math.sin(th) * w / 2, ny = Math.cos(th) * w / 2;
+    L.push([p[0] + nx, p[1] + ny]); R.push([p[0] - nx, p[1] - ny]); p = [p[0] + Math.cos(th) * len / n, p[1] + Math.sin(th) * len / n];
+  }
+  cx.fillStyle = lc('#7a1420', '#2a0610', IV); poly([...L, ...R.reverse()]);
+  cx.globalAlpha = 0.7; line(L.slice(0, -1), 0.9, lc('#f6bba5', BTL.ridge, IV)); cx.globalAlpha = 1; // the moon on its upper edge
+}
+function windStreaks(g) { // pale wisps riding the gust across the sky and the roof
+  const a = Math.abs(g); if (a < 0.02) return;
+  const span = VR - VL + 400;
+  for (let i = 0; i < T.wind.streaks; i++) {
+    const h = hsh(i + 3), y = VT + 30 + hsh(i + 50) * (GY - VT - 10), sp = 380 + 260 * h, len = 30 + 60 * hsh(i + 90);
+    const x = VL - 200 + ((((g > 0 ? 1 : -1) * now * sp + hsh(i + 20) * span) % span) + span) % span;
+    cx.globalAlpha = a * (0.18 + 0.3 * hsh(i + 7)); line([[x, y], [x - Math.sign(g) * len, y + Math.sin(now * 3 + i) * 2]], 1 + hsh(i + 11) * 1.4, '#fbeedd');
+  }
+  cx.globalAlpha = 1;
+}
+// ---------- the place's own lights and cloth, over the cached world: the lanterns (night 3: more of them, going out), the banners, the gust
+const LANTERNS3 = [[PLX - 30, PY + 14], [228, PY + 14], [322, PY + 14], [552, PY + 14], [646, PY + 14], [W - PLX + 30, PY + 14]];
+const placeLanterns = () => (NT.place === 'shadow' ? LANTERNS3 : LANTERNS);
+function lanternLevel(i) { // how much light it gives, in steps of a quarter as it dies (the dark is redrawn only at each step)
+  const out = S && S.lanternsOut && S.lanternsOut[T.shadow.order[i]]; if (out == null) return 1;
+  return Math.round(4 * (1 - sstep(out, out + T.shadow.die, nightT()))) / 4;
+}
+function lanternLit(i) { // its flame: 1 lit, 0 out; it gutters for a moment before it dies
+  const out = S && S.lanternsOut && S.lanternsOut[T.shadow.order[i]]; if (out == null) return 1;
+  const t = nightT(), Sh = T.shadow, u = sstep(out, out + Sh.die, t);
+  return t > out - Sh.gutter && t < out + Sh.die ? (1 - u) * (0.55 + 0.45 * Math.abs(Math.sin(now * 23 + i * 3))) : 1 - u;
+}
+function drawPlace() {
+  const g = gustNow(), lean = -g * T.wind.lantern;
+  if (NT.place === 'wind') for (const [x, f, k] of BANNERS) banner(x, f, k, g);
+  if (NT.place !== 'shadow') placeLanterns().forEach(([x, y], i) => lantern(x, y, lanternLit(i), lean));
+  if (NT.place === 'wind') windStreaks(g);
+}
+function courtWall(iv) { // night 3's courtyard: a long tiled wall below the far roofs, a gate in it
+  const y = GY - 34, c = lc('#3a0914', BTL.roofF, iv);
+  cx.fillStyle = c; cx.fillRect(VL - 10, y, VR - VL + 20, 34); cx.fillStyle = lc('#1e050b', BTL.roofB, iv); cx.fillRect(VL - 10, y - 7, VR - VL + 20, 7);
+  cx.fillStyle = lc('#f6bba5', BTL.ridge, iv); cx.globalAlpha = 0.5; cx.fillRect(VL - 10, y - 7.6, VR - VL + 20, 1.2); cx.globalAlpha = 1;
+  cx.fillStyle = lc('#1e050b', BTL.roofB, iv); poly([[RX - 70, y - 4], [RX - 50, y - 26], [RX + 50, y - 26], [RX + 70, y - 4]]); cx.fillRect(RX - 40, y - 4, 8, 38); cx.fillRect(RX + 32, y - 4, 8, 38);
+}
+
+// ---------- 影, the shadow. The lanterns go out one by one (TUNING.shadow.out, in `order`). Beyond the moonlit middle of the roof, the moon's
+// face and a lit lantern's pool, the dark closes over everything: a fighter there is only his moonlit rim, his eyes and his blade's glint (and
+// a blow's wind-up ring), until he steps into the light. Bullet time lights the whole roof. nightDim(e) is how lit a fighter is (1 lit, 0
+// dark): the one place a fighter's drawing asks about the dark (a painted fighter draws his own lights at 1 - nightDim(e)).
+function shadeAt(x, y) { // how dark it is here (0 to TUNING.shadow.max)
+  if (NT.twist !== 'shadow' || !S) return 0;
+  const Sh = T.shadow; let k = 1;
+  k *= sstep(Sh.mid[0], Sh.mid[1], Math.hypot(x - RX, (y - (GY - Sh.midUp)) * Sh.midY));
+  k *= sstep(MR - 10, MR + 26, Math.hypot(x - MCX, y - MCY));
+  placeLanterns().forEach(([lx], i) => { const l = lanternLevel(i); if (l > 0) k *= 1 - l * (1 - sstep(Sh.pool[0], Sh.pool[1], Math.hypot(x - lx, (y - (GY - 50)) * 0.8))); });
+  return Sh.max * k * (1 - IV);
+}
+const nightDim = (e) => 1 - shadeAt(e.x, midY(e)) / T.shadow.max;
+const SHADE = { c: null, key: '' };
+const shadeKey = (E, v) => `${E.w}|${E.h}|${E.dpr}|${v.s}|${Math.round(IV * 50)}|` + placeLanterns().map((_, i) => lanternLevel(i)).join(',');
+function shadeLayer(E, v) { // the dark at the screen's size: a coarse grid of shadeAt, smoothed once; redrawn only when a lantern or bullet time changes it
+  const key = shadeKey(E, v); if (SHADE.key === key) return CANV.shade;
+  const Sh = T.shadow, cs = Sh.cell, x0 = Math.floor((VL - 20) / cs) * cs, y0 = Math.floor((VT - 20) / cs) * cs, nx = Math.ceil((VR + 20 - x0) / cs) + 1, ny = Math.ceil((VB + 20 - y0) / cs) + 1;
+  SHADE.key = key; let c = SHADE.c; if (!c || c.width !== nx || c.height !== ny) { c = SHADE.c = document.createElement('canvas'); c.width = nx; c.height = ny; }
+  const x = c.getContext('2d'), im = x.createImageData(nx, ny), d = im.data;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const o = (j * nx + i) * 4, a = shadeAt(x0 + i * cs, y0 + j * cs); d[o] = 5; d[o + 1] = 3; d[o + 2] = 8; d[o + 3] = Math.round(255 * a); }
+  x.putImageData(im, 0, 0);
+  const F = canvasFor('shade', E), fx = fresh(F); stageOn(fx, E, v); fx.imageSmoothingEnabled = true; fx.drawImage(c, x0 - cs / 2, y0 - cs / 2, nx * cs, ny * cs);
+  return F;
+}
+// The roof and the sky are darkened once, in the world's own cached picture (worldLayer, or over the live world while bullet time comes and
+// goes); a fighter standing in the dark is drawn as he always is, into a scratch layer, darkened there by the same dark, and laid down
+// (darkDraw, from the fighter loop); then what the dark leaves of him (nightLights) and the lanterns.
+function regionOf(e, c) { // a fighter's box on the screen, in device pixels: [x, y, w, h]
+  const m = cx.getTransform(), r = 150 * e.sc / K, q0 = m.transformPoint({ x: e.x - r, y: e.y - 1.9 * r }), q1 = m.transformPoint({ x: e.x + r, y: e.y + 0.35 * r });
+  const x = clamp(Math.floor(Math.min(q0.x, q1.x)), 0, c.width), y = clamp(Math.floor(Math.min(q0.y, q1.y)), 0, c.height);
+  return [x, y, clamp(Math.ceil(Math.abs(q1.x - q0.x)), 0, c.width - x), clamp(Math.ceil(Math.abs(q1.y - q0.y)), 0, c.height - y)];
+}
+function darkDraw(e, E, v) { // false: he is in the light, draw him as usual
+  if (NT.twist !== 'shadow' || e.dead || shadeAt(e.x, midY(e)) < 0.01) return false;
+  const L = shadeLayer(E, v), c = canvasFor('darkF', E), x = c.getContext('2d'), m = cx.getTransform(), [rx, ry, rw, rh] = regionOf(e, c);
+  if (rw < 1 || rh < 1) return true;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(rx, ry, rw, rh); x.setTransform(m);
+  const keep = cx; cx = x; drawFighter(e); cx = keep;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-atop'; x.drawImage(L, rx, ry, rw, rh, rx, ry, rw, rh); x.globalCompositeOperation = 'source-over';
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.drawImage(c, rx, ry, rw, rh, rx, ry, rw, rh); cx.restore();
+  return true;
+}
+function drawShadow() {
+  for (const e of S.fighters) { const a = 1 - nightDim(e); if (a > 0.04 && !e.dead && e.state !== 'climb' && e.x > VL - 60 && e.x < VR + 60) nightLights(e, a); }
+  placeLanterns().forEach(([x, y], i) => lantern(x, y, lanternLit(i)));
+}
+function rimPass(e, a, sil) { // his moonlit rim alone (his shape moved toward the moon, less his shape), laid over the dark at a; sil(dx, dy, tint) draws his shape
+  const c = canvasFor('rim', EN), x = c.getContext('2d'), m = cx.getTransform(), ro = rimOff(e.x), q0 = m.transformPoint({ x: e.x - 150, y: e.y - 240 }), q1 = m.transformPoint({ x: e.x + 150, y: e.y + 40 });
+  const rx = clamp(Math.floor(Math.min(q0.x, q1.x)), 0, c.width), ry = clamp(Math.floor(Math.min(q0.y, q1.y)), 0, c.height), rw = clamp(Math.ceil(Math.abs(q1.x - q0.x)), 0, c.width - rx), rh = clamp(Math.ceil(Math.abs(q1.y - q0.y)), 0, c.height - ry);
+  if (rw < 1 || rh < 1) return;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(rx, ry, rw, rh); x.setTransform(m);
+  const keep = cx; cx = x; sil(ro[0], ro[1], RIMC); x.globalCompositeOperation = 'destination-out'; sil(0, 0, BLK); x.globalCompositeOperation = 'source-over'; cx = keep; GC = BLK;
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = a; cx.drawImage(c, rx, ry, rw, rh, rx, ry, rw, rh); cx.restore();
+}
+const swingGlint = (e) => !e.dead && !S.pk && ((e.state === 'tell' && e.wt > 0 && e.st >= e.wt * T.parryLead) || ((e.state === 'strike' || e.state === 'fly') && !e.done));
+function nightLights(b, a) { // what the dark leaves of him: the moonlit rim of his shape, his eyes, his steel's glint, a blow's ring, at a
+  const st = b.state, tp = st === 'tell' ? clamp(b.st / b.wt, 0, 1) : (st === 'strike' || st === 'fly' || st === 'cr' ? 1 : 0), fl = 0.6 + 0.4 * Math.sin(now * 50);
+  if (painted(b)) { const P = NP[npose(b)], pv = npiv(b, P), r = nrot(b); rimPass(b, a, (dx, dy, tint) => { cx.save(); cx.translate(pv[0] + dx, pv[1] + dy); cx.rotate(r); blit(P.file, 0, 0, P.cx, P.cy, nsc(b), b.f, 1, tint); cx.restore(); }); }
+  else { const P = pose(b); rimPass(b, a, (dx, dy, tint) => { cx.save(); cx.translate(b.x + dx, b.y + dy); cx.scale(b.f * b.sc, b.sc); GC = tint; fighterShapes(b, P); cx.restore(); }); }
+  cx.save(); cx.globalAlpha = a;
+  if (painted(b)) {
+    const P = NP[npose(b)];
+    const e = nW(b, P, P.eye), hot = tp > 0.3; if (hot) glow(e[0], e[1], 9, 0.5 * tp);
+    cx.fillStyle = b.kit === 'hop' && hot ? '#ffffff' : '#ff3a3a'; cx.fillRect(b.f > 0 ? e[0] - 4.2 : e[0], e[1] - 0.8, 4.2, 1.7); cx.fillRect(b.f > 0 ? e[0] - 8 : e[0] + 5.6, e[1] - 0.6, 2.4, 1.3);
+    const kn = nKunai(b);
+    if (kn) {
+      const q = mix([kn.s[0], kn.s[1]], [kn.s[2], kn.s[3]], 0.5 + 0.4 * Math.sin(now * 2.3 + b.id)); line([[kn.s[0], kn.s[1]], [kn.s[2], kn.s[3]]], 1, 'rgba(255,240,230,0.55)'); cx.fillStyle = '#fff'; star(q[0], q[1], 2.2);
+      if (b.kit === 'throw' && tp > 0) { cx.globalAlpha = a * (0.5 + 0.5 * fl); star(kn.s[2], kn.s[3], 3 + 6 * tp); cx.globalAlpha = a; }
+      if (swingGlint(b)) { const g = mix([kn.s[0], kn.s[1]], [kn.s[2], kn.s[3]], 0.6); glow(g[0], g[1], 17, 0.8 * fl); cx.fillStyle = '#fff'; star(g[0], g[1], 8 * fl + 2); }
+    }
+    if (b.kit === 'hop' && st === 'tell' && P.feet) for (const q of P.feet) { const w = nW(b, P, q); glow(w[0], w[1], 6 + 10 * tp, tp); }
+  } else {
+    const P = pose(b);
+    cx.save(); cx.translate(b.x, b.y); cx.scale(b.f * b.sc, b.sc);
+    cx.save(); cx.translate(P.hip[0], P.hip[1]); cx.rotate(P.lean); cx.fillStyle = '#ff3a3a'; const big = tp > 0.3 || P.eyes; cx.fillRect(3.4, -33.5, big ? 6 : 4.4, big ? 2.3 : 1.7); cx.restore();
+    if (P.sword) { const s = P.sword, q = mix(s[0], s[1], 0.55 + 0.4 * Math.sin(now * 2.3 + b.id)); line([mix(s[0], s[1], 0.22), s[1]], 1 / b.sc * 1.2, 'rgba(255,240,230,0.55)'); cx.fillStyle = '#fff'; star(q[0], q[1], 2.4 / b.sc * K); }
+    if (swingGlint(b)) { const q = P.sword ? P.sword[1] : P.kn ? P.kn.p : null; if (q) { glow(q[0], q[1], 17, 0.8 * fl); cx.fillStyle = '#fff'; star(q[0], q[1], 8 * fl + 2); } }
+    cx.restore();
+  }
+  if (st === 'tell') { cx.strokeStyle = `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(b.x, midY(b), (34 * (1 - tp) + 14) * b.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); }
+  cx.restore();
+}
+
 // ---------- scenes
 const play = {
   state: null,
-  enter(E) { EN = E; artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.state = newRun(); snd.init(); snd.setPlaying(true); updRonin(0); },
+  enter(E) { EN = E; artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.state = newRun(); snd.init(); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id); },
   exit() { snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E)) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits
   render(ctx, E) {
@@ -2842,7 +3129,7 @@ const play = {
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.over) {
       const a = this.again, m = this.menuId; this.again = null; this.menuId = null;
-      if (m === p.id && !p.cancelled && E.hit(this.menuRect(E), p) && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px * 2) { E.setScene('menu'); return; }
+      if (m === p.id && !p.cancelled && E.hit(this.menuRect(E), p) && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px * 2) { E.setScene('journey'); return; } // v0.6: back to the journey
       if (a && !E.hit(this.menuRect(E), p) && a.id === p.id && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px && now - a.t < T.tap.secs) E.setScene('play');
       return;
     }
@@ -2857,6 +3144,89 @@ const play = {
     paintPts: (e, n) => { const P = NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) out.push(nW(e, P, [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs])); } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
     bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, inSwing, hid, handW, cutKind, weaponOf, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
 };
+// ---------- the journey: the town's skyline at night, one silhouette climbing to the castle, and four rooftops on it, one per night. Above
+// each, its own small moon with its character brushed on it (a night not yet reached: a dark moon, nothing on it), its word, and under the
+// eaves its three seals and its best. The ronin stands on the night last played. A tap on a rooftop plays that night.
+const JR = [[122, 300], [304, 262], [486, 222], [668, 184]]; // each night's rooftop: its middle and its ridge (stage units)
+const nightOpen = (id) => EN.channel !== 'release' || id === 1 || !!sealsGot(id - 1).ronin || nightSave(id).best > 0 || Object.keys(sealsGot(id)).length > 0;
+const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
+const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
+const jBack = (E) => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 });
+function jRoof(x, ridge, hw, open) { // a rooftop: curved eaves, a ridge with its ends turned up, the moon on its edge when the night is open
+  const eave = ridge + 22, base = H + 40;
+  cx.fillStyle = BLK; cx.fillRect(x - hw + 12, eave - 2, 2 * hw - 24, base - eave);
+  cx.beginPath(); cx.moveTo(x - hw - 8, eave + 2); cx.quadraticCurveTo(x - hw * 0.55, eave - 2, x - hw * 0.42, ridge + 4); cx.lineTo(x + hw * 0.42, ridge + 4);
+  cx.quadraticCurveTo(x + hw * 0.55, eave - 2, x + hw + 8, eave + 2); cx.lineTo(x + hw - 4, eave + 7); cx.lineTo(x - hw + 4, eave + 7); cx.closePath(); cx.fill();
+  cx.fillRect(x - hw * 0.44, ridge, hw * 0.88, 5); poly([[x - hw * 0.44, ridge + 5], [x - hw * 0.5, ridge - 6], [x - hw * 0.38, ridge]]); poly([[x + hw * 0.44, ridge + 5], [x + hw * 0.5, ridge - 6], [x + hw * 0.38, ridge]]);
+  if (!open) return;
+  cx.fillStyle = '#f6bba5'; cx.fillRect(x - hw * 0.44, ridge - 0.6, hw * 0.88, 1.4);
+  line([[x - hw - 8, eave + 1.5], [x - hw * 0.55, eave - 2.8], [x - hw * 0.43, ridge + 3]], 1.1, 'rgba(246,187,165,0.7)'); line([[x + hw * 0.43, ridge + 3], [x + hw * 0.55, eave - 2.8], [x + hw + 8, eave + 1.5]], 1.1, 'rgba(246,187,165,0.7)');
+}
+function jPlace(i, x, ridge) { // each rooftop carries its night's place in small: nothing, banners, lanterns, the pagoda
+  cx.fillStyle = BLK;
+  if (i === 1) for (const d of [-1, 1]) { const px = x + d * 60; cx.fillRect(px - 1, ridge - 58, 2, 62); poly([[px, ridge - 56], [px - d * 14, ridge - 54], [px - d * 12, ridge - 24], [px, ridge - 26]]); }
+  if (i === 2) for (const d of [-58, -30, 30, 58]) { cx.fillRect(x + d - 0.5, ridge + 14, 1, 6); cx.fillStyle = '#ff7040'; rrect(x + d - 3.5, ridge + 20, 7, 10, 2.5); cx.fill(); cx.fillStyle = BLK; }
+  if (i === 3) { cx.save(); cx.translate(x + 66, ridge + 4); cx.scale(0.32, 0.32); const iv = IV; IV = 1; pagoda(0, 0); IV = iv; cx.restore(); }
+}
+function jMoonDraw(i, N, open) {
+  const M = jMoon(i);
+  if (!open) { cx.fillStyle = '#1c0c12'; disc(M.x, M.y, M.r); cx.strokeStyle = 'rgba(246,187,165,0.25)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(M.x, M.y, M.r, 0, 7); cx.stroke(); return; }
+  const g = cx.createRadialGradient(M.x, M.y, M.r * 0.9, M.x, M.y, M.r * 1.9); g.addColorStop(0, 'rgba(255,226,204,0.3)'); g.addColorStop(1, 'rgba(255,226,204,0)'); cx.fillStyle = g; cx.fillRect(M.x - M.r * 2, M.y - M.r * 2, M.r * 4, M.r * 4);
+  cx.fillStyle = MOON_PALE; disc(M.x, M.y, M.r);
+  cx.fillStyle = 'rgba(226,190,170,0.16)'; [[-12, -6, 7], [8, 4, 9], [-2, 13, 5]].forEach((q) => disc(M.x + q[0], M.y + q[1], q[2]));
+  const k = 4, Z = M.r * 1.56 * k, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = Math.ceil(2 * M.r * k); // brushed large, then set down small, so every dot keeps its shape
+  for (const d of glyphOf(N)) brushDraw(x, brushBuild(d, M.r * k - 0.4325 * Z, M.r * k - 0.51 * Z, Z, INK_TONES.ronin, 1, 1), 1);
+  cx.drawImage(c, M.x - M.r, M.y - M.r, 2 * M.r, 2 * M.r);
+}
+function journeyDraw() {
+  const Tp = VT - 10, L = VL - 10, Wd = VR - VL + 20;
+  let g = cx.createLinearGradient(0, Tp, 0, H); g.addColorStop(0, '#06020a'); g.addColorStop(0.4, '#3a0914'); g.addColorStop(0.78, '#a91d27'); g.addColorStop(1, '#e44a46');
+  cx.fillStyle = g; cx.fillRect(L, Tp, Wd, VB - Tp + 20);
+  const r = makeRng(17); cx.fillStyle = 'rgba(253,240,225,0.5)'; for (let k = 0; k < 40; k++) disc(L + r() * Wd, Tp + r() * 150, 0.5 + r() * 0.8); // a few stars
+  cx.fillStyle = '#5a0c18'; let x = L; const rr = makeRng(23); // the far town, low along the bottom
+  while (x < VR + 20) { const w = 30 + rr() * 50, h = 18 + rr() * 30; poly([[x - 4, H - 40 - h + 5], [x + w / 2, H - 40 - h - 6], [x + w + 4, H - 40 - h + 5], [x + w, H - 40 - h + 9], [x + w, H + 60], [x, H + 60], [x, H - 40 - h + 9]]); x += w * 0.85; }
+  // the climb: houses stepping up from the left to the castle, the four rooftops on it
+  cx.fillStyle = '#1a070d'; const steps = [[L, 352], [70, 340], [250, 318], [430, 280], [620, 244], [760, 205], [VR + 20, 192]];
+  cx.beginPath(); cx.moveTo(L, VB + 20); steps.forEach(([sx, sy], k) => { if (k) { const [px, py] = steps[k - 1]; for (let q = px; q < sx; q += 36) { const yy = lerp(py, sy, (q - px) / (sx - px)); cx.lineTo(q, yy); cx.lineTo(q + 6, yy - 10); cx.lineTo(q + 30, yy - 10); cx.lineTo(q + 36, yy); } } }); cx.lineTo(VR + 20, VB + 20); cx.closePath(); cx.fill();
+  const cxs = 808, cb = 192; cx.fillStyle = BLK; // the castle at the top of the climb: a stone base, three roofs, a crest
+  poly([[cxs - 52, cb + 60], [cxs - 40, cb], [cxs + 40, cb], [cxs + 52, cb + 60]]);
+  for (let k = 0; k < 3; k++) { const w = 74 - k * 18, y = cb - 22 - k * 34; cx.fillRect(cxs - w * 0.36, y, w * 0.72, 26); poly([[cxs - w / 2 - 10, y + 4], [cxs - w * 0.3, y - 2], [cxs, y - 12], [cxs + w * 0.3, y - 2], [cxs + w / 2 + 10, y + 4], [cxs + w / 2, y + 9], [cxs - w / 2, y + 9]]); }
+  cx.fillStyle = 'rgba(246,187,165,0.6)'; cx.fillRect(cxs - 30, cb - 0.6, 60, 1.2); cx.fillStyle = '#ff7040'; for (let k = 0; k < 3; k++) cx.fillRect(cxs - 14 + k * 11, cb - 12 - k * 34 + (k ? 0 : 0), 4, 4);
+  NIGHTS.forEach((N, i) => {
+    const [x0, rg] = JR[i], open = nightOpen(N.id), sv = nightSave(N.id);
+    jRoof(x0, rg, 74, open); jPlace(i, x0, rg); jMoonDraw(i, N, open);
+    if (!open) return;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 13px system-ui,sans-serif'; cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText(N.word, x0, rg - 52); cx.fillStyle = PAPER; cx.fillText(N.word, x0, rg - 52);
+    WAYS.forEach((w, k) => seal(w, x0 + (k - 1) * 26, rg + 46, 20, 1, k, !sv.seals[w]));
+    if (sv.best) { cx.font = 'bold 13px system-ui,sans-serif'; cx.fillStyle = 'rgba(251,238,221,0.85)'; cx.fillText(String(sv.best), x0, rg + 72); }
+  });
+  const li = Math.max(0, NIGHTS.findIndex((N) => N.id === journey.last)), A = ART.im['ronin-ready'], P = RP.ready;
+  if (A && ART.ron.ok) { const [x0, rg] = JR[li], sc = 0.05, ro = rimOff(x0 + 32); for (const [dx, dy, t] of [[ro[0], ro[1], '#f6cfba'], [0, 0, BLK]]) blit(P.file, x0 + 32 + dx, rg + 1 + dy, P.fx, P.by, sc, 1, 1, t); }
+}
+const journey = {
+  last: 4,
+  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 4) || 4; this.pick = null; },
+  update(dt, E) { EN = E; artTick(dt); this.t += dt; },
+  render(ctx, E) {
+    if (portrait(E)) { turnCard(ctx, E); return; }
+    const v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; DS = v.s * E.dpr; now = this.t;
+    const key = NIGHTS.map((N) => `${nightOpen(N.id)}${nightSave(N.id).best}${Object.keys(sealsGot(N.id)).sort()}`).join('|') + this.last + ART.ron.ok;
+    ctx.drawImage(layerFor('journey', E, v, key, journeyDraw), 0, 0, E.w, E.h);
+    ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
+    let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
+    const M = jMoon(k), pu = 0.5 + 0.5 * Math.sin(this.t * 3);
+    if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(M.x, M.y, M.r + 5 + 3 * pu, 0, 7); cx.stroke(); }
+    ctx.restore();
+    const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
+    ctx.save(); ctx.strokeStyle = PAPER; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 12); ctx.lineTo(b.x + 20, b.y + 22); ctx.lineTo(b.x + 30, b.y + 32); ctx.stroke(); ctx.restore();
+  },
+  onTap(p, E) {
+    if (this.t < T.over.menuGrace) return;
+    if (E.hit(jBack(E), p)) { E.setScene('menu'); return; }
+    const v = fit(E);
+    for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { NT = NIGHTS[i]; E.setScene('play'); return; }
+  },
+};
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin
   enter(E) { EN = E; artLoad(); S = newRun(); updRonin(0); },
   update(dt, E) { EN = E; artTick(dt); S.now += dt; now = S.now; updRonin(dt); clothStep(dt); },
@@ -2865,19 +3235,16 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
     const v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; DS = v.s * E.dpr;
     ctx.drawImage(worldLayer(E, v, false), 0, 0, E.w, E.h);
     ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
-    for (const [x, y] of LANTERNS) lantern(x, y);
+    drawPlace();
     cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(RX, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill();
     if (S.rn.o && ART.ron.ok) { drawRonStanding(S.rn, S.rn.o); drawRonBlade(S.rn, S.rn.o); } // the menu waits for the paintings
     else if (S.rn.o && ART.ron.bad) { drawRonin(RX, GY, Object.assign({}, S.rn.o, { noBlade: true })); drawRoninBlade(RX, GY, S.rn.o); }
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
     cx.font = 'bold 64px Georgia,serif'; cx.lineWidth = 10; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText('RONIN', RX, 62); cx.fillStyle = PAPER; cx.fillText('RONIN', RX, 62);
-    const best = E.save.get('best', 0), bbt = E.save.get('bestBT', 0);
-    if (best) {
-      // pale on the pale moon, so each word has a dark edge, as the title has
-      const say = (txt, x) => { cx.lineWidth = 5; cx.strokeStyle = 'rgba(10,7,9,0.9)'; cx.strokeText(txt, x, 106); cx.fillStyle = PAPER; cx.fillText(txt, x, 106); };
-      cx.font = 'bold 15px system-ui,sans-serif'; say(`best ${best}`, RX - (bbt ? 50 : 0));
-      if (bbt) { cx.fillStyle = 'rgba(10,7,9,0.75)'; disc(RX + 30, 106, 12); shuriken(RX + 30, 106, 9, true); cx.textAlign = 'left'; say(String(bbt), RX + 44); cx.textAlign = 'center'; }
-      menuSeals(134); // v0.4 B2: the rooftop's best seals
+    const bbt = E.save.get('bestBT', 0); // v0.6: each night's best and seals are on the journey; the title keeps the best bullet time
+    if (bbt) {
+      const say = (txt, x) => { cx.lineWidth = 5; cx.strokeStyle = 'rgba(10,7,9,0.9)'; cx.strokeText(txt, x, 106); cx.fillStyle = PAPER; cx.fillText(txt, x, 106); }; // pale on the pale moon, with a dark edge
+      cx.font = 'bold 15px system-ui,sans-serif'; cx.fillStyle = 'rgba(10,7,9,0.75)'; disc(RX - 12, 106, 12); shuriken(RX - 12, 106, 9, true); cx.textAlign = 'left'; say(String(bbt), RX + 2); cx.textAlign = 'center';
     }
     if (menu.ready(E)) {
       const pu = 0.55 + 0.45 * Math.sin(now * 3);
@@ -2896,7 +3263,7 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
     if (!menu.ready(E)) return;
     if (E.hit(this.soundRect(E), p)) { E.audio.toggleMute(); return; }
     if (E.hit(impactRect(E), p)) { E.save.set('impact', !impactOn()); return; } // v0.4 B5
-    E.setScene('play');
+    E.setScene('journey'); // v0.6: the journey is the way in
   },
 };
 
@@ -2904,13 +3271,21 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
   // v0.5: the fall this moment (his painting, its pins in the world, the katana) and the reveal's phase
   fall: () => { const D = S.dawn; if (!D || !D.fall) return null; const G = S.rn.g; return { t: D.t, p: G && G.p, sc: T.paint.ronin, sy: G && G.sy, pin: G && G.W([G.P.fx, G.P.by]), knee: G && G.P.knee ? G.W(G.P.knee) : null, sword: fallSword(D), fighters: S.fighters.map((e) => ({ x: e.x, lower: !!e.lower, fade: fallFade(e, D.t), state: e.state })), lives: S.lives, inc: INC.last }; },
   ink: () => S.dawn && inkPhase(S.dawn),
+  // v0.6: the nights, the characters and the brush, the wind's paths and the dark, for the checks and the character sheet
+  NIGHTS, GLYPHS, GLYPH_OK, glyphOf, brushBuild, brushDraw, inkTone: () => INK_TONES.ronin, nightOpen, nightSave, nightDim, shadeAt, lanternLit, gustAt, windPts, nightT,
+  pickNight: (id) => { if (id != null) NT = nightOf(id); return NT.id; },
   night: () => ({ cleared: nightCleared(), score: nightScore(), cas: nightCasualties(), dis: nightDisarmed() }), moon: (cap) => moonPale(cap), incense: () => INC.last, strokesFor, impactRect,
 });
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 3,
-  migrate(data, from) { return from < 2 ? {} : (from < 3 ? { ...data, seals: {}, impact: true } : data); }, // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch
+  saveVersion: 4,
+  migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
+    // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's
+    let d = from < 2 ? {} : (from < 3 ? { ...data, seals: {}, impact: true } : data);
+    if (from < 4) { const { best, seals, ...rest } = d; const b = +best > 0 ? +best : 0, s = okObj(seals) || {}; d = { ...rest, nights: b || Object.keys(s).length ? { 4: { best: b, seals: s } } : {} }; }
+    return d;
+  },
   TUNING,
   OPENING,
   experiments: [
@@ -2920,5 +3295,5 @@ export const game = {
     { key: 'exposed.katana', label: 'Exposed after a katana (s)', min: 0.2, max: 1, step: 0.05 },
   ],
   start: 'menu',
-  scenes: { menu, play },
+  scenes: { menu, journey, play },
 };

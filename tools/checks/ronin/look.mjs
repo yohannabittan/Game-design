@@ -70,7 +70,7 @@ export default async function (t) {
   await b.page.route('**/assets/shuriken.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
   await b.page.reload(); await b.page.waitForFunction(() => !!window.__engine);
   for (let i = 0; i < 100 && !(await b.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await b.frames(1); }
-  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(3);
+  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await b.tap(cc.x, cc.y); await b.frames(3); // v0.6: the title, then a rooftop on the journey
   await b.ev(() => { window.__engine.game.scenes.play.state.focus = 0.5; }); await b.frames(3);
   const bs = await b.ev(() => ({ art: window.__engine.game.scenes.play.geo.art(), play: window.__engine.scene === window.__engine.game.scenes.play }));
   t.ok('with the shuriken\'s painting blocked, the meter is drawn as before and the night begins', bs.art.shu.bad && bs.art.ron.ok && bs.play, JSON.stringify(bs));

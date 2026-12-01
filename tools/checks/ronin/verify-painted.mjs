@@ -61,7 +61,7 @@ export default async function (t) {
     await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine);
     await g.frames(300);
     const art = await g.ev(() => window.__engine.game.scenes.play.geo.art());
-    const c = await g.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await g.tap(c.x, c.y); await g.frames(3);
+    const c = await g.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await g.tap(c.x, c.y); await g.frames(10); await g.tap(c.x, c.y); await g.frames(3); // v0.6: the title, then a rooftop on the journey
     const sc = await g.ev(() => window.__engine.scene === window.__engine.game.scenes.play || !!window.__engine.game.scenes.play.state.waves);
     t.ok('with one of the ronin\'s paintings blocked, he is drawn for the session, the ninja stays painted, and a tap begins the night', art.ron.bad && art.nin.ok && sc, JSON.stringify(art));
   }

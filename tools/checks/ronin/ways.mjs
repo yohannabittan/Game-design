@@ -47,15 +47,16 @@ export default async function (t) {
   const S1 = 7500; // TUNING.ways.samurai
   for (const [what, o, ways, top, strokes] of [
     ['a low score with kills: the ronin only, one stroke', { score: 0, kills: 4 }, ['ronin'], 'ronin', 1],
-    ['half the samurai score with kills: the ronin, two and a half strokes', { score: 3750, kills: 4 }, ['ronin'], 'ronin', 2.5],
-    ['just short of the samurai: three strokes and a dry fourth', { score: S1 - 1, kills: 4 }, ['ronin'], 'ronin', 3.999],
-    ['the samurai score with kills: the ronin and the samurai, the whole character', { score: S1, kills: 4 }, ['ronin', 'samurai'], 'samurai', 4],
-    ['all disarmed, nobody dead, below the score: the ronin only, no saint', { score: S1 - 1, kills: 0, dis: 12 }, ['ronin'], 'ronin', 3.999],
-    ['70% disarmed and the samurai score: all three', { score: S1, kills: 3, dis: 7 }, ['ronin', 'samurai', 'saint'], 'saint', 4],
-    ['69% disarmed and the samurai score: no saint', { score: S1 + 500, kills: 31, dis: 69 }, ['ronin', 'samurai'], 'samurai', 4],
-    ['nobody dealt with at all, the samurai score: no saint', { score: S1 + 500, kills: 0, dis: 0 }, ['ronin', 'samurai'], 'samurai', 4],
-    ['the hearts lost with the samurai score: no way, the whole character in ink', { score: S1 + 500, kills: 0, lost: true }, [], 'lost', 4],
-    ['the hearts lost above the first threshold: more than one stroke', { score: 3000, kills: 5, lost: true }, [], 'lost', 2.2],
+    // v0.6: night 4 now brushes 道, twelve strokes spread from 0 to 7500 (was 月's four)
+    ['half the samurai score with kills: the ronin, six and a half strokes', { score: 3750, kills: 4 }, ['ronin'], 'ronin', 6.5],
+    ['just short of the samurai: eleven strokes and a dry twelfth', { score: S1 - 1, kills: 4 }, ['ronin'], 'ronin', 11.999],
+    ['the samurai score with kills: the ronin and the samurai, the whole character', { score: S1, kills: 4 }, ['ronin', 'samurai'], 'samurai', 12],
+    ['all disarmed, nobody dead, below the score: the ronin only, no saint', { score: S1 - 1, kills: 0, dis: 12 }, ['ronin'], 'ronin', 11.999],
+    ['70% disarmed and the samurai score: all three', { score: S1, kills: 3, dis: 7 }, ['ronin', 'samurai', 'saint'], 'saint', 12],
+    ['69% disarmed and the samurai score: no saint', { score: S1 + 500, kills: 31, dis: 69 }, ['ronin', 'samurai'], 'samurai', 12],
+    ['nobody dealt with at all, the samurai score: no saint', { score: S1 + 500, kills: 0, dis: 0 }, ['ronin', 'samurai'], 'samurai', 12],
+    ['the hearts lost with the samurai score: no way, the whole character in ink', { score: S1 + 500, kills: 0, lost: true }, [], 'lost', 12],
+    ['the hearts lost above the first threshold: more than one stroke', { score: 3000, kills: 5, lost: true }, [], 'lost', 5.4],
   ]) {
     const g = await duel(t, {});
     const d = await night(g, o);
@@ -66,17 +67,17 @@ export default async function (t) {
     const g = await duel(t, {});
     await night(g, { score: 100, kills: 0 }); await ready(g); await g.tap(422, 120); await g.frames(3);
     await night(g, { score: S1, kills: 3, dis: 9 });
-    const seals = await g.ev(() => window.__engine.save.get('seals', {}));
+    const seals = await g.ev(() => window.__engine.save.get('nights', {})[4].seals); // v0.6: per night
     t.eq('the best seals stack across nights', seals, { ronin: true, samurai: true, saint: true });
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
-    t.ok('the save is version 3', stored.__v === 3, JSON.stringify(stored.__v));
+    t.ok('the save is version 4 (v0.6)', stored.__v === 4, JSON.stringify(stored.__v));
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
-    t.eq('the seals survive a reload', await g2.ev(() => window.__engine.save.get('seals', {})), { ronin: true, samurai: true, saint: true });
+    t.eq('the seals survive a reload', await g2.ev(() => window.__engine.save.get('nights', {})[4].seals), { ronin: true, samurai: true, saint: true });
     t.eq('no console errors after the reload', g2.errors(), []);
     await g2.close();
     const g3 = await boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 2, data: { best: 2342, bestBT: 4, __muted: true } } });
     const d3 = await g3.ev(() => ({ ...window.__engine.save.data }));
-    t.ok('a v0.3 save loads: its best kept, no seals yet, impact frames on', d3.best === 2342 && d3.bestBT === 4 && d3.__muted === true && JSON.stringify(d3.seals) === '{}' && d3.impact === true, JSON.stringify(d3));
+    t.ok('a v0.3 save loads: its best kept, no seals yet, impact frames on', d3.nights[4].best === 2342 && d3.bestBT === 4 && d3.__muted === true && JSON.stringify(d3.nights[4].seals) === '{}' && d3.impact === true, JSON.stringify(d3));
     await g3.frames(60); t.eq('and the menu shows it without an error', g3.errors(), []);
     await g3.close();
   }

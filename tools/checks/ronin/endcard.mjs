@@ -20,9 +20,9 @@ export default async function (t) {
     const rb = await g.ev(() => { const P = window.__engine.game.scenes.play; return P.menuRect(window.__engine); });
     t.ok(`${w}x${h}: the menu button does not overlap "tap to go again"`, rb.x + rb.w < tx.x0 || rb.x > tx.x1 || rb.y + rb.h < tx.y0 || rb.y > tx.y1, JSON.stringify({ rb, tx }));
     await g.tap(rb.x + rb.w / 2, rb.y + rb.h / 2); await g.frames(3);
-    t.eq(`${w}x${h}: a tap on the menu button goes to the menu`, await scene(g), 'menu');
-    await g.frames(20); await g.tap(w / 2, 100); await g.frames(3);
-    t.eq(`${w}x${h}: from the menu, a tap begins a new night`, await scene(g), 'play');
+    t.eq(`${w}x${h}: a tap on the menu button goes to the journey (v0.6)`, await scene(g), 'journey');
+    await g.frames(20); await g.tap(w / 2, h / 2); await g.frames(3);
+    t.eq(`${w}x${h}: from the journey, a tap on a rooftop begins a new night`, await scene(g), 'play');
     await g.close();
 
     const g2 = await duel(t, { w, h });

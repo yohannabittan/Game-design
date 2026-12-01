@@ -39,7 +39,7 @@ export default async function (t) {
   await b.page.route('**/assets/katana.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
   await b.page.reload(); await b.page.waitForFunction(() => !!window.__engine);
   for (let i = 0; i < 100 && !(await b.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await b.frames(1); }
-  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(3);
+  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await b.tap(cc.x, cc.y); await b.frames(3); // v0.6: the title, then a rooftop on the journey
   const bs = await b.ev(() => { const P = window.__engine.game.scenes.play; return { art: P.geo.art(), kd: P.geo.kat(), play: window.__engine.scene === P }; });
   t.ok('with the katana\'s painting blocked, he holds the drawn blade and the night begins', bs.art.kat.bad && bs.art.ron.ok && bs.kd && !bs.kd.painted && bs.play, JSON.stringify(bs));
 }
