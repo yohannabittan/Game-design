@@ -35,3 +35,29 @@ My leaning, for the designer's pick: **A**, then thicken level 1 and 2 of the bl
 - Nothing is copied from a real crest: motifs are a blade, a spiral, a mountain, flames, rays.
 - **Step 2** (at high quality) should paint each picked seal from its own medium candidate as the reference, so it is the same seal.
 - **The brief:** the model name (gpt-image-2) is still out of date in the brief and the ledger's header.
+
+# Step 1b: the second round, radial geometry in a ring, painted
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-39b.png (allow a minute after the push). Each variant: the seven at 240 px in ladder order, then at 64 px and 28 px on the dark red ground; at the bottom, dawn mocks with fire and with void at 64 px for R1, R2, R3.
+
+Files `seal-<name>-R1.png`, `-R2`, `-R3` (21, 1024 x 1024 RGBA, keyed from green as in step 1), in `candidates.json` as `pack39b`. Medium, gpt-image-2, about US$0.96; the ledger total, recomputed from its rows, is US$89.47 of 120. Nothing was drawn in code; the sheet, the keying and the scaling are code.
+
+## The three variants (they differ in feeling)
+
+- **R1, austere and spare.** Flat matte lacquer, a heavy plain ring, few large shapes. Three commas (sword) become hooked, toothed blades (blood) and then a six-horned star with the blades inside (fire). Wind's three curls become a yin-yang with the curl still in its curve (light), then a square and circle through each other with a seven-circle rosette (void). The family at 28 px: the clearest ring silhouettes. Void's square is the busiest thing in it and gets crowded by the curls it kept.
+- **R2, rich and ornamental (bronze-mirror).** The same ladders inside a mirror-back border of bosses and rays, red like carved lacquer, ivory like cast metal. The most "want to own" up close, and the least readable small: at 28 px every seal is a textured disc, and sword, blood and fire differ only by the centre. Its ground inside the ring is filled (the model painted a disc, not a hollow ring), and earth's disc is dark red and bronze, so it sits as a plate on the night ground.
+- **R3, wild and brushed.** One open ring stroke, ragged edges, flung ink. The wheels turn most visibly here, and fire's six blades read as a star with the most life. Its void is the weakest of the three void seals (the square and rosette are small in a big ring), and the ring is open in places, so the family silhouette is the loosest.
+
+## Growth, and what fails at 28 px
+
+- Level 2 and 3 were painted from the level before as the reference, so each keeps the one before and turns the same way. It works best in R1 and R3 (the same wheel gets fiercer). In R2 the three levels of mercy share the border and differ only inside it; the growth is there at 240 px and gone at 28.
+- **Fails at 28 px:** blood in every variant looks like sword (teeth are 2 px); in R1 and R3 fire is told apart by its star outline, in R2 not at all. Light is told from wind by its S-shaped dark half in R1 and R3, not in R2. Void is told from wind by being busier, which only just works. Earth is solid in R1 (heavy rim, black mountain) and R3, and a plate in R2.
+- **Light inside the dawn mock:** all three void seals are legible at 64 px beside the moon. R1's is the cleanest.
+- Colours are close to the brief (red near `#c8242b`, ivory near `#fdf0e1`); R2's reds and earth's bronze are the model's lacquer and metal, a little off the brief's flat colours.
+- **No written characters** appeared. Nothing is drawn after any series: the motifs are the three-comma crest, the yin-yang, a circle-and-square with interlocked circles, a six-horned star, a Fuji mountain.
+
+## How they were made
+
+`images/generations` for wind, sword and earth, then `images/edits` with the previous level as the reference for light, void, blood and fire, medium, 1024 x 1024, a flat pure green ground keyed in code (as step 1). The variant's prose came first in each prompt ("austere and spare", "like the back of an old bronze mirror", "a few wild strokes of a loaded brush"), then the motif, then the colour, then the ground; full prompts are in the ledger. One call (blood R2) returned an empty response and was repeated once; that call was not charged to the ledger.
+
+My leaning: **R1 for the family at small size** (ring silhouettes, flat colour), with R3's fire and R2's border as things to borrow if the designer wants more ornament on level 3 only. Step 2 should paint the picked ladder at high quality from its own medium seal as the reference, and thicken the teeth on blood so it parts from sword at 28 px.

@@ -192,5 +192,46 @@
     "moon-C.png"
    ]
   }
+ },
+ "pack39b": {
+  "pack": "39b",
+  "note": "step 1b: radial geometry in a ring, painted, three variants (R1 austere, R2 rich bronze-mirror, R3 wild brushed); see HANDOFF-ronin-pack39.md and sheet-39b.png",
+  "assets": {
+   "wind": [
+    "seal-wind-R1.png",
+    "seal-wind-R2.png",
+    "seal-wind-R3.png"
+   ],
+   "light": [
+    "seal-light-R1.png",
+    "seal-light-R2.png",
+    "seal-light-R3.png"
+   ],
+   "void": [
+    "seal-void-R1.png",
+    "seal-void-R2.png",
+    "seal-void-R3.png"
+   ],
+   "sword": [
+    "seal-sword-R1.png",
+    "seal-sword-R2.png",
+    "seal-sword-R3.png"
+   ],
+   "blood": [
+    "seal-blood-R1.png",
+    "seal-blood-R2.png",
+    "seal-blood-R3.png"
+   ],
+   "fire": [
+    "seal-fire-R1.png",
+    "seal-fire-R2.png",
+    "seal-fire-R3.png"
+   ],
+   "earth": [
+    "seal-earth-R1.png",
+    "seal-earth-R2.png",
+    "seal-earth-R3.png"
+   ]
+  }
  }
 }
