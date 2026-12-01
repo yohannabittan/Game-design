@@ -200,7 +200,7 @@ Then 道, "the way": an endless night for the score.
 
 **Three details from that play (the designer, 2026-12-01; to be talked through and planned, not built yet):**
 
-- "When I let go of the stroke, the samurai does a kind of downward swing which feels unnatural, since the end of the stroke is where I want it to end." (In the code: on release the blade carries on about 30 degrees past the stroke's last angle for 0.16 s, shows the painted follow pose for 0.2 s, then goes back to ready.)
+- "When I let go of the stroke, the samurai does a kind of downward swing which feels unnatural, since the end of the stroke is where I want it to end." (In the painted game: on release he snaps to the `ronin-follow` painting for 0.2 s, its blade fixed about 20 degrees downward wherever the stroke ended, then goes back to ready; the 30-degree carry-on in the code only moves the trail. Sketch: `sketches/ronin-release.html`, versions A today, B stops where you stop, C the same with a little weight.)
 - "Selecting a rooftop, maybe it should make him jump from roof to roof."
 - "The roofs all seem quite similar to each other. I haven't played them all, but have you done other styles, like multi-level, yet?" (Not yet: the four nights are one flat stage dressed four ways, with the same arrivals.)
 

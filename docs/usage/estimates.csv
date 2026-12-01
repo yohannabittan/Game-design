@@ -112,5 +112,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-01,Ronin v0.8 fix round and join with the lesson,build,claude-opus-5-5,50,yes,,,merge with v0.7; the two armoured men: body kills where no plate is; open on the climb; untouchable once disarmed; restore the loosened checks
 2026-12-01,Ronin v0.8 second verification,verify,claude-opus-5-5,20,yes,,,the two armoured men by real strokes after the fix round; bullet time on the five; the lesson untouched
 2026-12-01,Ronin v0.8.1: plates stop only where a plate is painted,build,claude-opus-5-5,40,yes,,21,clip the armoured men's plate zones to the painting; make the second verifier's check pass; the heavy's chest plate gets a check
-2026-12-01,Ronin sketch: the end of a stroke,sketch,claude-sonnet-5-5,30,,,,a touchable page: today's carry-on and the proposals on a switch
+2026-12-01,Ronin sketch: the end of a stroke,sketch,claude-sonnet-5-5,30,yes,,,a touchable page: today's carry-on and the proposals on a switch
 2026-12-01,Ronin sketch: places,sketch,claude-sonnet-5-5,30,yes,,,stills of the grand staircase; the theatre; the ridge; the wide view
