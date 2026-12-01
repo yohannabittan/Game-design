@@ -47,7 +47,7 @@ export default async function (t) {
   await g3.ev(() => { const E = window.__engine; E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.clock = 0.05; });
   await g3.until(() => window.__engine.game.scenes.play.state.over, 200);
   const s1 = await raw(g3);
-  t.ok('a clean night with score 0 and nobody dealt with: the ronin stored, no samurai, no saint (v0.5: the saint needs a share disarmed and the score)', s1.data.nights[4].seals.ronin && !s1.data.nights[4].seals.saint && !s1.data.nights[4].seals.samurai, JSON.stringify(s1));
+  t.ok('a clean night with score 0 and nobody dealt with: the earth seal stored, in earth\'s place only (v0.10: the balance at 0)', JSON.stringify(s1.data.nights[4].seals) === '{"earth":"earth"}', JSON.stringify(s1));
   t.eq('best 777 not lowered', s1.data.nights[4].best, 777); // v0.6: kept per night; the old best is night 4's
   const g4 = await t.boot({ slug: 'ronin', raw: s1 });
   t.eq('seals survive a reload', await g4.ev(() => ((window.__engine.save.get('nights', {}) || {})[4] || {}).seals || {}), s1.data.nights[4].seals);

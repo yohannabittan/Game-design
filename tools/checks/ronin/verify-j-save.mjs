@@ -4,7 +4,7 @@ import { boot } from './_kit.mjs';
 const nights = (g) => g.ev(() => window.__engine.save.get('nights', null));
 const rawOf = (g) => g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
 const endNight = async (g, score, kills = 3, dis = 0) => {
-  await g.ev(([score, kills, dis]) => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = score; S.kills = kills; S.clock = 0.02; if (dis) S.dis = dis; }, [score, kills, dis]);
+  await g.ev(([score, kills, dis]) => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = score; S.kills = kills; S.bal = -kills; S.clock = 0.02; if (dis) S.dis = dis; }, [score, kills, dis]);
   await g.until(() => window.__engine.game.scenes.play.state.over, 1500);
   await g.frames(5);
 };
@@ -15,7 +15,7 @@ export default async function (t) {
 
   const g = await t.boot({ slug: 'ronin', raw: old });
   const n = await nights(g);
-  t.ok('v0.5 save: best and seals move to night 4', n && n[4] && n[4].best === old.data.best && JSON.stringify(n[4].seals) === JSON.stringify(old.data.seals), JSON.stringify(n));
+  t.ok('v0.5 save: best and seals move to night 4', n && n[4] && n[4].best === old.data.best && JSON.stringify(n[4].seals) === JSON.stringify({ earth: 'earth', fire: 'sword' }), JSON.stringify(n)); // v0.10: the ronin's seal earth, the samurai's sword
   t.eq('v0.5 save: nights 1 to 3 empty', [1, 2, 3].map((i) => n && n[i] || null), [null, null, null]);
   t.eq('v0.5 save: flashes stay off', await g.ev(() => window.__engine.save.get('impact', true)), false);
   t.eq('v0.5 save: bestBT kept', await g.ev(() => window.__engine.save.get('bestBT', 0)), old.data.bestBT || 0);
@@ -53,20 +53,20 @@ export default async function (t) {
   // seals earned on night 1 and 3 are per night and never downgraded
   const s = await t.boot({ slug: 'ronin' });
   const go = async (id) => { await s.ev((id) => { window.__engine.game.scenes.play.geo.pickNight(id); window.__engine.setScene('play'); }, id); await s.frames(3); };
-  await go(1); await endNight(s, 3100, 3);        // samurai on night 1
-  await go(3); await endNight(s, 100, 2);         // ronin only on 3
+  await go(1); await endNight(s, 3100, 10);       // v0.10: the sword on night 1 (its first number, 10)
+  await go(3); await endNight(s, 100, 2);         // earth only on 3
   let r = await nights(s);
-  t.ok('night 1 has the samurai seal, night 3 only the ronin', r[1].seals.samurai && r[1].seals.ronin && r[3].seals.ronin && !r[3].seals.samurai && !r[2], JSON.stringify(r));
+  t.ok('night 1 has the sword seal, night 3 only the earth', JSON.stringify(r[1].seals) === '{"fire":"sword"}' && JSON.stringify(r[3].seals) === '{"earth":"earth"}' && !r[2], JSON.stringify(r));
   const raw = await rawOf(s);
   const s2 = await t.boot({ slug: 'ronin', raw });
   r = await nights(s2);
-  t.ok('reload keeps both', r[1].seals.samurai && r[3].seals.ronin && r[1].best === 3100 && r[3].best === 100, JSON.stringify(r));
+  t.ok('reload keeps both', r[1].seals.fire === 'sword' && r[3].seals.earth === 'earth' && r[1].best === 3100 && r[3].best === 100, JSON.stringify(r));
   const go2 = async (id) => { await s2.ev((id) => { window.__engine.game.scenes.play.geo.pickNight(id); window.__engine.setScene('play'); }, id); await s2.frames(3); };
   await go2(1); await endNight(s2, 50, 2);          // a worse night 1: nothing downgraded
   r = await nights(s2);
-  t.ok('a worse night does not lower the best or the seals', r[1].best === 3100 && r[1].seals.samurai && r[1].seals.ronin, JSON.stringify(r));
+  t.ok('a worse night does not lower the best or the seals (it adds earth beside the sword)', r[1].best === 3100 && r[1].seals.fire === 'sword' && r[1].seals.earth === 'earth', JSON.stringify(r));
   await go2(1);
   await s2.ev(() => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.lives = 1; S.kills = 4; S.score = 9000; }); await s2.ev(() => { window.__engine.game.scenes.play.state.lives = 0; }); await s2.frames(120);
   r = await nights(s2);
-  t.ok('a lost night 1 keeps the seals and best', r[1].best >= 3100 && r[1].seals.samurai && r[1].seals.ronin, JSON.stringify(r));
+  t.ok('a lost night 1 keeps the seals and best', r[1].best >= 3100 && r[1].seals.fire === 'sword' && r[1].seals.earth === 'earth', JSON.stringify(r));
 }

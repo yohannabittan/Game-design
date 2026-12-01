@@ -21,7 +21,7 @@ const pixel = (g, x, y) => g.ev(([x, y]) => { const E = window.__engine, P = E.g
 
 export default async function (t) {
   // 1, 7, 8: every night from the journey, at both sizes: it plays, it ends on its own character, its line names it
-  const COUNT = { 1: 4, 2: 9, 3: 15, 4: 12 };
+  const COUNT = { 1: 4, 2: 12, 3: 15, 4: 12 }; // v0.10: night 2 is 嵐, twelve strokes
   for (const [w, h] of [[844, 390], [667, 375]]) {
     for (const n of [1, 2, 3, 4]) {
       const g = await play(t, n, { w, h });
@@ -32,7 +32,7 @@ export default async function (t) {
       await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = arg; S.clock = 0.02; return 1; }, top);
       const ok = await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.t >= S.dawn.readyAt; }, 1500);
       const D = await P(g, () => ({ n: S.dawn.n, strokes: S.dawn.strokes, top: S.dawn.top, line: E.ledger.entries.filter((e) => e.k === 'result').at(-1).d }));
-      t.ok(`${w}x${h}: night ${n} plays to its ending, its own character whole at its samurai score (${COUNT[n]} strokes)`, ok && D.n === COUNT[n] && D.strokes === COUNT[n] && D.top === 'samurai', JSON.stringify(D));
+      t.ok(`${w}x${h}: night ${n} plays to its ending, its own character whole (${COUNT[n]} strokes), the ronin's change (v0.10: nobody dealt with, the balance at 0)`, ok && D.n === COUNT[n] && D.strokes === COUNT[n] && D.top === 'ronin', JSON.stringify(D));
       t.eq(`${w}x${h}: night ${n}'s export line names it`, D.line.night, n);
       t.eq(`${w}x${h}: night ${n}: no console errors`, g.errors(), []);
     }
@@ -145,14 +145,14 @@ export default async function (t) {
   {
     const g = await boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 3, data: { best: 6120, bestBT: 4, seals: { ronin: true, samurai: true }, impact: false } } });
     const d = await g.ev(() => ({ ...window.__engine.save.data }));
-    t.ok('a v0.5 save: its best and seals move to night 4, the rest kept', d.nights && d.nights[4].best === 6120 && d.nights[4].seals.samurai && d.best === undefined && d.seals === undefined && d.bestBT === 4 && d.impact === false, JSON.stringify(d));
-    await g.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.score = 4700; S.kills = 1; S.disarms = 9; S.clock = 0.02; });
+    t.ok('a v0.5 save: its best and seals move to night 4, the rest kept', d.nights && d.nights[4].best === 6120 && d.nights[4].seals.fire === 'sword' && d.nights[4].seals.earth === 'earth' && d.best === undefined && d.seals === undefined && d.bestBT === 4 && d.impact === false, JSON.stringify(d));
+    await g.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.score = 4700; S.kills = 1; S.disarms = 9; S.bal = 12; S.clock = 0.02; }); // v0.10: wind on night 2 (its first number 12)
     await g.until(() => !!window.__engine.game.scenes.play.state.dawn, 200);
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     await g.close();
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
     const n = await g2.ev(() => window.__engine.save.get('nights', {}));
-    t.ok('after a reload: night 2 keeps its own best and three seals, night 4 its v0.5 ones', stored.__v === 5 && n[2].best === 4700 && n[2].seals.saint && n[2].seals.samurai && n[2].seals.ronin && n[4].best === 6120 && !n[4].seals.saint && !n[1] && !n[3], JSON.stringify(n));
+    t.ok('after a reload: night 2 keeps its own best and the wind seal only, night 4 its v0.5 ones (earth and sword)', stored.__v === 6 && n[2].best === 4700 && JSON.stringify(n[2].seals) === '{"void":"wind"}' && n[4].best === 6120 && n[4].seals.fire === 'sword' && n[4].seals.earth === 'earth' && !n[4].seals.void && !n[1] && !n[3], JSON.stringify(n));
     await g2.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await g2.frames(2);
     t.eq('and night 2 shows its best in play', await P(g2, () => S.best), 4700);
     t.eq('reload: no console errors', g2.errors(), []);
@@ -163,16 +163,16 @@ export default async function (t) {
     await g3.close();
   }
 
-  // 7: the strokes follow the score; a character not checked brushes the circle, more or less closed by the score
+  // 7: the strokes follow the score (v0.10: a lost night's, by the share of the night he survived); a character not checked brushes the circle, more or less closed by the score
   {
     const g = await boot({ slug: 'ronin', w: 844, h: 390 });
     const r = await g.ev(() => {
       const G = window.__engine.game.scenes.play.geo, N = G.NIGHTS, f = (n, s) => +G.strokesFor(s, N[n - 1]).toFixed(3);
       const a = { n1: [f(1, 0), f(1, 1000), f(1, 3000)], n2: [f(2, 0), f(2, 2250), f(2, 4500)], n3: [f(3, 3000), f(3, 6000)], n4: [f(4, 7500 * 5 / 11), f(4, 7500)] };
-      G.GLYPH_OK.wind = false; a.circle = [G.glyphOf(N[1]).length, f(2, 0), f(2, 2250), f(2, 9000)]; G.GLYPH_OK.wind = true;
+      G.GLYPH_OK.storm = false; a.circle = [G.glyphOf(N[1]).length, f(2, 0), f(2, 2250), f(2, 9000)]; G.GLYPH_OK.storm = true;
       return a;
     });
-    t.eq('the strokes follow the score: spread from 0 to the night\'s samurai score over its character', r.n1.concat(r.n2, r.n3, r.n4), [1, 2, 4, 1, 5, 9, 8, 15, 6, 12]);
+    t.eq('the strokes follow the score: spread from 0 to the night\'s samurai score over its character', r.n1.concat(r.n2, r.n3, r.n4), [1, 2, 4, 1, 6.5, 12, 8, 15, 6, 12]);
     t.eq('an unchecked character is one circle, closed as far as the score reaches', r.circle, [1, 0.15, 0.5, 1]);
     await g.close();
   }

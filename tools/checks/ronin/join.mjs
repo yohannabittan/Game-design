@@ -25,7 +25,7 @@ export default async function (t) {
     await g.S(() => { S.clock = 0.02; S.score = Math.max(S.score, T.ways.samurai); return 1; }); // v0.5: the saint also needs the samurai's score
     await g.until(() => window.__engine.game.scenes.play.state.over, 900);
     const d = await g.S(() => S.dawn && { ways: S.dawn.ways, top: S.dawn.top, cas: S.dawn.cas, dis: S.dawn.dis });
-    t.ok(`${w}x${h}: the disarmed run off, the roof clears, dawn; the sword saint's way earned by play`, d && d.top === 'saint' && d.ways.includes('saint') && d.dis === 3 && d.cas === 0, JSON.stringify(d));
+    t.ok(`${w}x${h}: the disarmed run off, the roof clears, dawn; three sent home (+6) is short of night 4's 20: the earth seal (v0.10)`, d && d.top === 'ronin' && JSON.stringify(d.ways) === '["earth"]' && d.dis === 3 && d.cas === 0, JSON.stringify(d));
   }
   // one kill reddens the moon a little and spoils the saint's way
   {
@@ -36,7 +36,7 @@ export default async function (t) {
     const f = await g.f(id), y = Math.max(f.body[1], f.body[3]) - 12;
     await g.cut([[f.body[0] - 40, y], [f.body[0] + 40, y]], 3); await g.frames(2);
     const r = await g.S(() => ({ night: geo.night(), moon: geo.moon(), imp: (S.impLog || []).length }));
-    t.ok('a kill: one casualty, an impact frame, a redder moon', r.night.cas === 1 && r.imp === 1 && r.moon !== m0, JSON.stringify({ r, m0 }));
+    t.ok('a kill: one fell, an impact frame; the moon waits for the first step of blood (v0.10)', r.night.cas === 1 && r.imp === 1 && r.moon === m0, JSON.stringify({ r, m0 }));
   }
   // bullet time: two disarmed and one cut; a tap ends it; one impact frame, for the cut man only. A tap before any mark does nothing.
   {
@@ -74,13 +74,11 @@ export default async function (t) {
     const r = await g.S(() => ({ log: (S.impLog || []).length, dis: geo.night().dis }));
     t.ok('a bullet time of disarms only resolves with no impact frame', r.log === 0 && r.dis === 1, JSON.stringify(r));
   }
-  // the multiplier: hidden at x1.0 (no action, one action), shown from the second, under the incense stick
+  // v0.10: no multiplier; where it was, a level's name is brushed as the number crosses into it, below the incense stick
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await run(t, { w, h });
-    const at = async (n) => { await g.S(() => { S.chain = arg; S.chainBreak = null; S.chainAt = -9; return 1; }, n); await g.frames(2); return g.S(() => geo.chainShown()); };
-    const r = [await at(0), await at(1), await at(2), await at(6)];
-    t.ok(`${w}x${h}: the multiplier is hidden at x1.0 and shows from the second clean action (x1.1, then x1.5 at six)`, r[0] === null && r[1] === null && Math.abs(r[2].m - 1.1) < 1e-9 && Math.abs(r[3].m - 1.5) < 1e-9, JSON.stringify(r));
-    const inc = await g.S(() => ({ ...geo.incense(), w: T.incense.w }));
-    t.ok(`${w}x${h}: the multiplier's numeral at its biggest bump stays below the incense stick`, r[3].top > inc.y + inc.w / 2 + 2, JSON.stringify({ top: r[3].top, inc }));
+    await g.S(() => { S.chain = 6; S.bal = -25; return 1; }); await g.frames(12);
+    const r = await g.S(() => ({ ...geo.balance(), inc: { ...geo.incense(), w: T.incense.w } }));
+    t.ok(`${w}x${h}: a chain of six shows no numeral; crossing into a level names it (sword: blood is not yet held), its ink below the incense stick`, r.name === 'sword' && r.nameTop > r.inc.y + r.inc.w / 2 + 2, JSON.stringify(r));
   }
 }

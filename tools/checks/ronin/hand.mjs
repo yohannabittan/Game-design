@@ -99,8 +99,8 @@ export default async function (t) {
   id = await pin(g, { kit: 'hop', dx: 190, ph: 1.5 });
   const kn = await geo(g, () => geo.nKunai(S.fighters[0]).s); await geo(g, () => { S.fighters[0].marked = false; return 1; });
   await stroke(g, [kn[2] - 80, kn[3] + 1], [kn[2] + 10, kn[3] + 1], 3); await g.frames(2);
-  r = await geo(g, () => ({ chain: S.chain, exp: S.rn.exp, br: !!S.chainBreak }));
-  t.ok('a clank on his kunai breaks the chain (it shatters)', r.chain === 0 && r.exp > 0 && r.br, JSON.stringify(r));
+  r = await geo(g, () => ({ chain: S.chain, exp: S.rn.exp }));
+  t.ok('a clank on his kunai breaks the chain (v0.10: unseen, no shatter)', r.chain === 0 && r.exp > 0, JSON.stringify(r));
   const counts = await geo(g, () => ({ kills: S.kills, disarms: S.disarms }));
   t.ok('the night counts casualties and the disarmed', counts.disarms >= 2 && counts.kills >= 2, JSON.stringify(counts));
 

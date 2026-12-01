@@ -51,15 +51,15 @@ export default async function (t) {
     t.ok('after 1.5 s a tap finishes the ending whole (fallen, fighters gone), and is not a new night', b.skip && b.t >= b.ready && b.over && b.f.p === 'fallen' && b.f.fighters.every((e) => e.fade <= 0.01), JSON.stringify(b));
   }
   // the reveal's order, for each way and a lost night
-  for (const [what, o] of [['the samurai', { score: 8200, kills: 14, dis: 3 }], ['the sword saint', { score: 8400, kills: 3, dis: 11 }], ['the ronin', { score: 3750, kills: 6, dis: 1 }], ['a lost night', { score: 7000, kills: 9, lost: true }]]) {
+  for (const [what, o] of [['the samurai', { score: 8200, kills: 14, dis: 3, bal: -50 }], ['the sword saint', { score: 8400, kills: 3, dis: 11, bal: 50 }], ['the ronin', { score: 3750, kills: 6, dis: 1, bal: 0 }], ['a lost night', { score: 7000, kills: 9, lost: true }]]) {
     const g = await duel(t, {});
     if (o.lost) await lose(g, o.score);
-    else { await P(g, () => { S.score = arg.score; S.kills = arg.kills; S.disarms = arg.dis; S.clock = 0.01; return 1; }, o); await g.until(() => window.__engine.game.scenes.play.state.dawn, 60); }
+    else { await P(g, () => { S.score = arg.score; S.kills = arg.kills; S.disarms = arg.dis; S.bal = arg.bal; S.deep = { fire: 3, void: 3 }; S.clock = 0.01; return 1; }, o); await g.until(() => window.__engine.game.scenes.play.state.dawn, 60); }
     const D = await P(g, () => { const D = S.dawn; return { top: D.top, n: D.strokeAt.length, strokes: D.strokes, brushAt: D.brushAt, first: D.strokeAt[0][0], inkEnd: D.strokeAt.at(-1)[0] + D.strokeAt.at(-1)[1], changeAt: D.changeAt, nameAt: D.nameAt, textAt: D.textAt, sealAt: D.sealAt, readyAt: D.readyAt }; });
-    const want = await P(g, () => geo.strokesFor(arg), o.score);
+    const want = await P(g, () => (S.dawn.lost ? geo.strokesFor(S.night.samurai * (1 - S.clock / S.night.secs)) : S.dawn.n), o.score); // v0.10: cleared, whole; lost, as far as the night got
     await at(g, D.brushAt + 0.2); const gh = await P(g, () => geo.ink());
     t.ok(`${what}: the ghost of the whole character shows before any ink`, gh.ghost > 0 && gh.done === 0 && !gh.black.length && D.first > D.brushAt, JSON.stringify(gh));
-    t.ok(`${what}: black strokes as far as the score (${want})`, D.n === Math.ceil(want) && Math.abs(D.strokes - want) < 1e-6, JSON.stringify(D));
+    t.ok(`${what}: black strokes, whole when cleared, as far as the night got when lost (${want})`, D.n === Math.ceil(want) && Math.abs(D.strokes - want) < 1e-6, JSON.stringify(D));
     t.ok(`${what}: the change after the ink, then the name, then the score, then the seals`, D.changeAt > D.inkEnd && D.nameAt > D.changeAt && D.textAt > D.nameAt && D.sealAt.every((s) => s > D.textAt) && D.readyAt > Math.max(D.textAt, ...D.sealAt), JSON.stringify(D));
     const span = D.readyAt - 0.2 - D.brushAt;
     if (D.top === 'samurai' || D.top === 'saint') t.ok(`${what}: from the first ghost to the last seal in five to six and a half seconds (${span.toFixed(2)})`, span >= 5 && span <= 6.5, '');

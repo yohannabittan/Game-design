@@ -119,5 +119,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-01,Ronin v0.9 B verifier,verify,claude-sonnet-5-5,15,yes,,,the journey's taps during the trip: back; lesson; another rooftop; double taps; a fresh save; locked rooftops
 2026-12-01,Ronin sketch: the road and the hermitage,sketch,claude-sonnet-5-5,30,yes,,,two stills: the journey as one landscape from the waterfall to the palace; the first night at the hermitage by the falls
 2026-12-01,Ronin sketch: the two paths,sketch,claude-sonnet-5-5,30,yes,,,one still: the ronin at three steps down the demon's path and three up the saint's; looks drawn in code over his painting
-2026-12-01,Ronin v0.10: the balance (blood and mercy),build,claude-opus-5-5,90,yes,,,+1 a man who falls and -1 one who goes home; his look follows it both ways; the juice takes the flavour; red, white or black seal at dawn; save v6
+2026-12-01,Ronin v0.10: the balance (blood and mercy),build,claude-opus-5-5,90,yes,,107,+1 a man who falls and -1 one who goes home; his look follows it both ways; the juice takes the flavour; red, white or black seal at dawn; save v6
 2026-12-01,Ronin v0.10 verifier,verify,claude-sonnet-5-5,20,yes,,,the save from v4 and v5; one seal a run and three places; unlocking; a parry once a man; the sword floor; the screen without points; storm
