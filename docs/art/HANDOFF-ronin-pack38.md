@@ -162,3 +162,44 @@ Eight new files in `docs/art/final/ronin/`, **1536 x 1024**, opaque, ink on the 
 ## What I would tell the next session
 
 Give the model the one finished painting as the style reference every time, and say in words what to leave out ("the moment before and no more", "not yet landed", "no wounds") rather than what to show: it then paints restraint on its own. Put numbers of figures and objects in the prompt ("exactly five, two on the left...") when the count matters.
+
+---
+
+# Step 4b, the panels' second round
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38e.png (allow a minute after the push). Top to bottom: the five's model sheet; old and new of disarm, punished and vow side by side; his road in order (wilderness, then the four); then all thirteen panels at about 600 px wide in the order flashback-1, notices, death, insignia, wilderness, the four road panels, students, disarm, punished, vow (the brief's order with the road dropped in after the wilderness; the game may want the students to the vow earlier).
+
+Nine high images, gpt-image-2, `images/edits`, about US$1.98 (one discarded; ledger total US$91.45 of the US$120). Panels 1 to 5 of step 4 are untouched. Step 4's versions of the three repainted panels are kept as `docs/art/candidates/ronin/past-{disarm,punished,vow}-v1.png`. Same finishing as step 4 (paper tone gained to `flashback-1`, 0.6 px blur, 96 colours).
+
+## The five held
+
+`docs/art/candidates/ronin/past-five-sheet.png` (1536 x 1024): five full figures, front above and back below, made by the model from `past-students.png`, in order **1 lean swordsman (topknot, loose hair, long sword), 2 spearman (flat conical war hat, halberd), 3 brute (bare arms, club), 4 samurai (armour, horned crested helmet), 5 masked man (long coat, very long sword)**. Given with `flashback-1.png` as the references to disarm, punished and vow, each man named by his place. It worked: **in all three the five are five men**, and the brute, the helmet and the war hat read at game size.
+
+Where they still slip:
+- **The masked man's mask** shows in disarm and vow but is not clear from behind in punished (hair tied back, no visible mask or ties).
+- **The brute's knot:** the sheet gave him a topknot (his own panel-6 hair was wild), and he keeps it everywhere; he and the hero both have topknots, the lean swordsman's tied hair varies a little between panels.
+- **In disarm the weapons are held to the brief**: katana, a long curved blade (the halberd, reads as a naginata at this size), the club, a second katana, the very long sword (a long straight spear-like shape): the halberd and the long sword are the two that look alike.
+- **Punished is heavier than the rest**: darker, more gravel and hatching than `flashback-1`, closer to the vow than to the spare panels. The first try was closer in manner but the spearman wore his hat and the helmet was off a head that was not shown; the second sets hat, halberd and helmet on the gravel and the two are bareheaded, so I kept it.
+
+## The three repainted
+
+- **`past-disarm`:** the boy and the screen alone at the left, the hero crouched in the centre-left, **all five in front of him on the right**, reeling with empty hands in a descending line, five weapons in the air above them. Nobody is cut. Right to first try.
+- **`past-punished`:** the five kneel with **their backs to us, stripped to the waist, dark brushed welts across every back** (the brute's broad, the lean one's narrow); **the officer stands at the right with the bamboo rod raised, behind and beside the row, not in front**; beyond them the lord's dais faces us with a seated silhouette. **The lash marks were not refused**: "dark brushed welts, marks and shadow on the skin only, no open wounds, no blood" was accepted as worded, so nothing was reworded.
+- **`past-vow`:** the circle at night with the moon above, five men, five different weapons in the heap (the club's end and the halberd are clear).
+
+## His road, in the manner of `past-wilderness` (which stays)
+
+- **`past-road-1`, the high pass:** a small figure in a wide hat on a bare snow ridge, holding his hat against the wind, driven snow in diagonal dry strokes, cloud below.
+- **`past-road-2`, the forest:** rain in tall pines and bamboo, the path a thread, a very small figure in a rain hat.
+- **`past-road-3`, the waterfall:** painted with `hermitage-back.png` on a flat ground as a third reference for the shapes only: the tall pale fall, a cave mouth in the rock beside it, the shelf with the figure at its edge, a pine; no house, timber or lamp. The ground-level view differs from the hermitage's (wider gorge, the shelf on the left), so it is the same place by its fall and cave, not by a layout match.
+- **`past-road-4`, the sword put away:** closer than the others: he kneels at the cave mouth, hat laid beside him, sliding the cloth-wrapped scabbard into a cleft; a small fire and a thread of smoke behind him; the fall at the right.
+
+All are 1536 x 1024, ink grey on the same paper, no colour; the road panels are softer and greyer than the room panels, like `past-wilderness`.
+
+## What was refused or reworded
+
+**Nothing was refused.** The one rework was the punished repaint (hats, above). No model sheet text was needed for the road panels: the wilderness panel as the second reference held the traveller (wide hat, no crest, sheathed sword) across all four.
+
+## What I would tell the next session
+
+Make the model sheet first and name the men by their place in it ("1 lean swordsman, 2 spearman...") and give the sheet with the style reference: it held five different men in three busy scenes where words alone had not. Put the geometry in words as left, centre and right with who is where ("nobody else on that side", "never in front of them"); the model followed it exactly. For a place shown twice in two manners, paint the later one with the earlier as a shape reference only, and say so.

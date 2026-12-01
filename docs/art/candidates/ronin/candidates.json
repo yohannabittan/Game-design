@@ -233,5 +233,23 @@
     "seal-earth-R3.png"
    ]
   }
+ },
+ "pack38d": {
+  "pack": "38d",
+  "note": "step 4b: the five students' model sheet (past-five-sheet.png, 1536x1024); the three repainted panels keep their step 4 versions as -v1; the four road panels and the repainted three are in docs/art/final/ronin; sheet-38e.png",
+  "assets": {
+   "past-five-sheet": [
+    "past-five-sheet.png"
+   ],
+   "past-disarm": [
+    "past-disarm-v1.png"
+   ],
+   "past-punished": [
+    "past-punished-v1.png"
+   ],
+   "past-vow": [
+    "past-vow-v1.png"
+   ]
+  }
  }
 }
