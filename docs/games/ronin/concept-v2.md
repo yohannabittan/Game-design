@@ -307,3 +307,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **Decisions and three requests (the designer, 2026-12-01):** "Yes for beheaded and the ladder. I think kunai ninjas should throw kunai rather than jump at you, imo. I think there should be a way to pause and go to the menu. I don't really understand the seals' icons, and when you try to click it, it restarts the game. I'm gonna play the other levels now." Written up as `prd-v0.11.md`: CUT -1, BEHEADED -2, BUTCHERED (three cuts on one man) -3; bullet time marks the hand, the body and the head; ninjas throw and nobody leaps; a pause; seals shown with their names, a card of the seven, and a dawn that does not restart on a stray touch.
 
+**"What about the narrative plan, with the country house level as a starting situation?" (the designer, 2026-12-01).** Written up as `prd-v0.12.md` (a draft: the first night at the hermitage, fought with the brush; the katana and the first piece of the past at dawn), with three points to settle; its art opened as Pack 38, step 1 (three options for the place, a grotto, a country house, or both; three for the brush).
+
