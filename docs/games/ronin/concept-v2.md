@@ -217,3 +217,9 @@ Next, as sketches before any build: a touchable page for the end of a stroke (to
 
 **Art for the run (the designer, 2026-12-01):** "I think we should plan some new art for the full jumping mode." The playable roof-to-roof run between nights (first raised 2026-11-30: "a jumping game going from roof to roof to unlock the new level... something about jumping at the right time and catching and running roof to roof"). To plan, not yet to paint: art follows a PRD, and the run's shape comes first.
 
+## What is missing: the story (the designer, 2026-12-01)
+
+"I was thinking, and I think that actually the jumping can be something we do later. What's missing right now is narrative: why should I care, who am I, why should I play, why should I get points."
+
+The jumping run and its art are set aside for later. Next is to find, with the designer, who the ronin is, why they come for him, and what the score means, and to tell it in the game's few words.
+
