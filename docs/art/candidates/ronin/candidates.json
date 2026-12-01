@@ -124,5 +124,21 @@
     "heavy-guard-B.png"
    ]
   }
+ },
+ "pack38": {
+  "pack": "38",
+  "note": "the hermitage (three places) and the brush (three options), step 1 designs; places are 1536x1024 cut-outs of the scenery alone (no sky, no moon); brushes 1536x512 like katana.png; see HANDOFF-ronin-pack38.md",
+  "assets": {
+   "hermitage": [
+    "hermitage-A.png",
+    "hermitage-B.png",
+    "hermitage-C.png"
+   ],
+   "brush": [
+    "brush-A.png",
+    "brush-B.png",
+    "brush-C.png"
+   ]
+  }
  }
 }
