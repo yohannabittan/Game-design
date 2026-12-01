@@ -928,6 +928,21 @@ Your own motifs are welcome if they grow better. Level 3 of each way should be t
 - **A contact sheet, `docs/art/candidates/ronin/sheet-39.png`:** for each direction, the seven in their ladder order, large, the three levels of each way side by side so the growth can be judged; then the same seven at 64 px and at 28 px on the game's dark red ground, so the small size can be judged; and one mock of a dawn (use `docs/games/ronin/frames-v10/dawn.png` as the ground) with a seal of each direction in place.
 - Files `seal-<name>-A.png`, `-B`, `-C` in `docs/art/candidates/ronin/`, added to `candidates.json` as pack 39. About US$1.50 to 2.50. Stop if the ledger would pass US$120.
 
+**Step 1b, a second round in the direction the designer chose (added 2026-12-01; about US$1 to 2).** On `sheet-39.png` the designer said: "Of the seals I liked the ones framed by a circle, but we should try more allegorical ones", and "I like all of them as radial geometry circles, except maybe earth can stay Fuji style, you pick." So: **direction A's ring, and inside it radial geometry in place of pictures** (no sword, no flames drawn as flames). Each way is still one seal that grows through its three levels, each level keeping the one before visible inside it and turning the same way round.
+
+- **The way of mercy** (pale ink), in the designer's words: "wind, then yin-yang, then a beautiful geometric squaring-the-circle, nothingness, void, with a Japanese geometry in it like the seed, or something mythical like that."
+  - **wind (1):** three curling gusts in threefold rotation inside the ring.
+  - **light (2):** the turning pair of light and dark (the old yin-yang figure), the wind's curl still readable in its curve.
+  - **void (3):** a circle and a square of one measure laid through each other, and within them a rosette of equal overlapping circles (one ringed by six), the very centre left empty. The most beautiful thing on the sheet; it should look found, not designed.
+- **The way of blood** (red), in the designer's words: "a geometric drop of blood... then blood, teeth, horns, evolved... then the ultimate, like a six-pointed star, horn, devil type, but evolving in the same radial geometry direction."
+  - **sword (1):** three comma-shaped drops chasing one another round a small centre disc (the manner of the old three-comma crest), calm and exact.
+  - **blood (2):** the same wheel grown fierce: the drops drawn out into hooked blades, teeth along their inner edges, turning faster to the eye.
+  - **fire (3):** the wheel resolved into a six-pointed star whose points are curved horns, the three hooked blades still inside it, a devil's crown seen from above.
+  - **Not to be imitated:** the designer named, as a feeling only, a rotating eye design from a well-known animated series. Do not reproduce or approach that series' designs. Take only the general idea, built from traditional motifs that belong to nobody (the comma-shaped drop, the six-pointed star, horns): a radial crest that grows more complex and more dangerous through its levels.
+- **Earth** (black with a thin pale rim): a mountain of Fuji's kind inside the same ring; the one seal that does not turn.
+- **These are geometry.** An image model is poor at exact rotational symmetry; drawing them precisely in code (vector shapes, true three- and sixfold rotation) and then giving them the uneven edge and grain of pressed ink may well beat generating them. Your call; say which you did.
+- Two or three variants of each way's ladder where you see more than one good answer. **Sheet `docs/art/candidates/ronin/sheet-39b.png`:** each ladder large, the three levels side by side; the seven at 64 px and 28 px on the dark red ground; a dawn mock with fire and with void in place, as on `sheet-39.png`. Files `seal-<name>-R1.png` (and `-R2`, `-R3` for variants) in `docs/art/candidates/ronin/`, in `candidates.json`. Add a step 1b section to the handoff.
+
 **Step 2, after the pick (a later session):** the seven in the picked direction at high quality, and anything the pick calls for.
 
 **Handoff:** `docs/art/HANDOFF-ronin-pack39.md`: the sheet's link; which seals fail at 28 px in each direction and why; how they were made.
