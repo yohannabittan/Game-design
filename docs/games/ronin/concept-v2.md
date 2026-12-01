@@ -223,3 +223,5 @@ Next, as sketches before any build: a touchable page for the end of a stroke (to
 
 The jumping run and its art are set aside for later. Next is to find, with the designer, who the ronin is, why they come for him, and what the score means, and to tell it in the game's few words.
 
+**The premise, picked (the designer, 2026-12-01):** "I like the sword-master of a great house, teacher hunted by his own students. I think there should be a bit of tension about why you're coming for the master. There has to be a tension with the lord as to why he wants to hunt you down." (The orchestrator's proposal: he was the sword-master of a great house; his lord gave an order he would not carry out and he walked away; the lord sends his own students after him each night as he walks back to the castle; the score is ink, one character a night of his answer to the lord; the counts at dawn become "went home" and "fell".) Still to find: what the order was, why the lord cannot let him live, and why he walks toward the castle instead of away.
+
