@@ -109,4 +109,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-01,Ronin v0.7 verifier,verify,claude-opus-5-5,40,yes,,,a newcomer's hands on the lesson: wrong strokes, skipping, stuck states, the save, nothing leaking into a night
 2026-12-01,Ronin v0.7 fix round,build,claude-opus-5-5,35,yes,,,lesson 4 stuck state; the blade lessons offer no hand; lesson 5 taps before the men arrive; no glint on held men
 2026-12-01,Ronin v0.8 verifier,verify,claude-opus-5-5,40,yes,,,hit zones on the five painted fighters; plates on the armoured samurai and the heavy; the dark on painted men; difficulty against main
-2026-12-01,Ronin v0.8 fix round and join with the lesson,build,claude-opus-5-5,50,,,,merge with v0.7; the two armoured men: body kills where no plate is; open on the climb; untouchable once disarmed; restore the loosened checks
+2026-12-01,Ronin v0.8 fix round and join with the lesson,build,claude-opus-5-5,50,yes,,,merge with v0.7; the two armoured men: body kills where no plate is; open on the climb; untouchable once disarmed; restore the loosened checks
+2026-12-01,Ronin v0.8 second verification,verify,claude-opus-5-5,20,,,,the two armoured men by real strokes after the fix round; bullet time on the five; the lesson untouched
