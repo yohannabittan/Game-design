@@ -325,3 +325,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **The hermitage and the brush, picked (the designer, 2026-12-01),** on the Pack 38 sheet: "I like the long brush or the C brush better than the huge one. I kind of like all the backgrounds, but especially A or C; maybe C makes more sense." Taken as place C (a timber front across a cave mouth) and brush C (the cord and tassel); step 2 of Pack 38 opened: the place repainted with the middle of the stage clear, the brush, the sheathed katana, the pose in which he regards it, the first piece of the past, and his face young and old.
 
+**A painted moon (the designer, 2026-12-01),** on the painted hermitage: "The beauty of this background makes me think that we need a painted moon, though." Added to the art brief as Pack 38, step 3: pale and nearly colourless so the game can still tint it with the balance, its middle quiet so the dawn's character reads on it; three options.
+
