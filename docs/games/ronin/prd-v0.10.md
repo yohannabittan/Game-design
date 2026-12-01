@@ -64,6 +64,15 @@ It is a picture of where the number stands now, not a record ("his look shows th
 
 What already flies, flashes and sounds in a fight takes on the side he is on, in proportion to the level: the blade's trail and the spray from a cut (redder and heavier in fire, with sparks at +3; paler and lighter in void, where a disarm's flash is the bright thing), the ink of the call-outs, the tint of the chain numeral, and one small sound accent each way (synthesised, quiet). Nothing new appears on the screen; what is there changes character.
 
+## 5b. What the screen says: no points, and each act shows its weight
+
+The designer: "now I'm thinking that the multiplier chain and points need to be rethought. Maybe we just drop them for now, or we use them to show alignment. We should have something that shows what is a +1 or +2, you know."
+
+- **The score, "best" and the chain numeral leave the screen,** in the fight, at dawn and on the journey. (Hide them; leave the scoring code running underneath so nothing about play or its stored hashes changes and it can come back.)
+- **Each call-out carries its weight.** The brushed word for an act is in the ink of the side it moves toward (pale for void's side, red for fire's), with **one small brushed tick beside it for 1, two for 2**: DISARMED, two pale; PARRY, one pale; THE NECK and CLEAN, two red; a lesser cut that kills gets a small word of its own (CUT), one red. An act that moves nothing (a second parry on the same man; a lesser cut once the number is at the sword's floor) shows its word in grey with no tick.
+- **Crossing a level names it.** Where the chain numeral was, top centre, the seal's name is brushed in its colour as the number crosses into that level, holds a beat and fades: WIND, LIGHT, VOID; SWORD, BLOOD, FIRE; EARTH on coming back to the middle. When the number crosses from one side of 0 to the other, the word that was last shown breaks with the shatter the chain had (the designer, 2026-11-30: "the multiplier shatter is sick").
+- Nothing else is added: no gauge, no number for the balance.
+
 ## 6. Dawn
 
 - **The seal:** where the number stands at dawn decides the night's level, and so its seal (section 2). One night, one seal. If he falls, none, as today.
@@ -73,7 +82,7 @@ What already flies, flashes and sounds in a fight takes on the side he is on, in
   - void's side: the character turns white (wind); it glows (light, the change the sword saint's way has today); a halo rings it (void).
 - He stands in the ending as the number left him.
 - **The words name the way and the seal:** "the way of fire", "the way of earth", "the way of void", and under it the seal's own name. The counts read **"fell"** and **"went home"** in place of casualties and disarmed, here and under the score.
-- **Points decide nothing** (the designer: "I think we can forget about points; if you make it to the end the character is fully painted, and how it's painted depends on the alignment"). A cleared night's character is brushed whole, every stroke; its level (section 2) is how it is painted. A lost night's character is brushed only as far as the night got (the share of the night he survived), as v0.5 has it, and takes no level. The score, the call-outs and the shattering chain stay on the screen as they are, as juice; the best score is still saved. (Whether the score stays on screen at all is the designer's to say later.)
+- **Points decide nothing** (the designer: "I think we can forget about points; if you make it to the end the character is fully painted, and how it's painted depends on the alignment"). A cleared night's character is brushed whole, every stroke; its level (section 2) is how it is painted. A lost night's character is brushed only as far as the night got (the share of the night he survived), as v0.5 has it, and takes no level. The score leaves the screen (section 5b).
 - **The export's result line carries the balance** (`bal=`) and the level (`lv=`), so the numbers above can be tuned from real nights.
 
 ## 7. Seven seals, one a run, up to three a night; the save
@@ -103,11 +112,12 @@ Not in v0.10: shuffled waves on a replay (the designer has not felt staleness; i
 4. On a fresh save a night cannot show or earn beyond level 1; with one seal of a way held, level 2 of that way opens; with three, level 3.
 5. The robe's change never draws outside his painted outline, in any pose, facing either way.
 6. The dawn's brushed character shows the seven levels of section 2 (seven stills, one per level): red; red + blood; red + blood + fire; black; white; white + glowing; white + glowing + halo.
-7. The counts read "fell" and "went home"; the ending names the way; the journey shows three seals a night with their levels; the export line carries `bal=` and `lv=`.
+7. The counts read "fell" and "went home"; the ending names the way and the seal; the journey shows each night's three places for seals, each seal recognisably its own; the export line carries `bal=` and `lv=`.
 8. A v5 save loads with its seals mapped as section 7 says, and nights stay unlocked.
 9. Play is unchanged: the stored night hashes in the checks do not change, and the score for the same strokes is the same.
 9b. Parrying one man three times moves the number once. A night of grazes alone ends no deeper than the sword seal; the same night with neck cuts or clean halvings reaches blood and fire.
 9c. A cleared night's character is brushed whole whatever the score; a lost night's as far as the night got.
+9e. No score, best or chain numeral is drawn anywhere. Each act's call-out is in its side's ink with the right number of ticks; an act that moves nothing is grey with none; crossing each level brushes its name top centre; crossing through 0 shatters it.
 9d. Night 2 ends on 嵐 (or, unchecked, 風) and is called "storm" on the journey and at dawn.
 10. Frame time with eight fighters on the roof is no worse than before (say how the robe's change is prepared, and what runs per frame).
 11. The first lesson shows no change in him and keeps no balance.

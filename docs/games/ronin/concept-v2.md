@@ -295,3 +295,5 @@ The first v0.10 builder was stopped when the designer interrupted to add this (i
 
 Taken into `prd-v0.10.md`: the deeper fire needs neck cuts and halvings; points decide nothing and a cleared night's character is whole; a parry counts once a man; no shuffling for now; night 2 becomes 嵐, storm. And: stop after the balance and let the designer play what exists.
 
+**Go, and the points (the designer, 2026-12-01):** "Ok, I think we're almost aligned and you can build. But now I'm thinking that the multiplier chain and points need to be rethought. Maybe we just drop them for now, or we use them to show alignment. We should have something that shows what is a +1 or +2, you know..." Taken as the word to restart the v0.10 build. In `prd-v0.10.md` 5b: the score and the chain numeral leave the screen; each call-out is in its side's ink with one or two brushed ticks for its weight; crossing a level brushes the seal's name where the chain was, and crossing through 0 shatters it.
+
