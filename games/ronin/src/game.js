@@ -3515,15 +3515,14 @@ const LW = { // the lesson's words: one line on screen at a time, at most about 
   steel: 'HIS BLADE STOPS YOURS.', open: 'STEEL BLOCKS. YOU ARE OPEN.', round: 'GO ROUND IT.', hitIt: 'NOW STRIKE HIS BLADE.',
   hand: 'STRIKE HIS HAND, AND HE RUNS.', only: 'ONLY THE HAND.', dis: 'DISARMED. NO BLOOD.',
   air: 'CUT HIS KUNAI FROM THE AIR.', notMan: 'THE KUNAI, NOT THE MAN.', full: 'AGAIN, IN TIME.', late: 'CUT IT AS IT COMES.', on: 'IT WILL COME. ON WE GO.',
-  fire: 'A KILL LEANS TOWARD FIRE.', void: 'SENT HOME LEANS TOWARD VOID.', parry: 'A PARRY LEANS THAT WAY, A LITTLE.',
-  earth: 'BETWEEN THEM IS EARTH.', seal: 'WHERE THE NIGHT ENDS IS ITS SEAL.',
+  mercy: 'MERCY OR REVENGE, THAT IS YOUR CHOICE.', weight: 'YOU BEAR THE WEIGHT OF ITS CONSEQUENCES.',
   star: 'SIX CUTS FILL THE STAR. NOW TAP.', spare: 'A HAND, AND HE IS SPARED.', hands: 'TRY FOR THE HANDS.',
   night: 'NOW THE NIGHT.',
 };
 // the letters the call-outs never needed
 [['B', 0.8, 'M0,1 L0,0 L.55,0 L.75,.15 L.75,.35 L.55,.5 L0,.5 M.55,.5 L.8,.65 L.8,.85 L.6,1 L0,1'], ['G', 0.8, 'M.8,.2 L.62,0 L.2,0 L0,.2 L0,.8 L.2,1 L.62,1 L.8,.8 L.8,.55 L.45,.55'],
   ['O', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z'], ['U', 0.8, 'M0,0 L0,.8 L.2,1 L.6,1 L.8,.8 L.8,0'], ['W', 1.05, 'M0,0 L.26,1 L.525,.35 L.79,1 L1.05,0'],
-  ['X', 0.8, 'M0,0 L.8,1 M.8,0 L0,1'], [',', 0.16, 'M.12,.84 L.02,1.12']].forEach((g) => defG(...g));
+  ['X', 0.8, 'M0,0 L.8,1 M.8,0 L0,1'], ['Q', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z M.5,.7 L.85,1.12'], [',', 0.16, 'M.12,.84 L.02,1.12']].forEach((g) => defG(...g));
 CAP.lesson = T.lesson.cap;
 const lessonDone = () => !!EN.save.get('lessonDone', false);
 const lessonSkip = (E) => ({ x: E.w - 82 - E.safe.right, y: E.safe.top + 6, w: 72, h: 44 }); // top right: the lesson shows no score there
@@ -3569,7 +3568,7 @@ function lessonGo(L, i, dim = true) {
     if (i === 2) { L.e = lessonMan(T.lesson.guard, 'guard'); lessonSay(L, LW.hand, true); }
     if (i === 3) { L.e = lessonMan(T.lesson.throw, 'throw'); L.sub = 'held'; L.f.wrong = 0; lessonSay(L, LW.air, true); }
     if (i === 4) { lessonStar(L); lessonSay(L, LW.star, true); }
-    if (i === 5) { lessonSay(L, LW.earth, true); lessonAfter(L, 1.8, () => { lessonSay(L, LW.seal, true); lessonAfter(L, 2, () => { lessonSay(L, LW.night, true); lessonAfter(L, T.lesson.end, lessonEnd); }); }); }
+    if (i === 5) { lessonSay(L, LW.mercy, true); lessonAfter(L, 2.2, () => { lessonSay(L, LW.weight, true); lessonAfter(L, 2.6, () => { lessonSay(L, LW.night, true); lessonAfter(L, T.lesson.end, lessonEnd); }); }); }
   };
   if (dim) lessonDim(L, set); else set();
 }
@@ -3578,7 +3577,7 @@ function lessonMiss(L) { // v0.10.1: the kunai got through at the easy speed; af
   if (L.miss >= T.lesson.misses) { lessonSay(L, LW.on, true); lessonAfter(L, 1.6, () => lessonGo(L, 4)); }
   else { lessonSay(L, LW.late); lessonAfter(L, 0.9, () => { S.shots = []; if (lessonAlive(L.e)) lessonThrow(L.e); else L.e = lessonMan(T.lesson.throw, 'throw'); L.busy = false; }); }
 }
-const lessonLean = (L, str, lv, secs, fn) => { lessonSay(L, str); L.lean = lv * T.lesson.lean; lessonAfter(L, secs, () => { L.lean = 0; fn(); }); }; // he leans while the line names it
+const lessonLean = (L, lv, secs, fn) => { L.lean = lv * T.lesson.lean; lessonAfter(L, secs, () => { L.lean = 0; fn(); }); }; // he leans a little, unspoken, as the act lands
 function lessonStep() {
   const L = S.lesson; if (!L.c) L.c = lessonCounts();
   const c = lessonCounts(), o = L.c; L.c = c;
@@ -3591,7 +3590,7 @@ function lessonStep() {
   if (L.i < 0) { lessonGo(L, 0, false); return false; }
   if (L.busy || L.cur) return false;
   if (L.i === 0) { // 1. draw through him: only a kill passes
-    if (ev.kill) { if (L.f.fire) lessonAfter(L, T.lesson.next, () => lessonGo(L, 1)); else { L.f.fire = true; lessonLean(L, LW.fire, -1, 2.2, () => lessonGo(L, 1)); } }
+    if (ev.kill) { if (L.f.fire) lessonAfter(L, T.lesson.next, () => lessonGo(L, 1)); else { L.f.fire = true; lessonLean(L, -1, T.lesson.next, () => lessonGo(L, 1)); } }
     else if (ev.dis || ev.clank) lessonAfter(L, 0.9, () => lessonReset(L, 'crouch'));
   } else if (L.i === 1) { // 2. his blade stops yours: a clank, shown, then a cut that goes round it (or, if they went round it first, a clank asked for)
     if (ev.clank) {
@@ -3603,7 +3602,7 @@ function lessonStep() {
       else { if (ev.kill) L.f.kill = true; lessonSay(L, L.f.clank ? LW.round : LW.hitIt); lessonAfter(L, 0.9, () => lessonReset(L, 'guard')); }
     }
   } else if (L.i === 2) { // 3. strike his hand: only a disarm passes
-    if (ev.dis) { lessonSay(L, LW.dis, true); lessonLean(L, LW.void, 1, 3.0, () => lessonGo(L, 3)); }
+    if (ev.dis) { lessonSay(L, LW.dis, true); lessonLean(L, 1, 1.8, () => lessonGo(L, 3)); }
     else if (ev.kill) { lessonSay(L, LW.only); lessonAfter(L, 0.9, () => lessonReset(L, 'guard')); }
     else if (ev.clank) { e.held = false; lessonSay(L, LW.only); lessonAfter(L, 1.5, () => lessonReset(L, 'guard')); }
   } else if (L.i === 3) { // 4. the parry (v0.10.1): he throws; the first kunai is held in the air, then he throws again, slower than a night
@@ -3614,7 +3613,7 @@ function lessonStep() {
     if (L.sub === 'held' && L.f.t0 != null && now - L.f.t0 >= T.lesson.let) letGo();
     if (ev.parry) {
       if (L.sub === 'held') { L.sub = 'full'; L.slow = true; lessonSay(L, LW.full, true); lessonAfter(L, 1.2, () => { if (lessonAlive(L.e)) lessonThrow(L.e); L.busy = false; }); }
-      else { L.slow = false; lessonLean(L, LW.parry, 0.5, 2.4, () => lessonGo(L, 4)); }
+      else { L.slow = false; lessonLean(L, 0.5, T.lesson.next, () => lessonGo(L, 4)); }
     } else if (ev.kill || ev.dis) {
       if (L.sub === 'held') { if (++L.f.wrong >= T.lesson.wrong) letGo(); else { lessonSay(L, LW.notMan); lessonAfter(L, 0.9, () => lessonReset(L, 'throw')); } }
       else { S.shots = []; lessonMiss(L); }

@@ -124,4 +124,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-01,Ronin v0.10.1: fixes from the balance's first play,build,claude-opus-5-5,60,yes,,24,the trail that stays on screen; the dawn's ghost; one way named at dawn; a kinder kunai parry; the lesson teaches the leanings
 2026-12-01,Ronin v0.10.1 lesson verifier,verify,claude-sonnet-5-5,15,yes,,,the lesson's new parry step and leaning lines as a careless newcomer; after landing
 2026-12-01,Ronin v0.10.2: the lesson's held kunai never waits for ever,build,claude-sonnet-5-5,20,yes,,10,a hint ring on the held kunai after a few seconds; released after three wrong strokes or a long wait
-2026-12-01,Ronin v0.10.3: the lesson's two allegorical lines,build,claude-sonnet-5-5,20,,,,remove the five lines about leaning; the designer's two lines before the night
+2026-12-01,Ronin v0.10.3: the lesson's two allegorical lines,build,claude-sonnet-5-5,20,yes,,16,remove the five lines about leaning; the designer's two lines before the night

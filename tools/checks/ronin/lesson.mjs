@@ -103,8 +103,8 @@ export default async function (t) {
     await g.until(() => { const l = window.__engine.game.scenes.play.geo.lesson(); return !l.busy && window.__engine.game.scenes.play.geo.shots().length; }, 600);
     await g.until(() => { const k = window.__engine.game.scenes.play.geo.shots()[0]; return k && Math.abs(k.x - 437) < 150; }, 300);
     k = await shot(g); await cutShotAt(g, k, 2); await g.frames(3);
-    const p4 = await P(g, () => ({ l: geo.lesson(), cut: S.kunaiCut }));
-    t.ok('lesson 4 passes on a kunai cut from the air at the easy speed; the line says a parry leans toward void', p4.cut === 2 && p4.l.busy && (p4.l.line === 'A PARRY LEANS THAT WAY, A LITTLE.' || p4.l.next === 'A PARRY LEANS THAT WAY, A LITTLE.'), JSON.stringify(p4));
+    await g.frames(8); const p4 = await P(g, () => ({ l: geo.lesson(), cut: S.kunaiCut, lv: S.lv }));
+    t.ok('lesson 4 passes on a kunai cut from the air at the easy speed; he leans a little, unspoken', p4.cut === 2 && p4.l.busy && p4.l.line === 'CUT IT AS IT COMES.' && p4.lv > 0, JSON.stringify(p4));
     await waitStep(g, 4);
     // lesson 5: no strokes in bullet time: it fizzles and is offered once more; then three hands: no blood
     t.eq('lesson 5: the shuriken is full', (await run(g)).focus, 1);
@@ -124,9 +124,11 @@ export default async function (t) {
     t.ok('lesson 5 resolves with the replay and the sheathe; all three disarmed shows "no blood"', sawZip && sawRest && nb.d === 5 && nb.noBlood, JSON.stringify({ sawZip, sawRest, nb }));
     const r1 = await run(g);
     t.ok('through the whole lesson: no heart lost, no score, the incense unburnt, no export line, no best bullet time', r1.lives === 3 && r1.score === 0 && r1.clock === r0.clock && r1.results === 0 && r1.bestBT === 0, JSON.stringify({ r0, r1 }));
-    await waitStep(g, 5); t.eq('lesson 6 begins: "between them is earth"', (await L(g)).line, 'BETWEEN THEM IS EARTH.');
-    await g.until(() => /SEAL/.test(window.__engine.game.scenes.play.geo.lesson().line), 300); await g.until(() => /NIGHT\./.test(window.__engine.game.scenes.play.geo.lesson().line), 300);
-    t.eq('then the seal, then "now the night"', (await L(g)).line, 'NOW THE NIGHT.');
+    await waitStep(g, 5); t.eq('lesson 6 begins with the first of the designer\'s two lines', (await L(g)).line, 'MERCY OR REVENGE, THAT IS YOUR CHOICE.');
+    await g.until(() => /WEIGHT/.test(window.__engine.game.scenes.play.geo.lesson().line), 300);
+    t.eq('then the second, then "now the night"', (await L(g)).line, 'YOU BEAR THE WEIGHT OF ITS CONSEQUENCES.');
+    await g.until(() => /NIGHT\./.test(window.__engine.game.scenes.play.geo.lesson().line), 300);
+    t.eq('then the night', (await L(g)).line, 'NOW THE NIGHT.');
     await g.until(() => !window.__engine.game.scenes.play.state.lesson, 300);
     const n = await P(g, () => ({ night: S.night.id, lives: S.lives, score: S.score, clock: S.clock, secs: S.night.secs, kills: S.kills, done: geo.lessonDone(), wi: S.wi }));
     t.ok('after the lesson night 1 begins fresh: full hearts, an unburnt stick, score 0', n.night === 1 && n.lives === 3 && n.score === 0 && n.kills === 0 && n.secs - n.clock < 0.05 && n.done && n.wi === 0, JSON.stringify(n));
@@ -138,12 +140,12 @@ export default async function (t) {
     const g = await fresh(t); await toNight1(g); await waitStep(g, 0);
     let m = await man(g); await cutBody(g, m); await g.frames(12);
     const k1 = await P(g, () => ({ l: geo.lesson(), c: geo.calls().at(-1), lv: S.lv }));
-    t.ok('the first kill: "a kill leans toward fire", its call-out red with its ticks, and he leans that way', (k1.l.line || '') + (k1.l.next || '') !== '' && [k1.l.line, k1.l.next].includes('A KILL LEANS TOWARD FIRE.') && k1.c.ink === 'fire' && k1.c.ticks === 2 && k1.lv < 0, JSON.stringify(k1));
+    t.ok('the first kill: no line about it, its call-out red with its ticks, and he leans that way', k1.l.line === 'DRAW THROUGH HIM.' && !k1.l.next && k1.c.ink === 'fire' && k1.c.ticks === 2 && k1.lv < 0, JSON.stringify(k1));
     await P(g, () => geo.lessonGo(2)); await waitStep(g, 2); m = await man(g); await cutHand(g, m); await g.frames(4);
     const d1 = await P(g, () => ({ c: geo.calls().at(-1) }));
-    await g.until(() => /VOID/.test(window.__engine.game.scenes.play.geo.lesson().line), 200); await g.frames(20);
+    await g.frames(20);
     const d2 = await P(g, () => ({ l: geo.lesson(), lv: S.lv }));
-    t.ok('the first disarm: DISARMED pale with two ticks, then "sent home leans toward void", and he leans that way', d1.c.ink === 'void' && d1.c.ticks === 2 && d2.l.line === 'SENT HOME LEANS TOWARD VOID.' && d2.lv > 0, JSON.stringify({ d1, d2 }));
+    t.ok('the first disarm: DISARMED pale with two ticks, no line about it, and he leans that way', d1.c.ink === 'void' && d1.c.ticks === 2 && d2.l.line === 'DISARMED. NO BLOOD.' && d2.lv > 0, JSON.stringify({ d1, d2 }));
     await P(g, () => geo.lessonGo(3)); await waitStep(g, 3);
     await g.until(() => window.__engine.game.scenes.play.state.lesson.f.held, 300);
     await cutShotAt(g, await shot(g)); await g.frames(3);
