@@ -32,6 +32,14 @@
 - **In the first lesson:** the parry at full speed is a first-timer's wall. Run that step slower than a real night (about two-thirds speed), and never let it hold a player: after three misses the lesson says so kindly in a few words and moves on.
 - The night's stored replay hashes will change where a kunai is parried; replace them and say why.
 
+### 4b. Amended by the designer during the build: the parry is taught on a thrown kunai
+
+"I think for parrying the kunai it should be that they throw it instead of launching themselves towards you; to parry it, that would be easier."
+
+- **The lesson's parry step** uses the thrower: he stands a few steps off and throws; the first kunai is held in the air with the words; the player cuts it out of the air; he throws again at about two-thirds of a night's speed. Three misses still move the lesson on. The leaping ninja is no longer what this step teaches.
+- **In a night, a kunai cut out of the air is a parry:** PARRY, pale, one tick, +1, once for each man who throws; his later kunai cut from the air are grey with no tick.
+- The leaping ninja's own parry stays, about twice as forgiving, as above.
+
 ## 5. The first lesson teaches the three leanings
 
 "The tutorial should mention bloody activities and the paths, versus holy activities, and the non-path." In the lesson's few words (never more than about eight on screen), with the same ticks a night shows:
