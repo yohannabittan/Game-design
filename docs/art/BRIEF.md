@@ -865,7 +865,7 @@ A small sheet `docs/art/candidates/ronin/sheet-36g.png`: `ronin-exposed`, `ronin
 - **A contact sheet, `docs/art/candidates/ronin/sheet-38.png`:** each place composited at game size (874 x 402) over the game's red sky and pale moon, with `docs/art/final/ronin/ronin-ready.png` standing on the ground line at his game height holding each brush in turn, and two or three painted ninjas (`ninja-run-1`, `ninja-tell`) arriving, so the designer sees the game and not a painting. Then each place and each brush large and labelled.
 - About US$1.50 to 2.50. Stop if the ledger would pass US$120.
 
-**Step 2, after the designer's picks (a later session, not now):** the picked place at high quality, split into the layers the build asks for; the picked brush at high quality; the first piece of the flashback, an ink painting of a dying lord's request and a boy spared.
+**Step 2, after the designer's picks (a later session, not now):** the picked place at high quality, split into the layers the build asks for; the picked brush at high quality; the first piece of the flashback, an ink painting of a dying lord's request and a boy spared; and for the moment he takes up the sword again (`prd-v0.12.md`, section 3): the katana in its scabbard as a piece, and one new pose of the ronin, standing with the sheathed sword held level across both open hands, his head bowed to it.
 
 **Handoff:** `docs/art/HANDOFF-ronin-pack38.md`: the sheet's link; for each place the ground line's height, the clear span, where his home's opening and the falls sit, and how it was cropped; what went wrong and how it was made; what you would tell the next session painting a place.
 

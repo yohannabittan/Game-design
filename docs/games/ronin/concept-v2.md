@@ -309,3 +309,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **"What about the narrative plan, with the country house level as a starting situation?" (the designer, 2026-12-01).** Written up as `prd-v0.12.md` (a draft: the first night at the hermitage, fought with the brush; the katana and the first piece of the past at dawn), with three points to settle; its art opened as Pack 38, step 1 (three options for the place, a grotto, a country house, or both; three for the brush).
 
+**Taking up the sword (the designer, 2026-12-01):** "Maybe he should be wary of the sword when he picks it up, slowly looking at it with respect, and then he pulls it out of the scabbard quickly and it rings beautifully, and then he cuts the flame of a candle and puts it back in his sheath, showing his still well-honed mastery."
+
