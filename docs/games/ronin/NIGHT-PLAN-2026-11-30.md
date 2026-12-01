@@ -20,7 +20,7 @@ The machine restarted and killed the two agents then running (the v0.8 builder, 
 1. **v0.5, the fall and the reveal** (`prd-v0.5.md`): builder dispatched 22:38 UTC in `wt-ronin10`; fall paintings from Art Pack 36 step 7. No verifier (no change to controls, first run or save); land when checks pass.
    - State: LIVE as `ronin-v10` (commit 31e45dd, 23:03 UTC, 25 min to live). Frames in the scratchpad `v05/`.
 2. **The five painted fighters** (Art Pack 37): step 1 designs dispatched 22:37. The orchestrator picks one design per fighter (the outline that reads best at game size and is least like the others), writes the picks into the brief, opens step 2 (four more poses each and the weapons), then writes `prd-v0.8.md` and dispatches the build. Runs alongside 3, in its own worktree; verifier (hit tests change for five fighters).
-   - State: built by 00:53 UTC in `wt-ronin12` (806 checks on its own base; frame time 3.6% faster). One item failed: the night was about 29% easier, all from the heavy losing his plates. Decided: give the heavy visible armour (Art Pack 37 step 3, painted and landed in `docs/art/final/ronin/heavy-*.png`; the art session is closed) and restore his plates. An Opus join builder (00:56 to 01:38) merged it with v0.6, lit the painted men in the dark and gave the heavy his plates (969 checks). The Opus verifier (01:40 to 01:50) said don't ship: a climbing heavy could not be hurt, the heavy's coat let strokes through, and disarmed armoured men could still be killed (`prd-v0.8.md` section 2b); the swordsman, spearman and brute were clean. An Opus fix builder was dispatched 01:52 in `wt-ronin12`, which also merges with v0.7. Then a short second verification of the two armoured men, and land.
+   - State: LIVE as `ronin-v13` (commit 5371411, 02:19 UTC, 164 min to live; 1257 checks). Three Opus rounds: the build; a join with v0.6 that gave the heavy visible armour (Art Pack 37 step 3); a fix round and join with v0.7 after the first verifier said don't ship (strokes passed through the two armoured men; `prd-v0.8.md` section 2b is the rule now). A second verifier said ship. Night 4 is about 14% easier than v0.7 by the auto-player, left alone. Known and logged in `docs/retros/inbox.md`: the samurai's plate zones reach up to 10 units past the painting (`tools/checks/ronin/_todo-plate-overhang.mjs`).
    - A stray file `/x` (a PNG from a mistyped path) was left by a builder whose delete was blocked; not removed by the orchestrator; tell the designer.
 3. **v0.6, the journey** (`prd-v0.6.md`): four nights (moon, wind, shadow, the way), the journey screen, per-night seals. Dispatch when v0.5 has landed (both touch the ending). Opus. Verifier (the save changes; the menu flow changes).
    - State: LIVE as `ronin-v11` (commit 4a76281, 00:51 UTC, 106 min to live). Verified, no fix round. Two checks that compared against "the base" were fixed or removed at landing (the base becomes this build once it lands).
@@ -34,7 +34,13 @@ The machine restarted and killed the two agents then running (the v0.8 builder, 
 - The dev channel has every night open.
 - Difficulty is left alone tonight.
 
+## A second restart at 02:10 UTC
+
+It killed the second v0.8 verifier a minute after dispatch; re-dispatched at once, nothing lost.
+
 ## For the morning
+
+All four are live: v0.5 (`ronin-v10`), v0.6 (`ronin-v11`), v0.7 (`ronin-v12`), v0.8 (`ronin-v13`). No worktrees, agents or art sessions are open.
 
 - What went live, in order, with GIFs.
 - What is unverified: sound; 月, 風, 影, 道 by a reader; frame time on the phone (the export now carries it).
