@@ -271,3 +271,5 @@ On the road and hermitage stills: "I like these sketches a lot, they're very coo
 
 **The shogun, and a question (the designer, 2026-12-01):** "The shogun in the mercy path learns mercy from the samurai. One question I have is: are we doing this like automatic alignment? But if we replay and do both paths, how do they coexist? That's a question I have."
 
+**The balance (the designer, 2026-12-01):** on the two-paths still and the seals proposal (automatic within a night; a red and a white seal per night, earned on separate plays; looks and the last stage unlock from each colour's seals): "Ok, sounds good. But one thing I'd say is: you can start going red and then reverse and go white in a single night, because it's like bloody acts are a +1 and holy acts are a -1. 0 is the black ronin, and a certain +10 or -10 is the red or white seal."
+

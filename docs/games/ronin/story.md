@@ -82,6 +82,16 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - **Who waits at the end** is therefore the shogun. The designer: "The shogun in the mercy path learns mercy from the samurai."
 - **Open, raised by the designer:** is the path automatic, and if a player replays and walks both, how do the two coexist? (The orchestrator's proposal: automatic within a night, by how you fought; each night keeps a red seal and a white seal, earned on separate plays; looks and the last stage unlock from each colour's seals, so both sets can be held at once.)
 
+## The balance (the designer, 2026-12-01)
+
+"You can start going red and then reverse and go white in a single night, because it's like bloody acts are a +1 and holy acts are a -1. 0 is the black ronin, and a certain +10 or -10 is the red or white seal."
+
+- **One number a night,** starting at 0. A man who falls is +1; a man who goes home is -1.
+- **His look is the meter:** it follows the number as it moves, both ways, so a night can turn (the two-paths still, `sketches/ronin-paths/paths.png`). No gauge on the screen.
+- **The seal:** at +10 the red seal, at -10 the white, between them the black ronin. (To settle when it is written up: judged where the number stands at dawn, so one night gives one seal.)
+- **Score and colour are separate:** the score says how much of the dawn's character is brushed; the balance says in which colour.
+- This replaces the sword saint's 70% share and the samurai's score threshold as the rule for a night's seal. Each night keeps a red seal and a white seal, earned on separate plays.
+
 ## Still open (the designer's to decide)
 
 - **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)
