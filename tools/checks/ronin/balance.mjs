@@ -86,7 +86,8 @@ export default async function (t) {
     const d = await P(g, () => ({ seal: S.dawn.seal, way: S.dawn.way, top: S.dawn.top, seals: (E.save.get('nights', {})[4] || {}).seals, lv: S.lv, red: geo.balance().sash }));
     t.ok('then at +30 he is white: wind named, no red left on him', w.lv === 1 && w.name === 'wind' && d.lv === 1, JSON.stringify(w));
     t.ok('dawn: the wind seal and no other, in void\'s place; he stays white', d.seal === 'wind' && d.way === 'void' && d.top === 'saint' && JSON.stringify(d.seals) === '{"void":"wind"}', JSON.stringify(d));
-    t.eq('the words name the way', await P(g, () => ['fire', 'earth', 'void'].map(geo.wayName)), ['the way of fire', 'the way of earth', 'the way of void']);
+    t.eq('the words name the way by its seal (v0.10.1)', await P(g, () => ['void', 'light', 'wind', 'earth', 'sword', 'blood', 'fire'].map(geo.wayName)), ['the way of void', 'the way of light', 'the way of wind', 'the way of earth', 'the way of sword', 'the way of blood', 'the way of fire']);
+    t.eq('dawn shows that one line and no second name', await P(g, () => geo.said()), ['the way of wind']);
     t.ok('the export line carries bal and lv', await P(g, () => { const r = E.ledger.entries.filter((e) => e.k === 'result').at(-1).d; return r.bal === 30 && r.lv === 1; }), '');
   }
   // 6: a deeper seal replaces a shallower, never the reverse; a cleared night brushed whole at score 0; a lost night none, and part brushed
@@ -120,7 +121,10 @@ export default async function (t) {
     await toNight1(g); await waitStep(g, 0);
     await cutBody(g, await man(g)); await g.frames(40);
     const b = await P(g, () => ({ lesson: !!S.lesson, kills: S.kills, ...geo.balance() }));
-    t.ok('in the lesson a man cut down moves nothing, and his look stays as it is', b.lesson && b.kills >= 1 && b.bal === 0 && b.lv === 0 && b.sash === null && b.name === null, JSON.stringify(b));
+    t.ok('in the lesson a man cut down moves nothing: no number, no level, no name (v0.10.1: he leans toward fire while the line names it)', b.lesson && b.kills >= 1 && b.bal === 0 && b.level === 0 && b.name === null && b.lv < 0, JSON.stringify(b));
+    await g.frames(240);
+    const b2 = await P(g, () => ({ lv: S.lv, step: S.lesson && S.lesson.i }));
+    t.ok('and once the next step begins his look is back where it was', Math.abs(b2.lv) < 0.01 && b2.step === 1, JSON.stringify(b2));
   }
   // 9: a v5 save: ronin earth, saint wind, samurai without saint sword, each in its way's place; bests kept; nights open
   {

@@ -35,3 +35,6 @@ export async function cutHand(g, m, frames = 4) { const h = m.hand; await into(g
 export const tapScreen = (g, x, y) => g.tap(x, y);
 // a stroke from above straight across his kunai at u of its length, 0 being his fist (lessons 2 and 4: steel, fist included)
 export async function cutAcross(g, m, u, frames = 5) { const s = m.kunai, p = [s[0] + (s[2] - s[0]) * u, s[1] + (s[3] - s[1]) * u]; await into(g, [p[0], p[1] - 25], p, 25, frames); }
+// v0.10.1, lesson 4: the kunai in the air (null if none), and a short stroke straight down through it, `lead` units ahead of it along x
+export const shot = (g) => g.ev(() => window.__engine.game.scenes.play.geo.shots()[0] || null);
+export async function cutShotAt(g, k, frames = 3, lead = 0) { await into(g, [k.x + lead, k.y - 30], [k.x + lead, k.y], 30, frames); }

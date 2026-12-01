@@ -2,7 +2,7 @@
 // the blade lessons (2 and 4) offer only the blade, fist included, and the words that follow are right; lesson 5's tap waits for its three men,
 // who show no glint; the "no hand" flag never reaches a night, even after skip at any moment in lessons 2 and 4.
 import { into } from './_kit.mjs';
-import { menuReady, toNight1, man, cutKunai } from './_lesson-kit.mjs';
+import { menuReady, toNight1, man, cutKunai, shot, cutShotAt } from './_lesson-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const start = async (t) => { const g = await t.boot({ slug: 'ronin', w: 844, h: 390 }); await menuReady(g); await toNight1(g); await g.frames(30); return g; };
@@ -22,9 +22,9 @@ export default async function (t) {
     const cases = [[0, null, [1, 25]], [1, null, [1, 25]], [2, null, [1, 25]], [3, 'held', [1, 6, 12, 40]], [3, 'full', [1, 12, 40, 90]]];
     for (const [i, sub, phases] of cases) for (const ph of phases) for (const how of ['kill', 'dis', 'gone']) {
       await P(g, () => geo.lessonGo(arg), i); await g.frames(1);
-      if (sub === 'full') { // parry him held, as a player does, then lose him at full speed
+      if (sub === 'full') { // cut his held kunai from the air, as a player does, then lose him at the easy speed
         await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.lesson.f.held; }, 300);
-        await cutKunai(g, await man(g), 4, 0.9); await g.frames(2);
+        await cutShotAt(g, await shot(g)); await g.frames(2);
         if ((await lesson(g)).sub !== 'full') { bad.push([i, sub, 'no full']); continue; }
       }
       await g.frames(ph); const st = await doTo(g, how);
@@ -50,18 +50,18 @@ export default async function (t) {
       const r = await P(g, () => ({ d: S.disarms - arg[0], x: (S.exposures || 0) - arg[1], line: S.lesson.line.str }), d0);
       t.ok(`lesson 2: a stroke across his kunai ${u ? `at ${u} of its length` : 'through his fist'} clanks, never disarms`, r.d === 0 && r.x === 1 && r.line === 'STEEL BLOCKS. YOU ARE OPEN.', JSON.stringify(r));
     }
-    for (const u of [0, 0.15, 0.3]) { // lesson 4, held: the same strokes parry
+    for (const lead of [-8, 0, 8]) { // lesson 4 (v0.10.1), held: a stroke through the kunai in the air, a little either side of it, parries
       await P(g, () => geo.lessonGo(3)); await g.until(() => window.__engine.game.scenes.play.state.lesson.f.held, 300);
-      const p0 = await P(g, () => [S.parries, S.disarms]);
-      await across(g, await man(g), u); await g.frames(3);
-      const r = await P(g, () => ({ p: S.parries - arg[0], d: S.disarms - arg[1], l: geo.lesson() }), p0);
-      t.ok(`lesson 4: a stroke across his kunai ${u ? `at ${u} of its length` : 'through his fist'} parries`, r.p === 1 && r.d === 0 && r.l.sub === 'full' && r.l.line === 'AGAIN, AT FULL SPEED.', JSON.stringify(r));
+      const p0 = await P(g, () => [S.kunaiCut, S.disarms]);
+      await cutShotAt(g, await shot(g), 3, lead); await g.frames(3);
+      const r = await P(g, () => ({ p: S.kunaiCut - arg[0], d: S.disarms - arg[1], l: geo.lesson() }), p0);
+      t.ok(`lesson 4: a stroke ${lead ? `${Math.abs(lead)} units ${lead < 0 ? 'before' : 'past'}` : 'straight through'} the held kunai cuts it from the air: a parry`, r.p === 1 && r.d === 0 && r.l.sub === 'full' && r.l.line === 'AGAIN, IN TIME.', JSON.stringify(r));
     }
     // lesson 4 held: "meet the blade, not the man" follows a cut through his body, and nothing else
     await P(g, () => geo.lessonGo(3)); await g.until(() => window.__engine.game.scenes.play.state.lesson.f.held, 300);
     { const m = await man(g); await stroke(g, [m.body[0] + 30, m.top - 20], [m.body[0] - 20, m.bot + 10], 5); await g.frames(3); }
     const nm = await P(g, () => ({ k: S.kills, l: geo.lesson() }));
-    t.ok('lesson 4: a cut through his body says "meet the blade, not the man"', nm.l.line === 'MEET THE BLADE, NOT THE MAN.' || nm.l.next === 'MEET THE BLADE, NOT THE MAN.', JSON.stringify(nm));
+    t.ok('lesson 4: a cut through his body says "the kunai, not the man"', nm.l.line === 'THE KUNAI, NOT THE MAN.' || nm.l.next === 'THE KUNAI, NOT THE MAN.', JSON.stringify(nm));
     // lesson 2: a reset always says something: a cut round his blade before the clank asks for the blade
     await P(g, () => geo.lessonGo(1)); await g.frames(2);
     { const m = await man(g); await stroke(g, [m.body[0] + 30, m.top - 20], [m.body[0] - 20, m.bot + 10], 5); await g.frames(3); }
@@ -78,7 +78,7 @@ export default async function (t) {
     const early = await P(g, () => ({ pk: !!S.pk, focus: S.focus, again: !!S.lesson.f.again, bt: !!S.lesson.f.bt }));
     t.eq('lesson 5: a tap before the men are held starts nothing and spends nothing', early, { pk: false, focus: 1, again: false, bt: false });
     await g.until(() => window.__engine.game.scenes.play.state.fighters.filter((f) => f.held).length === 3, 900);
-    const gl = await P(g, () => S.fighters.map((f) => f.state === 'tell' && f.wt > 0 && f.st >= f.wt * T.parryLead));
+    const gl = await P(g, () => S.fighters.map((f) => f.state === 'tell' && f.wt > 0 && f.st >= f.wt * T.kunaiLead));
     t.eq('lesson 5: the held men show no parry glint', gl, [false, false, false]);
     await g.tap(420, 330); await g.frames(3);
     t.ok('lesson 5: once they are held, the tap begins bullet time on all three', await P(g, () => !!S.pk && S.pk.total === 3), '');
@@ -91,7 +91,8 @@ export default async function (t) {
     for (const [i, wait, act] of [[1, 0, null], [1, 2, null], [1, 30, null], [1, 2, 'clank'], [1, 2, 'body'], [3, 0, null], [3, 6, null], [3, 30, null], [3, 30, 'parry']]) {
       await P(g, () => { if (!S.lesson) { E.setScene('play', { lesson: true }); } return 1; }); await g.frames(3);
       await P(g, () => geo.lessonGo(arg), i); await g.frames(wait);
-      if (act === 'clank' || act === 'parry') await cutKunai(g, await man(g), 4, 0.5);
+      if (act === 'clank') await cutKunai(g, await man(g), 4, 0.5);
+      if (act === 'parry') { const k = await shot(g); if (k) await cutShotAt(g, k); }
       if (act === 'body') { const m = await man(g); await stroke(g, [m.body[0] + 30, m.top - 20], [m.body[0] - 20, m.bot + 10], 5); }
       await g.frames(2);
       const r = await P(g, () => geo.lessonSkip(E)); await g.tapRect(r); await g.frames(2);

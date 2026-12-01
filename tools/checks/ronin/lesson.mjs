@@ -1,9 +1,9 @@
 // v0.7, the first lesson (prd-v0.7.md, acceptance 1 to 9): who meets it and how it is left; each step waits for its own pass and a wrong
 // stroke resets only that step's fighter; nothing costs a heart, scores or writes to the export; lesson 3's ring on the fist and none in a
-// night; lesson 4 passes only on a parry at full speed, and slows after three misses; lesson 5 resolves through bullet time and offers a
+// night; lesson 4 (v0.10.1) is a throw held in the air, then again at two-thirds speed, and moves on kindly after three misses; lesson 5 resolves through bullet time and offers a
 // bloodless try once more; the words fit above the fighters at both sizes; night 1 begins fresh, and plays the same after the lesson.
 import { noLesson, tapStage, into } from './_kit.mjs';
-import { L, scene, menuReady, toNight1, waitStep, man, cutBody, cutKunai, cutHand } from './_lesson-kit.mjs';
+import { L, scene, menuReady, toNight1, waitStep, man, cutBody, cutKunai, cutHand, shot, cutShotAt } from './_lesson-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const run = (g) => P(g, () => ({ lives: S.lives, score: S.score, clock: S.clock, focus: S.focus, results: E.ledger.entries.filter((e) => e.k === 'result').length, bestBT: E.save.get('bestBT', 0) }));
@@ -86,22 +86,25 @@ export default async function (t) {
     await waitStep(g, 2); m = await man(g); await cutHand(g, m); await g.frames(3);
     t.ok('lesson 3 passes on a disarm, and says so', await P(g, () => S.disarms === 2 && geo.lesson().i === 2), '');
     await waitStep(g, 3); await g.frames(30);
-    // lesson 4: held at the glint; a body cut resets him; a parry on the blade, then full speed
+    // lesson 4 (v0.10.1): he throws; the kunai is held in the air; cut from the air it is a parry; then again, slower than a night
     m = await man(g);
-    t.ok('lesson 4: he is held in his leap, his kunai out and glinting', m.state === 'fly' && m.held, JSON.stringify(m));
-    await g.frames(300); t.ok('and he waits there', (await man(g)).held && (await L(g)).sub === 'held', '');
-    await cutKunai(g, m, 4, 0.9); await g.frames(3);
-    const l4 = await L(g); t.ok('lesson 4: a stroke on his blade parries him; then again, at full speed', l4.i === 3 && l4.sub === 'full' && l4.line === 'AGAIN, AT FULL SPEED.', JSON.stringify(l4));
-    for (let k = 0; k < 3; k++) await g.until((k) => window.__engine.game.scenes.play.geo.lesson().miss > k, 900, k);
-    const s4 = await P(g, () => ({ l: geo.lesson(), ts: S.ts, lives: S.lives }));
-    t.ok('lesson 4: three blows land at full speed, no heart is lost, and he comes a little slower', s4.l.miss === 3 && s4.l.slow && s4.ts === 0.7 && s4.lives === 3 && s4.l.i === 3, JSON.stringify(s4));
-    let passed = false;
-    for (let k = 0; k < 6 && !passed; k++) {
-      await g.until(() => { const e = window.__engine.game.scenes.play.state.fighters[0]; return e && e.state === 'fly' && e.st > 0.04; }, 900);
-      m = await man(g); await cutKunai(g, m, 2, 0.95, -6); await g.frames(2);
-      passed = (await L(g)).busy;
-    }
-    t.ok('lesson 4 passes on a parry in time at speed', passed && await P(g, () => S.parries === 2), '');
+    t.ok('lesson 4: a thrower stands a few steps off', m.state !== 'fly' && Math.abs(m.x - 437) > 150, JSON.stringify(m));
+    await g.until(() => window.__engine.game.scenes.play.state.lesson.f.held, 300);
+    let k = await shot(g);
+    t.ok('lesson 4: his kunai is held in the air, the words say to cut it', k && k.held && (await L(g)).line === 'CUT HIS KUNAI FROM THE AIR.', JSON.stringify({ k, l: await L(g) }));
+    await g.frames(300); t.ok('and it waits there', (await shot(g)).held && (await L(g)).sub === 'held', '');
+    await cutShotAt(g, k); await g.frames(3);
+    const l4 = await L(g); t.ok('lesson 4: cut from the air, it is a parry; then again, in time', l4.i === 3 && l4.sub === 'full' && l4.line === 'AGAIN, IN TIME.', JSON.stringify(l4));
+    const ts = await P(g, () => S.ts);
+    t.ok('lesson 4 then runs slower than a night (about two-thirds)', ts > 0.6 && ts < 0.72, String(ts));
+    for (let n = 0; n < 2; n++) await g.until((n) => window.__engine.game.scenes.play.geo.lesson().miss > n, 900, n);
+    const s4 = await P(g, () => ({ l: geo.lesson(), lives: S.lives }));
+    t.ok('lesson 4: two kunai get through, no heart is lost, the step stays', s4.l.miss === 2 && s4.lives === 3 && s4.l.i === 3 && (s4.l.line === 'CUT IT AS IT COMES.' || s4.l.next === 'CUT IT AS IT COMES.'), JSON.stringify(s4));
+    await g.until(() => { const l = window.__engine.game.scenes.play.geo.lesson(); return !l.busy && window.__engine.game.scenes.play.geo.shots().length; }, 600);
+    await g.until(() => { const k = window.__engine.game.scenes.play.geo.shots()[0]; return k && Math.abs(k.x - 437) < 150; }, 300);
+    k = await shot(g); await cutShotAt(g, k, 2); await g.frames(3);
+    const p4 = await P(g, () => ({ l: geo.lesson(), cut: S.kunaiCut }));
+    t.ok('lesson 4 passes on a kunai cut from the air at the easy speed; the line says a parry leans toward void', p4.cut === 2 && p4.l.busy && (p4.l.line === 'A PARRY LEANS THAT WAY, A LITTLE.' || p4.l.next === 'A PARRY LEANS THAT WAY, A LITTLE.'), JSON.stringify(p4));
     await waitStep(g, 4);
     // lesson 5: no strokes in bullet time: it fizzles and is offered once more; then three hands: no blood
     t.eq('lesson 5: the shuriken is full', (await run(g)).focus, 1);
@@ -121,10 +124,36 @@ export default async function (t) {
     t.ok('lesson 5 resolves with the replay and the sheathe; all three disarmed shows "no blood"', sawZip && sawRest && nb.d === 5 && nb.noBlood, JSON.stringify({ sawZip, sawRest, nb }));
     const r1 = await run(g);
     t.ok('through the whole lesson: no heart lost, no score, the incense unburnt, no export line, no best bullet time', r1.lives === 3 && r1.score === 0 && r1.clock === r0.clock && r1.results === 0 && r1.bestBT === 0, JSON.stringify({ r0, r1 }));
-    await waitStep(g, 5); t.eq('lesson 6: "now the night"', (await L(g)).line, 'NOW THE NIGHT.');
+    await waitStep(g, 5); t.eq('lesson 6 begins: "between them is earth"', (await L(g)).line, 'BETWEEN THEM IS EARTH.');
+    await g.until(() => /SEAL/.test(window.__engine.game.scenes.play.geo.lesson().line), 300); await g.until(() => /NIGHT\./.test(window.__engine.game.scenes.play.geo.lesson().line), 300);
+    t.eq('then the seal, then "now the night"', (await L(g)).line, 'NOW THE NIGHT.');
     await g.until(() => !window.__engine.game.scenes.play.state.lesson, 300);
     const n = await P(g, () => ({ night: S.night.id, lives: S.lives, score: S.score, clock: S.clock, secs: S.night.secs, kills: S.kills, done: geo.lessonDone(), wi: S.wi }));
     t.ok('after the lesson night 1 begins fresh: full hearts, an unburnt stick, score 0', n.night === 1 && n.lives === 3 && n.score === 0 && n.kills === 0 && n.secs - n.clock < 0.05 && n.done && n.wi === 0, JSON.stringify(n));
+  }
+
+  // v0.10.1: a player who never parries still reaches the night: after three kunai get through, the lesson says so and moves on; the three
+  // leanings are named with their ticks as the kill, the disarm and the parry happen
+  {
+    const g = await fresh(t); await toNight1(g); await waitStep(g, 0);
+    let m = await man(g); await cutBody(g, m); await g.frames(12);
+    const k1 = await P(g, () => ({ l: geo.lesson(), c: geo.calls().at(-1), lv: S.lv }));
+    t.ok('the first kill: "a kill leans toward fire", its call-out red with its ticks, and he leans that way', (k1.l.line || '') + (k1.l.next || '') !== '' && [k1.l.line, k1.l.next].includes('A KILL LEANS TOWARD FIRE.') && k1.c.ink === 'fire' && k1.c.ticks === 2 && k1.lv < 0, JSON.stringify(k1));
+    await P(g, () => geo.lessonGo(2)); await waitStep(g, 2); m = await man(g); await cutHand(g, m); await g.frames(4);
+    const d1 = await P(g, () => ({ c: geo.calls().at(-1) }));
+    await g.until(() => /VOID/.test(window.__engine.game.scenes.play.geo.lesson().line), 200); await g.frames(20);
+    const d2 = await P(g, () => ({ l: geo.lesson(), lv: S.lv }));
+    t.ok('the first disarm: DISARMED pale with two ticks, then "sent home leans toward void", and he leans that way', d1.c.ink === 'void' && d1.c.ticks === 2 && d2.l.line === 'SENT HOME LEANS TOWARD VOID.' && d2.lv > 0, JSON.stringify({ d1, d2 }));
+    await P(g, () => geo.lessonGo(3)); await waitStep(g, 3);
+    await g.until(() => window.__engine.game.scenes.play.state.lesson.f.held, 300);
+    await cutShotAt(g, await shot(g)); await g.frames(3);
+    const c3 = await P(g, () => geo.calls().at(-1));
+    t.ok('a kunai cut from the air in the lesson: PARRY, pale, one tick', c3.str === 'PARRY' && c3.ink === 'void' && c3.ticks === 1, JSON.stringify(c3));
+    const went = await g.until(() => window.__engine.game.scenes.play.geo.lesson().i === 4, 1800);
+    const l = await P(g, () => ({ l: geo.lesson(), lives: S.lives }));
+    t.ok('never parrying at speed: three kunai get through, the lesson says "it will come" and moves on; no heart lost', went && l.lives === 3, JSON.stringify(l));
+    await P(g, () => geo.lessonGo(5)); await g.until(() => !window.__engine.game.scenes.play.state.lesson, 600);
+    t.eq('and night 1 begins', await P(g, () => S.night.id), 1);
   }
 
   // 4: lesson 3's ring sits on the fist; a night with the same man in the same place shows none

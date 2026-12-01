@@ -71,7 +71,7 @@ export default async function (t) {
     await g.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await g.frames(2);
     const gs = await P(g, () => { const out = []; for (const q of S.gusts) { let first = null; for (let x = q.t0; x < q.t1; x += 1 / 120) if (geo.gustAt(x, true)) { first = x; break; } out.push({ t0: q.t0, seen: geo.gustAt(q.t0 + 0.05, false), first }); } return out; });
     t.ok('every gust is seen at once and bends nothing before it has blown 0.6 s', gs.length >= 5 && gs.every((q) => q.seen !== 0 && (q.first === null || q.first - q.t0 >= 0.6 - 1e-6)), JSON.stringify(gs.slice(0, 3)));
-    // a thrower on each side, in a held gust: each kunai's path is decided at the throw, the same on a replay; it bends gently; cut, it is a deflect
+    // a thrower on each side, in a held gust: each kunai's path is decided at the throw, the same on a replay; it bends gently; cut, it is a parry
     const throwPair = async (cut) => {
       const r = await boot({ slug: 'ronin', w: 844, h: 390 });
       await r.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await r.frames(2);
@@ -97,7 +97,7 @@ export default async function (t) {
     t.ok('in a gust both kunai bend, one up into the wind and one down with it, no more than TUNING.wind.bend', a.paths.every((p) => p && Math.abs(p.A) > 5 && Math.abs(p.A) <= 30.001) && Math.sign(a.paths[0].A) !== Math.sign(a.paths[1].A), JSON.stringify(a.paths));
     t.ok('the bend shifts where it arrives by less than the ronin\'s width', a.paths.every((p) => Math.abs(p.p1[1] - (326 - 58)) <= 30), JSON.stringify(a.paths.map((p) => p.p1)));
     t.eq('a kunai\'s path is decided at the throw: the same on a replay of the night', JSON.stringify(a.paths), JSON.stringify(b.paths));
-    t.ok('a bent kunai cut from the air is a deflect', a.res.after.cut === a.res.before.cut + 1 && a.res.after.score > a.res.before.score, JSON.stringify(a.res));
+    t.ok('a bent kunai cut from the air is a parry (v0.10.1)', a.res.after.cut === a.res.before.cut + 1 && a.res.after.score > a.res.before.score, JSON.stringify(a.res));
     await g.close();
   }
 

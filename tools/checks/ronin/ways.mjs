@@ -96,7 +96,7 @@ export default async function (t) {
     const L = await P(g, () => { const E = window.__engine, r = P.menuRect(E), b = S.dawn.boxes.map((q) => { const a = geo.toScreen(q[0], q[1]), c = geo.toScreen(q[2], q[3]); return [a.x, a.y, c.x, c.y]; }); return { b, menu: [r.x, r.y, r.x + r.w, r.y + r.h], w: E.w, h: E.h }; });
     const all = [...L.b, L.menu], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     const bad = []; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (hit(all[i], all[j])) bad.push([i, j]);
-    t.ok(`${w}x${h}: the way, the seal's name, the counts, the seal, "tap to go again" and the menu button: none overlap`, L.b.length === 5 && !bad.length, JSON.stringify({ bad, all }));
+    t.ok(`${w}x${h}: the way by its seal, the counts, the seal, "tap to go again" and the menu button: none overlap`, L.b.length === 4 && !bad.length, JSON.stringify({ bad, all }));
     t.ok(`${w}x${h}: and all are on the screen`, all.every((q) => q[0] >= 0 && q[1] >= 0 && q[2] <= L.w && q[3] <= L.h), JSON.stringify(all));
   }
   // taps: none in the first second; one after it finishes the ending at once; then one goes again
