@@ -73,3 +73,12 @@ In the lesson's parry step, while the first kunai is held in the air, the lesson
 - After three wrong strokes, or about fifteen seconds, **the lesson lets the kunai go** and carries on into the step's second half, which already never holds a player (three misses move it on).
 - Acceptance: a player who never strokes at all, and one who only ever cuts the thrower, both reach night 1 without using skip; the verifier's check (`tools/checks/ronin/verify-lesson2.mjs`) passes with nothing marked known.
 
+## 9. v0.10.3: the lesson's words about the paths (the designer, 2026-12-01)
+
+"I don't like: 'A KILL LEANS TOWARD FIRE. SENT HOME LEANS TOWARD VOID. A PARRY LEANS THAT WAY, A LITTLE. BETWEEN THEM IS EARTH. WHERE THE NIGHT ENDS IS ITS SEAL.' I think we can be more allegorical, like: 'Mercy or revenge, that is your choice. You bear the weight of its consequences.'"
+
+- The five lines of section 5 are removed. The lesson explains nothing about the number.
+- **Shown, not said:** the first kill, the first disarm and the parry keep their call-outs with their ink and ticks, and he still leans a little each time, as built.
+- **Two lines, the designer's words, in place of the two closing lines,** before the night begins, one after the other: **"MERCY OR REVENGE, THAT IS YOUR CHOICE."** then **"YOU BEAR THE WEIGHT OF ITS CONSEQUENCES."**
+- Acceptance: none of the five old lines appears anywhere; the two new lines appear once each, in that order, before "now the night", readable at 667x375; the lesson's other words and steps are unchanged; checks and smoke pass.
+

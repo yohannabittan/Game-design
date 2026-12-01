@@ -23,6 +23,7 @@ The greatest swordsman in the land, once sword-master to a great house, now an o
 
 - **Every new night is a new part of the story** (the designer: "I like this idea that every new night is a new part of the story").
 - **One short brushed line before a night,** in the game's small lettering, like the lesson's lines. No cutscenes, no dialogue boxes.
+- **Allegory, not rules.** The designer, on the lesson's first lines about the paths ("A KILL LEANS TOWARD FIRE..."): "I don't like [them]. I think we can be more allegorical, like: Mercy or revenge, that is your choice. You bear the weight of its consequences." The game's words never explain its bookkeeping; the ticks and his look do that.
 - **Hint, don't tell.** The designer, on the line for the shadow night: rather than "That cut. You taught that cut.", "something like 'feels familiar' would be better". Lines say what he notices, not what it means; the player works it out a night before he does.
 - **The truth is shown, not said:** a disarmed sword standing in the roof bears his own crest.
 - **The tutorial is a memory:** "the first lesson" is him, younger, teaching these students.
