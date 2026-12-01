@@ -105,6 +105,7 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-11-30,Ronin v0.8: the other five fighters painted,build,claude-opus-5-5,150,yes,,,five fighters as painted poses with weapon pieces; hit tests from the paintings; armoured plates as zones; the heavy loses his plates
 2026-12-01,Ronin v0.6 verifier,verify,claude-sonnet-5-5,40,yes,,,save v4 migration; unlocking; journey taps; wind and shadow fairness; night 4 unchanged
 2026-12-01,Art Pack 37 step 3: the heavy's armour made visible,art,claude-sonnet-5-5,15,yes,,,repaint the heavy's five poses with a mask, pauldrons and a chest plate; same pose and scale
-2026-12-01,Ronin v0.8 join with the journey and the heavy's plates,build,claude-opus-5-5,75,,,,merge with v0.6; darkness on painted fighters; the heavy's plate zones from the new paintings; difficulty back to main
+2026-12-01,Ronin v0.8 join with the journey and the heavy's plates,build,claude-opus-5-5,75,yes,,,merge with v0.6; darkness on painted fighters; the heavy's plate zones from the new paintings; difficulty back to main
 2026-12-01,Ronin v0.7 verifier,verify,claude-opus-5-5,40,yes,,,a newcomer's hands on the lesson: wrong strokes, skipping, stuck states, the save, nothing leaking into a night
 2026-12-01,Ronin v0.7 fix round,build,claude-opus-5-5,35,,,,lesson 4 stuck state; the blade lessons offer no hand; lesson 5 taps before the men arrive; no glint on held men
+2026-12-01,Ronin v0.8 verifier,verify,claude-opus-5-5,40,,,,hit zones on the five painted fighters; plates on the armoured samurai and the heavy; the dark on painted men; difficulty against main
