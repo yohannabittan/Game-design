@@ -255,3 +255,5 @@ This replaces the orchestrator's version of the order (a raid on a house that ha
 
 So: the attack, the counter-attack, the father's request, the bullet time on his own students and the insignia left behind are the past. The game is the present: an older man living alone, attacked at night; a false answer first (the son's revenge), then the true one (his students).
 
+**On the lines (the designer, 2026-12-01):** "Rather than: one line: 'That cut. You taught that cut.', something like 'feels familiar' would be better. But I like this idea that every new night is a new part of the story." The working spine is `story.md`.
+

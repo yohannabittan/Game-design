@@ -1,0 +1,48 @@
+# Ronin: the story (a working page, 2026-12-01)
+
+Found in conversation with the designer on 2026-12-01; their words are in `concept-v2.md` ("The story, in the designer's words" and "The story, turned"). This page is the working spine: what is settled, how it is told, and what is still open. Nothing here is built yet.
+
+## Who he is
+
+The greatest swordsman in the land, once sword-master to a great house, now an older man who has lived alone for many years.
+
+## The past (his youth), which the player learns in pieces
+
+1. One night the enemy attacked by surprise. Only he and his elite students were there, one of each kind of fighter. Against the odds they won.
+2. He was sent to strike back.
+3. There the enemy lord acknowledged he was beaten, asked him to spare his son, and took his own life.
+4. His students wanted the boy dead. He was honour-bound. In one bullet time he disarmed every one of them, left his clan's insignia on the floor, and walked away.
+
+## The present, which the player plays
+
+- Men come for him in the night. **At first we think** they are sent by the son, now grown, to avenge his father.
+- **Then we find out** they are his own students, shamed and spurned.
+- He fights his way back, disarming and killing. Each elite student is a boss: strike his hand several times to disarm him (the white victory), or break his armour and cut him down.
+
+## How it is told
+
+- **Every new night is a new part of the story** (the designer: "I like this idea that every new night is a new part of the story").
+- **One short brushed line before a night,** in the game's small lettering, like the lesson's lines. No cutscenes, no dialogue boxes.
+- **Hint, don't tell.** The designer, on the line for the shadow night: rather than "That cut. You taught that cut.", "something like 'feels familiar' would be better". Lines say what he notices, not what it means; the player works it out a night before he does.
+- **The truth is shown, not said:** a disarmed sword standing in the roof bears his own crest.
+- **The tutorial is a memory:** "the first lesson" is him, younger, teaching these students.
+- **The score is ink:** each dawn he brushes one character; black where he only survived, red where he killed his way through, white where he spared them. The counts at dawn read "went home" and "fell".
+
+## Night by night (a first shape; the lines are placeholders)
+
+| | Night | What we learn | A line of this kind |
+| --- | --- | --- | --- |
+| 1 | 月 moon | After years alone, he has been found. | "After all these years, they have found you." |
+| 2 | 風 wind | He thinks he knows who sent them. | "The boy would be a man by now." |
+| 3 | 影 shadow | Doubt. In the dark, only their cuts can be seen. | "Something in that cut feels familiar." |
+| 4 | 道 the way (today's last night) | A sword left standing in the roof bears his crest. | "You know this crest." |
+| later | one night for each elite student, each in its own place (the grand staircase, the theatre, ...) | One piece of the past each night, told backwards: the walking away, the father's request, the strike back, the night they attacked. | |
+| last | the palace hall | The one who waits. The first choice again. | |
+
+## Still open (the designer's to decide)
+
+- **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)
+- **Who waits at the end?** (A suggestion: the eldest student, who took his place as sword-master.)
+- **What became of the son?** (He never sent anyone. Unseen, or seen once at the very end.)
+- **Why he walks back** instead of away.
+- The exact words of every line.
