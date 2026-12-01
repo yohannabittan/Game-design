@@ -100,7 +100,8 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - The number a night asks for its seal grows with the night. In v0.10.
 - **Three tiers each way,** at one, two and three times the night's number; the deeper tiers open as seals of that colour are collected. Each tier a further look, and a power.
 - **Powers, to be designed and tried in the hand before they are built** (they change how a night plays, unlike the looks). The designer's two: darkness heals by taking a heart; light sends a wave that disarms one side. One thumb and no new buttons, so a power is either earned by an act (a kill that restores a heart) or is what the full shuriken's tap becomes on that path.
-- **The names of the three ways are open.** The designer: "if void is the highest then ronin shouldn't be void. Maybe saint should be void." Options on the table: Musashi's elements (fire, earth, void); darkness, the sword, void; or the game's own (blood, the sword, the brush).
+- **The three ways are fire, earth and void** (the designer: "I like fire, earth and void"): fire is red, earth the middle, void white and the highest.
+- **Seven levels** (the designer): white + glowing + halo; white + glowing; white; black; red; red + blood; red + blood + fire. In `prd-v0.10.md`.
 
 ## Still open (the designer's to decide)
 

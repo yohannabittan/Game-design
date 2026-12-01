@@ -279,3 +279,7 @@ On the road and hermitage stills: "I like these sketches a lot, they're very coo
 
 **The names are open (the designer, 2026-12-01):** "Ok, if void is the highest then ronin shouldn't be void. Maybe saint should be void. We can talk about different options like this." Until picked, the middle reads "the way of the ronin"; darkness and light are working names for the two ends.
 
+**Fire, earth and void; seven levels (the designer, 2026-12-01):** "I like fire, earth and void. I think maybe we should make the red character more fiery and bloody both." Then: "Or maybe, depending on how negative or positive you end, there are levels to the character also. Like: white + glowing + halo; white + glowing; white; black; red; red + blood; red + blood + fire." Written into `prd-v0.10.md` as one ladder of seven levels that dresses both him, as the night is fought, and the dawn's brushed character, by where the number ends (the orchestrator read "the character" as both; to be confirmed).
+
+The first v0.10 builder was stopped when the designer interrupted to add this (its work, nearly complete on the first draft of the PRD, is kept in `wt-ronin17` and the scratchpad). Not restarted without the designer's word.
+

@@ -1,81 +1,99 @@
-# PRD v0.10: Ronin, the balance (blood and mercy)
+# PRD v0.10: Ronin, the balance (fire, earth and void)
 
 | | |
 | --- | --- |
 | Slug | `ronin` |
 | Version | 0.10 |
-| Date | 2026-12-01 |
+| Date | 2026-12-01 (rewritten the same day from the designer's answers; this text replaces the first draft and its section 8) |
 | Status | locked |
 
-**Why.** The designer, after their first play of the journey: "what's missing right now is narrative: why should I care, who am I, why should I play, why should I get points." Out of that talk came the story (`story.md`) and this, the first piece of it that can be felt in every night already in the game: "there are two paths... the path of blood and vengeance, and the path of mercy. Rather than being like one then the other, maybe they are opposed." And: "you can start going red and then reverse and go white in a single night, because it's like bloody acts are a +1 and holy acts are a -1. 0 is the black ronin, and a certain +10 or -10 is the red or white seal." On the look: "the demon's robe gets bloodied and the sword saint goes more white. I like the glowing red eyes and a red trail to the sword. I like flavouring the juice."
+**Why.** The designer, after their first play of the journey: "what's missing right now is narrative: why should I care, who am I, why should I play, why should I get points." Out of that talk came the story (`story.md`) and this, the first piece of it that can be felt in every night already in the game. In their words:
+
+- "There are two paths... the path of blood and vengeance, and the path of mercy. Rather than being like one then the other, maybe they are opposed."
+- "You can start going red and then reverse and go white in a single night, because it's like bloody acts are a +1 and holy acts are a -1. 0 is the black ronin."
+- "A neck cut or a slashed in half is more bloodthirsty than needed. And a parry is also merciful, but less so than a disarm." "The number can grow depending on the night." "His look shows the number he is on now."
+- "I like fire, earth and void." (The three ways: fire is red, earth is the middle, void is white and the highest.)
+- "Depending on how negative or positive you end, there are levels to the character also. Like: white + glowing + halo; white + glowing; white; black; red; red + blood; red + blood + fire."
+- "When you unlock more seals you can get more looks."
+- "I like the glowing red eyes and a red trail to the sword. I like flavouring the juice."
 
 Everything in v0.2 to v0.9 holds unless this changes it. **How a stroke is judged and scored does not change.**
 
-**The look reference** is `sketches/ronin-paths/paths.png`, as amended by the designer's words above: keep the eyes, the sword's trail, the moon and the sash; **no horns, spikes or flame pillars**; the robe is what changes most.
-
 ## 1. The balance
 
-- One number a night, starting at 0. **A man who falls is +1. A man who goes home (disarmed) is -1.** Bullet time counts each man the same way when it resolves. A parry, a cut kunai, a block count for nothing.
-- It is not shown as a number or a gauge. **His look is the meter.**
+- One number a night, starting at 0, never shown as a number or a gauge.
+- **What moves it** (a table in `TUNING`): a man killed by a neck cut or cut clean through, +2; killed by a lesser cut, +1; a man disarmed, -2; a parry, -1. Bullet time counts each man by the same table when it resolves. Nothing else moves it.
 - The first lesson keeps no balance and he looks as he does today.
 
-## 2. His look follows it, both ways, as it moves
+## 2. Seven levels
 
-Three steps each way, at about 3, 6 and 10 (in `TUNING`), blended so a change eases in over about half a second; it is a picture of where the number stands now, not a record, so everything recedes as the number comes back toward 0 and a night can turn from one to the other.
+| Level | The way | The look |
+| --- | --- | --- |
+| -3 | void | white + glowing + halo |
+| -2 | void | white + glowing |
+| -1 | void | white |
+| 0 | earth | black, as today |
+| +1 | fire | red |
+| +2 | fire | red + blood |
+| +3 | fire | red + blood + fire |
 
-**Blood (the number above 0):**
-- **His robe gets bloodied.** Dark red spatter on his black robe, inside his own outline only, a little at the first step and heavy at the third.
-- **His eyes glow red,** faint at the first step, burning at the third.
-- **A red trail to the sword,** and the blade's edge wet red.
-- His sash tails redden. The moon behind him warms and, at the third step, is a blood moon.
+- **Each night has three numbers** (in `NIGHTS`), one for each level: first guesses 10, 25, 45 on night 1; 12, 30, 55 on night 2; 15, 35, 65 on night 3; 20, 45, 80 on night 4. The level is where the number stands against them, on either side of 0.
+- **The same ladder dresses two things:** him, as the night is fought, and the dawn's brushed character, by where the number ends.
 
-**Mercy (the number below 0):**
-- **He goes more white.** His robe lightens step by step from black through ash to white, inside his own outline, with a soft pale rim at the third step. His hat and blade stay readable against the moon.
-- His sash turns white and hangs still. The sword's trail is a single pale brushed line.
-- A thin pale ring round the moon, a second at the third step; a few pale motes drifting near him.
+## 3. Him: his look follows the number, both ways, as it moves
 
-## 3. The juice takes the flavour
+It is a picture of where the number stands now, not a record: everything recedes as the number comes back toward 0, and a night can turn from one side to the other. Changes ease in over about half a second. Between 0 and the first level the change is already under way (he darkens toward red or pales toward white), so a glance tells which way the night is going.
 
-What already flies, flashes and sounds in a fight takes on the side he is on, in proportion to the step: the blade's trail and the spray from a cut (redder and heavier in blood; paler and lighter in mercy, where a disarm's flash is the bright thing), the ink of the call-outs, the tint of the chain numeral, and one small sound accent each way (synthesised, quiet). Nothing new appears on the screen; what is there changes character.
+- **Red (+1):** his robe turns from black to a deep red inside his own outline; his eyes glow red; a red trail to the sword; his sash reddens; the moon warms.
+- **Red + blood (+2):** dark spatter across the robe, the blade's edge wet, a heavier red trail, the moon redder.
+- **Red + blood + fire (+3):** embers rising from him, his sash tails flickering like flame, a thin ember-bright rim on his outline, a lick of flame in the sword's trail, a blood moon. Fire here is light and movement on and around him: no horns, spikes or tall flame shapes behind him.
+- **White (-1):** his robe pales from black through ash to white inside his own outline; his sash white and still; the sword's trail a single pale brushed line.
+- **White + glowing (-2):** a soft glow and a pale rim on his whole outline, a few pale motes drifting.
+- **White + glowing + halo (-3):** a halo: a thin pale ring behind his head, and a ring round the moon.
+- His hat and blade stay readable against the moon at every level. The robe's change never draws outside his painted outline, in any pose, facing either way, and is prepared ahead of time, not worked out per frame.
 
-## 4. The seal at dawn
+## 4. Unlocking the deeper levels
 
-- Where the number stands at dawn decides the night's seal: **+10 or more, the red seal; -10 or less, the white seal; between, the black ronin's.** One night, one seal. (Open question given its simplest answer: judged at dawn, not at the first touch of ten. The designer may change it.)
-- The ending is the one that exists: the ghost, the character brushed in black as far as the score reaches, then the way's change. Red uses the samurai's change (blood across the character), white the sword saint's (white and glowing), black stays black. He stands in the ending as the number left him.
-- The words under it name the way: "the way of the ronin", "the way of blood", "the way of mercy" (working names; the designer may change them). The counts read **"fell"** and **"went home"** in place of casualties and disarmed, here and under the score.
+- **Level 1 either way is open from the start.**
+- **Level 2 needs one seal of that way already held** (from any night); **level 3 needs three.** (In `TUNING`.) Until then the number may run past, but his look and the dawn's character stop at the deepest level held.
+- This is the reason to walk a night again: the look you can reach grows with the seals you hold.
+
+## 5. The juice takes the flavour
+
+What already flies, flashes and sounds in a fight takes on the side he is on, in proportion to the level: the blade's trail and the spray from a cut (redder and heavier in fire, with sparks at +3; paler and lighter in void, where a disarm's flash is the bright thing), the ink of the call-outs, the tint of the chain numeral, and one small sound accent each way (synthesised, quiet). Nothing new appears on the screen; what is there changes character.
+
+## 6. Dawn
+
+- **The seal:** where the number stands at dawn decides the night's way and its level. At level 1 or beyond, the fire seal or the void seal at that level; at level 0, the earth seal. One night, one seal. If he falls, none, as today.
+- **The ending is the one that exists,** dressed by the ladder: the ghost, the character brushed in black as far as the score reaches, then the way's change:
+  - earth: it stays black;
+  - fire: the character turns red (+1); blood runs across it (+2, the change the samurai's way has today); flames lick its strokes and embers rise (+3);
+  - void: the character turns white (-1); it glows (-2, the change the sword saint's way has today); a halo rings it (-3).
+- He stands in the ending as the number left him.
+- **The words name the way:** "the way of fire", "the way of earth", "the way of void". The counts read **"fell"** and **"went home"** in place of casualties and disarmed, here and under the score.
 - **The score no longer decides a seal.** It still fills the character's strokes against the night's threshold, and the best is still saved.
-- If he falls, no seal, as today.
+- **The export's result line carries the balance** (`bal=`) and the level (`lv=`), so the numbers above can be tuned from real nights.
 
-## 5. The save
+## 7. The save
 
-Each night keeps three seals, earned on any play and kept for good: black, red, white. Bump the save version and `migrate`: a ronin's seal becomes black; a sword saint's becomes white; a samurai's without a sword saint's becomes red. The journey screen shows the three as it shows three today, in their colours. Unlocking the next night is unchanged (any clear).
+Each night keeps, for good: whether the earth seal is held, and the deepest level reached in fire and in void (0 to 3 each). Bump the save version and `migrate`: a ronin's seal becomes earth; a sword saint's becomes void at level 1; a samurai's without a sword saint's becomes fire at level 1. The journey screen shows three seals a night as it shows three today, in black, red and white, each with its level marked small (one, two or three marks). Unlocking the next night is unchanged (any clear).
 
-## 6. Scope fence
+## 8. Scope fence
 
-Not in v0.10: looks unlocked in tiers across the road, the last stages (painting with the shogun; fighting himself), the opening night with the brush, the story's lines, the road in place of the rooftops, any new painting, any change to bullet time's look, to scoring, or to how strokes are judged.
+Not in v0.10: abilities at the levels (`story.md`, "Tiers and powers": the next step, to be tried in the hand first), the last stages (painting with the shogun; fighting himself), the opening night with the brush, the story's lines, the road in place of the rooftops, any new painting, any change to bullet time's look, to scoring, or to how strokes are judged.
 
-## 7. Acceptance
+## 9. Acceptance
 
-1. A scripted night of kills climbs through the three steps of blood, and one of disarms through the three of mercy, at 844x390 and 667x375; each step is visibly different from the last in a still.
-2. A night that reaches +10 and then turns ends below -10 looking white, with no blood left on his robe, and earns the white seal and only that.
-3. The seal follows the number at dawn exactly (9 is black, 10 is red; -9 black, -10 white); a lost night gives none.
-4. The robe's blood and whitening never draw outside his painted outline, in any pose, facing either way.
-5. The counts read "fell" and "went home"; the ending names the way; the journey shows three seals a night in black, red and white.
-6. A v5 save loads with its seals mapped as section 5 says, and nights stay unlocked.
-7. Play is unchanged: the stored night hashes in the checks do not change, and the score for the same strokes is the same.
-8. Frame time with eight fighters on the roof is no worse than before (the robe's change is prepared ahead, not painted pixel by pixel each frame; say how).
-9. The first lesson shows no change in him and keeps no balance.
-10. From the real game: `frames-v10/steps.png` (seven panels, the three steps each way and 0) and `frames-v10/turn.gif` (a night that goes red and then turns white, to dawn and its seal).
-11. `npm run check ronin` and `npm run smoke` pass.
-
-## 8. Amended by the designer during the build (2026-12-01)
-
-Their answers to the open questions: "a neck cut or a slashed in half is more bloodthirsty than needed, and a parry is also merciful but less so than a disarm"; "the number can grow depending on the night"; "his look shows the number he is on now"; names, borrowing from Musashi: "the way of darkness, the way of void, the way of light".
-
-- **What moves the number** (in `TUNING`): a man killed by a neck cut or cut clean through, +2; killed by a lesser cut, +1; a man disarmed, -2; a parry, -1. This replaces section 1's +1 and -1.
-- **The seal's number is per night** (in `NIGHTS`): 10, 12, 15 and 20 for nights 1 to 4. This replaces the fixed 10 in section 4 and acceptance 3.
-- **The look's three steps** are about 0.3, 0.6 and 1.0 of the night's number, so the full look arrives with the seal. The number is not clamped at the seal.
-- **The ways at dawn** are "the way of darkness" (red), "the way of void" (the middle), "the way of light" (white).
-
-Left for the next step (`story.md`, "Tiers and powers"): further looks at two and three times the number, unlocked by seals held; and an unholy or holy ability at each tier.
-
+1. With every level open, a scripted night of clean kills climbs through red, red + blood, red + blood + fire, and one of disarms through white, white + glowing, white + glowing + halo, at 844x390 and 667x375; each level is plainly different from the last in a still, and each has the things its row in section 3 names.
+2. A night that reaches fire's second level and then turns ends in void looking white, with no red or blood left on him, and earns a void seal and no other.
+3. The level follows the number against the night's three numbers exactly, on each of the four nights (one below a number is the level beneath); a lost night gives no seal.
+4. On a fresh save a night cannot show or earn beyond level 1; with one seal of a way held, level 2 of that way opens; with three, level 3.
+5. The robe's change never draws outside his painted outline, in any pose, facing either way.
+6. The dawn's character is dressed by the same ladder (seven stills, one per level).
+7. The counts read "fell" and "went home"; the ending names the way; the journey shows three seals a night with their levels; the export line carries `bal=` and `lv=`.
+8. A v5 save loads with its seals mapped as section 7 says, and nights stay unlocked.
+9. Play is unchanged: the stored night hashes in the checks do not change, and the score for the same strokes is the same.
+10. Frame time with eight fighters on the roof is no worse than before (say how the robe's change is prepared, and what runs per frame).
+11. The first lesson shows no change in him and keeps no balance.
+12. From the real game: `frames-v10/steps.png` (seven panels, one per level), `frames-v10/dawn.png` (the dawn's character at the seven levels) and `frames-v10/turn.gif` (a night that goes red and then turns white, to dawn and its seal).
+13. `npm run check ronin` and `npm run smoke` pass.
