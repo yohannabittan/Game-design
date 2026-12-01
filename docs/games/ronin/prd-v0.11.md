@@ -38,6 +38,15 @@ Agreed by the designer ("yes for beheaded and the ladder"):
 - What a stroke of that bullet time touches is his mark, as today: the hand, and he goes home (a touched hand is never downgraded, as v0.4 rules); the head, and he is BEHEADED; the body, and he is CUT; three strokes across him, and he is BUTCHERED. The chosen mark brightens and the others fade.
 - Each resolves by A1's table when bullet time ends.
 
+## A2b. Bullet time ends on its seconds, not on the line (added during the build)
+
+The designer, on bullet time's length: "it feels a bit weird and perhaps bugged; is it related to length of stroke in a way?" It was: bullet time ended on whichever came first of five seconds, about one screen-width of line in all (v0.2's "limited reach"), a clang, everyone disarmed, or a tap. Their decision: "I think we need to keep the seconds and not the line."
+
+- **The line's length ends nothing.** The reach limit and its ending are removed.
+- **The seconds are the one limit, and they are shown:** the ring round the fingertip and the thin bar under the count now show the time left.
+- A clang, everyone disarmed, and a tap once something is marked still end it.
+- Acceptance: three screen-widths of line in one bullet time end nothing; it still resolves at five seconds; the ring and bar read the time left.
+
 ## A3. Ninjas throw; nobody leaps
 
 "I think kunai ninjas should throw kunai rather than jump at you."
