@@ -25,7 +25,7 @@ The machine restarted and killed the two agents then running (the v0.8 builder, 
 3. **v0.6, the journey** (`prd-v0.6.md`): four nights (moon, wind, shadow, the way), the journey screen, per-night seals. Dispatch when v0.5 has landed (both touch the ending). Opus. Verifier (the save changes; the menu flow changes).
    - State: LIVE as `ronin-v11` (commit 4a76281, 00:51 UTC, 106 min to live). Verified, no fix round. Two checks that compared against "the base" were fixed or removed at landing (the base becomes this build once it lands).
 4. **v0.7, the first lesson** (`prd-v0.7.md`): the tutorial before night 1. Dispatch when v0.6 has landed. Opus. Verifier (the first run changes).
-   - State: builder dispatched 00:55 UTC in `wt-ronin13`. Then a verifier (the first run changes), fixes, land. Whichever of v0.7 and v0.8 lands second is merged by a builder.
+   - State: built by 01:20 UTC in `wt-ronin13` (974 checks; save v5). Opus verifier dispatched 01:22. Then fixes, land. Whichever of v0.7 and v0.8 lands second is merged by a builder (v0.7 touches `_kit.mjs`, `journey.mjs`, `night.mjs`, `ways.mjs`, `verify-j-journey.mjs` and the save version).
 
 ## Decisions already made for these (so nobody re-asks)
 
