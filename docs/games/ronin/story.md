@@ -39,6 +39,23 @@ The greatest swordsman in the land, once sword-master to a great house, now an o
 | later | one night for each elite student, each in its own place (the grand staircase, the theatre, ...) | One piece of the past each night, told backwards: the walking away, the father's request, the strike back, the night they attacked. | |
 | last | the palace hall | The one who waits. The first choice again. | |
 
+## The road (the designer, 2026-12-01)
+
+"The first level should actually be a far away hidden house in the mountains. Maybe he lives by himself in a grotto next to a waterfall. And then he goes back towards village, then city, then palace."
+
+The journey is a road from solitude back into the world, and each place is a different kind of ground. A first mapping onto the nights and rules that exist (to be shown as stills before anything is built):
+
+| | Place | Night and rule it already has | Why the rule belongs there |
+| --- | --- | --- | --- |
+| 1 | The hermitage: his hut on a rock shelf by a waterfall, in the mountains | 月 moon, the basics | Found, alone. They come up the path, climb from the gorge, drop from the rocks above (the arrivals the roof already has). |
+| 2 | The mountain pass, or a rope bridge over the gorge | 風 wind, thrown kunai bend | Wind belongs on a high pass. |
+| 3 | The village at night | 影 shadow, the lanterns go out | The villagers put out their lights and hide as the fight comes down the street. |
+| 4 | The road into the city, then its rooftops | 道 the way, everyone | The crest. |
+| later | The city: the theatre. The palace approach: the grand staircase. | one elite student each | |
+| last | The palace hall | the one who waits | |
+
+The journey screen becomes this road seen as one long landscape, mountains on one side and the palace on the other, in place of four rooftops; the leap between rooftops (v0.9 B) becomes his walk along it.
+
 ## Still open (the designer's to decide)
 
 - **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)

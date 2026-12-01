@@ -257,3 +257,5 @@ So: the attack, the counter-attack, the father's request, the bullet time on his
 
 **On the lines (the designer, 2026-12-01):** "Rather than: one line: 'That cut. You taught that cut.', something like 'feels familiar' would be better. But I like this idea that every new night is a new part of the story." The working spine is `story.md`.
 
+**The road (the designer, 2026-12-01):** "Ok, then I think that the first level should actually be a far away hidden house in the mountains. Maybe he lives by himself in a grotto next to a waterfall. And then he goes back towards village, then city, then palace. What do you think?"
+
