@@ -92,6 +92,16 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - **Score and colour are separate:** the score says how much of the dawn's character is brushed; the balance says in which colour.
 - This replaces the sword saint's 70% share and the samurai's score threshold as the rule for a night's seal. Each night keeps a red seal and a white seal, earned on separate plays.
 
+## Tiers and powers (the designer, 2026-12-01; the next step after the balance)
+
+"When you unlock more seals you can get more looks, at +10, +20, +30 potentially. Also, do you think we could have unholy abilities or holy abilities at +-10, +-20, +-30? Like a demon can heal by eating a heart or something, and a saint can launch a holy wave that disarms one side or something." And the names, borrowing from Musashi: **the way of darkness, the way of void, the way of light.**
+
+- What moves the number: a neck cut or a man cut clean through is "more bloodthirsty than needed" (+2 against +1 for a lesser cut); "a parry is also merciful, but less so than a disarm" (-1 against -2). In v0.10.
+- The number a night asks for its seal grows with the night. In v0.10.
+- **Three tiers each way,** at one, two and three times the night's number; the deeper tiers open as seals of that colour are collected. Each tier a further look, and a power.
+- **Powers, to be designed and tried in the hand before they are built** (they change how a night plays, unlike the looks). The designer's two: darkness heals by taking a heart; light sends a wave that disarms one side. One thumb and no new buttons, so a power is either earned by an act (a kill that restores a heart) or is what the full shuriken's tap becomes on that path.
+- The middle is the void, not a lesser way.
+
 ## Still open (the designer's to decide)
 
 - **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)

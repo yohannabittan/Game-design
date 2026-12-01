@@ -67,3 +67,15 @@ Not in v0.10: looks unlocked in tiers across the road, the last stages (painting
 9. The first lesson shows no change in him and keeps no balance.
 10. From the real game: `frames-v10/steps.png` (seven panels, the three steps each way and 0) and `frames-v10/turn.gif` (a night that goes red and then turns white, to dawn and its seal).
 11. `npm run check ronin` and `npm run smoke` pass.
+
+## 8. Amended by the designer during the build (2026-12-01)
+
+Their answers to the open questions: "a neck cut or a slashed in half is more bloodthirsty than needed, and a parry is also merciful but less so than a disarm"; "the number can grow depending on the night"; "his look shows the number he is on now"; names, borrowing from Musashi: "the way of darkness, the way of void, the way of light".
+
+- **What moves the number** (in `TUNING`): a man killed by a neck cut or cut clean through, +2; killed by a lesser cut, +1; a man disarmed, -2; a parry, -1. This replaces section 1's +1 and -1.
+- **The seal's number is per night** (in `NIGHTS`): 10, 12, 15 and 20 for nights 1 to 4. This replaces the fixed 10 in section 4 and acceptance 3.
+- **The look's three steps** are about 0.3, 0.6 and 1.0 of the night's number, so the full look arrives with the seal. The number is not clamped at the seal.
+- **The ways at dawn** are "the way of darkness" (red), "the way of void" (the middle), "the way of light" (white).
+
+Left for the next step (`story.md`, "Tiers and powers"): further looks at two and three times the number, unlocked by seals held; and an unholy or holy ability at each tier.
+
