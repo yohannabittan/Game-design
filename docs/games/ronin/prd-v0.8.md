@@ -43,6 +43,15 @@ One rule for the two armoured men, in every pose and every moment, so that nothi
 - A plate still exposes the ronin for its v0.2 time (armour 0.6 s, the heavy's 0.8 s).
 - Fairness comes before the difficulty target: if this rule moves the auto-player's night outside 10% of main, say so and leave it.
 
+## 2c. v0.8.1: a plate is met only where a plate is painted (2026-12-01)
+
+The second verifier found the armoured samurai's plate zones reaching up to about 10 stage units past the painted plate: a stroke that misses him by 8 to 10 px can cost a plate and expose the ronin. A block the eye cannot explain is the one thing this step exists to remove.
+
+- **A stroke meets a plate only where it crosses that plate's painted pixels,** within `cut.plate` (2 units). Past that it is whatever is really there: his body (a kill), or air (nothing). The same for the heavy's mask, pauldrons and chest plate.
+- A stroke clear of everything drawn never kills, blocks or disarms. (The cut's own kindness, a near miss that still cuts a body, stays as v0.3 set it; a near miss never punishes.)
+- A man near the top of his climb is cut only where he is drawn above the roof's edge, not through the roof face below it.
+- Acceptance: the second verifier's check (`tools/checks/ronin/_todo-plate-overhang.mjs`) passes and joins the suite, with any of its cases that are a stated tolerance (steel, the body's near miss) recorded as such in the check, not loosened silently; a check strikes the heavy's chest plate; `armour.mjs` still finds no stroke through a visible body that does nothing; night 4 by the auto-player is reported against v0.8.
+
 ## 3. Loading, fallback, speed
 
 - WebP in `games/ronin/assets/`, listed in `sw.js`; the menu waits for them as it does for the others; a figure whose images fail is drawn in code with its v0.4 hit tests for the session.
