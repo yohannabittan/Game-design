@@ -61,3 +61,25 @@ Files `seal-<name>-R1.png`, `-R2`, `-R3` (21, 1024 x 1024 RGBA, keyed from green
 `images/generations` for wind, sword and earth, then `images/edits` with the previous level as the reference for light, void, blood and fire, medium, 1024 x 1024, a flat pure green ground keyed in code (as step 1). The variant's prose came first in each prompt ("austere and spare", "like the back of an old bronze mirror", "a few wild strokes of a loaded brush"), then the motif, then the colour, then the ground; full prompts are in the ledger. One call (blood R2) returned an empty response and was repeated once; that call was not charged to the ledger.
 
 My leaning: **R1 for the family at small size** (ring silhouettes, flat colour), with R3's fire and R2's border as things to borrow if the designer wants more ornament on level 3 only. Step 2 should paint the picked ladder at high quality from its own medium seal as the reference, and thicken the teeth on blood so it parts from sword at 28 px.
+
+# Step 1c: the third round, three corrections in two manners
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-39c.png (allow a minute after the push). Two rows, R1 (austere) and R3 (wild, brushed): the seven large in ladder order, then at 64 px and 28 px on the dark red ground, then the alternates, then six dawn mocks (fire, light and void at 64 px, R1 on top, R3 below).
+
+Files `seal-<name>-R1b.png` and `-R3b.png`, all seven in each (1024 x 1024 RGBA), in `candidates.json` as `pack39c`. **Repainted: light, void, fire.** **Kept as they were** (copied from 1b under the new names so each row is complete): sword, blood, earth, wind. Alternates: `seal-fire-R1b-alt.png`, `-R3b-alt.png` and `seal-void-R1b-alt.png`, `-R3b-alt.png`. 12 paintings, medium, gpt-image-2, US$0.60; the ledger total, recomputed from its rows, is US$92.05 of 120. Nothing drawn in code; the sheet, keying and scaling are code. No written characters.
+
+## The three corrections
+
+- **light is a true yin-yang.** Painted from the new row's wind as the reference, in the same hand: two turning halves, one pale ink and one the open ground, each with a dot of the other. At 28 px it is the one seal on the sheet nobody could take for anything else, in both manners. Wind's three curls and light's two halves turn the same way inside the same ring; the step from three to two is plain.
+- **void is the emptiest seal and the most beautiful for it.** One open ring and nothing inside (painted from light as the reference with "the yin-yang is gone"). R1's ring is a heavy even stroke; R3's is an open brushed enso with flung ink at the gap. It is the largest quiet shape on the sheet and the clearest at 28 px. The alternate keeps a hairline square laid through the circle: it is lovely at 240 px and gone below 64, so **the ring alone is the seal**, as the brief allowed. The ladder now reads three curls, two halves, one ring.
+- **fire is a six-pointed star.** The row's fire is a six-pointed star with long curved horns reaching past it to the ring, the three small hooked blades at its heart. The star is what the eye counts, at 64 px and at 28 px, in both manners; it no longer reads as a wheel and shares nothing with any three-bladed design. Two caveats for the designer's eye. (1) The star is drawn the kagome way, two interlaced triangles, so it also reads as a hexagram; if that is unwelcome, take the **plain-star alternate** (six sharp straight horns, no triangle lines), which is the most legible fire of all at 28 px but loses the hooked blades at the heart and some of the growth from blood. (2) My two other tries (six curved horns radiating with nothing joining them) turned into a pinwheel, a wheel again, and were dropped (ledger: discarded; shown on the sheet only as "not kept").
+
+## What is left small
+
+- At 28 px the row's blood still looks like sword (the teeth are 2 px), as in 1b; the next session should make the blood's hooked blades heavier if it matters.
+- Earth in R3 has a ragged rim that gets thin at 28; R1's is cleaner.
+- R1's light and void are both big pale shapes; beside each other on the journey screen they differ clearly (a split disc, an empty ring).
+
+## How they were made
+
+`images/edits` with the previous level of the same row as the reference (composited on flat pure green): light from wind, void from light, fire from blood; the manner's prose first ("austere and spare" or "a few wild strokes of a loaded brush"), then the reference line ("keep its ring and its exact manner of painting, so this is the same hand"), then the motif, then the colour and the green ground (full prompts in the ledger). Keyed in code as in step 1. My leaning: **R1 for the family at small size, R3 for the one you would want to hold**; either now has the three corrections.

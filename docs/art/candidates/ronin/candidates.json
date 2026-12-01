@@ -251,5 +251,43 @@
     "past-vow-v1.png"
    ]
   }
+ },
+ "pack39c": {
+  "pack": "39c",
+  "note": "step 1c: R1 austere and R3 wild brushed repainted: light a true yin-yang, void the emptiest, fire a six-pointed star; sword, blood, earth, wind kept from 1b (copied as -R1b / -R3b); the -alt files are alternates (void with a hairline square, fire as a plain star); see HANDOFF-ronin-pack39.md and sheet-39c.png",
+  "assets": {
+   "sword": [
+    "seal-sword-R1b.png",
+    "seal-sword-R3b.png"
+   ],
+   "blood": [
+    "seal-blood-R1b.png",
+    "seal-blood-R3b.png"
+   ],
+   "fire": [
+    "seal-fire-R1b.png",
+    "seal-fire-R3b.png",
+    "seal-fire-R1b-alt.png",
+    "seal-fire-R3b-alt.png"
+   ],
+   "earth": [
+    "seal-earth-R1b.png",
+    "seal-earth-R3b.png"
+   ],
+   "wind": [
+    "seal-wind-R1b.png",
+    "seal-wind-R3b.png"
+   ],
+   "light": [
+    "seal-light-R1b.png",
+    "seal-light-R3b.png"
+   ],
+   "void": [
+    "seal-void-R1b.png",
+    "seal-void-R3b.png",
+    "seal-void-R1b-alt.png",
+    "seal-void-R3b-alt.png"
+   ]
+  }
  }
 }
