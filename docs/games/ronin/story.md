@@ -69,6 +69,18 @@ What follows from it (the orchestrator's reading, to be agreed):
 - **The flashback shows only the sparing of the boy,** which sets up the false answer ("the boy would be a man by now"). His students' part in that night is kept back for the night of the crest.
 - **Cheap to make:** the ronin's paintings hold the katana as a separate piece, so the brush is one new piece in the same hands; the kneeling pose exists (he kneels at his painting); a cave backdrop; ink for blood in code.
 
+## Two opposed paths (the designer, 2026-12-01)
+
+"There are two paths that unlock different things: the path of blood and vengeance, and the path of mercy. Rather than being like one then the other, maybe they are opposed. The more bloodthirsty and violent you are, the more you unlock the demon side of upgrades, which could just be aesthetic. The more merciful and saintly you are, the more you get the holy sword saint upgrades. And maybe at the end, depending on which path you unlocked, there's an extra stage: the demon kills the shogun and fights himself; the sword saint instead paints with the shogun."
+
+How it sits on what exists (the orchestrator's reading, to be agreed):
+
+- **The three ways become two poles and a middle.** Today a night is ranked ronin, then samurai, then sword saint, one above the other. Now red (the samurai's blood) and white (the saint's mercy) pull against each other, and black (the ronin, who only survived) is the middle. The scroll's three colours already say this.
+- **Score stays skill; the share decides the path.** Clean kills and disarms both score. Who "fell" against who "went home", over the whole road, moves him one way or the other.
+- **The upgrades are looks first** (the designer: "could just be aesthetic"), drawn in code over his paintings where possible: his eyes, his sash (already cloth drawn in code), the blade's trail, what flies from a cut, the moon, the ink.
+- **The last stage is the reward for committing.** White: he paints with the shogun, the brush of the first night come back (the characters are already stroke paths, so a stage of drawn strokes is close to what exists). Red: he kills the shogun and then fights himself.
+- **Who waits at the end** is therefore the shogun.
+
 ## Still open (the designer's to decide)
 
 - **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)
