@@ -305,3 +305,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **The lesson's words (the designer, 2026-12-01):** "I don't like: A KILL LEANS TOWARD FIRE. SENT HOME LEANS TOWARD VOID. A PARRY LEANS THAT WAY, A LITTLE. BETWEEN THEM IS EARTH. WHERE THE NIGHT ENDS IS ITS SEAL. I think we can be more allegorical, like: Mercy or revenge, that is your choice. You bear the weight of its consequences." A rule for every line in the game from now: allegory, not explanation of the rules.
 
+**Decisions and three requests (the designer, 2026-12-01):** "Yes for beheaded and the ladder. I think kunai ninjas should throw kunai rather than jump at you, imo. I think there should be a way to pause and go to the menu. I don't really understand the seals' icons, and when you try to click it, it restarts the game. I'm gonna play the other levels now." Written up as `prd-v0.11.md`: CUT -1, BEHEADED -2, BUTCHERED (three cuts on one man) -3; bullet time marks the hand, the body and the head; ninjas throw and nobody leaps; a pause; seals shown with their names, a card of the seven, and a dawn that does not restart on a stray touch.
+
