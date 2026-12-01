@@ -123,6 +123,8 @@ His own ink paintings of that night, shown a piece at a time. Asked for by the d
 | 8 | They are punished | after the reveal |
 | 9 | Their vow to kill their master | after the reveal |
 
+His road into the wilderness is to be more than one panel (the designer: "I love the one where he heads into the wilderness; maybe you can make more... and then finding the waterfall"): the pass, the forest, finding the waterfall, and putting the sword away in the rock, which is where the first dawn finds it.
+
 The early panels keep the false answer alive (the boy, grown, has sent men). Nothing with the students in it may be shown before the crest.
 
 ## What the seals unlock (the designer, 2026-12-01)
