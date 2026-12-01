@@ -22,9 +22,9 @@ The machine restarted and killed the two agents then running (the v0.8 builder, 
 2. **The five painted fighters** (Art Pack 37): step 1 designs dispatched 22:37. The orchestrator picks one design per fighter (the outline that reads best at game size and is least like the others), writes the picks into the brief, opens step 2 (four more poses each and the weapons), then writes `prd-v0.8.md` and dispatches the build. Runs alongside 3, in its own worktree; verifier (hit tests change for five fighters).
    - State: all art landed by 23:25 (ledger US$82.33). `prd-v0.8.md` written; builder dispatched 23:35 UTC in `wt-ronin12`, alongside the journey build. Then an Opus verifier (hit tests change), fixes, land; whichever of v0.6 and v0.8 lands second is merged by a builder. Note: the heavy's picked design shows no mask or plates, so v0.8 removes his plates.
 3. **v0.6, the journey** (`prd-v0.6.md`): four nights (moon, wind, shadow, the way), the journey screen, per-night seals. Dispatch when v0.5 has landed (both touch the ending). Opus. Verifier (the save changes; the menu flow changes).
-   - State: built by 00:00 UTC in `wt-ronin11` (840 checks; 風, 影, 道 all checked against the reference; night 4 proved identical; night 3's darkness +28% frame time on the software rig, unmet). Sonnet verifier dispatched 00:03. Then fixes, land, and dispatch v0.7.
+   - State: LIVE as `ronin-v11` (commit 4a76281, 00:51 UTC, 106 min to live). Verified, no fix round. Two checks that compared against "the base" were fixed or removed at landing (the base becomes this build once it lands).
 4. **v0.7, the first lesson** (`prd-v0.7.md`): the tutorial before night 1. Dispatch when v0.6 has landed. Opus. Verifier (the first run changes).
-   - State: waiting for 3.
+   - State: builder dispatched 00:55 UTC in `wt-ronin13`. Then a verifier (the first run changes), fixes, land. Whichever of v0.7 and v0.8 lands second is merged by a builder.
 
 ## Decisions already made for these (so nobody re-asks)
 
