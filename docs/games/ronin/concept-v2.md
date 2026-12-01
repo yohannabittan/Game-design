@@ -315,3 +315,7 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **The face (the designer, 2026-12-01):** "Also, we can have his face in the flashback melt away into his current face, showing he's aged."
 
+**The opening, approved (the designer, 2026-12-01):** on the whole opening night as written (he kneels painting; the fight with the brush; dawn; he regards the sword, draws, cuts the flame, sheathes; in the dark, the dying man's request and the boy spared; his young face runs into his old one; the hat's shadow falls and he sets out): "That sounds great."
+
+**Seals (the designer, 2026-12-01):** "I think we should have cooler art for the seals, and we should also think about some unlockables from the seals." Art: Pack 39, step 1, written into the brief (three directions: crests, pressed stamps, brushed), to open when a builder's slot frees. Unlockables: to talk through.
+

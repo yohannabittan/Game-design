@@ -869,6 +869,24 @@ A small sheet `docs/art/candidates/ronin/sheet-36g.png`: `ronin-exposed`, `ronin
 
 **Handoff:** `docs/art/HANDOFF-ronin-pack38.md`: the sheet's link; for each place the ground line's height, the clear span, where his home's opening and the falls sit, and how it was cropped; what went wrong and how it was made; what you would tell the next session painting a place.
 
+### Pack 39: Ronin, the seven seals (designs first, added 2026-12-01)
+
+**For:** Ronin v0.10 and v0.11 (`docs/games/ronin/prd-v0.10.md`, sections 2 and 7; `prd-v0.11.md`, B2). Each night ends at dawn with one of seven seals stamped beside a brushed character, and the journey screen shows the seals each night has earned. The seven, from highest to lowest: **void, light, wind** (the way of mercy; pale), **earth** (the middle; black), **sword, blood, fire** (the way of blood; red). Today they are small icons drawn in code (`docs/games/ronin/frames-v10/dawn.png` shows all seven at dawn). The designer: "I don't really understand the seals' icons", and then: "I think we should have cooler art for the seals." They are the game's trophies, the thing a player replays a night to earn, so each should be something you want to own, and each must say its name at a glance beside the other six.
+
+**What a seal has to do in the game:** read at about 28 px on the journey screen and at about 64 px at dawn, on a dark red night ground; be told from the other six at the small size by its outline alone; sit as a family of seven; and look pressed in ink (it is stamped at dawn). The hero's story gives one natural source: he was a sword-master of a great house and left "his insignia of the clan" behind; a seal can be a crest.
+
+**Step 1, the designs (stop after it for the designer's pick): three directions, all seven seals in each,** medium quality, each seal on a flat pure-green ground and cut out (Pack 36's method), about 1024 px:
+- **A, crests:** round family crests in the old manner, bold and symmetrical, one motif each, cut as flat shapes: an empty brushed circle for void, a rayed sun for light, curling wind, a mountain for earth, a blade for sword, a drop for blood, a flame for fire.
+- **B, pressed stamps:** square or lozenge ink stamps with a carved picture (not a written character: a wrong character would be worse than none, and none can be checked here), the edges rough and the ink uneven, as a real stamp leaves it.
+- **C, brushed:** each motif made in two or three strokes of a loaded brush, the way the game's dawn character is brushed.
+- Colours: void, light and wind in pale ink (`#fdf0e1`); earth in black with a thin pale rim; sword, blood and fire in red (`#c8242b`).
+- **A contact sheet, `docs/art/candidates/ronin/sheet-39.png`:** for each direction, the seven in their ladder order, large; then the same seven at 64 px and at 28 px on the game's dark red ground, so the small size can be judged; and one mock of a dawn (use `docs/games/ronin/frames-v10/dawn.png` as the ground) with a seal of each direction in place.
+- Files `seal-<name>-A.png`, `-B`, `-C` in `docs/art/candidates/ronin/`, added to `candidates.json` as pack 39. About US$1.50 to 2.50. Stop if the ledger would pass US$120.
+
+**Step 2, after the pick (a later session):** the seven in the picked direction at high quality, and anything the pick calls for.
+
+**Handoff:** `docs/art/HANDOFF-ronin-pack39.md`: the sheet's link; which seals fail at 28 px in each direction and why; how they were made.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
