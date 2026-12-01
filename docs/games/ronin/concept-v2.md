@@ -319,3 +319,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **Seals (the designer, 2026-12-01):** "I think we should have cooler art for the seals, and we should also think about some unlockables from the seals." Art: Pack 39, step 1, written into the brief (three directions: crests, pressed stamps, brushed), to open when a builder's slot frees. Unlockables: to talk through.
 
+**What the seals unlock, and how they look (the designer, 2026-12-01):** "We can have memories that tell two stories. And we can have also the ground seals unlock normal stuff. And the demonic and saint ones unlock powers and crazy aesthetic stuff. I like the cave having the scrolls with all the characters, and maybe that should also be displayed somehow in a more fun way in the main menu. I also think the seals should show if you got level 1, 2 or 3 demonic; right now it's like slash, or drop of blood, but it doesn't feel like progression."
+

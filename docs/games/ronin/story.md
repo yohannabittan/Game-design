@@ -107,6 +107,16 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - **The three ways are fire, earth and void** (the designer: "I like fire, earth and void"): fire is red, earth the middle, void white and the highest.
 - **Seven levels for the dawn's brushed character** (the designer; "I meant the brushed character"): white + glowing + halo; white + glowing; white; black; red; red + blood; red + blood + fire. He himself: the robe bloodied on the fire side, more white on the void side, red eyes and a red trail. In `prd-v0.10.md`.
 
+## What the seals unlock (the designer, 2026-12-01)
+
+"We can have memories that tell two stories. The ground seals unlock normal stuff. The demonic and saint ones unlock powers and crazy aesthetic stuff. I like the cave having the scrolls with all the characters, and maybe that should also be displayed somehow in a more fun way in the main menu. The seals should show if you got level 1, 2 or 3."
+
+- **Memories that tell two stories.** The past is one night remembered two ways. Seals of the way of blood brush in one telling, piece by piece; seals of the way of mercy brush in the other. Which story the player ends up holding depends on how they fought.
+- **Earth's seals unlock the plain things** (to be listed: keepsakes, ways to practise, and the like).
+- **Blood's and mercy's seals unlock powers and the wild looks,** at their three levels (`Tiers and powers`, above).
+- **His cave holds the scrolls:** every night's character hangs in his home, each painted as its best seal left it. The main menu shows them too, in a livelier way than a list.
+- **A seal shows its level:** each way is one seal that grows through three levels (Art Pack 39).
+
 ## Still open (the designer's to decide)
 
 - **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)
