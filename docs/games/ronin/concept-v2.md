@@ -204,3 +204,11 @@ Then 道, "the way": an endless night for the score.
 - "Selecting a rooftop, maybe it should make him jump from roof to roof."
 - "The roofs all seem quite similar to each other. I haven't played them all, but have you done other styles, like multi-level, yet?" (Not yet: the four nights are one flat stage dressed four ways, with the same arrivals.)
 
+**Agreed and added (the designer, 2026-12-01):** to the orchestrator's proposals ("the blade stops where your finger stops", held a beat, then back to guard; a flick finishes along its own line; the little ronin leaps roof to roof to the night you pick; places that change where fighters come from and at what height: the ridge, the stair, the bridge, the courtyard): "Yes, this sounds good to me." And three places of their own:
+
+- "There could also be like a kabuki theatre, with elements of decor impairing vision or making platforms they can jump on."
+- "There could be bigger areas with more space."
+- "There could be a grand staircase where people come down from the left and the right towards a central platform."
+
+Next, as sketches before any build: a touchable page for the end of a stroke (today's, and the proposals, on a switch), and stills of the places.
+
