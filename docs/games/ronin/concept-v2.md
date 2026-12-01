@@ -215,3 +215,5 @@ Next, as sketches before any build: a touchable page for the end of a stroke (to
 
 **The end of a stroke, picked (the designer, 2026-12-01):** "b is good." Version B of `sketches/ronin-release.html`: the blade stops where the finger stops, holds a beat, returns to guard unhurried; a flick finishes along its own line. Planned with the roof-to-roof leap as `prd-v0.9.md`.
 
+**Art for the run (the designer, 2026-12-01):** "I think we should plan some new art for the full jumping mode." The playable roof-to-roof run between nights (first raised 2026-11-30: "a jumping game going from roof to roof to unlock the new level... something about jumping at the right time and catching and running roof to roof"). To plan, not yet to paint: art follows a PRD, and the run's shape comes first.
+
