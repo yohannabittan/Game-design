@@ -211,4 +211,5 @@ Then 道, "the way": an endless night for the score.
 - "There could be a grand staircase where people come down from the left and the right towards a central platform."
 
 Next, as sketches before any build: a touchable page for the end of a stroke (today's, and the proposals, on a switch), and stills of the places.
+- "Or like a shogun's palace, where there's an emperor sitting in the back and people drop from the roof and run around from the staircase." (The palace hall: a lord seated at the back, watching; fighters from the beams above and from stairs in the wings. A natural last place: he could be who rises at the end.)
 
