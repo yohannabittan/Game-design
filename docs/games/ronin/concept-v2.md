@@ -335,3 +335,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **The moon, picked (the designer, 2026-12-01):** "I like moon B actually." (Clear seas.) Final at `docs/art/final/ronin/moon.png`; to be wired on every night, tinted by the balance as the code moon is.
 
+**Painted, not drawn in code (the designer, 2026-12-01),** on the orchestrator's suggestion that the radial seals be drawn in code for exact symmetry: "I'm surprised you told it to draw it in code. I think it's more fun as painting. Even if there's geometry involved, it's more of a vibe than an exact shape I want." The session was stopped, the brief changed (paint them; symmetry felt, not measured; no seal drawn in code), and a new session opened. A rule to keep: for this designer, art is painted for its feeling; code is for cutting out and composing.
+
