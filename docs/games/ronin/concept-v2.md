@@ -327,3 +327,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **A painted moon (the designer, 2026-12-01),** on the painted hermitage: "The beauty of this background makes me think that we need a painted moon, though." Added to the art brief as Pack 38, step 3: pale and nearly colourless so the game can still tint it with the balance, its middle quiet so the dawn's character reads on it; three options.
 
+**More panels for the story (the designer, 2026-12-01):** "I actually asked the art department to do more panels for the story." Commissioned by the designer directly in an art session, after seeing the first piece of the past (`docs/art/final/ronin/flashback-1.png`). The orchestrator has not seen the request; what is painted will arrive on the branch with its handoff, and is to be placed in `story.md` (which moment each panel is, and which telling it belongs to) before any build uses it.
+
