@@ -31,6 +31,12 @@ Each is one line of small plain words at the top (not a box, not a paragraph), a
 - Words are the lesson's whole text budget: no more than about eight words on screen at a time, in the game's small brushed lettering, readable at 667x375.
 - The lesson uses the real fight code with fighters held by the lesson; it must not fork how strokes are judged.
 
+## 2b. From the verifier (2026-12-01), now part of the step
+
+- **No step can be left with nobody to act on.** If a lesson's fighter is dead, disarmed or gone when the step still needs him, he is brought back. (Lesson 4 could be stuck for good when one stroke parried and killed him as he wound up.)
+- **The blade lessons offer only the blade.** In lessons 2 and 4 the held ninja has no hand target: a stroke anywhere on his kunai, fist included, is steel. (The 16-unit hand disc covers most of a kunai, so "strike his blade" mostly disarmed, and the lesson then told a player who had aimed at the blade that they had hit the man.) The hand is offered in lesson 3, where it is taught, in lesson 5 and in every night. This is a per-fighter flag set by the lesson, not a second way of judging strokes.
+- **Lesson 5 waits for its men.** A tap does nothing until all three are on the roof and held; a bullet time with nobody in it never happens and never uses up the second try. The held men show no parry glint (it would invite a stroke at their blades instead of the tap).
+
 ## 3. The save
 
 `lessonDone` is remembered (a new field; bump the save version and `migrate` so a save that has already cleared any night counts as done). Skipping counts as done.
