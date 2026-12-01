@@ -1,6 +1,11 @@
-// Second verifier (prd-v0.8 2b), the two armoured men: drawn alone on the roof in poses the builder's armour.mjs does not stage (on the higher
+// Second verifier (prd-v0.8 2b; joined the suite with 2c), the two armoured men: drawn alone on the roof in poses the builder's armour.mjs does not stage (on the higher
 // roof, dropping from it, springing back in the air, low on the climb) as well as his own, a seeded fan of strokes; none that crosses his
 // visible body does nothing, none that stays clear of everything drawn kills, blocks or disarms, and a plate is only met where pixels are drawn.
+// "Clear" is measured past the stated tolerances, not loosened silently (prd-v0.8 2c): steel is met within cut.steel of its painted edge (2b,
+// "steel, plate (v0.8): this far outside a painted weapon's steel, or a painted plate, still meets it"); a plate within cut.plate; a body with
+// no plates on him (cracked, or climbing, when 2b takes his plates) within cut.paint, the near miss that still cuts (v0.3, kept by 2c: "a near
+// miss never punishes"); with his plates on there is no near miss (2b). On top, the fan's own sampling: drawn pixels are found every 2 canvas
+// px, so up to 1.5 sample spacings (`slack`, about 3 stage units at 844 wide, 4 at 667) are added, never less than v0.8's verifier allowed (8).
 // Then the same judgement through the thumb: real strokes, judged by what happens to the man.
 import { duel } from './_kit.mjs';
 
@@ -28,7 +33,7 @@ export default async function (t) {
       await g.ev(([kit, s, src]) => { const P = window.__engine.game.scenes.play, T = window.__engine.game.TUNING, e = P.geo.spawn({ kit, s }); e.x = 437 + s * 190; e.speed = 0; e.gt = 99; e.marked = true; (0, eval)(`(e, T, P) => { ${src}; }`)(e, T, P); }, [kit, s, src]);
       await g.frames(1);
       const r = await g.ev(() => {
-        const E = window.__engine, P = E.game.scenes.play, S = P.state, G = P.geo, c = E.ctx.canvas, d = c.width / E.w, e = S.fighters[0];
+        const E = window.__engine, P = E.game.scenes.play, S = P.state, G = P.geo, c = E.ctx.canvas, d = c.width / E.w, e = S.fighters[0], C = E.game.TUNING.cut, slack = 1.5 * 2 / (d * P.view.s);
         const fg = E.ctx.getImageData(0, 0, c.width, c.height).data, bg = window.__bg, vis = [], all = [];
         for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) {
           const i = (y * c.width + x) * 4; if (Math.abs(fg[i] - bg[i]) + Math.abs(fg[i + 1] - bg[i + 1]) + Math.abs(fg[i + 2] - bg[i + 2]) <= 30) continue;
@@ -48,16 +53,20 @@ export default async function (t) {
           tally[k] = (tally[k] || 0) + 1;
           const seg = [ax, ay, bx, by].map(Math.round);
           if (k === 'none' && n >= 4) holes.push(seg);
-          if (k !== 'none' && near > (k === 'hand' ? 17 : 8)) air.push([k, Math.round(near), ...seg]);
-          if (k === 'plate') { const h = tt.plate.h; let m = 1e9; for (const q of vis) m = Math.min(m, Math.hypot(q[0] - h.hx, q[1] - h.hy)); if (m > 5) plAir.push([Math.round(m), Math.round(h.hx), Math.round(h.hy)]); }
+          const tol = k === 'hand' ? 17 : Math.max(8, slack + (k === 'steel' ? C.steel : k === 'plate' ? C.plate : k === 'body' && tt.body.halo ? C.paint : 0));
+          if (k !== 'none' && near > tol) air.push([k, Math.round(near), ...seg]);
+          if (k === 'plate') { const h = tt.plate.h; let m = 1e9; for (const q of vis) m = Math.min(m, Math.hypot(q[0] - h.hx, q[1] - h.hy)); if (m > C.plate + Math.max(3, slack)) plAir.push([Math.round(m), Math.round(h.hx), Math.round(h.hy)]); }
         }
-        return { vis: vis.length, state: e.state, y: Math.round(e.y), plates: G.plateCaps(e).length, tally, nh: holes.length, holes: holes.slice(0, 2), na: air.length, air: air.slice(0, 2), np: plAir.length, plAir: plAir.slice(0, 2) };
+        const sh = G.sash(e); let sashK = 'none'; // his sash is cloth: a stroke through it from behind meets no plate (prd-v0.8 2c, v0.2's waist)
+        if (sh && G.plateCaps(e).length) { S.strokeId++; const tt = G.firstTouch(e, sh[0] - e.f * 60, sh[1], sh[0] + e.f * 20, sh[1], false); let best = 9; for (const q of ['plate', 'steel', 'hand', 'body']) if (tt[q] && tt[q].u < best) { best = tt[q].u; sashK = q; } }
+        return { sashK, vis: vis.length, state: e.state, y: Math.round(e.y), plates: G.plateCaps(e).length, tally, nh: holes.length, holes: holes.slice(0, 2), na: air.length, air: air.slice(0, 2), np: plAir.length, plAir: plAir.slice(0, 2) };
       });
       const tag = `${w}x${h}: the ${kit} ${pn} facing ${s}`;
       if (r.vis === 0) continue; // still hidden below the edge: the game skips him (hid), firstTouch does not; the thumb cases below cover it
       t.ok(`${tag}: drawn, and no stroke across his visible body does nothing`, r.vis > 40 && r.nh === 0, JSON.stringify(r));
       t.ok(`${tag}: no stroke clear of everything drawn kills, blocks or disarms`, r.na === 0, JSON.stringify(r));
       t.ok(`${tag}: a plate is only met where he is drawn`, r.np === 0, JSON.stringify(r));
+      t.ok(`${tag}: a stroke through his sash from behind meets no plate`, r.sashK !== 'plate', r.sashK);
     }
     await g.close();
   }

@@ -396,7 +396,8 @@ function nKunai(e) { // the kunai in his fist: grip, angle, and the steel segmen
 }
 // a piece of a stroke against his painting (the ninja's, and since v0.8 the other five's): the deepest point it reaches (sd, stage units,
 // negative inside), the first sample inside the painting, the first on his steel (capsules {s, r}) and how close it came to it, the first in
-// his hand zone (a disc at the fist, or the halberd's pole) and, for the two armoured men, the first on a plate
+// his hand zone (a disc at the fist, or the halberd's pole) and, for the two armoured men, the first on a plate. A plate's capsule only says
+// which plate a place is; it is met only where the painting is (prd-v0.8 2c), so a capsule may be drawn generously over its plate
 function paintTest(e, ax, ay, bx, by, steel = [], hands = [], plates = []) {
   const sdf = pframe(e), n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.6));
   const r = { n, sd: 1e9, x: ax, y: ay, inAt: -1, kAt: -1, kd: 1e9, kx: ax, ky: ay, kw: null, hAt: -1, hx: ax, hy: ay, pole: false, pAt: -1, px: ax, py: ay, pid: null };
@@ -406,13 +407,17 @@ function paintTest(e, ax, ay, bx, by, steel = [], hands = [], plates = []) {
     if (d <= 0 && r.inAt < 0) r.inAt = i;
     for (const k of steel) { const q = ptSeg(x, y, k.s[0], k.s[1], k.s[2], k.s[3]); if (q < r.kd) { r.kd = q; r.kx = x; r.ky = y; } if (q <= k.r && r.kAt < 0) { r.kAt = i; r.kw = k; } }
     if (r.hAt < 0) for (const h of hands) if (h.p ? Math.hypot(x - h.p[0], y - h.p[1]) <= T.hand.r : ptSeg(x, y, h.s[0], h.s[1], h.s[2], h.s[3]) <= h.r) { r.hAt = i; r.hx = x; r.hy = y; r.pole = !!h.pole; break; }
-    if (r.pAt < 0) for (const c of plates) if (ptSeg(x, y, c.s[0], c.s[1], c.s[2], c.s[3]) <= c.r) { r.pAt = i; r.px = x; r.py = y; r.pid = c.id; break; }
+    if (r.pAt < 0 && d <= T.cut.plate) for (const c of plates) if (ptSeg(x, y, c.s[0], c.s[1], c.s[2], c.s[3]) <= c.r) { r.pAt = i; r.px = x; r.py = y; r.pid = c.id; break; }
   }
   return r;
 }
 // the signed distance (stage units, negative inside) from a stage point to the edge of the painting he is in now
 function pframe(e) {
-  if (figP(e)) { const P = fpz(e), s = fsc(e), m = MASK[P.file], y0 = e.y + fdy(e); return (x, y) => sdAt(m, P.ox + e.f * (x - e.x) / s, P.by + (y - y0) / s) * s; }
+  if (figP(e)) { // a climber is drawn only above the roof's edge (the clip line), so he is cut only there (prd-v0.8 2c); a near miss counts
+    // only where the painting it nears must be above the edge too (y + d <= the line), never a part of him the roof hides
+    const P = fpz(e), s = fsc(e), m = MASK[P.file], y0 = e.y + fdy(e), cb = e.state === 'climb' ? climbAt(e).clipB : 1e9;
+    return (x, y) => { if (y > cb) return 1e6; const d = sdAt(m, P.ox + e.f * (x - e.x) / s, P.by + (y - y0) / s) * s; return d > 0 && y + d > cb ? 1e6 : d; };
+  }
   const P = NP[npose(e)], m = MASK[P.file], s = nsc(e), pv = npiv(e, P), ro = nrot(e), rc = Math.cos(ro), rn = Math.sin(ro);
   return (x, y) => { const wx = x - pv[0], wy = y - pv[1]; return sdAt(m, P.cx + e.f * (wx * rc + wy * rn) / s, P.cy + (-wx * rn + wy * rc) / s) * s; };
 }
@@ -423,7 +428,7 @@ function pframe(e) {
 // strike, reel: the planted foot where the guard's was; walk: the weapon fist where the guard's is) and the row his soles stand on; top: his
 // highest pixel; kn: the weapon fist (reel: the open hand the weapon is flung up in); ka: the weapon's angle (degrees clockwise from pointing
 // right); eye; hip; front: the weapon is drawn over him (otherwise behind, so the fist closes over the grip); pl: the armoured samurai's and the heavy's plates
-// (capsules [x1, y1, x2, y2, r]); sash: the ends of his red sash. h: the guard's figure height (pixels), which TUNING.paint.five sets in stage units.
+// (capsules [x1, y1, x2, y2, r]: they only name which plate a place is, and are met only on painted pixels, so cover each plate generously); sash: the ends of his red sash. h: the guard's figure height (pixels), which TUNING.paint.five sets in stage units.
 const FIGF = { slash: 'swordsman', spear: 'spearman', brute: 'brute', armor: 'armoured', heavy: 'heavy' }; // each kind's file names
 const FPOSE = {
   slash: { w: 'swordsman-katana', h: 932, p: {
@@ -446,15 +451,15 @@ const FPOSE = {
     reel: { ox: 634, by: 876, top: 80, kn: [146, 120], ka: -135, eye: [690, 175], hip: [410, 435] } } },
   armor: { w: 'armoured-katana', h: 810, p: {
     guard: { ox: 500, by: 911, top: 101, kn: [736, 504], ka: -12, eye: [625, 250], hip: [510, 650], sash: [[400, 655], [615, 655]],
-      pl: { helm: [575, 150, 605, 240, 62], padR: [330, 380, 420, 470, 70], padF: [640, 370, 680, 430, 50], chest: [480, 430, 520, 580, 85] } },
+      pl: { helm: [575, 150, 605, 240, 62], padR: [330, 380, 420, 470, 70], padF: [640, 370, 680, 430, 50], chest: [480, 430, 520, 550, 85] } },
     walk: { ox: 502, by: 903, top: 77, kn: [738, 440], ka: -12, eye: [600, 240], hip: [570, 590], sash: [[430, 590], [640, 590]],
       pl: { helm: [570, 150, 585, 240, 55], padR: [350, 280, 430, 350, 65], padF: [610, 300, 640, 340, 45], chest: [520, 360, 560, 500, 75] } },
     tell: { ox: 527, by: 899, top: 77, kn: [696, 195], ka: -65, eye: [515, 215], hip: [490, 590], sash: [[400, 590], [600, 590]],
-      pl: { helm: [495, 110, 505, 220, 55], padR: [320, 280, 360, 400, 70], padF: [590, 270, 630, 300, 45], chest: [440, 380, 500, 520, 75] } },
+      pl: { helm: [495, 110, 505, 220, 55], padR: [320, 280, 360, 400, 70], padF: [590, 270, 630, 300, 45], chest: [440, 380, 500, 490, 75] } },
     strike: { ox: 381, by: 850, top: 114, kn: [911, 455], ka: 35, eye: [650, 200], hip: [480, 590], sash: [[400, 590], [600, 560]],
-      pl: { helm: [625, 130, 635, 215, 55], padR: [340, 290, 420, 330, 60], padF: [600, 280, 640, 310, 45], chest: [440, 380, 530, 500, 75] } },
+      pl: { helm: [625, 130, 635, 215, 55], padR: [340, 290, 420, 330, 60], padF: [600, 280, 640, 310, 45], chest: [440, 380, 530, 470, 75] } },
     reel: { ox: 654, by: 931, top: 91, kn: [819, 164], ka: -60, eye: [240, 195], hip: [420, 500], sash: [[380, 560], [560, 560]],
-      pl: { helm: [215, 150, 245, 215, 55], padR: [300, 300, 340, 340, 55], padF: [480, 280, 520, 300, 45], chest: [380, 360, 450, 480, 75] } } } },
+      pl: { helm: [215, 150, 245, 215, 55], padR: [300, 300, 340, 340, 55], padF: [480, 280, 520, 300, 45], chest: [380, 360, 450, 465, 75] } } } },
   heavy: { w: 'heavy-nodachi', h: 958, p: {
     guard: { ox: 472, by: 994, top: 30, kn: [690, 410], ka: -25, eye: [575, 165], hip: [513, 487], sash: [[423, 487], [560, 487]],
       pl: { mask: [545, 145, 545, 145, 55], padR: [412, 217, 418, 217, 82], padF: [638, 225, 638, 245, 36], chest: [537, 252, 553, 252, 57] } },
@@ -468,11 +473,12 @@ const FPOSE = {
       pl: { mask: [257, 117, 257, 158, 42], padR: [172, 267, 228, 267, 72], padF: [430, 220, 430, 220, 70], chest: [310, 350, 370, 350, 70] } } } },
 };
 // The weapon pieces, lying tip right, in their own pixels: grip: the point that sits in his fist; tip; butt: the far end behind the grip;
-// steel: points down the middle of the hard part, from the guard (tsuba or collar) to the tip, with its half-width there ([x, y, hw]); pole: the halberd's pole ahead of his fist, a disarm
+// steel: points down the middle of the hard part, from the guard (tsuba or collar) to the tip, with its half-width there ([x, y, hw]; a capsule
+// between two takes the wider, so follow a tapering, curving tip with close points); pole: the halberd's pole ahead of his fist, a disarm
 const FWPN = {
   'swordsman-katana': { grip: [236, 256], tip: [1465, 220], butt: 70, steel: [[406, 254, 46], [430, 259, 24], [646, 273, 24], [838, 280, 24], [1030, 280, 24], [1222, 270, 23], [1366, 255, 21], [1465, 220, 4]] },
-  'armoured-katana': { grip: [190, 253], tip: [1501, 204], butt: 33, steel: [[369, 254, 83], [400, 260, 36], [609, 274, 37], [801, 278, 38], [993, 278, 38], [1185, 273, 36], [1377, 255, 31], [1501, 204, 4]] },
-  'heavy-nodachi': { grip: [190, 257], tip: [2038, 188], butt: 8, steel: [[410, 255, 94], [440, 268, 45], [776, 293, 46], [1064, 302, 46], [1352, 299, 46], [1640, 280, 43], [1880, 252, 37], [2038, 188, 4]] },
+  'armoured-katana': { grip: [190, 253], tip: [1501, 204], butt: 33, steel: [[369, 254, 83], [400, 260, 36], [609, 274, 37], [801, 278, 38], [993, 278, 38], [1185, 273, 36], [1377, 255, 31], [1411, 249, 31], [1443, 240, 26], [1473, 225, 17], [1491, 213, 10], [1501, 204, 4]] },
+  'heavy-nodachi': { grip: [190, 257], tip: [2038, 188], butt: 8, steel: [[410, 255, 94], [440, 268, 45], [776, 293, 46], [1064, 302, 46], [1352, 299, 46], [1640, 280, 43], [1880, 252, 37], [1922, 241, 36], [1964, 232, 30], [2002, 212, 21], [2024, 200, 12], [2038, 188, 4]] },
   'spearman-halberd': { grip: [800, 268], tip: [1934, 180], butt: 55, pole: [[800, 268], [1300, 268], 20], steel: [[1303, 270, 52], [1351, 281, 41], [1495, 291, 42], [1639, 290, 41], [1783, 274, 40], [1879, 239, 28], [1934, 182, 4]] },
   'brute-club': { grip: [230, 262], tip: [1455, 262], butt: 70, steel: [[420, 264, 30], [700, 264, 40], [900, 262, 66], [1200, 258, 78], [1440, 258, 70]] },
 };

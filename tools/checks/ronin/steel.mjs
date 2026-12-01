@@ -101,6 +101,14 @@ export default async function (t) {
   body = await shape(g, id, 'body');
   await cut(g, mid(body), Math.PI / 2, 90); await g.frames(4);
   t.ok('after a plate, the next cut kills the heavy', !(await fighter(g, id)), JSON.stringify(await fighter(g, id)));
+  // his chest plate (prd-v0.8 2c): in his guard it sits between his pauldrons, his arms and his robe, which a stroke meets first; with the
+  // nodachi raised in his wind-up it is open from in front and below, and a stroke rising into it bites back for 0.8 s and it falls
+  await clear(g);
+  id = await put(g, { kit: 'heavy', dx: 170, tell: 0.2 });
+  { const cp = mid((await shape(g, id, 'plates')).find((p) => p.id === 'chest').s); await into(g, [cp[0] - 45, cp[1] + 45], cp, 4, 3); }
+  f = await fighter(g, id); r = await ronin(g);
+  { const left = await g.ev((id) => { const e = window.__engine.game.scenes.play.state.fighters.find((x) => x.id === id); return e ? Object.keys(e.pl) : null; }, id);
+    t.ok("a stroke on the heavy's chest plate exposes for 0.8 s and the chest plate falls", r.expMax === 0.8 && f && !f.dead && f.cracked && left && !left.includes('chest'), JSON.stringify({ f, r, left })); }
   await clear(g);
   const xh = (await ronin(g)).exposures;
   id = await put(g, { kit: 'heavy', dx: 170 });
