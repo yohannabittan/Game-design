@@ -323,3 +323,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **Bullet time's length (the designer, 2026-12-01):** "I also think we need to talk about the length of the bullet time and how it's calculated; it feels a bit weird and perhaps bugged. Is it related to length of stroke in a way?" (It was: five seconds or about one screen-width of line in all, whichever came first.) Offered time only, ink only, or both shown clearly: "I think we need to keep the seconds and not the line." In `prd-v0.11.md`, A2b.
 
+**The hermitage and the brush, picked (the designer, 2026-12-01),** on the Pack 38 sheet: "I like the long brush or the C brush better than the huge one. I kind of like all the backgrounds, but especially A or C; maybe C makes more sense." Taken as place C (a timber front across a cave mouth) and brush C (the cord and tassel); step 2 of Pack 38 opened: the place repainted with the middle of the stage clear, the brush, the sheathed katana, the pose in which he regards it, the first piece of the past, and his face young and old.
+
