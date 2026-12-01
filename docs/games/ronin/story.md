@@ -100,6 +100,7 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - The number a night asks for its seal grows with the night. In v0.10.
 - **Three tiers each way,** at one, two and three times the night's number; the deeper tiers open as seals of that colour are collected. Each tier a further look, and a power.
 - **Powers, to be designed and tried in the hand before they are built** (they change how a night plays, unlike the looks). The designer's two: darkness heals by taking a heart; light sends a wave that disarms one side. One thumb and no new buttons, so a power is either earned by an act (a kill that restores a heart) or is what the full shuriken's tap becomes on that path.
+- **The seven seals, named by the designer:** earth (the ronin, the base); wind, light, void going up; sword, blood, fire going down.
 - **The three ways are fire, earth and void** (the designer: "I like fire, earth and void"): fire is red, earth the middle, void white and the highest.
 - **Seven levels for the dawn's brushed character** (the designer; "I meant the brushed character"): white + glowing + halo; white + glowing; white; black; red; red + blood; red + blood + fire. He himself: the robe bloodied on the fire side, more white on the void side, red eyes and a red trail. In `prd-v0.10.md`.
 

@@ -289,3 +289,5 @@ The first v0.10 builder was stopped when the designer interrupted to add this (i
 
 **Seals (the designer, 2026-12-01):** "One per run, up to 3 per level." Read as: a cleared night gives the one seal of the level it ends on; each night holds up to three, one place for each way (fire's side, earth, void's side), a deeper seal replacing a shallower one of the same way. Working names: void, wind, water; earth; ember, blood, fire.
 
+**The seven seals, named (the designer, 2026-12-01):** "How about: Ronin, base, earth. +1 wind, +2 light, +3 void. -1 sword, -2 blood, -3 fire." Adopted, with the signs as given here: up is toward void (a disarm, a parry), down is toward fire (a kill).
+

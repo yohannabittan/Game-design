@@ -22,22 +22,24 @@ Everything in v0.2 to v0.9 holds unless this changes it. **How a stroke is judge
 ## 1. The balance
 
 - One number a night, starting at 0, never shown as a number or a gauge.
-- **What moves it** (a table in `TUNING`): a man killed by a neck cut or cut clean through, +2; killed by a lesser cut, +1; a man disarmed, -2; a parry, -1. Bullet time counts each man by the same table when it resolves. Nothing else moves it.
+- **What moves it** (a table in `TUNING`): a man disarmed, +2; a parry, +1; a man killed by a lesser cut, -1; killed by a neck cut or cut clean through, -2. **Up is toward void, down is toward fire** (the designer's last word on the signs, with the names of the seals; their first sketch of the rule had them the other way). Bullet time counts each man by the same table when it resolves. Nothing else moves it.
 - The first lesson keeps no balance and he looks as he does today.
 
 ## 2. Seven levels, for the dawn's brushed character
 
 The designer: "depending on how negative or positive you end, there are levels to the character also", meaning the brushed character at dawn ("I meant the brushed character"), and: "we should make the red character more fiery and bloody both."
 
-| Level | The way | The brushed character at dawn |
-| --- | --- | --- |
-| -3 | void | white + glowing + halo |
-| -2 | void | white + glowing |
-| -1 | void | white |
-| 0 | earth | black, as today |
-| +1 | fire | red |
-| +2 | fire | red + blood |
-| +3 | fire | red + blood + fire |
+| Level | Seal | The way | The brushed character at dawn |
+| --- | --- | --- | --- |
+| +3 | **void** | void | white + glowing + halo |
+| +2 | **light** | void | white + glowing |
+| +1 | **wind** | void | white |
+| 0 | **earth** (the ronin, the base) | earth | black, as today |
+| -1 | **sword** | fire | red |
+| -2 | **blood** | fire | red + blood |
+| -3 | **fire** | fire | red + blood + fire |
+
+The seals' names are the designer's: "Ronin, base, earth. +1 wind, +2 light, +3 void. -1 sword, -2 blood, -3 fire."
 
 - **Each night has three numbers** (in `NIGHTS`), one for each level: first guesses 10, 25, 45 on night 1; 12, 30, 55 on night 2; 15, 35, 65 on night 3; 20, 45, 80 on night 4. The level is where the number stands at dawn against them, on either side of 0.
 
@@ -63,11 +65,11 @@ What already flies, flashes and sounds in a fight takes on the side he is on, in
 
 ## 6. Dawn
 
-- **The seal:** where the number stands at dawn decides the night's way and its level. At level 1 or beyond, the fire seal or the void seal at that level; at level 0, the earth seal. One night, one seal. If he falls, none, as today.
+- **The seal:** where the number stands at dawn decides the night's level, and so its seal (section 2). One night, one seal. If he falls, none, as today.
 - **The ending is the one that exists,** dressed by the ladder: the ghost, the character brushed in black as far as the score reaches, then the way's change:
   - earth: it stays black;
-  - fire: the character turns red (+1); blood runs across it (+2, the change the samurai's way has today); flames lick its strokes and embers rise (+3);
-  - void: the character turns white (-1); it glows (-2, the change the sword saint's way has today); a halo rings it (-3).
+  - fire's side: the character turns red (sword); blood runs across it (blood, the change the samurai's way has today); flames lick its strokes and embers rise (fire);
+  - void's side: the character turns white (wind); it glows (light, the change the sword saint's way has today); a halo rings it (void).
 - He stands in the ending as the number left him.
 - **The words name the way and the seal:** "the way of fire", "the way of earth", "the way of void", and under it the seal's own name. The counts read **"fell"** and **"went home"** in place of casualties and disarmed, here and under the score.
 - **The score no longer decides a seal.** It still fills the character's strokes against the night's threshold, and the best is still saved.
@@ -77,11 +79,11 @@ What already flies, flashes and sounds in a fight takes on the side he is on, in
 
 The designer: "I also think it's better to have these 7 levels of seals. But maybe the 7 each have their own names." And: "One per run, up to 3 per level."
 
-- **Seven seals,** one for each level of section 2, each with its own name. Working names until the designer picks (Musashi's five rings, with ember and blood to make three on the fire side): **void, wind, water** (levels -3, -2, -1); **earth** (0); **ember, blood, fire** (+1, +2, +3).
+- **Seven seals,** one for each level of section 2, named by the designer: **wind, light, void** (+1, +2, +3); **earth** (0); **sword, blood, fire** (-1, -2, -3).
 - **One a run:** a cleared night gives the one seal of the level it ends on, and no other.
 - **Up to three a night:** each night has three places, one for each way: the fire side's, earth's, and the void side's. A deeper seal of the same way takes the place of a shallower one; a shallower one never replaces a deeper.
-- The journey screen shows the three places a night as it shows three seals today, each seal in its colour and recognisably its own (ember, blood and fire are three different seals, as are water, wind and void).
-- Bump the save version and `migrate`: a ronin's seal becomes earth; a sword saint's becomes water; a samurai's without a sword saint's becomes ember. Unlocking the next night is unchanged (any clear).
+- The journey screen shows the three places a night as it shows three seals today, each seal in its colour and recognisably its own (sword, blood and fire are three different seals, as are wind, light and void).
+- Bump the save version and `migrate`: a ronin's seal becomes earth; a sword saint's becomes wind; a samurai's without a sword saint's becomes sword. Unlocking the next night is unchanged (any clear).
 - For section 4's unlocking, "a seal of that way held" means a night whose place for that way is filled.
 
 ## 8. Scope fence
@@ -91,7 +93,7 @@ Not in v0.10: abilities at the levels (`story.md`, "Tiers and powers": the next 
 ## 9. Acceptance
 
 1. With every level open, a scripted night of clean kills takes him through the three steps of the fire side, and one of disarms through the three of the void side, at 844x390 and 667x375; each step is plainly different from the last in a still, and each has what section 3 names.
-2. A night that reaches fire's second level and then turns ends in void looking white, with no red or blood left on him, and earns a void seal and no other.
+2. A night that reaches blood (-2) and then turns ends on the void side looking white, with no red or blood left on him, and earns that level's seal and no other.
 3. The level follows the number against the night's three numbers exactly, on each of the four nights (one below a number is the level beneath); a lost night gives no seal.
 4. On a fresh save a night cannot show or earn beyond level 1; with one seal of a way held, level 2 of that way opens; with three, level 3.
 5. The robe's change never draws outside his painted outline, in any pose, facing either way.
