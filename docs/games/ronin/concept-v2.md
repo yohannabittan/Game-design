@@ -285,3 +285,5 @@ The first v0.10 builder was stopped when the designer interrupted to add this (i
 
 **"I meant the brushed character" (the designer, 2026-12-01).** The seven levels (white + glowing + halo ... red + blood + fire) are the dawn's brushed character, by where the number ends; "the red character more fiery and bloody both" is the red brushed character. He himself stays as they first described him: the robe bloodied, the saint more white, the glowing red eyes and the red trail. `prd-v0.10.md` corrected.
 
+**Seven seals, each with a name (the designer, 2026-12-01):** "I also think it's better to have these 7 levels of seals. But maybe the 7 each have their own names." Names to be picked; the v0.10 build stays stopped until the designer says to restart it.
+
