@@ -128,11 +128,11 @@ const TUNING = {
   waves: { gap: 4.4, gapStep: 0.12, gapMin: 2.6, gapJit: 0.4, size: 5, sizeLate: 6, late: 10, count: 60 },
   // v0.7, the first lesson: dx: where a lesson's ninja stands (stage units from the ronin), guard: where he stands with his kunai held out
   // (clear of the ronin's blade); ph: the run painting he is held in then (the one with a foot on the roof); glint: the share of his wind-up he starts from in lesson 4; leap: how far into his leap (s) he is held; slow: lesson 4's speed
-  // once `misses` blows have landed at full speed; tries: wrong strokes in "now strike his blade" before lesson 2 moves on; star: where lesson
+  // once `misses` blows have landed at full speed; ring, let, wrong, kr (v0.10.2): seconds the held kunai waits before a ring leads the eye to it, then before it is let go, the wrong strokes that let it go, the ring's radius; tries: wrong strokes in "now strike his blade" before lesson 2 moves on; star: where lesson
   // 5's three stop (stage units from the ronin) and how fast they come; read: the least time a line is shown before the next replaces it;
   // brush: how long a line takes to brush in; fade: the dimming between steps; next: the pause after a pass; end: "now the night" holds this
   // long; cap, y: the lettering's cap height and line (stage units); stand: the share of his wind-up lesson 5's men are held at (short of the glint)
-  lesson: { dx: 125, guard: 185, ph: 4, glint: 0.8, leap: 0.14, slow: 0.67, misses: 3, throw: 210, hold: 110, lean: 1.3, tries: 2, star: [125, 125, 235], run: 200, read: 1.1, brush: 0.4,
+  lesson: { dx: 125, guard: 185, ph: 4, glint: 0.8, leap: 0.14, slow: 0.67, misses: 3, throw: 210, hold: 110, lean: 1.3, tries: 2, ring: 5, let: 15, wrong: 3, kr: 20, star: [125, 125, 235], run: 200, read: 1.1, brush: 0.4,
     fade: 0.45, next: 1.1, end: 1.6, cap: 17, y: 80, stand: 0.15 },
   // v0.9 B, the journey's trip: run: his running speed (stage units/s); crouch, air, land: each leap's three parts (s); max: the longest a trip
   // may take (s; a longer one is quickened to fit); hop: how high a leap rises above the straight line between the roofs; stand: where he stands
@@ -3567,7 +3567,7 @@ function lessonGo(L, i, dim = true) {
     if (i === 0) { L.e = lessonMan(T.lesson.dx, 'crouch'); lessonSay(L, LW.body, true); }
     if (i === 1) { L.e = lessonMan(T.lesson.guard, 'guard'); lessonSay(L, LW.steel, true); }
     if (i === 2) { L.e = lessonMan(T.lesson.guard, 'guard'); lessonSay(L, LW.hand, true); }
-    if (i === 3) { L.e = lessonMan(T.lesson.throw, 'throw'); L.sub = 'held'; lessonSay(L, LW.air, true); }
+    if (i === 3) { L.e = lessonMan(T.lesson.throw, 'throw'); L.sub = 'held'; L.f.wrong = 0; lessonSay(L, LW.air, true); }
     if (i === 4) { lessonStar(L); lessonSay(L, LW.star, true); }
     if (i === 5) { lessonSay(L, LW.earth, true); lessonAfter(L, 1.8, () => { lessonSay(L, LW.seal, true); lessonAfter(L, 2, () => { lessonSay(L, LW.night, true); lessonAfter(L, T.lesson.end, lessonEnd); }); }); }
   };
@@ -3609,12 +3609,14 @@ function lessonStep() {
   } else if (L.i === 3) { // 4. the parry (v0.10.1): he throws; the first kunai is held in the air, then he throws again, slower than a night
     if (lessonAlive(e) && e.thrown && e.state !== 'tell' && e.state !== 'strike') e.held = true; // he stays where he threw from
     const k = S.shots.find((q) => !q.dead);
-    if (L.sub === 'held' && !L.f.held && k && Math.abs(k.x - RX) <= T.lesson.hold) { k.held = true; L.f.held = true; }
+    if (L.sub === 'held' && !L.f.held && k && Math.abs(k.x - RX) <= T.lesson.hold) { k.held = true; L.f.held = true; if (L.f.t0 == null) L.f.t0 = now; }
+    const letGo = () => { for (const q of S.shots) q.held = false; L.sub = 'full'; L.slow = true; lessonSay(L, LW.full, true); if (!lessonAlive(L.e)) lessonAfter(L, 4, () => lessonReset(L, 'throw')); }; // v0.10.2: the lesson never holds a player: the kunai goes, and the miss rules take over
+    if (L.sub === 'held' && L.f.t0 != null && now - L.f.t0 >= T.lesson.let) letGo();
     if (ev.parry) {
       if (L.sub === 'held') { L.sub = 'full'; L.slow = true; lessonSay(L, LW.full, true); lessonAfter(L, 1.2, () => { if (lessonAlive(L.e)) lessonThrow(L.e); L.busy = false; }); }
       else { L.slow = false; lessonLean(L, LW.parry, 0.5, 2.4, () => lessonGo(L, 4)); }
     } else if (ev.kill || ev.dis) {
-      if (L.sub === 'held') { lessonSay(L, LW.notMan); lessonAfter(L, 0.9, () => lessonReset(L, 'throw')); }
+      if (L.sub === 'held') { if (++L.f.wrong >= T.lesson.wrong) letGo(); else { lessonSay(L, LW.notMan); lessonAfter(L, 0.9, () => lessonReset(L, 'throw')); } }
       else { S.shots = []; lessonMiss(L); }
     } else if (ev.hurt && L.sub === 'full') lessonMiss(L);
   } else if (L.i === 4) { // 5. bullet time: they stop mid-attack where they stand; the tap freezes them; any result passes, a bloodless try is offered once more
@@ -3641,6 +3643,7 @@ function lessonDraw(ctx, E, v) {
   const L = S.lesson, Y = T.lesson.y;
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); cx = ctx;
   if (L.i === 2 && lessonAlive(L.e) && !S.pk) { const h = handW(L.e); if (h) { const pu = 0.5 + 0.5 * Math.sin(now * 4), r = T.hand.r + 2 * pu; cx.strokeStyle = 'rgba(10,7,9,0.7)'; cx.lineWidth = 3.6; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.stroke(); cx.strokeStyle = `rgba(255,244,232,${0.7 + 0.3 * pu})`; cx.lineWidth = 1.6; cx.stroke(); } } // lesson 3's ring on his fist: the only one outside bullet time
+  if (L.i === 3 && L.sub === 'held' && L.f.held && !L.cur && (L.f.wrong > 0 || now - L.f.t0 >= T.lesson.ring)) { const q = S.shots.find((z) => !z.dead && z.held); if (q) { const pu = 0.5 + 0.5 * Math.sin(now * 4), r = T.lesson.kr + 2 * pu; cx.strokeStyle = 'rgba(10,7,9,0.7)'; cx.lineWidth = 3.6; cx.beginPath(); cx.arc(q.x, q.y, r, 0, Math.PI * 2); cx.stroke(); cx.strokeStyle = `rgba(255,244,232,${0.7 + 0.3 * pu})`; cx.lineWidth = 1.6; cx.stroke(); } } // v0.10.2: lesson 3's ring on the held kunai
   if (L.cur) { const k = clamp((now - L.cur.t) / T.lesson.fade, 0, 1); cx.fillStyle = `rgba(6,2,8,${0.8 * (k < 0.5 ? k * 2 : 2 - 2 * k)})`; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   if (L.i === 4) { const { l, t } = v.hud, sx = l + 28, sy = t + 66; shuriken(sx, sy, 24); if (!S.pk && S.focus >= 1 && lessonReady()) { const pu = 0.5 + 0.5 * Math.sin(now * 3.5); cx.strokeStyle = `rgba(255,255,255,${0.35 + 0.4 * pu})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(sx, sy, 24 * (1.35 + 0.25 * pu), 0, Math.PI * 2); cx.stroke(); } }
   if (L.old) { const a = 1 - (now - L.old.t) / 0.25; if (a > 0) lessonLine(L.old.str, Y, 9, a); else L.old = null; }
