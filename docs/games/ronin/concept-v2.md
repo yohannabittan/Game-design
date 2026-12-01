@@ -251,3 +251,7 @@ What do you think of this?"
 
 This replaces the orchestrator's version of the order (a raid on a house that had surrendered; the lord as the first student). Kept from it so far, unless the designer says otherwise: the score as ink, one character a night; "went home" and "fell".
 
+**The story, turned (the designer, 2026-12-01):** "Ok, let's change this up a bit. How about this all happened in the ronin's youth. And he's been living by himself for a while, and he's a bit older now. Now the first few rounds of enemies, we think, are the enemies of the grown son, to avenge his father. And then we eventually find out that it's actually his own students, shamed and spurned."
+
+So: the attack, the counter-attack, the father's request, the bullet time on his own students and the insignia left behind are the past. The game is the present: an older man living alone, attacked at night; a false answer first (the son's revenge), then the true one (his students).
+
