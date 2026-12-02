@@ -376,3 +376,7 @@ The designer, on the three voids of `sheet-39d.png`: "Radiant ring is a good voi
 
 - v26 (v0.12 A): night 1 at the hermitage with the brush, joined onto v25, men in front of the dark lit by the lamp. A verifier passed it first time. Its note for later: a man who drops in close (106 away) leaves about 0.22 s to cut his kunai, the same on every night.
 - `sheet-38g.png`: his paintings as pieces (five hanging scrolls, one face to the wall; a drying line of six sheets; a stack, ink stone, bowl, brush pot; a scroll rack of the artist's own) in three arrangements. Waiting on the designer's pick; wiring is a small build after it.
+
+### 2026-12-02 09:50 UTC: fire is the twelve-horn wheel; the seals go into the game
+
+The designer: "I like the 12 horn fire alt." With void (a) that settles six of seven; blood stays the five claws unless they say otherwise. No repaint for finals (shown at 28 to 64 px; the picked candidates are the finals). `prd-v0.12.1.md`: the painted seals replace the code-drawn icons, a look change only.

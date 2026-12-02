@@ -1006,7 +1006,9 @@ Your own motifs are welcome if they grow better. Level 3 of each way should be t
 
 **Sheet `docs/art/candidates/ronin/sheet-39d.png`:** one row, all seven in R3 in ladder order, large, with the new blood and fire in place and void (a); beneath, the two other voids, and a second take of blood and of fire if you have a better one; the seven at 64 px and 28 px on the dark red ground; a dawn mock with fire and with each void. Files `seal-<name>-R3c.png` (and `seal-void-R3c-a`, `-b`, `-c`); `candidates.json`; a step 1d section in the handoff.
 
-**Step 2, after the pick (a later session):** the seven in the picked direction at high quality, and anything the pick calls for.
+**Decided (2026-12-02, on `sheet-39d.png`):** the designer: "Radiant ring is a good void seal, I like it", and "I like the 12 horn fire alt". So: **void (a), the radiant ring; fire, the wheel of twelve horns.** Sword, earth, wind and light as kept. **Blood** is the five claws unless the designer says otherwise (they asked to see it again and have not yet confirmed it).
+
+**Step 2, no repaint:** the seals are shown at 28 to 64 px, so the picked 1024 px candidates are the finals as they stand (a high-quality repaint would cost money and risk drifting from what was picked). Copied by the orchestrator to `docs/art/final/ronin/seal-<name>.png` (void from `-R3c-a`, fire from `-R3c-alt`, the rest from `-R3c`).
 
 **Handoff:** `docs/art/HANDOFF-ronin-pack39.md`: the sheet's link; which seals fail at 28 px in each direction and why; how they were made.
 
