@@ -1,10 +1,11 @@
 // Verifier, v0.6: the journey as a thumb uses it, and the unlocking in the release channel.
 import { boot, noLesson, again } from './_kit.mjs';
+import { moonAt, startNight } from './_road.mjs'; // v0.13: the journey is the road; its stops stand for the rooftops
 
 const SHOTS = process.env.VSHOTS || '';
 const sc = (g) => g.ev(() => window.__engine.sceneName);
 const shot = async (g, name) => { if (SHOTS) await g.page.screenshot({ path: `${SHOTS}/${name}.png` }); };
-const roof = (g, i, dx = 0, dy = 0) => g.ev(([i, dx, dy]) => { const E = window.__engine, v = E.game.scenes.play.view || {}, s = Math.min(E.w / 874, E.h / 402), ox = (E.w - 874 * s) / 2, oy = (E.h - 402 * s) / 2, J = [[122, 300], [304, 262], [486, 222], [668, 184]][i]; return [J[0] * s + ox + dx * s, (J[1] - 98) * s + oy + dy * s, s]; }, [i, dx, dy]);
+const roof = async (g, i, dx = 0, dy = 0) => { const [x, y] = await moonAt(g, i), s = g.h / 402; return [x + dx * s, y + dy * s, s]; };
 const ready = async (g) => { await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400); };
 const lift = (g) => g.ev(() => { window.__engine.channel = 'release'; });
 const end = async (g, score, kills = 3) => { await g.ev(([sc, k]) => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = sc; S.kills = k; S.clock = 0.02; }, [score, kills]); await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && !(S.dawn && S.dawn.sc && !S.dawn.sc.done); }, 3500); await g.frames(120); }; // v0.12 B: night 1's dawn scene plays first
@@ -30,7 +31,7 @@ export default async function (t) {
     // between 1 and 2: where does a tap in the seam go
     const [bx, by] = await roof(g, 0, 91);
     // a stroke on the open rooftop does nothing
-    const [x0, y0] = await roof(g, 0);
+    let [x0, y0] = await roof(g, 0);
     await g.stroke(x0 - 30, y0, [[0, 0, 0], [6, 60, 10]]);
     t.eq(`${tag}: a stroke across the open rooftop does nothing`, await sc(g), 'journey');
     // slow press: held 0.8 s then lifted
@@ -44,10 +45,10 @@ export default async function (t) {
     await g.frames(20);
     t.eq(`${tag}: a tap on the title after back goes to the journey again`, await (async () => { await g.tap(w / 2, h / 2); await g.frames(3); return sc(g); })(), 'journey');
     // each rooftop's whole rect is >= 44 px; start night 1 by a tap at its corner
-    const rects = await g.ev(() => [0, 1, 2, 3].map((i) => { const E = window.__engine, s = Math.min(E.w / 874, E.h / 402), ox = (E.w - 874 * s) / 2, J = [[122, 300], [304, 262], [486, 222], [668, 184]][i]; return { x: (J[0] - 92) * s + ox, w: 184 * s, h: 230 * s }; }));
-    t.ok(`${tag}: every rooftop's target is over 44 px each way`, rects.every((r) => r.w >= 44 && r.h >= 44), JSON.stringify(rects));
-    t.known(`${tag}: neighbouring rooftop targets do not overlap (2 stage units do: 184 wide on a 182 pitch)`, rects.slice(1).every((r, i) => r.x >= rects[i].x + rects[i].w - 0.001), JSON.stringify(rects.map((r) => [r.x, r.x + r.w])));
-    await g.frames(10); await g.tap(x0, y0); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
+    const rects = await g.ev(() => [0, 1, 2, 3].map((i) => window.__engine.game.scenes.journey.stopRect(i, window.__engine)));
+    t.ok(`${tag}: every stop's target is over 44 px each way`, rects.every((r) => r.w >= 44 && r.h >= 44), JSON.stringify(rects));
+    t.ok(`${tag}: neighbouring stops' targets do not overlap (v0.13: the rooftops' 2-unit overlap is gone with them)`, rects.slice(1).every((r, i) => r.x >= rects[i].x + rects[i].w - 0.001), JSON.stringify(rects.map((r) => [r.x, r.x + r.w])));
+    await g.frames(10); [x0, y0] = await roof(g, 0); await g.tap(x0, y0); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.13: he stands there: it begins at once
     t.eq(`${tag}: a tap on night 1 starts it`, await sc(g), 'play');
     // play to the end, then menu and "tap to go again"
     await end(g, 100, 2);
@@ -62,7 +63,7 @@ export default async function (t) {
     const o = await g.ev(() => [1, 2, 3, 4].map((n) => window.__engine.game.scenes.play.geo.nightOpen(n)));
     t.eq(`${tag}: night 1 cleared opens night 2 only`, o, [true, true, false, false]);
     // a lost night opens nothing
-    const [x1, y1] = await roof(g, 1); await g.tap(x1, y1); await g.until(() => window.__engine.sceneName !== 'journey', 90);
+    await g.frames(10); await startNight(g, 2); // v0.13: he walks there (a second tap skips the walk)
     t.eq(`${tag}: night 2 starts`, await g.ev(() => window.__engine.game.scenes.play.state.night.id), 2);
     await g.ev(() => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.lives = 0; S.score = 50; });
     await g.until(() => window.__engine.game.scenes.play.state.over, 600); await g.frames(120);

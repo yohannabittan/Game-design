@@ -2,6 +2,7 @@
 // dawn; the menu button; ten fast retries leak nothing; impact frames never more than three a second and none when switched off.
 import { boot } from '../exact.mjs';
 import { again } from './_kit.mjs';
+import { startNight } from './_road.mjs';
 
 const P = '(window.__engine.game.scenes.play)';
 const st = (g) => g.ev(() => { const p = window.__engine.game.scenes.play, S = p.state; return { over: S.over, clock: S.clock, lives: S.lives, fighters: S.fighters.length, shots: S.shots.length, dawn: S.dawn && { t: S.dawn.t, top: S.dawn.top, lost: S.dawn.lost, skip: !!S.dawn.skip, ways: S.dawn.ways }, overAt: S.overAt, now: S.now, scene: window.__engine.sceneName, pk: !!S.pk }; });
@@ -30,7 +31,7 @@ export default async function (t) {
     const mr = await g.ev(() => { const p = window.__engine.game.scenes.play; return p.menuRect(window.__engine); });
     await g.tap(mr.x + mr.w / 2, mr.y + mr.h / 2);
     s = await st(g); t.eq(`${tag}: the menu button goes to the journey (v0.6)`, s.scene, 'journey');
-    await g.frames(90); await g.tap(w / 2, h / 2); await g.until(() => window.__engine.sceneName !== 'journey', 90); s = await st(g); // v0.9 B: he leaps there first
+    await g.frames(90); await startNight(g, await g.ev(() => window.__engine.game.scenes.journey.last)); s = await st(g); // v0.13: a tap on his stop on the road
     t.ok(`${tag}: menu then tap starts a clean night`, s.scene === 'play' && !s.over && s.lives === 3 && s.clock > 59 && !s.dawn, JSON.stringify(s));
     // 2. retry ten times fast: state leaks
     for (let i = 0; i < 10; i++) {

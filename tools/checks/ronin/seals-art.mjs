@@ -1,6 +1,7 @@
 // v0.12.1 (prd-v0.12.1): the seven seals are paintings, wherever a seal is drawn: stamped at dawn, on the journey's rooftops, on the card of the
 // seven. The images load and are the ones drawn (not the icons); each is made once at its drawn pixels, so a frame makes none; with the seal
 // images blocked the code-drawn icons appear and nothing errors but the blocked requests.
+import { moonAt } from './_road.mjs';
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const SAVE = { 1: { best: 0, seals: { fire: 'sword', earth: 'earth', void: 'wind' } }, 2: { best: 0, seals: { void: 'light' } }, 3: { best: 0, seals: { fire: 'fire', earth: 'earth', void: 'void' } }, 4: { best: 0, seals: { fire: 'blood' } } };
@@ -44,7 +45,7 @@ export default async function (t) {
       const n = c1.art - c0.art + c1.icon - c0.icon;
       t.ok(`${tag}: on the journey ${what} (12 places over 4 nights)`, pick({ art: c1.art - c0.art, icon: c1.icon - c0.icon }) && n === 12, JSON.stringify([c0, c1]));
 
-      c0 = c1; await g.tap(...mid(await P(g, () => geo.jSeals(3)))); await g.frames(3); c1 = await count(g);
+      c0 = c1; await moonAt(g, 3); await g.tap(...mid(await P(g, () => geo.jSeals(3)))); await g.frames(3); c1 = await count(g); // v0.13: night 4's stop brought into view first
       t.ok(`${tag}: on the card of the seven ${what} (7 each frame)`, (await P(g, () => geo.jCard())) === 4 && pick({ art: c1.art - c0.art, icon: c1.icon - c0.icon }) && (c1.art + c1.icon - c0.art - c0.icon) % 7 === 0, JSON.stringify([c0, c1]));
       t.eq(`${tag}: no console errors${block ? ' (the images are refused, and nothing else complains)' : ''}`, g.errors(), []);
     }

@@ -4,17 +4,17 @@
 // in the release channel; seals and bests per night across a reload, a v0.5 save on night 4; each ending's character; the export line.
 import { createHash } from 'node:crypto';
 import { boot, put, noLesson } from './_kit.mjs';
+import { moonAt, startNight } from './_road.mjs'; // v0.13: the journey is the road
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const menuReady = async (g) => { for (let i = 0; i < 100 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await g.frames(1); } };
-const JR = [[122, 300], [304, 262], [486, 222], [668, 184]];
-const roofAt = (g, i) => g.ev((i) => { const E = window.__engine, s = Math.min(E.w / 874, E.h / 402), ox = (E.w - 874 * s) / 2, oy = (E.h - 402 * s) / 2, J = [[122, 300], [304, 262], [486, 222], [668, 184]][i]; return [J[0] * s + ox, (J[1] - 98) * s + oy]; }, i);
+const roofAt = (g, i) => moonAt(g, i); // v0.13: a night's stop on the road (its moon)
 async function play(t, n, { w = 844, h = 390, raw, rel } = {}) { // boot, the title, the journey, the night's rooftop
   const g = await t.boot({ slug: 'ronin', w, h, raw });
   await menuReady(g); await noLesson(g); // v0.7: the lesson has its own checks (lesson.mjs)
   if (rel) await g.ev(() => { window.__engine.channel = 'release'; });
   await g.tap(w / 2, h / 2); await g.frames(12);
-  const [x, y] = await roofAt(g, n - 1); await g.tap(x, y); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
+  await startNight(g, n); // v0.13: he walks there first (a second tap skips the walk)
   return g;
 }
 const pixel = (g, x, y) => g.ev(([x, y]) => { const E = window.__engine, P = E.game.scenes.play, q = P.geo.toScreen(x, y), d = E.ctx.getImageData(Math.round(q.x * E.dpr), Math.round(q.y * E.dpr), 1, 1).data; return Math.max(d[0], d[1], d[2]); }, [x, y]);
@@ -26,7 +26,7 @@ export default async function (t) {
     for (const n of [1, 2, 3, 4]) {
       const g = await play(t, n, { w, h });
       const s = await P(g, () => ({ scene: E.sceneName, night: S.night.id }));
-      t.ok(`${w}x${h}: the journey's rooftop ${n} starts night ${n}`, s.scene === 'play' && s.night === n, JSON.stringify(s));
+      t.ok(`${w}x${h}: the journey's stop ${n} starts night ${n}`, s.scene === 'play' && s.night === n, JSON.stringify(s));
       await P(g, () => { S.inv = 1e9; return 1; }); await g.frames(240); // four seconds of the night itself
       const top = await P(g, () => S.night.samurai);
       await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = arg; S.clock = 0.02; return 1; }, top);
@@ -152,7 +152,7 @@ export default async function (t) {
     await g.close();
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
     const n = await g2.ev(() => window.__engine.save.get('nights', {}));
-    t.ok('after a reload: night 2 keeps its own best and the wind seal only, night 4 its v0.5 ones (earth and sword)', stored.__v === 7 && n[2].best === 4700 && JSON.stringify(n[2].seals) === '{"void":"wind"}' && n[4].best === 6120 && n[4].seals.fire === 'sword' && n[4].seals.earth === 'earth' && !n[4].seals.void && !n[1] && !n[3], JSON.stringify(n));
+    t.ok('after a reload: night 2 keeps its own best and the wind seal only, night 4 its v0.5 ones (earth and sword)', stored.__v === 8 && n[2].best === 4700 && JSON.stringify(n[2].seals) === '{"void":"wind"}' && n[4].best === 6120 && n[4].seals.fire === 'sword' && n[4].seals.earth === 'earth' && !n[4].seals.void && !n[1] && !n[3], JSON.stringify(n));
     await g2.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await g2.frames(2);
     t.eq('and night 2 shows its best in play', await P(g2, () => S.best), 4700);
     t.eq('reload: no console errors', g2.errors(), []);

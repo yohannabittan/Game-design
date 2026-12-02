@@ -139,10 +139,27 @@ const TUNING = {
   // long; cap, y: the lettering's cap height and line (stage units); stand: the share of his wind-up lesson 5's men are held at (short of the glint)
   lesson: { dx: 125, guard: 185, ph: 4, glint: 0.8, slow: 0.67, misses: 3, throw: 210, hold: 110, lean: 1.3, tries: 2, ring: 5, let: 15, wrong: 3, kr: 20, star: [125, 125, 235], run: 200, read: 1.1, brush: 0.4,
     fade: 0.45, next: 1.1, end: 1.6, cap: 17, y: 80, stand: 0.15 },
-  // v0.9 B, the journey's trip: run: his running speed (stage units/s); crouch, air, land: each leap's three parts (s); max: the longest a trip
-  // may take (s; a longer one is quickened to fit); hop: how high a leap rises above the straight line between the roofs; stand: where he stands
-  // on a roof (from its middle); edge: where he takes off (from the roof's middle); catch: where he lands (from the next roof's middle); cad: strides a second
-  trip: { run: 480, crouch: 0.07, air: 0.2, land: 0.06, max: 1.15, hop: 30, stand: 32, edge: 30, catch: 24, cad: 5 },
+  // v0.13, the journey is the road (Art Pack 40): w, h: the painting in its own units (its height fills the screen's); stops: left to right,
+  // one per night and then those not yet reached (drawn as faint marks): at: his feet on the road; leg: the road walked from the stop before,
+  // traced on the painting, [x, y, seen] (seen 0: behind a rise, he fades there); past: the painting of the place from his walk out, brushed in
+  // the first time he arrives, and its line. moon, word: their height above his feet; seals: the first seal's middle from his feet, the gap is
+  // T.card.jgap; hit: a stop's target [half width, top above his feet, below]. walk: his pace (units/s), max: the longest walk (s; a longer one
+  // is quickened), cad: strides a second, fig: his size (1: the rooftop's), glow: the light about him (its reach at size 1, its strength), follow: how fast the scroll keeps up with him (1/s), lead: where he
+  // is kept across the screen, walking right; rest: his stop's place across the screen on entering; slop: screen px a touch may move and
+  // still be a tap; glide: how fast a flung scroll slows (1/s), fling: its fastest (units/s), catch: a touch on a scroll moving faster than
+  // this only stops it; show: the painting's [in, hold, out] (s); veil: how dark the road goes behind it
+  road: { w: 1903, h: 402, stops: [
+    { at: [172, 321] }, // 月 the hermitage by the waterfall
+    { at: [378, 361], past: ['past-road-2', 'YOU CAME THIS WAY ONCE.'], // 嵐 the forest
+      leg: [[172, 321], [195, 323], [218, 327], [236, 333], [247, 342], [256, 352], [272, 360], [296, 366], [325, 367], [352, 364], [378, 361]] },
+    { at: [548, 302], past: ['past-road-1', 'THE WIND REMEMBERS YOU.'], // 影 the pass, by the lantern under the bridge
+      leg: [[378, 361], [410, 358], [440, 355], [470, 351], [500, 346], [520, 340], [540, 333], [560, 326], [575, 318], [582, 313], [579, 309], [570, 307], [560, 305], [548, 302]] },
+    { at: [935, 347], past: ['past-wilderness', 'THE ROAD BACK IS THE SAME ROAD.'], // 道 the road down to the village
+      leg: [[548, 302], [560, 305], [572, 308], [583, 313], [596, 321, 0], [640, 341, 0], [672, 356, 0], [686, 364], [700, 372], [720, 379], [740, 385],
+        [760, 391], [778, 397], [795, 395], [812, 388], [840, 378], [870, 368], [900, 358], [920, 352], [935, 347]] },
+    { at: [1185, 232] }, { at: [1380, 218] }, { at: [1766, 80] }], // not yet: the city gate, the city's heart, the palace
+  moon: 98, word: 52, seals: [34, -12], hit: [50, 140, 24], walk: 100, max: 5.5, cad: 1.7, fig: 0.72, glow: [46, 0.3], follow: 2.5, lead: 0.42, rest: 1 / 3,
+  slop: 8, glide: 4.5, fling: 1800, catch: 80, show: [0.85, 1.6, 0.55], veil: 0.6 },
   // v0.12, night 1 at his hermitage (Art Pack 38). k: stage units per painting pixel; row: the painting's ground line, set on the stage's
   // ground; open: the shelf's clear span (stage x) against the sky (the cliff and his home stand right of it; v0.12.1: a man may wind up beyond
   // it too, lit by his lamp, rim; a climber on the left comes up no further out than its start); rock:
@@ -367,7 +384,7 @@ const BRUSH = { file: 'brush', grip: [360, 256], tip: [1498, 258], knot: [88, 28
 const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], w: 1536, h: 707 };
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -375,7 +392,7 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN };
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
   for (const f of [...PAST.map((p) => p[0]).filter((p) => !PAST_SOON.includes(p)), FACE.join('|')]) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
@@ -388,7 +405,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.brush, ART.seals, ART.scene, ...Object.values(ART.five), ...Object.values(ART.past)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.brush, ART.seals, ART.scene, ART.road, ...Object.values(ART.five), ...Object.values(ART.past)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -4528,61 +4545,53 @@ const play = {
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
     bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
 };
-// ---------- the journey: the town's skyline at night, one silhouette climbing to the castle, and four rooftops on it, one per night. Above
-// each, its own small moon with its character brushed on it (a night not yet reached: a dark moon, nothing on it), its word, and under the
-// eaves its three places for seals (v0.10: fire, earth, void; no best). The ronin stands on the night last played. A tap on a rooftop plays that night.
-const JR = [[122, 300], [304, 262], [486, 222], [668, 184]]; // each night's rooftop: its middle and its ridge (stage units)
+// ---------- the journey (v0.13): the road. One long painting (Art Pack 40), from his hermitage by the falls to the palace, slides under the
+// thumb; on it, each night's stop (its small moon with its character, its word, and beside it its three places for seals), the stops not yet
+// reached as faint marks, and the ronin standing at the night last played. A tap on an open stop: he walks the painted road there, the scroll
+// keeping him in view, and the night begins; the first time he reaches a place he passed on his walk out, its painting is brushed in for a breath.
+// If the painting never came, the journey is v0.6's town of rooftops (kept for that alone), and a tap on a rooftop begins its night at once.
+const JR = [[122, 300], [304, 262], [486, 222], [668, 184]]; // the fallback: each night's rooftop, its middle and its ridge (stage units)
 const nightOpen = (id) => EN.channel !== 'release' || id === 1 || Object.keys(sealsGot(id - 1)).length > 0 || nightSave(id).best > 0 || Object.keys(sealsGot(id)).length > 0; // v0.10: any seal, as any clear gives one
 const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
 const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
 const jBack = (E) => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 });
 const jSeals = (i, v) => { const [x, y] = JR[i]; return { x: (x - 50) * v.s + v.ox, y: (y + 46 - 25) * v.s + v.oy, w: 100 * v.s, h: 50 * v.s }; }; // v0.11: a night's three seals, screen pixels
-// v0.9 B: his trip from rooftop i to rooftop j, a path of parts on a clock: for each rooftop between, a run along the roof, a crouch, a leap and a
-// landing; then the few steps to where he stands. Kept apart from the scene, so it could grow into a run the player plays.
-function tripPath(i, j) {
-  const R = T.trip, d = Math.sign(j - i), segs = [], add = (k, dur, o) => segs.push({ k, dur, ...o });
-  let x = JR[i][0] + R.stand, y = JR[i][1] + 1;
-  for (let a = i; a !== j; a += d) {
-    const b = a + d, e = JR[a][0] + d * R.edge, l = JR[b][0] - d * R.catch, y1 = JR[b][1] + 1;
-    add('run', Math.abs(e - x) / R.run, { x0: x, x1: e, y0: y, y1: y });
-    add('crouch', R.crouch, { x0: e, x1: e, y0: y, y1: y });
-    add('air', R.air, { x0: e, x1: l, y0: y, y1 });
-    add('land', R.land, { x0: l, x1: l, y0: y1, y1, roof: b });
-    x = l; y = y1;
-  }
-  add('run', Math.abs(JR[j][0] + R.stand - x) / R.run, { x0: x, x1: JR[j][0] + R.stand, y0: y, y1: y });
-  const all = segs.reduce((a, q) => a + q.dur, 0), k = Math.min(1, R.max / all); let t0 = 0;
-  for (const q of segs) { q.dur *= k; q.t0 = t0; t0 += q.dur; }
-  return { from: i, to: j, d, segs, dur: t0, t: 0, lands: 0 };
+// the road: its height fills the screen's, k css px to a unit; off: the units scrolled past the left edge
+const roadOn = () => ART.road.ok;
+const RS = () => T.road.stops;
+const roadK = (E) => E.h / T.road.h;
+const roadMax = (E) => Math.max(0, T.road.w - E.w / roadK(E));
+const rStop = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, H_ = T.road.hit; return { x: (x - H_[0] - off) * k, y: (y - H_[1]) * k, w: 2 * H_[0] * k, h: (H_[1] + H_[2]) * k }; }; // screen pixels
+const rSeals = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, S0 = T.road.seals, g = T.card.jgap; return { x: (x + S0[0] - g / 2 - off) * k, y: (y + S0[1] - 25) * k, w: 3 * g * k, h: 50 * k }; };
+const roadSeen = () => { const a = EN.save.get('roadSeen', []); return Array.isArray(a) ? a.filter((n) => Number.isInteger(n)) : []; };
+const pastOf = (i) => { const P = RS()[i].past; return P && ART.past[P[0]] && ART.past[P[0]].ok && !roadSeen().includes(i + 1) ? P : null; }; // the first arrival only, and only if it came
+function roadPath(i, j) { // the road from stop i to stop j, its points [x, y, seen, distance along it]
+  const d = Math.sign(j - i), pts = [];
+  for (let a = i; a !== j; a += d) for (const p of d > 0 ? RS()[a + 1].leg : RS()[a].leg.slice().reverse()) { const l = pts[pts.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) pts.push([p[0], p[1], p[2] == null ? 1 : p[2], 0]); }
+  for (let k = 1; k < pts.length; k++) pts[k][3] = pts[k - 1][3] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+  const len = pts[pts.length - 1][3];
+  return { from: i, to: j, pts, len, dur: Math.min(T.road.max, len / T.road.walk), t: 0, steps: 0, past: pastOf(j) };
 }
-function tripAt(P, t) { // where he is at t, his facing, which part and how far into it, and his speed (for the sash)
-  const q = P.segs.find((s) => t < s.t0 + s.dur) || P.segs[P.segs.length - 1], u = q.dur ? clamp((t - q.t0) / q.dur, 0, 1) : 1, H = q.k === 'air' ? T.trip.hop : 0;
-  const x = lerp(q.x0, q.x1, u), y = lerp(q.y0, q.y1, u) - H * 4 * u * (1 - u), dur = q.dur || 1;
-  return { k: q.k, u, t, x, y, f: q.k === 'run' && q.x1 !== q.x0 ? Math.sign(q.x1 - q.x0) : P.d, vx: (q.x1 - q.x0) / dur, vy: (q.y1 - q.y0 - H * 4 * (1 - 2 * u)) / dur };
+function roadAt(W, t) { // where he is at t, how much of him shows (behind a rise, nothing), which way he faces, his pace
+  const P = W.pts, s = W.len * clamp(t / W.dur, 0, 1); let k = 1; while (k < P.length - 1 && P[k][3] < s) k++;
+  const a = P[k - 1], b = P[k], u = b[3] > a[3] ? clamp((s - a[3]) / (b[3] - a[3]), 0, 1) : 1;
+  return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), a: lerp(a[2], b[2], u), f: b[0] !== a[0] ? Math.sign(b[0] - a[0]) : Math.sign(W.to - W.from), v: W.len / W.dur };
 }
-// his figure on the trip, drawn: a black silhouette in his straw hat, the katana sheathed at his hip, his sash streaming behind him. Angles are
-// from straight down, + toward where he faces; legs [thigh, shin], arms [upper, fore]; hip: the hip's height above (x, y)
-function tripPose(Q) {
-  const R = T.trip, bend = (e) => [[1.15 * e, -0.75 * e], [0.95 * e, -0.9 * e]];
-  if (Q.k === 'run') { const ph = Q.t * R.cad * 2 * Math.PI, s = Math.sin(ph), c = Math.cos(ph), leg = (s, c) => [0.75 * s, 0.75 * s - 0.25 - 0.9 * Math.max(0, c)]; return { lean: 0.38, legs: [leg(s, c), leg(-s, -c)], arms: [[-0.8 * s, -0.8 * s + 1.3], [0.5, 1.9]] }; }
-  if (Q.k === 'crouch') { const e = easeOut(Q.u); return { lean: 0.25 + 0.35 * e, legs: bend(e), arms: [[-0.9 * e, -0.3 * e + 0.6], [0.5, 1.9]] }; }
-  if (Q.k === 'land') { const e = 0.9 * (1 - ease(Q.u)); return { lean: 0.25 + 0.3 * e, legs: bend(e), arms: [[0.9 * e, 1.6 * e], [0.5, 1.9]] }; }
-  const u = Q.u, K = [ // the leap: pushed off, tucked, reaching for the roof
-    { legs: [[0.9, 0.35], [-0.55, -0.9]], arms: [[1.6, 2.2], [0.5, 1.9]] },
-    { legs: [[1.45, -0.35], [1.15, -0.6]], arms: [[2.3, 2.9], [0.6, 2]] },
-    { legs: [[0.75, 0.25], [0.45, 0.05]], arms: [[1.3, 1.9], [0.5, 1.9]] }];
-  const [a, b, w] = u < 0.45 ? [K[0], K[1], ease(u / 0.45)] : [K[1], K[2], ease((u - 0.45) / 0.55)], m = (p, q) => p.map((r, i) => r.map((v, k) => lerp(v, q[i][k], w)));
-  return { lean: 0.42, legs: m(a.legs, b.legs), arms: m(a.arms, b.arms), air: Math.min(1, u * 6, (1 - u) * 6) };
+// his figure on the road, walking: a black silhouette in his straw hat, one hand on the katana sheathed at his hip, his sash trailing. Angles are
+// from straight down, + toward where he faces; legs [thigh, shin], arms [upper, fore]
+function walkPose(t) {
+  const ph = t * T.road.cad * 2 * Math.PI, s = Math.sin(ph), c = Math.cos(ph), leg = (s, c) => [0.42 * s, 0.42 * s - 0.08 - 0.55 * Math.max(0, c)];
+  return { lean: 0.1, legs: [leg(s, c), leg(-s, -c)], arms: [[-0.4 * s, -0.4 * s + 0.35], [0.5, 1.9]] };
 }
-function tripFig(Q, col) {
-  const O = tripPose(Q), dir = (a, l) => [Math.sin(a) * l, Math.cos(a) * l], add = (p, v) => [p[0] + v[0], p[1] + v[1]];
-  const reach = (L) => Math.max(...L.map(([a, b]) => Math.cos(a) * 11 + Math.cos(b) * 11)), hip = [0, -lerp(reach(O.legs), 21, O.air || 0)];
+function walkFig(Q, col) {
+  const O = walkPose(Q.t), dir = (a, l) => [Math.sin(a) * l, Math.cos(a) * l], add = (p, v) => [p[0] + v[0], p[1] + v[1]];
+  const hip = [0, -Math.max(...O.legs.map(([a, b]) => Math.cos(a) * 11 + Math.cos(b) * 11))];
   const up = [Math.sin(O.lean), -Math.cos(O.lean)], rot = (p) => [p[0] * -up[1] + p[1] * -up[0], p[0] * up[0] + p[1] * -up[1]], sh = add(hip, [up[0] * 15, up[1] * 15]), hd = add(sh, [up[0] * 5, up[1] * 5]);
   cx.save(); cx.translate(Q.x, Q.y); cx.scale(Q.f, 1);
-  const w = [-Q.vx * Q.f * 0.012 - 0.5, -Q.vy * 0.012 + 0.9], wl = Math.hypot(w[0], w[1]), base = add(hip, rot([-3, -2])); // the sash streams against his motion, and droops
+  const w = [-Q.vx * Q.f * 0.012 - 0.5, -Q.vy * 0.012 + 0.9], wl = Math.hypot(w[0], w[1]), base = add(hip, rot([-3, -2])); // the sash trails against his motion, and droops
   for (const [n, ph, sp] of [[6, 0, 0], [5, 2, 0.35]]) {
     const v = [w[0] / wl, w[1] / wl], pv = [-v[1], v[0]], pts = [];
-    for (let i = 0; i <= n; i++) { const wv = Math.sin(Q.t * 19 + i * 1.2 + ph) * 0.9 * i / n; pts.push([base[0] + v[0] * 2.9 * i + pv[0] * (wv + sp * i), base[1] + v[1] * 2.9 * i + pv[1] * (wv + sp * i)]); }
+    for (let i = 0; i <= n; i++) { const wv = Math.sin(Q.t * 7 + i * 1.2 + ph) * 0.9 * i / n; pts.push([base[0] + v[0] * 2.9 * i + pv[0] * (wv + sp * i), base[1] + v[1] * 2.9 * i + pv[1] * (wv + sp * i)]); }
     for (let i = 0; i < n; i++) line([pts[i], pts[i + 1]], 4.2 - 2.8 * i / n, col);
   }
   for (const L of [O.legs[1], O.legs[0]]) { const k = add(hip, dir(L[0], 11)); line([hip, k, add(k, dir(L[1], 11))], 3.6, col); }
@@ -4609,16 +4618,22 @@ function jPlace(i, x, ridge) { // each rooftop carries its night's place in smal
   if (i === 2) for (const d of [-58, -30, 30, 58]) { cx.fillRect(x + d - 0.5, ridge + 14, 1, 6); cx.fillStyle = '#ff7040'; rrect(x + d - 3.5, ridge + 20, 7, 10, 2.5); cx.fill(); cx.fillStyle = BLK; }
   if (i === 3) { cx.save(); cx.translate(x + 66, ridge + 4); cx.scale(0.32, 0.32); const iv = IV; IV = 1; pagoda(0, 0); IV = iv; cx.restore(); }
 }
-function jMoonDraw(i, N, open) {
-  const M = jMoon(i);
-  if (!open) { cx.fillStyle = '#1c0c12'; disc(M.x, M.y, M.r); cx.strokeStyle = 'rgba(246,187,165,0.25)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(M.x, M.y, M.r, 0, 7); cx.stroke(); return; }
+function jMoonDraw(M, N, open, edge) { // edge (v0.13): a thin dark ring and a pale one outside it, so it holds on dark painting
+  if (edge) { cx.strokeStyle = 'rgba(10,7,9,0.55)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(M.x, M.y, M.r + 1.5, 0, 7); cx.stroke(); }
+  if (!open) { cx.fillStyle = '#1c0c12'; disc(M.x, M.y, M.r); cx.strokeStyle = `rgba(246,187,165,${edge ? 0.45 : 0.25})`; cx.lineWidth = 1; cx.beginPath(); cx.arc(M.x, M.y, M.r, 0, 7); cx.stroke(); return; }
   const g = cx.createRadialGradient(M.x, M.y, M.r * 0.9, M.x, M.y, M.r * 1.9); g.addColorStop(0, 'rgba(255,226,204,0.3)'); g.addColorStop(1, 'rgba(255,226,204,0)'); cx.fillStyle = g; cx.fillRect(M.x - M.r * 2, M.y - M.r * 2, M.r * 4, M.r * 4);
   moonDraw(MOON_PALE, M.x, M.y, M.r, [[-12, -6, 7], [8, 4, 9], [-2, 13, 5]]);
   const k = 4, Z = M.r * 1.56 * k, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = Math.ceil(2 * M.r * k); // brushed large, then set down small, so every dot keeps its shape
   for (const d of glyphOf(N)) brushDraw(x, brushBuild(d, M.r * k - 0.4325 * Z, M.r * k - 0.51 * Z, Z, INK_TONES.ronin, 1, 1), 1);
   cx.drawImage(c, M.x - M.r, M.y - M.r, 2 * M.r, 2 * M.r);
 }
-function journeyDraw() {
+const jWord = (str, x, y) => { cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 13px system-ui,sans-serif'; cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText(str, x, y); cx.fillStyle = PAPER; cx.fillText(str, x, y); };
+const jSealsDraw = (sv, x, y, pad) => WAYS.forEach((w, k) => { // v0.10: fire's place, earth's, void's; no best. pad (v0.13): a dark ground under each, so it holds on the painting
+  const got = SEAL_LV[sv.seals[w]] != null ? sv.seals[w] : null, sx = x + (k - 1) * T.card.jgap;
+  if (pad) { cx.fillStyle = 'rgba(10,7,9,0.5)'; disc(sx, y, T.card.jsize * 0.55); cx.strokeStyle = 'rgba(246,187,165,0.3)'; cx.lineWidth = 0.8; cx.beginPath(); cx.arc(sx, y, T.card.jsize * 0.55, 0, 7); cx.stroke(); }
+  seal(got || { fire: 'sword', earth: 'earth', void: 'wind' }[w], sx, y, T.card.jsize, 1, k, !got);
+});
+function journeyDraw() { // the fallback: the town's skyline at night, one silhouette climbing to the castle, and the four rooftops on it
   const Tp = VT - 10, L = VL - 10, Wd = VR - VL + 20;
   let g = cx.createLinearGradient(0, Tp, 0, H); g.addColorStop(0, '#06020a'); g.addColorStop(0.4, '#3a0914'); g.addColorStop(0.78, '#a91d27'); g.addColorStop(1, '#e44a46');
   cx.fillStyle = g; cx.fillRect(L, Tp, Wd, VB - Tp + 20);
@@ -4631,60 +4646,146 @@ function journeyDraw() {
   const cxs = 808, cb = 192; cx.fillStyle = BLK; // the castle at the top of the climb: a stone base, three roofs, a crest
   poly([[cxs - 52, cb + 60], [cxs - 40, cb], [cxs + 40, cb], [cxs + 52, cb + 60]]);
   for (let k = 0; k < 3; k++) { const w = 74 - k * 18, y = cb - 22 - k * 34; cx.fillRect(cxs - w * 0.36, y, w * 0.72, 26); poly([[cxs - w / 2 - 10, y + 4], [cxs - w * 0.3, y - 2], [cxs, y - 12], [cxs + w * 0.3, y - 2], [cxs + w / 2 + 10, y + 4], [cxs + w / 2, y + 9], [cxs - w / 2, y + 9]]); }
-  cx.fillStyle = 'rgba(246,187,165,0.6)'; cx.fillRect(cxs - 30, cb - 0.6, 60, 1.2); cx.fillStyle = '#ff7040'; for (let k = 0; k < 3; k++) cx.fillRect(cxs - 14 + k * 11, cb - 12 - k * 34 + (k ? 0 : 0), 4, 4);
+  cx.fillStyle = 'rgba(246,187,165,0.6)'; cx.fillRect(cxs - 30, cb - 0.6, 60, 1.2); cx.fillStyle = '#ff7040'; for (let k = 0; k < 3; k++) cx.fillRect(cxs - 14 + k * 11, cb - 12 - k * 34, 4, 4);
   NIGHTS.forEach((N, i) => {
-    const [x0, rg] = JR[i], open = nightOpen(N.id), sv = nightSave(N.id);
-    jRoof(x0, rg, 74, open); jPlace(i, x0, rg); jMoonDraw(i, N, open);
+    const [x0, rg] = JR[i], open = nightOpen(N.id);
+    jRoof(x0, rg, 74, open); jPlace(i, x0, rg); jMoonDraw(jMoon(i), N, open);
     if (!open) return;
-    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 13px system-ui,sans-serif'; cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText(N.word, x0, rg - 52); cx.fillStyle = PAPER; cx.fillText(N.word, x0, rg - 52);
-    WAYS.forEach((w, k) => { const got = SEAL_LV[sv.seals[w]] != null ? sv.seals[w] : null; seal(got || { fire: 'sword', earth: 'earth', void: 'wind' }[w], x0 + (k - 1) * T.card.jgap, rg + 46, T.card.jsize, 1, k, !got); }); // v0.10: fire's place, earth's, void's; no best
+    jWord(N.word, x0, rg - 52); jSealsDraw(nightSave(N.id), x0, rg + 46);
   });
   const li = Math.max(0, NIGHTS.findIndex((N) => N.id === journey.last)), A = ART.im['ronin-ready'], P = RP.ready;
-  if (A && ART.ron.ok && !journey.trip) { const [x0, rg] = JR[li], sc = 0.05, ro = rimOff(x0 + 32); for (const [dx, dy, t] of [[ro[0], ro[1], '#f6cfba'], [0, 0, BLK]]) blit(P.file, x0 + 32 + dx, rg + 1 + dy, P.fx, P.by, sc, 1, 1, t); }
+  if (A && ART.ron.ok) { const [x0, rg] = JR[li], sc = 0.05, ro = rimOff(x0 + 32); for (const [dx, dy, t] of [[ro[0], ro[1], '#f6cfba'], [0, 0, BLK]]) blit(P.file, x0 + 32 + dx, rg + 1 + dy, P.fx, P.by, sc, 1, 1, t); }
+}
+// the road, made once at the size it is drawn (device pixels), in tiles a screen wide, so a frame lays down one or two of them
+const ROAD = { key: null, tiles: [], tw: 0, k: 1 };
+function roadTiles(E) {
+  const R = T.road, Hd = Math.round(E.h * E.dpr), tw = Math.ceil(E.w * E.dpr), key = `${Hd}|${tw}`;
+  if (ROAD.key === key) return ROAD;
+  const A = ART.im['road-scroll'].im, k = Hd / R.h, Wd = Math.round(R.w * k), q = A.width / R.w; // q: painting pixels to a unit
+  ROAD.key = key; ROAD.tw = tw; ROAD.k = k; ROAD.tiles = [];
+  for (let x0 = 0; x0 < Wd; x0 += tw) { const w = Math.min(tw, Wd - x0), c = Object.assign(document.createElement('canvas'), { width: w, height: Hd }); c.getContext('2d').drawImage(A, x0 / k * q, 0, w / k * q, A.height, 0, 0, w, Hd); ROAD.tiles.push(c); }
+  return ROAD;
+}
+const BADGE = {};
+function roadBadge(i, N, open, sv, D) { // a stop's moon, word and seals, made once at the size drawn (D: device px to a unit); its ground point at (x0, y0)
+  const R = T.road, key = `${open}|${JSON.stringify(sv.seals)}|${ART.seals.ok}|${D}`, B = BADGE[i]; if (B && B.key === key) return B;
+  const x0 = 62, y0 = R.moon + 62, w = x0 + R.seals[0] + 3 * T.card.jgap + 10, h = y0 + 30, c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w * D), height: Math.ceil(h * D) }), keep = cx;
+  cx = c.getContext('2d'); cx.setTransform(D, 0, 0, D, x0 * D, y0 * D);
+  jMoonDraw({ x: 0, y: -R.moon, r: 31 }, N, open, true);
+  if (open) { jWord(N.word, 0, -R.word); jSealsDraw(sv, R.seals[0] + T.card.jgap, R.seals[1], true); }
+  cx = keep; return (BADGE[i] = { key, c, x0, y0 });
+}
+function roadDraw(ctx, E, J) { // a frame: the tiles in view, the marks and each stop's badge, the furthest open night's moon breathing, the ronin
+  const R = T.road, RD = roadTiles(E), D = RD.k, ox = Math.round(J.off * D), vw = E.w / roadK(E);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  RD.tiles.forEach((c, n) => { const x = n * RD.tw - ox; if (x < ctx.canvas.width && x + c.width > 0) ctx.drawImage(c, x, 0); });
+  NIGHTS.forEach((N, i) => { const [x, y] = RS()[i].at, B = roadBadge(i, N, nightOpen(N.id), nightSave(N.id), D); if (x + 160 < J.off || x - 80 > J.off + vw) return; ctx.drawImage(B.c, Math.round((x - B.x0) * D) - ox, Math.round((y - B.y0) * D)); });
+  ctx.setTransform(D, 0, 0, D, -ox, 0); cx = ctx; DS = D;
+  for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at; cx.fillStyle = 'rgba(10,7,9,0.55)'; disc(x, y - 4, 4.5); cx.strokeStyle = 'rgba(246,187,165,0.4)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(x, y - 4, 4.5, 0, 7); cx.stroke(); } // not yet: an unlit mark on the road
+  let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
+  if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { const [x, y] = RS()[k].at, pu = 0.5 + 0.5 * Math.sin(J.t * 3); cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y - R.moon, 36 + 3 * pu, 0, 7); cx.stroke(); }
+  const fs = R.fig, W = J.walk, glow = (x, y, a) => { const r = R.glow[0] * fs, g = cx.createRadialGradient(x, y - 22 * fs, 0, x, y - 22 * fs, r); g.addColorStop(0, `rgba(255,226,204,${R.glow[1] * a})`); g.addColorStop(1, 'rgba(255,226,204,0)'); cx.fillStyle = g; cx.fillRect(x - r, y - 22 * fs - r, 2 * r, 2 * r); }; // a little light about him, so he holds on the dark ground
+  if (W) { const Q = roadAt(W, W.t); if (Q.a > 0.01) { glow(Q.x, Q.y, Q.a); cx.globalAlpha = Q.a; for (const [dx, dy, col] of [[0.5, -0.9, RIMC], [0, 0, BLK]]) { cx.save(); cx.translate(Q.x + dx, Q.y + dy); cx.scale(fs, fs); walkFig({ x: 0, y: 0, t: W.t, f: Q.f, vx: Q.f * 30, vy: 0 }, col); cx.restore(); } cx.globalAlpha = 1; } }
+  else { const [x, y] = RS()[J.li()].at, P = RP.ready; glow(x, y, 1);
+    if (ART.ron.ok) for (const [dx, dy, t] of [[0.5, -0.9, '#f6cfba'], [0, 0, BLK]]) blit(P.file, x + dx, y + 1 + dy, P.fx, P.by, 0.05 * fs, 1, 1, t);
+    else for (const [dx, dy, col] of [[0.5, -0.9, RIMC], [0, 0, BLK]]) { cx.save(); cx.translate(x + dx, y + dy); cx.scale(fs, fs); walkFig({ x: 0, y: 0, t: 0, f: 1, vx: 0, vy: 0 }, col); cx.restore(); } }
+  ctx.restore();
+}
+function roadPast(ctx, E, v, i, u) { // the painting of the place from his walk out, brushed in over the darkened road, its line beneath
+  const R = T.road, P = RS()[i].past, d = R.show, end = d[0] + d[1] + d[2];
+  if (u >= 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(5,3,6,${R.veil * Math.min(sstep(0, d[0] * 0.6, u), 1 - sstep(d[0] + d[1], end, u))})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); }
+  DS = v.s * E.dpr; panelShow(ctx, E, v, 'road', P[0], u, d);
+  if (u >= 0) scCaption(ctx, E, v, P[1], u, d);
 }
 const journey = {
-  last: 4,
-  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 4) || 4; this.pick = null; this.trip = null; this.card = null; },
+  last: 1,
+  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = null; this.vel = 0; this.drag = null; },
+  li() { return Math.max(0, NIGHTS.findIndex((N) => N.id === this.last)); },
+  rest(E) { return clamp(RS()[this.li()].at[0] - E.w / roadK(E) * T.road.rest, 0, roadMax(E)); }, // his stop in view, about a third of the way across
   update(dt, E) {
     EN = E; artTick(dt); this.t += dt;
-    const P = this.trip; if (!P) return;
-    P.t += dt; const n = P.segs.filter((q) => q.k === 'land' && P.t >= q.t0).length;
-    if (n > P.lands) { P.lands = n; snd.step(); }
-    if (P.t >= P.dur) this.go(E, P.to);
+    if (!roadOn()) return;
+    const R = T.road, mx = roadMax(E), W = this.walk;
+    if (this.off == null) this.off = this.rest(E);
+    if (W) {
+      W.t += dt; const Q = roadAt(W, W.t), want = clamp(Q.x - E.w / roadK(E) * (Q.f > 0 ? R.lead : 1 - R.lead), 0, mx);
+      this.off += (want - this.off) * Math.min(1, dt * R.follow); this.vel = 0;
+      const n = Math.floor(W.t * R.cad); if (n > W.steps && Q.a > 0.5) snd.step(); W.steps = n;
+      if (W.t >= W.dur) this.arrive(E, W.to);
+    } else if (this.show) { this.show.t += dt; if (this.show.t >= R.show[0] + R.show[1] + R.show[2]) this.go(E, this.show.i); }
+    else if (!this.drag && this.vel) { this.off += this.vel * dt; this.vel *= Math.exp(-R.glide * dt); if (Math.abs(this.vel) < 5) this.vel = 0; }
+    if (this.off < 0 || this.off > mx) { this.off = clamp(this.off, 0, mx); this.vel = 0; } // firm ends
   },
-  go(E, i) { this.trip = null; NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone() }); }, // v0.7: night 1's first time begins with the lesson
+  arrive(E, i) { // the walk is over: the first time at a place he passed on his walk out, its painting (seen from now on); then the night
+    const P = this.walk.past; this.walk = null; this.last = NIGHTS[i].id;
+    if (P && ART.past[P[0]].ok) { E.save.set('roadSeen', [...roadSeen(), i + 1]); this.show = { i, t: 0 }; } else this.go(E, i);
+  },
+  go(E, i) { this.walk = null; this.show = null; delete PANELS.road; NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone() }); }, // v0.7: night 1's first time begins with the lesson
   render(ctx, E) {
     if (portrait(E)) { turnCard(ctx, E); return; }
     const v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; DS = v.s * E.dpr; now = this.t;
-    const key = NIGHTS.map((N) => `${nightOpen(N.id)}${nightSave(N.id).best}${Object.keys(sealsGot(N.id)).sort()}`).join('|') + this.last + ART.ron.ok + !!this.trip;
-    ctx.drawImage(layerFor('journey', E, v, key, journeyDraw), 0, 0, E.w, E.h);
-    ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
-    let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
-    const M = jMoon(k), pu = 0.5 + 0.5 * Math.sin(this.t * 3);
-    if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(M.x, M.y, M.r + 5 + 3 * pu, 0, 7); cx.stroke(); }
-    if (this.trip) { const Q = tripAt(this.trip, this.trip.t), ro = rimOff(Q.x); tripFig({ ...Q, x: Q.x + ro[0] * 0.45, y: Q.y + ro[1] * 0.45 }, RIMC); tripFig(Q, BLK); } // v0.9 B
-    ctx.restore();
+    if (roadOn()) { if (this.off == null) this.off = this.rest(E); roadDraw(ctx, E, this); DS = v.s * E.dpr; }
+    else {
+      const key = NIGHTS.map((N) => `${nightOpen(N.id)}${nightSave(N.id).best}${Object.keys(sealsGot(N.id)).sort()}`).join('|') + this.last + ART.ron.ok;
+      ctx.drawImage(layerFor('journey', E, v, key, journeyDraw), 0, 0, E.w, E.h);
+      ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
+      let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
+      const M = jMoon(k), pu = 0.5 + 0.5 * Math.sin(this.t * 3);
+      if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(M.x, M.y, M.r + 5 + 3 * pu, 0, 7); cx.stroke(); }
+      ctx.restore();
+    }
     const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
     ctx.save(); ctx.strokeStyle = PAPER; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 12); ctx.lineTo(b.x + 20, b.y + 22); ctx.lineTo(b.x + 30, b.y + 32); ctx.stroke(); ctx.restore();
     const l = jLesson(E); E.roundRect(l.x, l.y, l.w, l.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('lesson', l.x + l.w / 2, l.y + l.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.7
+    const W = this.walk;
+    if (this.show) roadPast(ctx, E, v, this.show.i, this.show.t);
+    else if (W && W.past && W.t > W.dur - T.scene.panel.prep) roadPast(ctx, E, v, W.to, W.t - W.dur); // made just before it is shown
     if (this.card) sealCard(ctx, E, v, heldOn(this.card)); // v0.11
   },
-  onPointerDown(p) { this.shut = null; if (this.card) this.cardId = p.id; },
-  onPointerUp(p) { if (this.card && p.id === this.cardId) { this.card = null; this.shut = p; } }, // v0.11: any touch closes the seven seals
+  onPointerDown(p) {
+    this.shut = null; if (this.card) { this.cardId = p.id; return; }
+    if (!roadOn() || this.walk || this.show || this.drag) return;
+    if (Math.abs(this.vel) > T.road.catch) p.jCaught = true; // a touch on a gliding road only stops it
+    this.vel = 0; this.drag = { id: p.id, x: 0, off: 0, moved: false, hist: [] };
+  },
+  onPointerMove(p, E) { // the road follows the finger once it has moved further than a tap may
+    const D = this.drag; if (!D || D.id !== p.id) return;
+    if (!D.moved) { if (Math.hypot(p.x - p.startX, p.y - p.startY) <= T.road.slop) return; D.moved = p.jMoved = true; D.x = p.startX; D.off = this.off; }
+    this.off = clamp(D.off - (p.x - D.x) / roadK(E), 0, roadMax(E)); D.hist.push([this.t, this.off]); if (D.hist.length > 12) D.hist.shift();
+  },
+  onPointerUp(p) {
+    if (this.card && p.id === this.cardId) { this.card = null; this.shut = p; } // v0.11: any touch closes the seven seals
+    const D = this.drag; if (!D || D.id !== p.id) return; this.drag = null;
+    if (!D.moved || p.cancelled) return;
+    const h = D.hist.filter((q) => this.t - q[0] <= 0.1), a = h[0], b = h[h.length - 1]; // let go moving: it glides on
+    this.vel = h.length > 1 && b[0] > a[0] ? clamp((b[1] - a[1]) / (b[0] - a[0]), -T.road.fling, T.road.fling) : 0;
+  },
   onTap(p, E) {
     if (this.t < T.over.menuGrace) return;
     if (p === this.shut || this.card) { this.shut = null; return; } // v0.11: the touch that closed the seven seals does nothing else
-    if (this.trip) { this.go(E, this.trip.to); return; } // v0.9 B: a second tap anywhere skips the trip
+    if (this.walk) { this.go(E, this.walk.to); return; } // a second tap anywhere skips the walk (the painting waits for a later arrival)
+    if (this.show) { this.go(E, this.show.i); return; } // and a tap ends the painting early
+    if (p.jMoved) return; // a drag is not a tap
     if (E.hit(jBack(E), p)) { E.setScene('menu'); return; }
     if (E.hit(jLesson(E), p)) { E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
-    const v = fit(E);
-    for (let i = 0; i < NIGHTS.length; i++) if (nightOpen(NIGHTS[i].id) && E.hit(jSeals(i, v), p)) { this.card = NIGHTS[i].id; return; } // v0.11: its seals open the card, never the night
-    const li = Math.max(0, NIGHTS.findIndex((N) => N.id === this.last));
-    for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { // v0.9 B: he leaps there first, unless he is there, or the paintings never came
-      if (i === li || !ART.ron.ok) this.go(E, i); else { snd.init(); this.trip = tripPath(li, i); }
+    if (p.jCaught) return; // a touch on a gliding road only stops it (the buttons work all the same)
+    const li = this.li();
+    if (!roadOn()) { // the fallback's rooftops: a tap begins the night at once
+      const v = fit(E);
+      for (let i = 0; i < NIGHTS.length; i++) if (nightOpen(NIGHTS[i].id) && E.hit(jSeals(i, v), p)) { this.card = NIGHTS[i].id; return; } // v0.11: its seals open the card, never the night
+      for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { this.go(E, i); return; }
+      return;
+    }
+    for (let i = 0; i < NIGHTS.length; i++) if (nightOpen(NIGHTS[i].id) && E.hit(rSeals(i, E, this.off), p)) { this.card = NIGHTS[i].id; return; }
+    for (let i = 0; i < NIGHTS.length; i++) if (E.hit(rStop(i, E, this.off), p) && nightOpen(NIGHTS[i].id)) { // he walks there first, unless he is there
+      if (i === li) this.go(E, i); else { snd.init(); this.walk = roadPath(li, i); }
       return;
     }
   },
+  // for the checks and the filming: where things are on the screen now, and the walk as it stands
+  stopRect(i, E) { return roadOn() ? rStop(i, E, this.off == null ? this.rest(E) : this.off) : jRect(i, fit(E)); },
+  sealsRect(i, E) { return roadOn() ? rSeals(i, E, this.off == null ? this.rest(E) : this.off) : jSeals(i, fit(E)); },
+  road() { const W = this.walk; return { on: roadOn(), bad: ART.road.bad, off: this.off, vel: this.vel, drag: !!(this.drag && this.drag.moved), max: roadMax(EN), last: this.last, walk: W ? { from: W.from, to: W.to, t: W.t, dur: W.dur, at: roadAt(W, W.t), past: W.past && W.past[0] } : null, show: this.show ? { i: this.show.i, t: this.show.t } : null, seen: roadSeen(), tiles: ROAD.tiles.length }; },
 };
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin (v0.12 B: the title shows no number; the best bullet time is still saved)
   enter(E) { EN = E; artLoad(); S = newRun(); updRonin(0); },
@@ -4744,7 +4845,7 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
   LW, lessonSkip, jLesson, lessonDone: () => lessonDone(), lessonGo: (i) => { lessonGo(S.lesson, i, false); S.lesson.c = lessonCounts(); }, lessonBox: (str) => { const I = inkWord('lesson', str); return { w: I.w + I.cap, h: I.cap * 1.3, y: T.lesson.y }; },
 });
 Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
-  pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => jSeals(i, fit(EN)), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
+  pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => journey.sealsRect(i, EN), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
   // v0.12 B: night 1's dawn scene as it stands (null when there is none), and where it puts him, the cleft and the flame
   scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), PAST_SOON, scGeo, scOn: () => scOn(),
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
@@ -4752,7 +4853,7 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 7,
+  saveVersion: 8,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
     // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
     // seal anywhere has played, and does not meet the lesson first
@@ -4764,6 +4865,7 @@ export const game = {
       d = { ...d, nights: n };
     }
     if (from < 7) d = { ...d, dawnSeen: false }; // v0.12 B: night 1's dawn scene not yet watched in full
+    if (from < 8) d = { ...d, roadSeen: [] }; // v0.13: none of the road's paintings seen
     return d;
   },
   TUNING,

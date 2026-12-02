@@ -1,6 +1,7 @@
 // Helpers for the lesson's checks and its filming script (v0.7): start it as a fresh player does, read where the lesson's ninja is, and
 // stroke at his body, his kunai or his hand, in stage units.
 import { into } from './_kit.mjs';
+import { startNight } from './_road.mjs';
 
 export const L = (g) => g.ev(() => window.__engine.game.scenes.play.geo.lesson());
 export const scene = (g) => g.ev(() => window.__engine.sceneName);
@@ -12,8 +13,7 @@ export async function toNight1(g) {
   await tapRoof1(g);
 }
 export async function tapRoof1(g) {
-  const [x, y] = await g.ev(() => { const E = window.__engine, s = Math.min(E.w / 874, E.h / 402), ox = (E.w - 874 * s) / 2, oy = (E.h - 402 * s) / 2; return [122 * s + ox, (300 - 98) * s + oy]; });
-  await g.tap(x, y); await g.until(() => window.__engine.sceneName !== 'journey', 90); await g.frames(2); // v0.9 B: he leaps there first
+  await startNight(g, 1); await g.frames(2); // v0.13: night 1's stop on the road (he walks there if he stands elsewhere)
 }
 // wait until lesson i is set up and not between steps
 export const waitStep = (g, i, max = 900) => g.until((i) => { const l = window.__engine.game.scenes.play.geo.lesson(); return l && l.i === i && (i >= 5 || (!l.busy && (i >= 4 || l.e != null))); }, max, i);

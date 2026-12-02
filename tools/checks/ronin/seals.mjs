@@ -1,5 +1,6 @@
 // v0.11 B (prd-v0.11.md, B. Acceptance 2 at dawn, 5 and 6): paused in the dawn's reveal it waits; then a stray touch does nothing, the seal opens
 // the seven seals and a touch closes them, again and journey work; the journey's seals open the seven seals and never start the night.
+import { startNight, moonAt } from './_road.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
@@ -48,14 +49,13 @@ export default async function (t) {
     t.eq(`${w}x${h}: "journey" goes to the journey`, await P(g, () => E.sceneName), 'journey');
     // 6: the journey's seals open the card for that night, and never start it; the rooftop still does
     await g.frames(20);
-    const js = await P(g, () => geo.jSeals(3));
+    await moonAt(g, 3); const js = await P(g, () => geo.jSeals(3)); // v0.13: night 4's stop brought into view first
     await tapR(g, js); await g.frames(3);
     t.ok(`${w}x${h}: on the journey, a touch on night 4's seals opens the seven seals and does not start the night`, await P(g, () => E.sceneName === 'journey' && geo.jCard() === 4), '');
     await g.down(w / 2, h / 2, 5); await g.frames(40); await g.up(w / 2, h / 2, 5); await g.frames(2); // a long touch closes it too
     t.ok(`${w}x${h}: a touch closes it and stays on the journey`, await P(g, () => E.sceneName === 'journey' && geo.jCard() == null), '');
-    const roof = await g.ev(() => { const E = window.__engine, s = Math.min(E.w / 874, E.h / 402); return [668 * s + (E.w - 874 * s) / 2, (184 - 98) * s + (E.h - 402 * s) / 2]; });
-    await g.tap(...roof); await g.until(() => window.__engine.sceneName === 'play', 90);
-    t.eq(`${w}x${h}: a touch on the rooftop still starts it`, await P(g, () => E.sceneName), 'play');
+    await startNight(g, 4); // v0.13: night 4's stop on the road
+    t.eq(`${w}x${h}: a touch on the stop still starts it`, await P(g, () => E.sceneName), 'play');
     t.eq(`${w}x${h}: no console errors`, g.errors(), []);
     await g.close();
   }

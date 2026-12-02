@@ -1,6 +1,7 @@
 // v0.11.2, the painted moon: it is the moon on all four nights, in bullet time, at dawn and on the menu, at both phone sizes; a frame draws at
 // most one moon image (two only in bullet time's fade), from tints made once and kept; with the painting blocked the code moon is drawn and the night plays.
 import { duel, put, tapStage, S, noLesson } from './_kit.mjs';
+import { startNight, moonAt } from './_road.mjs';
 
 const mw = (g) => g.ev(() => window.__engine.game.scenes.play.geo.moonWork());
 const night = (g, n) => g.ev((n) => { const E = window.__engine, P = E.game.scenes.play; E.save.set('lessonDone', true); E.save.set('nights', { 1: { seals: { fire: 'fire', void: 'void' } }, 2: { seals: { fire: 'fire', void: 'void' } }, 3: { seals: { fire: 'fire', void: 'void' } } }); P.geo.pickNight(n); E.setScene('play'); const S = P.state; S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; }, n);
@@ -44,7 +45,7 @@ export default async function (t) {
   await b.page.route('**/assets/moon.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
   await b.page.reload(); await b.page.waitForFunction(() => !!window.__engine);
   for (let i = 0; i < 100 && !(await b.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await b.frames(1); }
-  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await b.tap(cc.x, cc.y); await b.until(() => window.__engine.sceneName !== 'journey', 90);
+  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await startNight(b, await b.ev(() => window.__engine.game.scenes.journey.last)); // v0.13: the stop he stands at on the road
   await b.frames(10);
   const bs = await b.ev(() => ({ moon: window.__engine.game.scenes.play.geo.moonWork(), play: window.__engine.scene === window.__engine.game.scenes.play }));
   t.ok('with the moon\'s painting blocked, the code moon is drawn and the night begins', bs.moon.bad && !bs.moon.art && bs.play, JSON.stringify(bs));

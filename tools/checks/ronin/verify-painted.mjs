@@ -2,6 +2,7 @@
 // moves, even for a short sloppy flick; the sash never changing a whole night that an auto-player fights through (bullet time included);
 // a painting that arrives late or never; and a stroke that clearly crosses a running ninja's body is not punished on his kunai.
 import { duel, put, fighter } from './_kit.mjs';
+import { startNight } from './_road.mjs';
 
 const pose = (g) => g.ev(() => { const P = window.__engine.game.scenes.play, r = P.geo.ron(); return { p: r && r.p, mode: P.state.rn.mode }; });
 const scr = (g, p) => g.ev((p) => window.__engine.game.scenes.play.geo.toScreen(p[0], p[1]), p);
@@ -61,7 +62,7 @@ export default async function (t) {
     await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine);
     await g.frames(300);
     const art = await g.ev(() => window.__engine.game.scenes.play.geo.art());
-    const c = await g.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await g.tap(c.x, c.y); await g.frames(10); await g.tap(c.x, c.y); await g.frames(3); // v0.6: the title, then a rooftop on the journey
+    const c = await g.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await g.tap(c.x, c.y); await g.frames(10); await startNight(g, await g.ev(() => window.__engine.game.scenes.journey.last)); await g.frames(3); // v0.6: the title, then (v0.13) his stop on the road
     const sc = await g.ev(() => window.__engine.scene === window.__engine.game.scenes.play || !!window.__engine.game.scenes.play.state.waves);
     t.ok('with one of the ronin\'s paintings blocked, he is drawn for the session, the ninja stays painted, and a tap begins the night', art.ron.bad && art.nin.ok && sc, JSON.stringify(art));
   }

@@ -2,6 +2,7 @@
 // its tip lands where the drawn blade's did, so nothing about how strokes are judged changes; its cutting edge leads every cut, each way and
 // mirrored; with the painting blocked, the drawn blade is back and the night plays.
 import { duel, S } from './_kit.mjs';
+import { startNight, moonAt } from './_road.mjs';
 
 const kat = (g) => g.ev(() => { const P = window.__engine.game.scenes.play, d = P.geo.kat(), r = P.geo.ron(), G = P.state.rn.g; return { d, r, bl: G.bl, mode: P.state.rn.mode }; });
 const scr = (g, p) => g.ev(([x, y]) => window.__engine.game.scenes.play.geo.toScreen(x, y), p);
@@ -39,7 +40,7 @@ export default async function (t) {
   await b.page.route('**/assets/katana.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
   await b.page.reload(); await b.page.waitForFunction(() => !!window.__engine);
   for (let i = 0; i < 100 && !(await b.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await b.frames(1); }
-  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await b.tap(cc.x, cc.y); await b.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first; v0.6: the title, then a rooftop on the journey
+  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await startNight(b, await b.ev(() => window.__engine.game.scenes.journey.last)); // v0.13: the stop he stands at on the road // v0.9 B: he leaps there first; v0.6: the title, then a rooftop on the journey
   const bs = await b.ev(() => { const P = window.__engine.game.scenes.play; return { art: P.geo.art(), kd: P.geo.kat(), play: window.__engine.scene === P }; });
   t.ok('with the katana\'s painting blocked, he holds the drawn blade and the night begins', bs.art.kat.bad && bs.art.ron.ok && bs.kd && !bs.kd.painted && bs.play, JSON.stringify(bs));
 }

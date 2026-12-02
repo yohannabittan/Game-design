@@ -1,5 +1,6 @@
 // The end card (v0.11): two buttons, "again" bottom right and "journey" bottom left, 44 px, inside the safe area; a touch anywhere else does nothing.
 import { duel, S } from './_kit.mjs';
+import { startNight } from './_road.mjs';
 
 const scene = (g) => g.ev(() => window.__engine.sceneName);
 async function endCard(g) {
@@ -19,8 +20,8 @@ export default async function (t) {
     t.ok(`${w}x${h}: "again" and "journey" are 44 px, inside the safe area, apart`, inside(R.j, R) && inside(R.a, R) && R.j.x + R.j.w < R.a.x, JSON.stringify(R));
     await g.tap(R.j.x + R.j.w / 2, R.j.y + R.j.h / 2); await g.frames(3);
     t.eq(`${w}x${h}: a tap on "journey" goes to the journey (v0.6)`, await scene(g), 'journey');
-    await g.frames(20); await g.tap(w / 2, h / 2); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
-    t.eq(`${w}x${h}: from the journey, a tap on a rooftop begins a new night`, await scene(g), 'play');
+    await g.frames(20); await startNight(g, await g.ev(() => window.__engine.game.scenes.journey.last)); // v0.13: a tap on the stop he stands at
+    t.eq(`${w}x${h}: from the journey, a tap on his stop begins a new night`, await scene(g), 'play');
     await g.close();
 
     const g2 = await duel(t, { w, h });

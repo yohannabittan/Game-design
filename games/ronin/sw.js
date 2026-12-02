@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v30';
+const CACHE_VERSION = 'ronin-v31';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -60,6 +60,8 @@ const ASSETS = [
   './assets/past-road-4.webp',
   './assets/face-young.webp',
   './assets/face-old.webp',
+  // v0.13: the road, the journey screen
+  './assets/road-scroll.webp',
   // v0.8: the other five, painted
   './assets/swordsman-guard.webp',
   './assets/swordsman-walk.webp',

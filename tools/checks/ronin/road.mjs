@@ -1,0 +1,187 @@
+// v0.13, the road (prd-v0.13.md, acceptance 2 to 7), with real taps and drags: every open night from its stop with one tap and the walk, a
+// locked stop does nothing, a second tap skips; a drag slides and never starts a night, a tap never slides, the buttons work during and after a
+// slide; the moons and seals read at every stop and open the card; each stop's painting once, across a reload, a version-7 save kept; he stands
+// at the right stop after a night, from pause, from dawn, after a loss; with the scroll blocked, the rooftops.
+import { boot, put } from './_kit.mjs';
+
+const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, J = E.game.scenes.journey, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
+const AT = [[170, 325], [370, 360], [560, 295], [935, 347]]; // the PRD's ground points (the forest's about x 370); the game's may differ by 15
+const R = (g) => P(g, () => J.road());
+const sc = (g) => g.ev(() => window.__engine.sceneName);
+const k = (h) => h / 402;
+// stop i's moon on the screen, from the PRD's point and the scroll as it stands
+const moon = async (g, i) => { const r = await R(g); return [(AT[i][0] - r.off) * k(g.h), (AT[i][1] - 98) * k(g.h)]; };
+const ready = (g) => g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
+const V7 = { __v: 7, data: { lessonDone: true, dawnSeen: true, last: 1, nights: { 1: { best: 1200, seals: { fire: 'sword', void: 'wind' } }, 3: { best: 0, seals: { earth: 'earth' } } } } };
+async function open(t, w, h, raw = V7) { const g = await t.boot({ slug: 'ronin', w, h, raw }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30); return g; }
+// the night ends: lost (his last heart to a thrower's kunai) or won (the samurai's score); then the dawn's "journey" button
+async function endNight(g, won) {
+  await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.shots = []; if (arg) { S.score = S.night.samurai; S.clock = 0.02; } else { S.lives = 1; S.inv = 0; } return 1; }, won);
+  if (!won) await put(g, { kit: 'throw', dx: 200, tell: 0.95 });
+  await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.dawn.t >= S.dawn.readyAt + 1; }, 3500); await g.frames(10);
+  for (let i = 0; i < 3 && (await sc(g)) === 'play'; i++) { const r = await P(g, () => P.menuRect(E)); await g.tap(r.x + r.w / 2, r.y + r.h / 2); await g.frames(3); } // the first tap may only finish the ending
+}
+// a thumb drag across the road: dx screen px over n frames, then held still `hold` frames before the lift (0: let go moving)
+const drag = (g, x, y, dx, n = 20, hold = 0) => g.stroke(x, y, hold ? [[0, 0, 0], [n, dx, 0], [n + hold, dx, 0]] : [[0, 0, 0], [n, dx, 0]]);
+
+export default async function (t) {
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    const tag = `${w}x${h}`;
+    // 2, 5, 6: the whole road walked, at both sizes
+    let g = await open(t, w, h);
+    let r = await R(g);
+    t.ok(`${tag}: the journey is the road, and he stands at night 1's stop`, r.on && !r.bad && r.last === 1 && !r.walk && r.tiles >= 2, JSON.stringify(r));
+    t.eq(`${tag}: a version-7 save loads with its nights kept and no painting seen`, await P(g, () => [E.save.get('nights')[1].best, E.save.get('nights')[1].seals.void, E.save.get('roadSeen')]), [1200, 'wind', []]);
+    // night 2: one tap, the walk on the road, the scroll keeping him in view, the forest's painting, then the night
+    let [x, y] = await moon(g, 1); await g.tap(x, y); await g.frames(1);
+    r = await R(g);
+    t.ok(`${tag}: a tap on night 2's stop: he walks there (the night has not begun)`, (await sc(g)) === 'journey' && r.walk && r.walk.from === 0 && r.walk.to === 1 && r.walk.past === 'past-road-2', JSON.stringify(r));
+    let path = [], inView = true, f = 0;
+    while ((await R(g)).walk && f < 400) { await g.frames(6); f += 6; const q = await R(g); if (q.walk) { path.push([q.walk.at.x, q.walk.at.y]); const sx = (q.walk.at.x - q.off) * k(h); if (sx < 0 || sx > w) inView = false; } }
+    t.ok(`${tag}: the walk to the forest follows the road from x 170 to x 370, low on the painting, and takes about 2 s`, path.length > 10 && path[0][0] < 240 && path.at(-1)[0] > 340 && path.every(([px, py]) => py > 315 && py < 375) && f >= 90 && f <= 200, JSON.stringify({ f, n: path.length, a: path[0], b: path.at(-1) }));
+    t.ok(`${tag}: he stays on the screen all the way`, inView, '');
+    r = await R(g);
+    t.ok(`${tag}: arrived at the forest the first time: its painting is shown and remembered`, (await sc(g)) === 'journey' && r.show && r.show.i === 1 && JSON.stringify(r.seen) === '[2]', JSON.stringify(r));
+    await g.frames(60);
+    t.ok(`${tag}: the painting is on the screen (the panel is made)`, await P(g, () => J.road().show !== null), '');
+    t.ok(`${tag}: after about three seconds night 2 begins on its own`, await g.until(() => window.__engine.sceneName === 'play', 200) && (await P(g, () => S.night.id)) === 2, '');
+    // 6: lost, back to the journey from the dawn: at night 2's stop, in view about a third across
+    await endNight(g, false);
+    r = await R(g);
+    const sx2 = (AT[1][0] - r.off) * k(h);
+    t.ok(`${tag}: after a lost night 2 and "journey" at dawn, he stands at the forest, in view about a third of the way across`, (await sc(g)) === 'journey' && r.last === 2 && !r.walk && sx2 > w * 0.2 && sx2 < w * 0.5, JSON.stringify({ r, sx2 }));
+    // 2: a tap on the stop he stands at begins the night at once; 6: "journey" from pause brings him back there
+    await g.frames(30); [x, y] = await moon(g, 1); await g.tap(x, y);
+    t.ok(`${tag}: a tap on the stop he stands at begins its night at once`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 2, '');
+    await g.frames(30); await g.tapRect(await P(g, () => geo.pauseRect(E))); await g.frames(2); await g.tapRect((await P(g, () => geo.pauseRows(E)))[2]); await g.frames(3);
+    r = await R(g);
+    t.ok(`${tag}: "journey" from pause: he stands at the forest`, (await sc(g)) === 'journey' && r.last === 2, JSON.stringify(r));
+    // 2: a second tap skips the walk; the pass's painting waits for an arrival
+    await g.frames(30); [x, y] = await moon(g, 2); await g.tap(x, y); await g.frames(20);
+    const mid = await R(g); await g.tap(w / 2, h * 0.2); await g.frames(2);
+    t.ok(`${tag}: a second tap during the walk to the pass begins night 3 at once, the painting not shown nor marked seen`, mid.walk && mid.walk.to === 2 && (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 3 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2]', JSON.stringify(mid));
+    // won, from the dawn: at the pass
+    await endNight(g, true);
+    r = await R(g);
+    t.ok(`${tag}: after night 3 won and "journey" at dawn, he stands at the pass`, (await sc(g)) === 'journey' && r.last === 3, JSON.stringify(r));
+    // night 4: the walk down past the rise (where he is hidden a while), the painting cut short by a tap
+    await g.frames(30); [x, y] = await moon(g, 3);
+    t.ok(`${tag}: night 4's stop is on the screen from the pass`, x > 0 && x < w, String(x));
+    await g.tap(x, y); let hid = false; f = 0;
+    while ((await R(g)).walk && f < 500) { await g.frames(5); f += 5; const q = await R(g); if (q.walk && q.walk.at.a < 0.05) hid = true; }
+    r = await R(g);
+    t.ok(`${tag}: the walk to the road down passes behind the rise (he is hidden a while) and ends in the painting`, hid && r.show && r.show.i === 3 && JSON.stringify(r.seen) === '[2,4]', JSON.stringify({ hid, f, r }));
+    await g.frames(40); await g.tap(w / 2, h / 2); await g.frames(2);
+    t.ok(`${tag}: a tap ends the painting early and night 4 begins`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 4, '');
+    t.eq(`${tag}: the road walked: no console errors`, g.errors(), []);
+    const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
+    await g.close();
+    // 5: after a reload the paintings seen stay seen; walking back to the forest shows nothing; the pass's still waits
+    g = await t.boot({ slug: 'ronin', w, h, raw: stored }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
+    r = await R(g);
+    t.ok(`${tag}: after a reload: saved as version 8, the paintings of the forest and the road down seen, he stands at night 4`, stored.__v === 8 && JSON.stringify(r.seen) === '[2,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
+    await drag(g, w * 0.3, h * 0.25, w * 0.6, 16, 10); await g.frames(30); // the forest into view
+    [x, y] = await moon(g, 1); await g.tap(x, y);
+    const back = await g.until(() => window.__engine.sceneName === 'play', 600);
+    t.ok(`${tag}: walking back to the forest, its painting is not shown again; night 2 begins on arrival`, back && (await P(g, () => S.night.id)) === 2 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,4]', '');
+    await g.ev(() => window.__engine.setScene('journey')); await g.frames(30);
+    [x, y] = await moon(g, 2); await g.tap(x, y);
+    await g.until(() => !window.__engine.game.scenes.journey.road().walk, 600);
+    t.ok(`${tag}: the pass, first reached now, still shows its painting once`, (await R(g)).show?.i === 2, '');
+    t.eq(`${tag}: after the reload: no console errors`, g.errors(), []);
+    await g.close();
+
+    // 3: a drag slides and never starts a night; a tap never slides; the ends are firm; the buttons work after a slide
+    g = await open(t, w, h);
+    r = await R(g);
+    const [mx, my] = await moon(g, 1);
+    await drag(g, mx, my, -w * 0.4, 18, 8);
+    let r1 = await R(g);
+    t.ok(`${tag}: a drag that starts on a stop's moon slides the road by the finger and starts nothing`, (await sc(g)) === 'journey' && !r1.walk && Math.abs((r1.off - r.off) * k(h) - w * 0.4) < 3, JSON.stringify([r.off, r1.off]));
+    await drag(g, w * 0.7, h * 0.3, -w * 0.3, 6); const r2 = await R(g); await g.frames(30); const r3 = await R(g); await g.frames(120); const r4 = await R(g);
+    t.ok(`${tag}: let go moving, it glides on a little and stops`, r2.vel > 0 && r3.off > r2.off && r4.vel === 0 && r4.off - r2.off < w / k(h), JSON.stringify([r2.off, r2.vel, r3.off, r4.off]));
+    for (let i = 0; i < 4; i++) await drag(g, w * 0.9, h * 0.3, -w * 0.8, 8);
+    await g.frames(60); r = await R(g);
+    t.ok(`${tag}: dragged hard to the right end, it stops there (no further)`, Math.abs(r.off - r.max) < 0.01 && r.max > 900 && r.max < 1200, JSON.stringify(r));
+    await drag(g, w * 0.5, h * 0.3, -w * 0.4, 10); r1 = await R(g);
+    t.ok(`${tag}: pushed against the end, it stays`, Math.abs(r1.off - r.max) < 0.01, JSON.stringify(r1));
+    await g.tap(w * 0.5, h * 0.3); await g.frames(10); r1 = await R(g);
+    t.ok(`${tag}: a tap never slides`, Math.abs(r1.off - r.max) < 0.01 && (await sc(g)) === 'journey', JSON.stringify(r1));
+    for (let i = 0; i < 4; i++) await drag(g, w * 0.1, h * 0.3, w * 0.8, 8);
+    await g.frames(60); r = await R(g);
+    t.ok(`${tag}: and to the left end, it stops at the hermitage`, r.off === 0, JSON.stringify(r));
+    // sloppy thumbs: a tap that wanders 5 px is still a tap; a slow drag of 30 px is not
+    [x, y] = await moon(g, 2); await g.stroke(x, y, [[0, 0, 0], [5, 5, 2]]); await g.frames(1);
+    r = await R(g);
+    t.ok(`${tag}: a tap that wanders 5 px on a stop still starts the walk`, r.walk && r.walk.to === 2, JSON.stringify(r));
+    await g.close();
+    g = await open(t, w, h);
+    [x, y] = await moon(g, 1); await g.stroke(x, y, [[0, 0, 0], [3, 10, 0]]); await g.frames(5);
+    r = await R(g);
+    t.ok(`${tag}: a quick 10 px flick on a stop (a tap to the engine) is a drag here: nothing starts`, (await sc(g)) === 'journey' && !r.walk, JSON.stringify(r));
+    // the buttons, during a glide and after it
+    await drag(g, w * 0.7, h * 0.3, -w * 0.3, 5); await g.frames(2);
+    const glide = (await R(g)).vel;
+    const L = await P(g, () => geo.jLesson(E)); await g.tapRect(L); await g.frames(2);
+    t.ok(`${tag}: during a glide a tap on "lesson" opens the lesson`, glide > 50 && (await sc(g)) === 'play' && (await P(g, () => S.lesson && true)), String(glide));
+    await g.ev(() => window.__engine.setScene('journey')); await g.frames(30);
+    await drag(g, w * 0.7, h * 0.3, -w * 0.3, 18, 10); await g.frames(10);
+    const B = await P(g, () => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 })); await g.tapRect(B); await g.frames(2);
+    t.eq(`${tag}: after a slide, back goes to the title`, await sc(g), 'menu');
+    t.eq(`${tag}: dragging: no console errors`, g.errors(), []);
+    await g.close();
+
+    // 4: at every stop the moon and its seals are on the screen, clear of the buttons, the seals beside the stop and not under it; the card opens from each
+    g = await open(t, w, h, { __v: 8, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], nights: { 1: { best: 1, seals: { fire: 'sword' } }, 2: { best: 1, seals: { void: 'light' } }, 3: { best: 1, seals: { fire: 'fire', earth: 'earth', void: 'void' } }, 4: { best: 1, seals: { fire: 'blood' } } } } });
+    const bad = [];
+    for (let i = 0; i < 4; i++) {
+      await g.ev((n) => { const E = window.__engine; E.save.set('last', n); E.setScene('journey'); }, i + 1); await g.frames(25);
+      const [ax, ay] = await moon(g, i), rr = k(h) * 31, S = await P(g, () => J.sealsRect(arg, E), i), foot = (AT[i][1]) * k(h), fx = (AT[i][0] - (await R(g)).off) * k(h);
+      const lum = await g.ev(([x, y, r]) => { let c = window.__engine.ctx, d = window.__engine.dpr, n = 0, sum = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { if (i * i + j * j > 16) continue; const p = c.getImageData(Math.round((x + i * r / 5) * d), Math.round((y + j * r / 5) * d), 1, 1).data; sum += Math.max(p[0], p[1], p[2]); n++; } return Math.round(sum / n); }, [ax, ay, rr]);
+      const ok = ax - rr > 64 && ax + rr < w && ay - rr > 0 && S.x > fx + 4 && S.y + S.h / 2 < foot && S.y + S.h < h && S.x + S.w < w && S.w >= 3 * 26 * k(h) && lum > 150;
+      await g.tapRect(S); await g.frames(3);
+      const card = await P(g, () => geo.jCard());
+      await g.tap(w / 2, h / 2); await g.frames(3);
+      if (!ok || card !== i + 1 || (await sc(g)) !== 'journey') bad.push({ i, ax, ay, S, fx, foot, lum, card });
+    }
+    t.ok(`${tag}: at each of the four stops its pale moon and its seals are on the screen, the seals beside him and above his feet, and they open the card of the seven`, bad.length === 0, JSON.stringify(bad));
+    // the not-yet stops: unlit marks with no moon, and a tap there starts nothing
+    for (let i = 0; i < 4; i++) await drag(g, w * 0.9, h * 0.3, -w * 0.8, 8);
+    await g.frames(60);
+    const gate = [(1185 - (await R(g)).off) * k(h), 232 * k(h)];
+    await g.tap(gate[0], gate[1] - 20); await g.frames(5);
+    t.ok(`${tag}: a tap at the city gate (not yet) starts nothing`, (await sc(g)) === 'journey' && !(await R(g)).walk, '');
+    t.eq(`${tag}: the stops: no console errors`, g.errors(), []);
+    await g.close();
+  }
+
+  // 2: release, a fresh save: night 1 only; the locked stops do nothing to taps
+  {
+    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 8, data: { lessonDone: true } } });
+    await ready(g); await g.ev(() => { window.__engine.channel = 'release'; }); await g.tap(422, 195); await g.frames(30);
+    const r = await R(g);
+    for (const i of [1, 2]) { const [x, y] = await moon(g, i); await g.tap(x, y); await g.tap(x, y + 60); await g.frames(5); }
+    t.ok('release, a fresh save: a tap on a locked stop does nothing (no walk, no night)', (await sc(g)) === 'journey' && !(await R(g)).walk && r.last === 1, JSON.stringify(r));
+    const [x, y] = await moon(g, 0); await g.tap(x, y); await g.frames(2);
+    t.ok('release, a fresh save: night 1, where he stands, begins at once', (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 1, '');
+    t.eq('release: no console errors', g.errors(), []);
+    await g.close();
+  }
+
+  // 7: the scroll's image blocked: the four rooftops, working as before; nothing errors but the blocked request
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    const g = await t.boot({ slug: 'ronin', w, h, raw: V7 });
+    await g.page.route('**/assets/road-scroll.webp', (q) => q.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine);
+    await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
+    const r = await R(g);
+    t.ok(`${w}x${h}, the road blocked: the journey is the rooftops`, !r.on && r.bad, JSON.stringify(r));
+    const s = Math.min(w / 874, h / 402), ox = (w - 874 * s) / 2, oy = (h - 402 * s) / 2;
+    await g.tap(304 * s + ox, (262 - 98) * s + oy); await g.frames(2);
+    t.ok(`${w}x${h}, the road blocked: a tap on rooftop 2 begins night 2 at once`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 2, '');
+    await g.ev(() => window.__engine.setScene('journey')); await g.frames(30);
+    await g.tapRect(await P(g, () => J.sealsRect(0, E))); await g.frames(2);
+    t.eq(`${w}x${h}, the road blocked: night 1's seals open the card`, await P(g, () => geo.jCard()), 1);
+    t.eq(`${w}x${h}, the road blocked: no console errors (the image refused, nothing else complains)`, g.errors(), []);
+    await g.close();
+  }
+}

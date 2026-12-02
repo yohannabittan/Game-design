@@ -2,11 +2,11 @@
 // bullet time scores nothing, and the lesson-4 stroke in the wind-up that once left nobody on the roof.
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const menuReady = async (g) => { for (let i = 0; i < 100 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await g.frames(1); } };
-const roofAt = (g, i) => g.ev((i) => { const E = window.__engine, s = Math.min(E.w / 874, E.h / 402), ox = (E.w - 874 * s) / 2, oy = (E.h - 402 * s) / 2, J = [[122, 300], [304, 262], [486, 222], [668, 184]][i]; return [J[0] * s + ox, (J[1] - 98) * s + oy]; }, i);
+import { startNight } from './_road.mjs'; // v0.13: the journey is the road
 async function night(t, { w = 844, h = 390, raw, n = 1 } = {}) { // title, journey, the night's rooftop, as a thumb does it
   const g = await t.boot({ slug: 'ronin', w, h, raw });
   await menuReady(g); await g.tap(w / 2, h / 2); await g.frames(40);
-  const [x, y] = await roofAt(g, n - 1); await g.tap(x, y); await g.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first
+  await startNight(g, n); // v0.13: he walks there first (a second tap skips the walk)
   return g;
 }
 const lesson = (g) => P(g, () => geo.lesson());

@@ -1,6 +1,7 @@
 // The painted figures' look (v0.3, second round; v0.11: the ninja throws, never leaps); the sash tails hang from his back, never fold, never rise past the hip, settle calmly; the menu
 // says "tap to begin" only when a tap will begin; the focus meter is the painted shuriken, and the drawn one if its painting will not load.
 import { duel } from './_kit.mjs';
+import { startNight, moonAt } from './_road.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 
@@ -62,7 +63,7 @@ export default async function (t) {
   await b.page.route('**/assets/shuriken.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
   await b.page.reload(); await b.page.waitForFunction(() => !!window.__engine);
   for (let i = 0; i < 100 && !(await b.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await b.frames(1); }
-  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await b.tap(cc.x, cc.y); await b.until(() => window.__engine.sceneName !== 'journey', 90); // v0.9 B: he leaps there first; v0.6: the title, then a rooftop on the journey
+  const cc = await b.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await b.tap(cc.x, cc.y); await b.frames(10); await startNight(b, await b.ev(() => window.__engine.game.scenes.journey.last)); // v0.13: the stop he stands at on the road // v0.9 B: he leaps there first; v0.6: the title, then a rooftop on the journey
   await b.ev(() => { window.__engine.game.scenes.play.state.focus = 0.5; }); await b.frames(3);
   const bs = await b.ev(() => ({ art: window.__engine.game.scenes.play.geo.art(), play: window.__engine.scene === window.__engine.game.scenes.play }));
   t.ok('with the shuriken\'s painting blocked, the meter is drawn as before and the night begins', bs.art.shu.bad && bs.art.ron.ok && bs.play, JSON.stringify(bs));
