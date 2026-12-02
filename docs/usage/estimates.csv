@@ -145,4 +145,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-02,Ronin art Pack 38 step 4c: the officer's uniform; the wrapped sword,art,claude-sonnet-5-5,20,yes,,,past-punished repainted with the man with the rod as a household officer; katana-wrapped as a piece
 2026-12-02,Ronin v0.12 A join: onto v25; men in front of the dark lit by the lamp,build,claude-opus-5-5,45,yes,,,join wt-ronin26 onto v0.11.3; lamp rim; right throwers at the usual distance
 2026-12-02,Ronin art Pack 38 step 5: his paintings about the hermitage,art,claude-sonnet-5-5,30,yes,,,hanging scrolls (one face to the wall); a drying line; things by his place; three arrangements mocked
-2026-12-02,Ronin v0.12.1: the painted seals,build,claude-sonnet-5-5,35,,,,the seven painted seals in place of the code-drawn icons at dawn; on the journey; on the card; fallback to the icons
+2026-12-02,Ronin v0.12.1: the painted seals,build,claude-sonnet-5-5,35,yes,,20,the seven painted seals in place of the code-drawn icons at dawn; on the journey; on the card; fallback to the icons

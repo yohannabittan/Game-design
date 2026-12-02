@@ -12,7 +12,7 @@ const TUNING = {
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
   over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
   pause: { w: 52, h: 44, pad: 10, top: 6, veil: 0.74, bw: 200, bh: 50, row: 62, cap: 21 }, // v0.11: the pause button top right (screen pixels from the safe edge), its veil, and its three choices' boxes; the dawn's two buttons share bw and bh
-  card: { row: 44, icon: 34, cap: 15, w: 236, faint: 0.3 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint
+  card: { row: 44, icon: 34, cap: 15, w: 236, faint: 0.3, jsize: 28, jgap: 31 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint; v0.12.1: the journey's seal and the gap between a night's three (the painted seven need more than the old icons' 20 to be told apart)
   // v0.4 B, the three ways. incense: the stick (stage units), its ember, smoke and ash; the last `last` seconds the ember brightens and pulses
   // at `pulse` Hz. dawn: seconds from the roof clearing (ash: the last ash falls; the bell; first light opening; the sheathe starts and runs at
   // sheRate; hud: the fight's HUD fades; cam: the view settles on the moon; brush; saint: the sky darkens first; lock: no skip before this),
@@ -301,7 +301,7 @@ const BRUSH = { file: 'brush', grip: [360, 256], tip: [1498, 258], knot: [88, 28
 const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], w: 1536, h: 707 };
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, brush: { ok: false, bad: false },
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false },
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -309,7 +309,7 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, brush: [BRUSH.file, BRUSH.tas] };
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`) };
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
     const F = ART[k] || ART.five[k], files = sets[k]; let left = files.length;
@@ -321,7 +321,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.brush, ...Object.values(ART.five)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.brush, ART.seals, ...Object.values(ART.five)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -3435,10 +3435,25 @@ const SEAL_COL = { // fill, edge, mark, and its name's ink at dawn
   earth: ['#151012', '#d9c3b2', PAPER, PAPER],
   wind: ['#bdb7b4', '#7e7774', '#2a2224', '#d9d3d0'], light: ['#f4e6d6', '#c9b2a0', '#b5821f', '#fff4dc'], void: ['#fffdf8', '#e8d49a', '#151012', '#ffffff'],
 };
+// v0.12.1: the painted seals (208 px files). Each is made once at the pixels it is drawn at (its size times the view's scale and the device's ratio,
+// halved down in steps), kept by name and size, and a frame only lays that canvas down: nothing is scaled from the file every frame.
+const SEALPX = new Map(), SEALN = { art: 0, icon: 0 }; // SEALN: seals drawn painted and as icons, for the checks
+const sealArt = (kind) => ART.seals.ok && ART.im[`seal-${kind}`];
+function sealSized(kind, px) {
+  const key = `${kind}|${px}`; let c = SEALPX.get(key); if (c) return c;
+  let src = ART.im[`seal-${kind}`].im, w = src.width;
+  while (w / 2 >= px) { w = Math.ceil(w / 2); const t = document.createElement('canvas'); t.width = t.height = w; t.getContext('2d').drawImage(src, 0, 0, w, w); src = t; }
+  c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(src, 0, 0, px, px); SEALPX.set(key, c); return c;
+}
 function seal(kind, x, y, s, u, i, ghost) { // u: how far it has been pressed (0 not yet, 1 down)
   if (u <= 0) return;
-  const sc = 1 + 0.5 * (1 - u) ** 2, a0 = cx.globalAlpha, C = SEAL_COL[kind] || SEAL_COL.earth;
-  cx.save(); cx.translate(x, y); cx.rotate((i % 2 ? 1 : -1) * 0.05); cx.scale(sc, sc); cx.globalAlpha = a0 * Math.min(1, u * 1.6);
+  const sc = 1 + 0.5 * (1 - u) ** 2, a0 = cx.globalAlpha, C = SEAL_COL[kind] || SEAL_COL.earth, tilt = (i % 2 ? 1 : -1) * 0.05;
+  if (sealArt(kind)) { SEALN.art++; // painted: not recoloured; one not yet earned is the same painting, faint
+    const m = cx.getTransform(), c = sealSized(kind, Math.max(8, Math.round(s * Math.hypot(m.a, m.b))));
+    cx.save(); cx.translate(x, y); cx.rotate(tilt * (1 - u)); cx.scale(sc, sc); cx.globalAlpha = a0 * Math.min(1, u * 1.6) * (ghost ? T.card.faint : 1);
+    cx.drawImage(c, -s / 2, -s / 2, s, s); cx.restore(); return;
+  }
+  SEALN.icon++; cx.save(); cx.translate(x, y); cx.rotate(tilt); cx.scale(sc, sc); cx.globalAlpha = a0 * Math.min(1, u * 1.6);
   sealPath(s);
   if (ghost) { cx.lineWidth = 1.4; cx.strokeStyle = 'rgba(251,238,221,0.4)'; cx.stroke(); sealIcon(kind, s, 'rgba(251,238,221,0.3)'); cx.restore(); return; }
   cx.fillStyle = C[0]; cx.fill(); cx.lineWidth = 1.2; cx.strokeStyle = C[1]; cx.stroke();
@@ -4146,7 +4161,7 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, brush: ART.brush }), kat: () => KD,
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, brush: ART.brush, seals: ART.seals }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
     herm: () => ({ on: hermOn(), ink: inkNight(), fx: HFX.n, kneel: S.kneel ? kneelA() : 1, open: T.herm.open }), // v0.12
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
@@ -4160,7 +4175,7 @@ const nightOpen = (id) => EN.channel !== 'release' || id === 1 || Object.keys(se
 const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
 const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
 const jBack = (E) => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 });
-const jSeals = (i, v) => { const [x, y] = JR[i]; return { x: (x - 44) * v.s + v.ox, y: (y + 46 - 25) * v.s + v.oy, w: 88 * v.s, h: 50 * v.s }; }; // v0.11: a night's three seals, screen pixels
+const jSeals = (i, v) => { const [x, y] = JR[i]; return { x: (x - 50) * v.s + v.ox, y: (y + 46 - 25) * v.s + v.oy, w: 100 * v.s, h: 50 * v.s }; }; // v0.11: a night's three seals, screen pixels
 // v0.9 B: his trip from rooftop i to rooftop j, a path of parts on a clock: for each rooftop between, a run along the roof, a crouch, a leap and a
 // landing; then the few steps to where he stands. Kept apart from the scene, so it could grow into a run the player plays.
 function tripPath(i, j) {
@@ -4261,7 +4276,7 @@ function journeyDraw() {
     jRoof(x0, rg, 74, open); jPlace(i, x0, rg); jMoonDraw(i, N, open);
     if (!open) return;
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 13px system-ui,sans-serif'; cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText(N.word, x0, rg - 52); cx.fillStyle = PAPER; cx.fillText(N.word, x0, rg - 52);
-    WAYS.forEach((w, k) => { const got = SEAL_LV[sv.seals[w]] != null ? sv.seals[w] : null; seal(got || { fire: 'sword', earth: 'earth', void: 'wind' }[w], x0 + (k - 1) * 26, rg + 46, 20, 1, k, !got); }); // v0.10: fire's place, earth's, void's; no best
+    WAYS.forEach((w, k) => { const got = SEAL_LV[sv.seals[w]] != null ? sv.seals[w] : null; seal(got || { fire: 'sword', earth: 'earth', void: 'wind' }[w], x0 + (k - 1) * T.card.jgap, rg + 46, T.card.jsize, 1, k, !got); }); // v0.10: fire's place, earth's, void's; no best
   });
   const li = Math.max(0, NIGHTS.findIndex((N) => N.id === journey.last)), A = ART.im['ronin-ready'], P = RP.ready;
   if (A && ART.ron.ok && !journey.trip) { const [x0, rg] = JR[li], sc = 0.05, ro = rimOff(x0 + 32); for (const [dx, dy, t] of [[ro[0], ro[1], '#f6cfba'], [0, 0, BLK]]) blit(P.file, x0 + 32 + dx, rg + 1 + dy, P.fx, P.by, sc, 1, 1, t); }
