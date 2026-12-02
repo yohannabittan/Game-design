@@ -411,3 +411,7 @@ The designer: "I think 'he notices the boy' doesn't need to be kept for later an
 ### 2026-12-02 10:18 UTC: the road is C's look on B's scroll
 
 The designer, on `sheet-40.png`: "I think C looks better, but the mechanism of B makes more sense." Art Pack 40 step 2: the long sliding scroll, repainted with C's raised viewpoint, winding road and layered depth; an optional near-foreground strip for parallax.
+
+### 2026-12-02 10:18 UTC: the three opening panels are in
+
+`sheet-38h.png`: `past-master` (he kneels honoured in his lord's hall, rows of bowed backs, the ring-and-stroke crest on the banners), `past-war` (two armies on a plain, a town burning), `past-assault` (he goes first up the steps of the enemy's broken palace). Finals in `docs/art/final/ronin/`. Sent to the designer; the v0.12 B builder told.
