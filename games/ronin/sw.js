@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v31';
+const CACHE_VERSION = 'ronin-v32';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -40,6 +40,12 @@ const ASSETS = [
   './assets/hermitage-back.webp', // v0.12: night 1's place, in three registered layers
   './assets/hermitage-home.webp',
   './assets/hermitage-ground.webp',
+  './assets/forest-back.webp', // v0.14: night 2's forest and night 3's pass, three layers each
+  './assets/forest-mid.webp',
+  './assets/forest-ground.webp',
+  './assets/pass-back.webp',
+  './assets/pass-mid.webp',
+  './assets/pass-ground.webp',
   './assets/brush.webp', // v0.12: his brush on night 1, and its tassel
   './assets/brush-tassel.webp',
   './assets/katana-wrapped.webp', // v0.12 B: night 1's dawn: the sword taken from the rock, and the past in panels

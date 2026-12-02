@@ -106,8 +106,8 @@ export default async function (t) {
     const g = await boot({ slug: 'ronin', w, h });
     await menuReady(g);
     await g.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(3); E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; }); await g.frames(2);
-    const sch = await P(g, () => { const out = []; for (let i = 0; i < 6; i++) { const at = T.shadow.out[T.shadow.order[i]]; S.clock = S.night.secs - (at - T.shadow.gutter - 0.05); const a = geo.lanternLit(i); S.clock = S.night.secs - (at + T.shadow.die + 0.05); out.push([a, geo.lanternLit(i)]); } S.clock = S.night.secs; return out; });
-    t.ok(`${w}x${h}: each lantern burns until its time and is out just after`, sch.every(([a, b]) => a === 1 && b === 0), JSON.stringify(sch));
+    const sch = await P(g, () => { const out = [], ord = geo.place().order; for (let i = 0; i < geo.place().lanterns.length; i++) { const at = T.shadow.out[ord[i]]; S.clock = S.night.secs - (at - T.shadow.gutter - 0.05); const a = geo.lanternLit(i); S.clock = S.night.secs - (at + T.shadow.die + 0.05); out.push([a, geo.lanternLit(i)]); } S.clock = S.night.secs; return out; });
+    t.ok(`${w}x${h}: each lantern burns until its time and is out just after (v0.14: the pass's four, on its posts)`, sch.length === 4 && sch.every(([a, b]) => a === 1 && b === 0), JSON.stringify(sch));
     await P(g, () => { S.clock = S.night.secs - (Math.max(...T.shadow.out) + 1); return 1; }); // every lantern out
     const ids = { slash: await put(g, { kit: 'slash', dx: -265, tell: 0.9 }), hop: await put(g, { kit: 'throw', dx: 270 }), mid: await put(g, { kit: 'slash', dx: 75 }) };
     await g.frames(2);
@@ -115,12 +115,12 @@ export default async function (t) {
     t.ok(`${w}x${h}: with the lanterns out, a fighter beyond the moonlit middle is in the dark, one near the ronin in the light`, dim[0] < 0.1 && dim[1] < 0.1 && dim[2] > 0.9, JSON.stringify(dim));
     // the drawn frame: the dark man's body is dark, the glint of his blade in its swing is bright; nothing else is lit near his body
     const spot = await P(g, () => { const e = S.fighters[0], b = geo.bodySeg(e), sw = geo.swordWorld(e), W = geo.figP(e) && geo.fWeapon(e); return { body: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], tip: W ? W.steel[Math.round((W.steel.length - 1) * 0.6)] : [sw[2], sw[3]] }; }); // v0.8: a painted man's swing glints where it does by day, 0.6 down his steel
-    const body = await pixel(g, ...spot.body), glint = await pixel(g, ...spot.tip), side = await pixel(g, 80, 300);
+    const body = await pixel(g, ...spot.body), glint = await pixel(g, ...spot.tip), side = await pixel(g, 200, 110);  // v0.14: the dark sampled in the open sky left of the middle (the pass's flank at 80, 300 is black in any light)
     t.ok(`${w}x${h}: in the dark his body is dark and the glint on his blade, in its swing, is bright in the drawn frame`, body < 60 && glint > 200 && side < 40, JSON.stringify({ body, glint, side }));
     // bullet time lights the roof
     await P(g, () => { S.focus = 1; return 1; }); const c = await P(g, () => geo.toScreen(437, 200)); await g.tap(c.x, c.y); await g.frames(30);
-    const bt = await P(g, () => ({ pk: !!S.pk, shade: geo.shadeAt(80, 300) })), sideBT = await pixel(g, 80, 300);
-    t.ok(`${w}x${h}: bullet time lights the whole roof`, bt.pk && bt.shade === 0 && sideBT > side, JSON.stringify({ bt, side, sideBT }));
+    const bt = await P(g, () => ({ pk: !!S.pk, shade: geo.shadeAt(200, 110) })), sideBT = await pixel(g, 200, 110);
+    t.ok(`${w}x${h}: bullet time lights the whole place (v0.14: sampled in the sky beyond the pass's left flank, not on the rooftop's roof)`, bt.pk && bt.shade === 0 && sideBT > side, JSON.stringify({ bt, side, sideBT }));
     t.eq(`${w}x${h}: night 3: no console errors`, g.errors(), []);
     await g.close();
   }

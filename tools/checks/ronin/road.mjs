@@ -41,10 +41,10 @@ export default async function (t) {
     t.ok(`${tag}: the walk to the forest follows the road from x 170 to x 370, low on the painting, and takes about 2 s`, path.length > 10 && path[0][0] < 240 && path.at(-1)[0] > 340 && path.every(([px, py]) => py > 315 && py < 375) && f >= 90 && f <= 200, JSON.stringify({ f, n: path.length, a: path[0], b: path.at(-1) }));
     t.ok(`${tag}: he stays on the screen all the way`, inView, '');
     r = await R(g);
-    t.ok(`${tag}: arrived at the forest the first time: its painting is shown and remembered`, (await sc(g)) === 'journey' && r.show && r.show.i === 1 && JSON.stringify(r.seen) === '[2]', JSON.stringify(r));
+    t.ok(`${tag}: arrived at the forest the first time: its painting is shown, not yet counted seen (v0.14: that waits for the night)`, (await sc(g)) === 'journey' && r.show && r.show.i === 1 && JSON.stringify(r.seen) === '[]', JSON.stringify(r));
     await g.frames(60);
     t.ok(`${tag}: the painting is on the screen (the panel is made)`, await P(g, () => J.road().show !== null), '');
-    t.ok(`${tag}: after about three seconds night 2 begins on its own`, await g.until(() => window.__engine.sceneName === 'play', 200) && (await P(g, () => S.night.id)) === 2, '');
+    t.ok(`${tag}: after about three seconds night 2 begins on its own, and now the painting counts as seen`, await g.until(() => window.__engine.sceneName === 'play', 200) && (await P(g, () => S.night.id)) === 2 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2]', '');
     // 6: lost, back to the journey from the dawn: at night 2's stop, in view about a third across
     await endNight(g, false);
     r = await R(g);
@@ -70,9 +70,9 @@ export default async function (t) {
     await g.tap(x, y); let hid = false; f = 0;
     while ((await R(g)).walk && f < 500) { await g.frames(5); f += 5; const q = await R(g); if (q.walk && q.walk.at.a < 0.05) hid = true; }
     r = await R(g);
-    t.ok(`${tag}: the walk to the road down passes behind the rise (he is hidden a while) and ends in the painting`, hid && r.show && r.show.i === 3 && JSON.stringify(r.seen) === '[2,4]', JSON.stringify({ hid, f, r }));
+    t.ok(`${tag}: the walk to the road down passes behind the rise (he is hidden a while) and ends in the painting (not yet counted seen)`, hid && r.show && r.show.i === 3 && JSON.stringify(r.seen) === '[2]', JSON.stringify({ hid, f, r }));
     await g.frames(40); await g.tap(w / 2, h / 2); await g.frames(2);
-    t.ok(`${tag}: a tap ends the painting early and night 4 begins`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 4, '');
+    t.ok(`${tag}: a tap ends the painting early and night 4 begins; the painting now counts as seen`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 4 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,4]', '');
     t.eq(`${tag}: the road walked: no console errors`, g.errors(), []);
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     await g.close();
@@ -165,6 +165,46 @@ export default async function (t) {
     const [x, y] = await moon(g, 0); await g.tap(x, y); await g.frames(2);
     t.ok('release, a fresh save: night 1, where he stands, begins at once', (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 1, '');
     t.eq('release: no console errors', g.errors(), []);
+    await g.close();
+  }
+
+  // v0.14 (prd-v0.14 section 5): the buttons win over a walk and over the painting; a walk never begins with him off the screen; a painting
+  // counts as seen only once the night after it has begun, so leaving mid-painting shows it again
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    const tag = `${w}x${h}`, back = (g) => P(g, () => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 })), lesson = (g) => P(g, () => geo.jLesson(E));
+    const toForest = async (g) => { const [x, y] = await moon(g, 1); await g.tap(x, y); await g.frames(1); };
+    const painting = async (g) => { await toForest(g); await g.until(() => !!window.__engine.game.scenes.journey.road().show, 600); await g.frames(20); };
+    // back during the walk: the title; the walk dropped, he stands where he started; nothing seen
+    let g = await open(t, w, h);
+    await toForest(g); await g.frames(30); let r = await R(g);
+    await g.tapRect(await back(g)); await g.frames(2);
+    const s1 = await sc(g); await g.ev(() => window.__engine.setScene('journey')); await g.frames(20); let r2 = await R(g);
+    t.ok(`${tag}: back during the walk goes to the title (no night); on the road again he stands where he started, no walk`, r.walk && s1 === 'menu' && r2.last === 1 && !r2.walk && !r2.show && JSON.stringify(r2.seen) === '[]', JSON.stringify({ s1, r2 }));
+    // lesson during the walk: the lesson, not the night
+    await toForest(g); await g.frames(30); await g.tapRect(await lesson(g)); await g.frames(2);
+    t.ok(`${tag}: lesson during the walk opens the lesson, not night 2`, (await sc(g)) === 'play' && (await P(g, () => !!S.lesson)), '');
+    await g.ev(() => window.__engine.setScene('journey')); await g.frames(20);
+    // back during the painting: the title, the painting not counted; the next arrival shows it again
+    await painting(g); r = await R(g); await g.tapRect(await back(g)); await g.frames(2);
+    const s2 = await sc(g), seen2 = await P(g, () => E.save.get('roadSeen'));
+    await g.ev(() => window.__engine.setScene('journey')); await g.frames(20); r2 = await R(g);
+    t.ok(`${tag}: back during the forest's painting goes to the title, the night not begun and the painting not counted seen; he stands where he started`, r.show && r.show.i === 1 && s2 === 'menu' && JSON.stringify(seen2) === '[]' && r2.last === 1 && !r2.show, JSON.stringify({ s2, seen2, r2 }));
+    await painting(g); r = await R(g);
+    t.ok(`${tag}: walking to the forest again, its painting is shown again`, r.show && r.show.i === 1, JSON.stringify(r));
+    await g.tapRect(await lesson(g)); await g.frames(2);
+    t.ok(`${tag}: lesson during the painting opens the lesson; the painting still not counted seen`, (await sc(g)) === 'play' && (await P(g, () => !!S.lesson)) && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[]', '');
+    t.eq(`${tag}: the buttons over a walk and a painting: no console errors`, g.errors(), []);
+    await g.close();
+    // the road slid so his stop is off the screen, then the pass's stop tapped: the road is brought back to him first; he is never off screen
+    g = await open(t, w, h);
+    await drag(g, w * 0.8, h * 0.3, -w * 0.5, 16, 10); await g.frames(20); r = await R(g);
+    const sx0 = (AT[0][0] - r.off) * k(h), [px, py] = await moon(g, 2);
+    await g.tap(px, py); await g.frames(1); r2 = await R(g);
+    let seen = [], f = 0;
+    while ((await R(g)).walk && f < 600) { const q = await R(g); seen.push([Math.round((q.walk.at.x - q.off) * k(h)), +q.walk.t.toFixed(2), q.walk.wait]); await g.frames(4); f += 4; }
+    const out = seen.filter(([x, , wait]) => !wait && (x < 0 || x > w)), held = seen.filter((q) => q[2]).every((q) => q[1] === 0);
+    t.ok(`${tag}: with his stop slid off the screen, a tap on the pass's stop first brings the road back to him (he waits at his stop, not walking, until he is in view), and once walking he is never off the screen`, sx0 < 0 && px > 0 && px < w && r2.walk && r2.walk.wait && r2.walk.t === 0 && held && seen.some((q) => !q[2] && q[1] > 0) && !out.length, JSON.stringify({ sx0, px, first: seen.slice(0, 4), out: out.slice(0, 4) }));
+    t.eq(`${tag}: the walk brought back: no console errors`, g.errors(), []);
     await g.close();
   }
 
