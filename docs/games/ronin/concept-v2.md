@@ -451,3 +451,7 @@ The designer's interrupt while typing stopped the road build (v0.13) eleven minu
 ### 2026-12-02 11:55 UTC: v29 live; the forest and the pass approved
 
 v29 (the bigger candle, its smoke, no polygon mountain at the hermitage) is live. The designer, on the candle's first look and the painted forest and pass: "Looks good to me." Read as a yes to both. `prd-v0.14.md` locked: nights 2 and 3 at their painted places, to be built once the road (v0.13) has landed, since both change `game.js`.
+
+### 2026-12-02 11:56 UTC: the slice should be much faster
+
+The designer, on v29: "The candle: can you make him slice it much faster?" Frame by frame, the draw already snaps in 0.08 s, but the blade then rests in the flame and the flame's top lifts off a quarter of a second later, slowly: it reads as a sword laid on a candle. `prd-v0.12.3.md`: the blade passes through and past, the flame is cut on the same frame, a one-frame arc, then stillness.
