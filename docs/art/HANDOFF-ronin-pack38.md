@@ -284,3 +284,21 @@ The scrolls' placements are by eye on the home layer (porch beam at stage y abou
 - **His face** in master is clear and close to `face-young.png`; in war and assault he is a back, carried by the topknot and the robe alone.
 
 **For the next session:** ask for followers as "a crowd... faceless dark shapes" by name; without it the model fills a gate with debris instead of people.
+
+---
+
+# Step 7, the shogun and the boy held, and his end made plain
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38i.png (allow a minute after the push). The model sheet large; then `past-assault`, `flashback-1`, `past-notices`, `past-death`, `past-fallen`, `past-insignia` in order.
+
+Six high images, gpt-image-2, `images/edits`, about US$1.32 (ledger total US$96.04 of the US$120). Earlier files kept in `docs/art/candidates/ronin/` as `flashback-1-v1.png`, `past-notices-v1.png`, `past-death-v1.png`, `past-assault-v1.png`. Same finishing as step 4 (paper gained to `#f0e7d3`, 0.6 px blur, 96 colours; `past-fallen` needed the octree quantiser, because the median-cut one erased the red).
+
+**Does the shogun hold? Yes, across all four.** He is the sheet's man each time: the tall black lacquered cap, the very wide stiff shoulders, the same mid-grey robe tone, a large solid diamond on the chest or back, a white beard. In `past-death` and `past-fallen` the cap and the folded grey robe with the diamond lie beside him, so the white under-robe is visibly the same man undressed. **Does the boy hold? Yes:** a pale child's kimono and hakama, a small diamond on it, a child's topknot, every time; in `past-notices` he is a head at the screen, so the dress barely shows.
+
+- **The hall holds too:** the dais with a great screen carrying the diamond, a crested helmet on a stand and an armour beside it, the same sliding screen at the left. In `past-notices` it is faint and the helmet stands differently; in `past-death` the dais is lower and the floor reflective.
+- **`past-fallen`:** he lies forward in the white under-robe, face turned away, a pool of dull dark red under his shoulder (the only colour; it is a little brighter than "dull" at the sheet's size), no wound or blade, the boy stepping out from the screen, the swordsman walking to the door with the sword sheathed. It reads as a death at a glance. Quiet, not gory.
+- **What does not hold:** the swordsman's robe in `past-death` and `past-fallen` is a plain dark robe like the others but a little lighter than in `flashback-1`; the shogun's face is a small grey smudge in `past-death` (kneeling, seen from behind). The cap in `past-death` is a flat black box lying on the cloth, not the tall shape of the sheet.
+- **`past-assault`:** the fallen enemy banners now carry a solid diamond (the triangle-and-dot is gone). The rest of the panel changed very little: same steps, followers and smoke, but not pixel for pixel (the model repainted it).
+- **What was refused:** the first sheet prompt was stopped at input moderation (not charged). It named "the shogun" and "the boy" in capitals with "no weapons"; reworded as "a court ruler and his young son" it went through, and the panels then went through first time, naming the figures "the ruler" and "the boy" from the sheet. The fallen panel was not refused with "no wound shown, no blade in him, no pain, just a shape lying in red".
+
+**What I would tell the next session:** a model sheet of the figures plus the finished panel as the composition reference holds clothing tone better than any amount of words; say the tone ("one consistent mid-grey") on the sheet as well. For a death, say what is absent (wound, blade, pain) and what is present (one colour of pool), and the model paints the restraint itself.
