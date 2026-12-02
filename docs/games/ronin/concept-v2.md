@@ -447,3 +447,7 @@ The designer's interrupt while typing stopped the road build (v0.13) eleven minu
 ### 2026-12-02 11:21 UTC: the forest and the pass are painted
 
 `sheet-41.png`: the forest (giant trunks and boughs at both edges, pale bamboo in mist behind an open middle, a stone lantern, a bank of roots and ferns) and the pass (snow-edged flanks, a waymark stone and wind-bent pine, lantern posts, a rope bridge off the right, pale far ranges). Three layers each in `docs/art/final/ronin/`. Sent to the designer. The designer, told their interrupt had stopped the road build: "You pick, sorry I interrupted"; restarted at once alongside the candle build.
+
+### 2026-12-02 11:55 UTC: v29 live; the forest and the pass approved
+
+v29 (the bigger candle, its smoke, no polygon mountain at the hermitage) is live. The designer, on the candle's first look and the painted forest and pass: "Looks good to me." Read as a yes to both. `prd-v0.14.md` locked: nights 2 and 3 at their painted places, to be built once the road (v0.13) has landed, since both change `game.js`.
