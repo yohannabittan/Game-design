@@ -83,3 +83,28 @@ Files `seal-<name>-R1b.png` and `-R3b.png`, all seven in each (1024 x 1024 RGBA)
 ## How they were made
 
 `images/edits` with the previous level of the same row as the reference (composited on flat pure green): light from wind, void from light, fire from blood; the manner's prose first ("austere and spare" or "a few wild strokes of a loaded brush"), then the reference line ("keep its ring and its exact manner of painting, so this is the same hand"), then the motif, then the colour and the green ground (full prompts in the ledger). Keyed in code as in step 1. My leaning: **R1 for the family at small size, R3 for the one you would want to hold**; either now has the three corrections.
+
+# Step 1d: the last corrections (blood, fire, void), brushed only
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-39d.png (allow a minute after the push). Top: the seven in R3 in ladder order, then at 64 px and 28 px on the night ground; the other takes (void b and c, blood alt, two fire alts); five dawn mocks (fire, fire alt, and the three voids) with the seal at 64 px where the code icon was.
+
+Files `seal-<name>-R3c.png` for all seven (1024 x 1024 RGBA), `seal-void-R3c-a`, `-b`, `-c`, and alternates `seal-blood-R3c-alt.png`, `seal-fire-R3c-alt.png`, `-alt2.png`, in `candidates.json` as `pack39d`. **Repainted: blood, fire, void (three).** **Kept** (copied from R3b under the new name): sword, earth, wind, light. 9 paintings, medium, gpt-image-2, US$0.45; ledger total US$92.50 of 120. Nothing drawn in code; the sheet, keying and scaling are code. No written characters.
+
+## The three corrections
+
+- **blood is plainly more than sword: five claws.** Painted from sword R3 as the reference. Sword is three calm round commas with a disc; blood is five long hooked blades with saw teeth on their inner edges, and their tips break out through the ring so the outline is torn in five places. At 28 px sword is a round ring with three fat commas and blood is a spiky pinwheel: different silhouettes, which they were not before. The alternate has six thicker claws and an even rougher outline; I preferred five because fire then has clearly more.
+- **fire is a wheel of ten horns, not a star.** Painted from the new blood. Ten tapering sickle horns sweep clockwise round a small centre, overlapping like a turning flower, and the ring itself is torn into flame tongues turning the same way. No triangles, no straight lines, so nothing of a six-pointed star; ten arms against blood's five keeps it far from any three-bladed series design. The ladder now counts three, five, ten. Alternates: twelve slender horns (finer, with a small flame in the centre; busier at 28) and eight broad fan blades (bolder, the closest of the three to blood).
+- **void keeps its emptiness and gets a climax, three takes.** All painted from the R3 ring (b from light).
+  - **(a) radiant** (the seal on the row): the empty ring with fine brushed rays breaking outward all round it, nothing inside. It is the only void with an outline of its own at 28 px, but its rays are hairlines, so at 28 they soften into a rough edge.
+  - **(b) the last trace:** the empty ring with a ghost of the yin-yang as pale smoke, nearly gone. Lovely at 240 px and invisible at 64; at small size it is the plain ring again. The first try had no visible ghost (discarded, ledger); the retry has.
+  - **(c) gold:** the ring in gold leaf over a soft white glow that fills the inside and bleeds past the ring, trailing light at the brush end. The strongest at 28 px and the one that most belongs to void's dawn (white, glowing, halo); the cost is that its inside is lit rather than empty, and it is gold in a family of ivory, so it would have to be the one seal in gold. If the glow should keep the ground showing through, say so and I will repaint with the glow outside the ring only.
+
+## Small and left over
+
+- Earth in R3 still has a thin ragged rim at 28 px (as in 1c).
+- The dawn mocks cover the old code icon with ground from just above it, so a few pixels of the dawn art are patched; the sheet is a mock, not the game.
+- My leaning: blood five, fire ten; for void, **(c) if the designer will accept one gold seal**, otherwise (a).
+
+## How they were made
+
+`images/edits`, medium, 1024 x 1024, with the previous level (or, for blood, sword R3; for void, R3's ring or light) composited on flat green as the reference: R3's manner prose first, then "keep its ring and its exact manner of painting, so this is the same hand", then the motif with the counts (five claws; ten horns; and for void the halo, the ghost or the gold), then the colour and the green ground (full prompts in the ledger). Keyed in code as in step 1. The model followed the counts exactly when they were written as words and said "not a star, no triangles"; the earlier "six horns" wording is what had produced the hexagram.
