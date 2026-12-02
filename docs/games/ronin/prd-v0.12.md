@@ -21,6 +21,7 @@ Night 1 is no longer a rooftop. It is **his hermitage: a hidden home on a rock s
 
 ## 3. The dawn, the katana, the first piece of the past
 
+- **He takes it from where he put it** (the designer: "if the sword is put away in this hole, it would be good to retrieve it from the hole, to connect with the story"). At dawn he kneels at the cleft in the rock beside his door, the same cleft as in `past-road-4.png`; for a breath the panel of the young man laying it there is brushed in; then his old hands draw it out, still wrapped in its cloth (`katana-wrapped.png`), and he unwinds the cloth.
 - At dawn he goes to where the katana has been hidden all these years and takes it up. The designer: "Maybe he should be wary of the sword when he picks it up, slowly looking at it with respect, and then he pulls it out of the scabbard quickly and it rings beautifully, and then he cuts the flame of a candle and puts it back in his sheath, showing his still well-honed mastery."
   - **Wary, slow:** he holds it sheathed across both hands and looks at it, a long beat, nothing else moving but the candle's flame.
   - **Then fast:** the draw, in a blink, and the steel rings (one clear synthesised note that hangs in the air).
