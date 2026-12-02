@@ -149,10 +149,10 @@ const TUNING = {
   // where a man stands on the far-left rock (x, its top); ledge: on the ledge above his home (x, its top), hidden by the cliff right of hide;
   // climbR, landR: where a man climbs up or lands right of the ronin (v0.12.1: as far from him as on the left); falls: the pale water's two legs [x0, y0, x1, y1], how fast its shimmer
   // runs down (stage units/s) and how strong; mist: puffs at its foot (count, span, line, radius, drift, strength); lamp: [x, y, radius,
-  // strength] for the lit room and the lantern, flick: how much they flicker; tint: the painting in bullet time; hill: the far mountain (x, y)
+  // strength] for the lit room and the lantern, flick: how much they flicker; tint: the painting in bullet time (v0.12.2: the flat far mountain is gone; the painted cliff and sky stand alone)
   herm: { k: 874 / 1536, row: 527, open: [104, 532], rock: [42, 291], ledge: [606, 92], hide: 664, climbR: [557, 764], landR: [542, 672],
     falls: [[798, -80, 841, 326], [791, 326, 831, 480]], fallV: 55, fallA: 0.22, mist: { n: 7, x: [760, 880], y: 320, r: 24, v: 7, a: 0.2 },
-    lamp: [[702, 262, 44, 0.3], [612, 240, 22, 0.42]], flick: 0.15, tint: '#c8303c', hill: [[150, 310], [345, 246], [470, 268], [600, 288]],
+    lamp: [[702, 262, 44, 0.3], [612, 240, 22, 0.42]], flick: 0.15, tint: '#c8303c',
     // v0.12.1, the lamp's rim on a man before the dark: x: where it starts and is full (stage x); col: its colour; w: its width all round, lamp:
     // on the lamp's side (stage units); a: its strength far from and at the lamp; near: how far (stage units) from a lamp it is at its strongest
     rim: { x: [548, 590], col: '#ffb468', w: 1.3, lamp: 2.6, a: [0.8, 1], near: 170 } },
@@ -189,7 +189,12 @@ const TUNING = {
     // flame: where it burns along his blade at the end of the draw (share of the blade), its size, how far its top drifts up and in what
     // time, how soon the wick goes dark, its smoke; blink: the draw; flash: the arc it leaves; sheRate: the sheathe's clock (sheathe() at
     // this rate; its click where it brings the hilt home); cloth: the rags of the wrapping (count, how long they fall, gravity)
-    flame: { at: 0.72, h: 12, w: 5.4, rise: 44, drift: 1.3, out: 0.16, smoke: 2.4, glow: 34 },
+    // v0.12.2: the candle is thick and knee high on a flat stone (cw: its width; stone: the stone's half width and its height; wick: the black
+    // wick's length), the flame three times as tall; lit: the light it throws on the ground and on him (radius, strength); smoke, once the wick is
+    // cut: emit: how long the wick gives it; life: how long each wisp of it lasts (it is gone emit + life, about four seconds, after the cut); rise: its speed (stage units/s) and how soon it slows (s); curl: how far
+    // it swings (grows with its age); drift: its lean (units/s); w: its width at the wick and at its widest; a: its strength; ember: the wick's tip glows this long (s)
+    flame: { at: 0.72, h: 36, w: 15, rise: 70, drift: 1.3, out: 0.16, glow: 100, cw: 11, stone: [17, 4], wick: 3, lit: [130, 0.26],
+      smoke: { life: 2, emit: 2.1, rise: 66, tau: 1.7, curl: 9, drift: -3, w: [3, 12], a: 1, ember: 1 } },
     // cut: the painting he ends the draw in, its blade through the flame low before him (the flame stands in front of the far mountain, not
     // the pale moon); sweep: the arc the draw leaves behind the blade (radians)
     cut: 'down', sweep: 1.4, blink: 0.08, flash: 0.22, sheRate: 0.85, cloth: { n: 7, fall: 1.3, g: 240 },
@@ -3172,6 +3177,7 @@ function drawEnd(ctx, E, v) {
   cx.globalAlpha = ra;
   if (o && ART.ron.ok) drawRonStanding(S.rn, o); else if (o && ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true }));
   cx.globalAlpha = 1;
+  if (D.sc && D.sc.done) scCandle(D.sc); // v0.12.2: the candle stands, cold, and its smoke thins away as the dawn goes on
   for (const e of S.fighters.slice().sort((a, b) => a.y - b.y)) {
     const fa = F ? fallFade(e, D.t) : 1; if (fa <= 0.01) continue;
     if (fa >= 0.99) { drawFighter(e); continue; }
@@ -3294,18 +3300,48 @@ function flameDraw(x, y, k, glow) { // k: its size; glow: its light
   flameGlow(x, y, k, glow * fl);
   cx.fillStyle = '#ffa444'; flameShape(x + sx, y, h, w); cx.fillStyle = '#fff3d6'; flameShape(x + sx * 0.6, y + h * 0.14, h * 0.55, w * 0.5);
 }
-function scCandle(SC) { // a tall iron candlestick on three feet, a white candle, its flame where the draw will end; cut, the top drifts up and the wick goes dark
-  const C = T.scene, Fl = C.flame, f = SC.g.flame, wy = f[1] + Fl.h * 0.5, base = wy + 13, tc = SC.t - (SC.Q.draw + C.blink);
-  line([[f[0], GY], [f[0], base + 1]], 1.8, BLK); line([[f[0] - 7, GY + 0.5], [f[0], GY - 7], [f[0] + 7, GY + 0.5]], 1.6, BLK);
-  cx.fillStyle = BLK; cx.fillRect(f[0] - 6, base, 12, 1.8);
-  cx.fillStyle = '#efe4d0'; cx.fillRect(f[0] - 1.9, wy, 3.8, base - wy); cx.fillStyle = 'rgba(10,7,9,0.45)'; cx.fillRect(f[0] + 0.8, wy, 1.1, base - wy);
-  line([[f[0], wy], [f[0], wy - 1.4]], 0.7, BLK);
-  if (tc < 0) { flameDraw(f[0], f[1], 1, 1); return; }
-  const up = clamp(tc / Fl.drift, 0, 1), dn = clamp(tc / Fl.out, 0, 1);
-  if (up < 1) { cx.save(); cx.globalAlpha = 1 - up; cx.beginPath(); cx.rect(f[0] - 20, f[1] - 40 - Fl.rise, 40, 40 + Fl.rise * easeOut(up)); cx.clip(); cx.translate(0, -Fl.rise * easeOut(up)); flameDraw(f[0], f[1], 1 - 0.45 * up, 0); cx.restore(); }
-  if (dn < 1) { flameGlow(f[0], f[1], 1 - dn, 1 - dn); cx.save(); cx.beginPath(); cx.rect(f[0] - 20, f[1], 40, 30); cx.clip(); flameDraw(f[0], f[1] + Fl.h * 0.3 * dn, 1 - dn, 0); cx.restore(); } // its light, unclipped, goes as the wick goes dark
-  const sm = clamp((tc - Fl.out) / Fl.smoke, 0, 1); // a thread of smoke from the wick
-  if (sm > 0 && sm < 1) { const pts = []; for (let i = 0; i <= 10; i++) { const a = i / 10; pts.push([f[0] + Math.sin(a * 6 + now * 2) * a * 4, wy - 2 - a * 34 * (0.4 + sm)]); } line(pts, 1, `rgba(200,192,188,${0.45 * (1 - sm)})`); }
+const scCutAge = (SC) => SC.t - (SC.Q.draw + T.scene.blink) + (SC.done && S.dawn ? S.dawn.t - T.dawn.cam[0] : 0); // seconds since the draw cut the flame (the dawn goes on from where the scene stopped)
+function scCandle(SC) { // a thick candle on a flat stone, a tall flame where the draw will end; cut, the top drifts up, the wick goes dark and smokes
+  const C = T.scene, Fl = C.flame, f = SC.g.flame, wy = f[1] + Fl.h * 0.42, x = f[0], tc = scCutAge(SC), top = wy + 1.5, cw = Fl.cw / 2;
+  cx.fillStyle = '#2a2227'; cx.beginPath(); cx.ellipse(x, GY - 0.5, Fl.stone[0], Fl.stone[1], 0, 0, Math.PI * 2); cx.fill();
+  cx.fillStyle = 'rgba(255,190,120,0.25)'; cx.beginPath(); cx.ellipse(x, GY - 1.6, Fl.stone[0] - 2, Fl.stone[1] - 2, 0, Math.PI, Math.PI * 2); cx.fill();
+  cx.fillStyle = '#efe4d0'; cx.fillRect(x - cw, top, cw * 2, GY - 2 - top); cx.fillStyle = 'rgba(10,7,9,0.42)'; cx.fillRect(x + cw * 0.35, top, cw * 0.65, GY - 2 - top);
+  cx.strokeStyle = BLK; cx.lineWidth = 1.2; cx.strokeRect(x - cw, top, cw * 2, GY - 2 - top); // an outline, against the pale moon
+  cx.fillStyle = '#f7eedd'; cx.beginPath(); cx.ellipse(x, top, cw, 1.8, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+  cx.fillStyle = '#e4d6bd'; cx.fillRect(x - cw * 0.55, top, 1.6, 7); cx.fillRect(x - cw * 0.1, top, 1.4, 4); // two runs of wax
+  line([[x, top], [x, wy - Fl.wick]], 0.9, BLK);
+  if (tc < 0) { flameDraw(x, f[1], 1, 1); return; }
+  const up = clamp(tc / Fl.drift, 0, 1), dn = clamp(tc / Fl.out, 0, 1), W = Fl.w * 2;
+  if (up < 1) { cx.save(); cx.globalAlpha = 1 - up; cx.beginPath(); cx.rect(x - W, f[1] - Fl.h - Fl.rise, W * 2, Fl.h + Fl.rise); cx.clip(); cx.translate(0, -Fl.rise * easeOut(up)); flameDraw(x, f[1], 1 - 0.45 * up, 0); cx.restore(); }
+  if (dn < 1) { cx.save(); cx.beginPath(); cx.rect(x - W, f[1], W * 2, Fl.h); cx.clip(); flameDraw(x, f[1] + Fl.h * 0.4 * dn, 1 - dn, 0); cx.restore(); }
+  const Sm = Fl.smoke, em = 1 - clamp(tc / Sm.ember, 0, 1); // the wick's tip glows dull orange, then goes dark
+  if (em > 0) { cx.fillStyle = `rgba(255,110,40,${0.3 * em})`; cx.beginPath(); cx.arc(x, wy - Fl.wick, 3.4, 0, Math.PI * 2); cx.fill(); cx.fillStyle = `rgba(255,150,70,${0.9 * em})`; cx.beginPath(); cx.arc(x, wy - Fl.wick, 1.3, 0, Math.PI * 2); cx.fill(); }
+  scSmoke(x, wy - Fl.wick, tc);
+}
+function scCandleLight(SC) { // its warm light on the ground and on him (over him); it goes with the flame
+  const Fl = T.scene.flame, f = SC.g.flame, tc = scCutAge(SC), k = tc < 0 ? 1 : 1 - clamp(tc / (Fl.out * 2), 0, 1); if (k <= 0.01) return;
+  const fl = 1 + 0.07 * Math.sin(now * 13.3) + 0.05 * Math.sin(now * 7.1 + 1), [r, a] = Fl.lit;
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  let g = cx.createRadialGradient(f[0], f[1], 0, f[0], f[1], r); g.addColorStop(0, `rgba(255,170,90,${a * k * fl})`); g.addColorStop(1, 'rgba(255,140,70,0)'); cx.fillStyle = g; cx.fillRect(f[0] - r, f[1] - r, 2 * r, 2 * r);
+  cx.translate(f[0], GY); cx.scale(1, 0.18); g = cx.createRadialGradient(0, 0, 0, 0, 0, r * 0.9); g.addColorStop(0, `rgba(255,170,90,${1.6 * a * k * fl})`); g.addColorStop(1, 'rgba(255,140,70,0)'); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); // the ground
+  cx.restore();
+}
+let SMOKE_SPR = null;
+function scSmoke(x, y0, age) { // a pale ribbon of soft puffs: thin at the wick, widening and curling as it climbs, leaning with the air, gone in about four (34 small draws a frame)
+  const Sm = T.scene.flame.smoke; if (age <= 0 || age >= Sm.emit + Sm.life) return;
+  if (!SMOKE_SPR) { // one soft puff: a pale heart in a darker sheath, so it shows against the dark rock, the red sky and the pale moon
+    const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(244,236,232,0.9)'); r.addColorStop(0.3, 'rgba(226,216,214,0.65)'); r.addColorStop(0.6, 'rgba(140,122,130,0.35)'); r.addColorStop(0.85, 'rgba(80,64,72,0.12)'); r.addColorStop(1, 'rgba(70,55,63,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); SMOKE_SPR = c;
+  }
+  const N = 34, tl = Math.min(age, Sm.emit);
+  for (let i = N - 1; i >= 0; i--) { // the oldest (highest) first, so the newest lie over it
+    const tb = tl * (1 - i / (N - 1)), a = age - tb; if (a >= Sm.life) continue; // a parcel let go at tb, a seconds old
+    const u = a / Sm.life, e = 1 - sstep(Sm.emit * 0.3, Sm.emit, tb), w = (Sm.w[0] + (Sm.w[1] - Sm.w[0]) * Math.sqrt(u)) * (0.45 + 0.55 * e);
+    const al = Sm.a * Math.pow(1 - u, 1.2) * sstep(0, 0.12, a) * (0.3 + 0.7 * e); if (al < 0.01) continue;
+    const px = x + Sm.drift * a + Sm.curl * Math.pow(a, 0.85) * Math.sin(a * 3.4 + tb * 0.8 + 0.4), py = y0 - Sm.rise * Sm.tau * (1 - Math.exp(-a / Sm.tau));
+    cx.globalAlpha = Math.min(1, al * 0.75); cx.drawImage(SMOKE_SPR, px - w, py - w, w * 2, w * 2);
+  }
+  cx.globalAlpha = 1;
 }
 function scRagsDraw(SC) {
   const C = T.scene.cloth, R = SC.rags, Q = SC.Q; if (!R) return;
@@ -3345,7 +3381,7 @@ function scDraw(ctx, E, v, D) {
   hermTop(hermCanvas(false), VT - 10); hermFx();
   for (const d of S.decals) blot(d);
   const here = t >= Q.fade[1], R = S.rn, o = R.o;
-  if (here) { scCleft(); scCandle(SC); scRonin(SC); }
+  if (here) { scCleft(); scCandle(SC); scRonin(SC); scCandleLight(SC); }
   else if (o) { cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(RX + R.x + S.rstep, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); drawRonStanding(R, o); }
   for (const h of S.halves) drawHalf(h);
   if (!here && o) drawRonBlade(R, o);
@@ -3925,7 +3961,7 @@ function drawPlace() {
 }
 // =====================================================================================================================================
 // v0.12 A (prd-v0.12.md 5b): night 1 at his hermitage, and the brush. Night 1 is drawn from three registered layers (back, home, ground;
-// Art Pack 38) set on the stage's ground line, the game's sky, moon and a far mountain behind. All three lie under the fighters, so they are
+// Art Pack 38) set on the stage's ground line, the game's sky and moon behind (v0.12.2: no flat mountain). All three lie under the fighters, so they are
 // laid once into the world's cached picture (each pixel size: one copy for the night, one tinted for bullet time); a frame adds only the
 // falls' shimmer (a prepared strip, scrolled), a few mist puffs and his lamp. Should a layer fail, night 1 is the rooftop it was. The brush
 // is night 1's whatever the place: a stroke across a man marks him in ink and puts him down whole; BEHEADED and BUTCHERED cannot happen.
@@ -3964,9 +4000,6 @@ const hermY0 = () => GY - T.herm.row * T.herm.k;
 function hermTop(c, top) { const y0 = hermY0(); if (top < y0) cx.drawImage(c, 0, 0, c.width, 1, 0, top, HERM.w * T.herm.k, y0 - top + 0.5); } // the top row, stretched up
 function hermPlace() {
   const Hm = T.herm, k = Hm.k, y0 = hermY0(), w = HERM.w * k, h = HERM.h * k, iv = IV;
-  cx.fillStyle = lc('#4a0a16', BTL.roofF, iv); cx.beginPath(); cx.moveTo(VL - 10, GY); cx.lineTo(VL - 10, Hm.hill[0][1] + 10); // the far mountain
-  for (const q of Hm.hill) cx.lineTo(q[0], q[1]);
-  cx.lineTo(VR + 10, Hm.hill[Hm.hill.length - 1][1] + 20); cx.lineTo(VR + 10, GY); cx.closePath(); cx.fill();
   const put = (c, a) => {
     cx.globalAlpha = a; cx.drawImage(c, 0, y0, w, h); hermTop(c, VT - 10);
     if (VL < 0) cx.drawImage(c, 0, 0, 1, c.height, VL - 10, y0, 10.5 - VL, h);
