@@ -466,3 +466,7 @@ The designer, on v29: "The candle: can you make him slice it much faster?" Frame
 - v31: the journey is the road scroll. The verifier passed it and found three small things (buttons during the walk, a walk starting off screen, a painting counted seen too soon), fixed in v32.
 - v32: nights 2 and 3 at their painted places, built by Opus in 34 minutes, passed by a verifier first time. Left for later: a man climbing onto the pass is unseen for the first half of his climb; a crouching man's head touches the top of the screen on the left bough and ledge; snow hardly shows in the dark; no rain (the game never drew any on the storm night); the near bamboo does not sway.
 - The handoff of Pack 41 was off by up to 50 px on the lantern posts and left out a +26 offset; the builder re-measured from the layers.
+
+### 2026-12-02 13:29 UTC: "even if I parry a kunai they don't leave"
+
+The designer, on the storm night: "It looks like in the storm level even if I parry a kunai they don't leave." A clean cut does send him home on night 2 (probe: 19 of 19). A probe with the finger left down after the cut reproduced it: he goes home only when the stroke ends, so a resting thumb keeps him there, and he throws again. `prd-v0.14.1.md`: he leaves a fifth of a second after the cut at the latest.
