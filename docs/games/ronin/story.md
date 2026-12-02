@@ -55,6 +55,18 @@ The journey is a road from solitude back into the world, and each place is a dif
 | later | The city: the theatre. The palace approach: the grand staircase. | one elite student each | |
 | last | The palace hall | the one who waits | |
 
+**He walks back the way he walked out (the designer, 2026-12-02):** "Can we reuse the wilderness paintings for some of the early levels, which would explain why they are where they are on the map?" His walk out was the wilderness, the pass, the forest, the waterfall; the nights run it in reverse. This replaces the table above for the nights that exist:
+
+| | Night | Place | The painting it echoes |
+| --- | --- | --- | --- |
+| 1 | 月 moon | the hermitage by the waterfall | `past-road-3`, `past-road-4` |
+| 2 | 嵐 storm | the forest, in a storm | `past-road-2` |
+| 3 | 影 shadow | the mountain pass, where the wind puts the lanterns out | `past-road-1` |
+| 4 | 道 the way | the road down to the village | `past-wilderness`, seen from the other side |
+| later | | the city gate, the city, the palace | |
+
+Three uses, all agreed ("I think you can do all 3, no?"): the painting brushed in when he first reaches a stop (`prd-v0.13.md`); the stops placed on the road scroll (the same PRD); the fight places themselves painted after the ink paintings (Art Pack 41, then a build each).
+
 The journey screen becomes this road seen as one long landscape, mountains on one side and the palace on the other, in place of four rooftops; the leap between rooftops (v0.9 B) becomes his walk along it.
 
 ## The opening (the designer, 2026-12-01)

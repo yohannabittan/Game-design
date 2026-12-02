@@ -429,3 +429,11 @@ The designer, on the sixteen panels in order: "OK, almost perfect, except the on
 - `sheet-38i.png`: a model sheet of the shogun (wide-shouldered court dress, tall black cap, a diamond crest) and the boy; `flashback-1`, `past-notices`, `past-death` repainted with them in the shogun's hall; new `past-fallen` (he lies in a pool of dull red, the boy stepped out, the samurai walking to the door); `past-assault`'s fallen banners now carry the diamond.
 - `sheet-40b.png`: the road as one scroll about 2.2 screens wide in C's look (the winding pale road, layered ridges, the palace high at the far right). Waiting on the designer's yes.
 - v0.12 B built by Opus in 41 minutes through three changes of the panel list; the orchestrator swapped the repainted panels in (five WebPs, `PAST_SOON` emptied, two check literals) and refilmed. With a verifier now.
+
+### 2026-12-02 10:43 UTC: he walks back the way he walked out; all three
+
+The designer, on the dawn scene, the shogun panels and the road scroll: "OK, sounds great. Can we reuse the wilderness paintings for some of the early levels, which would explain why they are where they are on the map?" Offered a mapping (night 2 storm in the forest, night 3 shadow on the pass, night 4 the road down) and three uses, cheapest first; the designer: "I think you can do all 3, no?"
+
+- `prd-v0.13.md`: the journey screen is the road scroll, he walks it, the place's ink painting is brushed in at first arrival. Dispatched after v0.12 B lands.
+- Art Pack 41: the forest and the pass as fight places, three layers each, about US$7 (US$96.04 of 120 spent before it).
+- The scroll is taken as approved ("sounds great"); `road-scroll.png` promoted to finals.
