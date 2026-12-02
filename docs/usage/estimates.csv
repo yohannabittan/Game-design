@@ -143,5 +143,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-02,Ronin v0.12 A: the hermitage and the brush,build,claude-opus-5-5,120,yes,,84,night 1 at the painted hermitage; the brush and its bloodless rules; the kneeling start
 2026-12-02,Ronin art Pack 39 step 1d: blood; fire; void repainted in the brushed manner,art,claude-sonnet-5-5,25,yes,,,blood plainly more than sword; fire a wheel of eight or more horns; void empty but a climax in three takes
 2026-12-02,Ronin art Pack 38 step 4c: the officer's uniform; the wrapped sword,art,claude-sonnet-5-5,20,yes,,,past-punished repainted with the man with the rod as a household officer; katana-wrapped as a piece
-2026-12-02,Ronin v0.12 A join: onto v25; men in front of the dark lit by the lamp,build,claude-opus-5-5,45,,,,join wt-ronin26 onto v0.11.3; lamp rim; right throwers at the usual distance
-2026-12-02,Ronin art Pack 38 step 5: his paintings about the hermitage,art,claude-sonnet-5-5,30,,,,hanging scrolls (one face to the wall); a drying line; things by his place; three arrangements mocked
+2026-12-02,Ronin v0.12 A join: onto v25; men in front of the dark lit by the lamp,build,claude-opus-5-5,45,yes,,,join wt-ronin26 onto v0.11.3; lamp rim; right throwers at the usual distance
+2026-12-02,Ronin art Pack 38 step 5: his paintings about the hermitage,art,claude-sonnet-5-5,30,yes,,,hanging scrolls (one face to the wall); a drying line; things by his place; three arrangements mocked

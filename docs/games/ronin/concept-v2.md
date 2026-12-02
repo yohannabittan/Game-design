@@ -371,3 +371,8 @@ The designer, on the hermitage GIF: "The hermitage looks pretty good. I think it
 ### 2026-12-02 09:12 UTC: void is the radiant ring
 
 The designer, on the three voids of `sheet-39d.png`: "Radiant ring is a good void seal, I like it, but for the blood you have to show me again and I'll confirm." Void (a) is decided. Blood and fire shown again, enlarged; waiting on their word before the finals.
+
+### 2026-12-02 09:40 UTC: the hermitage night is live (v26); the paintings sheet is back
+
+- v26 (v0.12 A): night 1 at the hermitage with the brush, joined onto v25, men in front of the dark lit by the lamp. A verifier passed it first time. Its note for later: a man who drops in close (106 away) leaves about 0.22 s to cut his kunai, the same on every night.
+- `sheet-38g.png`: his paintings as pieces (five hanging scrolls, one face to the wall; a drying line of six sheets; a stack, ink stone, bowl, brush pot; a scroll rack of the artist's own) in three arrangements. Waiting on the designer's pick; wiring is a small build after it.
