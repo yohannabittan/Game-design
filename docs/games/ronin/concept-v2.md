@@ -455,3 +455,8 @@ v29 (the bigger candle, its smoke, no polygon mountain at the hermitage) is live
 ### 2026-12-02 11:56 UTC: the slice should be much faster
 
 The designer, on v29: "The candle: can you make him slice it much faster?" Frame by frame, the draw already snaps in 0.08 s, but the blade then rests in the flame and the flame's top lifts off a quarter of a second later, slowly: it reads as a sword laid on a candle. `prd-v0.12.3.md`: the blade passes through and past, the flame is cut on the same frame, a one-frame arc, then stillness.
+
+### 2026-12-02 12:15 UTC: v30 live (the slice is a blink); the road is built
+
+- v30: the candle stands on the blade's path; the blade is through and past in one frame, the flame cut on that frame, then half a second of stillness. Built by Sonnet in ten minutes.
+- v0.13, the road, built by Opus on the stopped builder's draft: 2109 checks, none failed, the two KNOWN rooftop overlaps gone with the rooftops. Stops at 172,321 (hermitage), 378,361 (forest), 548,302 (pass), 935,347 (the road down). Save version 8 (`roadSeen`); a fresh save now starts at the hermitage. With a verifier.
