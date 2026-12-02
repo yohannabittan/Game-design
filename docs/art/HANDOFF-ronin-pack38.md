@@ -225,3 +225,39 @@ On the sheet it is laid across the hands of `ronin-regard` in the same place as 
 ## What I would tell the next session
 
 Giving the model the current panel as "the composition to keep exactly" and naming the one thing to change worked: the other seven figures, the hat, the helmet and the dais came back the same. Describe the replacement man by what he wears and how old and heavy he is, not by what he must not look like.
+
+
+---
+
+# Step 5, his paintings about the place (designs)
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38g.png (allow a minute after the push). Top: every piece cut out on grey; then arrangements **A, B, C** at the game's size (874 x 402) shown at 2x, over the game's red sky and the painted moon, with `ronin-ready` at 150 px and two ninja (`ninja-tell` mirrored at 540, `ninja-run-1` mirrored at 640) in front of the home.
+
+**Lean: B** (the scrolls plus the drying line). At game size the scrolls on the porch are about 13 px wide: they read as pale slivers that say "paper hangs here", and the lamp-lit interior still carries the home. The line is what says "he paints" from across the stage: six pale sheets against the red sky, and a black ninja in front of pale paper reads better, not worse. C adds the ground things and the rack, which are near-black and small, and the rack at the home's foot turns the fighters' black-on-black problem back on; they are good for a close look (a menu or a still), not for the fight.
+
+Files in `docs/art/candidates/ronin/`, RGBA, cut from flat green, paper warmed and dimmed in code (about `#d0a880` at its palest, never white). Six images, medium, gpt-image-2, about US$0.30 (ledger total US$93.24). Pieces are in `candidates.json` as `pack38g`.
+
+| File | Raw size | Shown at (stage px) | Anchor in A / B / C (stage x, top y; ground y 300) |
+| --- | --- | --- | --- |
+| `paint-scroll-falls.png` | 243 x 921 | 14 x 52 | 622, 191 (hung from the porch eave beam, left bay), same in all three |
+| `paint-scroll-mountain.png` | 238 x 793 | 13 x 42 | 640, 191, same |
+| `paint-scroll-circle.png` | 223 x 533 | 13 x 30 | 676, 196 (beside the door), same |
+| `paint-scroll-pine-heron.png` | 226 x 777 | 13 x 46 | 744, 191 (right bay), same |
+| `paint-scroll-back.png` (face to the wall: blank back, roller) | 218 x 637 | 13 x 38 | 762, 191, same |
+| `paint-line.png` (cord, six pegged sheets, one corner curling) | 1516 x 424 | 178 x 50 | B and C: 422, 166 (cord's left end tied to a post at x 420, its right end meets the eave at about 600); not in A |
+| `paint-stack.png` (rolled scrolls) | 419 x 342 | 24 x 20 | C only: 508, 280 |
+| `paint-inkstone.png` | 302 x 154 | 15 x 8 | C only: 532, 292 |
+| `paint-bowl.png` | 304 x 228 | 16 x 12 | C only: 520, 287 |
+| `paint-brushpot.png` (two spare brushes) | 219 x 600 | 12 x 32 | C only: 538, 268 |
+| `paint-rack.png` (my own idea: a rack of rolled scrolls with two short hangings) | 1143 x 741 | 56 x 36 | C only: 556, 262, standing at the home's left foot |
+
+The scrolls' placements are by eye on the home layer (porch beam at stage y about 190, bays at 619 to 653 and 741 to 775); the build should confirm them against `hermitage-home.png`. The post in B and C is drawn in code in the mock (a 3 px dark stake with the pale rim), and is not a piece: the build can draw its own, or tie the cord to the pine.
+
+**Things to know.**
+- The five scrolls came out of one painting and are split by the gaps between them; the paintings on them (falls, mountain in mist, pine and heron, a plain brushed circle) are plain and quiet, with one small red seal square each and no writing.
+- The first drying line had a sheet with a breaking wave that looked too much like a famous print. I discarded it and repainted the line with a plum branch, a bird, a standing rock, reeds, a circle and a pine (ledger has both).
+- The rack came with a little roof of its own; it is dark and boxy, and its two hangings are the only paper on it. I would drop it, or paint a thinner one, before using it.
+- The line crosses the middle of the stage (x 420 to 600), above the fighters' heads, so it is not a block on the ground; its sheets are pale, so ninja in front of it show clearly. If the fight ever needs the span clear, B's line can be shortened or moved to the home's eave only.
+- Not verified: how the pieces look when the moon is warm or blood-red (the paper is tinted in code and would pick up the game's night tint); nothing is wired.
+
+**What I would tell the next session:** a paper painting at 13 px wide is a pale rectangle with a dark mark; paint the paper's size and the number of pieces, not their detail. Ask for the objects "in a row with wide green gaps" and a one-line cut by empty columns separates them without any extra tool.

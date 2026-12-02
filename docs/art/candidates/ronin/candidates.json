@@ -321,5 +321,44 @@
         "seal-void-R3c-c.png"
       ]
     }
+  },
+  "pack38g": {
+    "pack": "38g",
+    "note": "step 5, his paintings about the hermitage; sheet-38g.png; pieces cut out on transparency, awaiting the designer's pick of arrangement A, B or C",
+    "assets": {
+      "scroll-falls": [
+        "paint-scroll-falls.png"
+      ],
+      "scroll-mountain": [
+        "paint-scroll-mountain.png"
+      ],
+      "scroll-pine-heron": [
+        "paint-scroll-pine-heron.png"
+      ],
+      "scroll-circle": [
+        "paint-scroll-circle.png"
+      ],
+      "scroll-back": [
+        "paint-scroll-back.png"
+      ],
+      "drying-line": [
+        "paint-line.png"
+      ],
+      "ground-stack": [
+        "paint-stack.png"
+      ],
+      "ground-inkstone": [
+        "paint-inkstone.png"
+      ],
+      "ground-bowl": [
+        "paint-bowl.png"
+      ],
+      "ground-brushpot": [
+        "paint-brushpot.png"
+      ],
+      "scroll-rack": [
+        "paint-rack.png"
+      ]
+    }
   }
 }
