@@ -349,3 +349,5 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 The opening night had been waiting for a word the orchestrator asked for three times and did not get; this is taken as it. `prd-v0.12.md` locked and part A dispatched (the place and the brush), part B (the dawn) to follow. The throwers: `prd-v0.11.3.md` (a thrower whose kunai is cut from the air goes home; parries alone go no higher than wind).
 
+**The seals, nearly settled (the designer, 2026-12-02):** "Ok, so for seals I like the brushed style better. I think there's too little difference between evil seal 1 and 2, and for evil seal 3 it looks too much like a Star of David, so we should do more points. I like the alternate pinwheel with more points. And for the void, I like it a lot, but I feel like the void void is anticlimactic." The brushed manner for all seven; blood to differ plainly from sword; fire a wheel of eight or more horns; void still empty but a climax (three takes). Art Pack 39, step 1d.
+
