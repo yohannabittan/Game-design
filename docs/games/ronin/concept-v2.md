@@ -390,3 +390,12 @@ The designer: "OK so we're at a really good place. I played the tutorial, I play
 - The map: Art Pack 40, the road as one painted landscape, three directions for their pick.
 - The two marks (untouched, bloodless): recorded in `story.md`, "Marks beside the seal", as an idea with the orchestrator's first thoughts. Not planned or built.
 - The "5 shurikens": the best bullet time, a leftover of the score. Removed from the title in v0.12 B.
+
+### 2026-12-02 10:10 UTC: the first dawn tells the whole outline
+
+Asked what the first night's panels were, then: "I think it's missing a little bit of context." Offered three ways (a few words; a panel of who he was; showing the answer). The designer's own list: "I think it should be: like you said, 20 years ago; our main character is shown as an exalted samurai, master of his clan; then a war rages; then they take the fight to the enemy's palace; and there's the promise from the enemy to take his own life in exchange for his son's safety; then the samurai takes off the insignia, leaves and goes into the wilderness; and puts the sword away."
+
+- Twenty years, not thirty (story and briefs corrected).
+- Three new panels (Art Pack 38 step 6): the master of his clan, the war, the assault on the enemy's palace. Four exist.
+- The orchestrator's ordering of the rest, told to the designer: the past first, ending on the sword laid in the rock; his face young to old as the bridge; then the present, his hands drawing that sword out, the regard, the draw, the flame, the sheath. About 35 to 40 seconds the first time.
+- The builder of v0.12 B was told while building (same round): the panels are a list.

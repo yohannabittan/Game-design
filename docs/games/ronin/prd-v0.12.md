@@ -84,26 +84,34 @@ Not in v0.12: the other places (the pass, the village, the city), the journey sc
 
 The designer, after playing the lesson and night 1 at the hermitage (2026-12-02): "it's very nice and fun and well explained... it's missing the narrative with the panels". This is the first of it.
 
-**The scene, in order** (section 3 is the description; this is the list the build is held to). It plays when night 1 is cleared, after the fight's last man and before the night's character is brushed:
-1. The light changes toward dawn; he walks to the cleft in the rock beside his door and kneels.
-2. `past-road-4.png` (the young man laying the sword in the rock) is brushed in for a breath, as an ink painting on the dark, and fades.
-3. His hands draw out the wrapped sword (`katana-wrapped.png`); the cloth is unwound (the wrapped sword gives way to `katana-sheathed.png`; cloth falling is enough).
-4. **The regard:** he holds it sheathed across both open hands (`ronin-regard.png`) and looks at it. A long beat, about two seconds, nothing moving but a candle's flame and the falls.
-5. **The draw:** in a blink, to a cut pose, with one clear ringing note that hangs (synthesised, in the game's sound module; no sample).
-6. **The flame is cut:** the top of the candle's flame parts from the wick and drifts up; the candle goes out; the scene darkens.
-7. **The sheath:** slow, and a click.
-8. **In the dark, `flashback-1.png` is brushed in** (the dying lord's request), held for a few seconds.
-9. **His face:** `face-young.png` appears in ink, the ink runs downward like wet ink and what remains is `face-old.png`; then the hat's shadow falls across it and it is gone.
+**The scene, in order** (revised 2026-12-02 on the designer's word: "I think it's missing a little bit of context", then their own list: "twenty years ago; our main character is shown as an exalted samurai, master of his clan; then a war rages; then they take the fight to the enemy's palace; and there's the promise from the enemy to take his own life in exchange for his son's safety; then the samurai takes off the insignia, leaves and goes into the wilderness; and puts the sword away"). It plays when night 1 is cleared, after the fight's last man and before the night's character is brushed. The past first, then the bridge, then the present:
+
+1. The light changes toward dawn; he walks to the cleft in the rock beside his door and kneels. The scene darkens around him.
+2. **The words "TWENTY YEARS AGO"** are brushed, alone, in the game's lettering, and fade. They are the only words in the scene.
+3. **The past, seven panels brushed in one after another,** each held about two and a half seconds, in this order (a list in the code; a panel whose image is missing is left out and the rest still play):
+   1. `past-master`: the exalted master of his clan (new, Art Pack 38 step 6);
+   2. `past-war`: a war rages (new);
+   3. `past-assault`: they take the fight to the enemy's palace (new);
+   4. `flashback-1`: the enemy lord's request, his own life for his son's safety;
+   5. `past-insignia`: he tears off his clan's insignia;
+   6. `past-wilderness`: he walks into the wilderness;
+   7. `past-road-4`: he puts the sword away in the rock.
+4. **The bridge is his face:** `face-young.png` appears in ink, the ink runs downward like wet ink and what remains is `face-old.png`; then the hat's shadow falls across it and it is gone. We are back at the cleft, in the present.
+5. His hands draw out the wrapped sword (`katana-wrapped.png`), from the same cleft the last panel showed; the cloth is unwound (the wrapped sword gives way to `katana-sheathed.png`; cloth falling is enough).
+6. **The regard:** he holds it sheathed across both open hands (`ronin-regard.png`) and looks at it. A long beat, about two seconds, nothing moving but a candle's flame and the falls.
+7. **The draw:** in a blink, to a cut pose, with one clear ringing note that hangs (synthesised, in the game's sound module; no sample).
+8. **The flame is cut:** the top of the candle's flame parts from the wick and drifts up; the candle goes out.
+9. **The sheath:** slow, and a click.
 10. Then the night's character and seal, as every dawn.
 
 **Rules.**
-- Watched, not played: no input is asked for. The first time night 1 is cleared a touch skips nothing; on later clears the scene is shortened to steps 5 to 7 (the draw, the flame, the sheath; about three seconds) and a touch skips even that. Whether it has been seen in full is saved (a new field; bump the save version and migrate; an old save has not seen it).
-- No words on screen during the scene.
-- The whole scene, first time, is 18 to 25 seconds. Every duration in `TUNING`.
+- Watched, not played: no input is asked for. The first time night 1 is cleared a touch skips nothing; on later clears the scene is shortened to steps 7 to 9 (the draw, the flame, the sheath; about three seconds) and a touch skips even that. Whether it has been seen in full is saved (a new field; bump the save version and migrate; an old save has not seen it).
+- No words on screen during the scene but "TWENTY YEARS AGO".
+- The whole scene, first time, is about 35 to 40 seconds (it was 18 to 25 before the designer's fuller telling). Every duration in `TUNING`.
 - The pause button is hidden during the scene; if the page is hidden mid-scene it resumes where it was.
-- With any of the scene's images missing, the scene is skipped whole and the dawn is as today.
+- With the images of the present part missing (the wrapped and sheathed sword, the regard), the scene is skipped whole and the dawn is as today; a missing panel or face is only left out.
 - **A panel is "brushed in"** by one small presenter (an image revealed by a soft brush-stroke wipe over a second or so, held, faded) that the next build reuses for the other nights' panels: write it to take an image and durations, nothing specific to this scene.
-- The images are prepared at their drawn size ahead of time; the scene adds no full-screen draws beyond the panel itself. WebP, the scene's art under 450 KB together, listed in `sw.js`.
+- The images are prepared at their drawn size ahead of time; the scene adds no full-screen draws beyond the panel itself. WebP, the scene's art under 900 KB together (ten ink images; grey ink on paper compresses well; 874 px wide is enough), listed in `sw.js`.
 - **The dawn's seal is drawn larger** now that it is a painting: about 64 stage units (it is 36), its name beneath it as now, on every night.
 
 - **The title shows no number.** Under RONIN on the title there is a shuriken and a number (the most men marked in one bullet time, `bestBT`): a leftover from when the game kept score. The designer: "I am also curious why it says 5 shurikens under Ronin on the main menu." It is no longer drawn (the saved value is kept).
@@ -111,7 +119,7 @@ The designer, after playing the lesson and night 1 at the hermitage (2026-12-02)
 **Scope fence.** No change to the fight, the balance or the seals a night earns. Nights 2 to 4 get no scene yet (their panels are the next build). The candle exists only in this scene.
 
 **Acceptance, part B.**
-1. `docs/games/ronin/frames-v12/dawn-scene.gif` (the whole scene, first time, under 4 MB; shrink the frame size before dropping frames) and `dawn-scene.jpg` (a contact sheet, one still per step above, at 844x390).
+1. `docs/games/ronin/frames-v12/dawn-scene.gif` (the whole scene, first time, under 4 MB; shrink the frame size before dropping frames) and `dawn-scene.jpg` (a contact sheet, one still per step and per panel, at 844x390).
 2. First clear of night 1 on a fresh save: the scene plays in full, touches do nothing, then the character and seal. Second clear: the short form, and a touch skips it.
 3. A save from before (version 6) loads, keeps everything, and has not seen the scene.
 4. With the scene's images blocked: no scene, dawn as before, no errors but the blocked requests.

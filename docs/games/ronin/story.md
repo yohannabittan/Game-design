@@ -107,25 +107,27 @@ How it sits on what exists (the orchestrator's reading, to be agreed):
 - **The three ways are fire, earth and void** (the designer: "I like fire, earth and void"): fire is red, earth the middle, void white and the highest.
 - **Seven levels for the dawn's brushed character** (the designer; "I meant the brushed character"): white + glowing + halo; white + glowing; white; black; red; red + blood; red + blood + fire. He himself: the robe bloodied on the fire side, more white on the void side, red eyes and a red trail. In `prd-v0.10.md`.
 
-## The past in panels (the designer, 2026-12-01)
+## The past in panels (the designer, 2026-12-01; the first dawn retold 2026-12-02)
 
-His own ink paintings of that night, shown a piece at a time. Asked for by the designer after the first; Art Pack 38, step 4. In the order of the night:
+His own ink paintings of that time, shown a piece at a time. **It was twenty years ago** (the designer, 2026-12-02; earlier notes said thirty).
 
-| | Panel | When the player sees it (a first plan) |
+**The first dawn tells the whole outline** (the designer, 2026-12-02, after "I think it's missing a little bit of context"): "twenty years ago; our main character is shown as an exalted samurai, master of his clan; then a war rages; then they take the fight to the enemy's palace; and there's the promise from the enemy to take his own life in exchange for his son's safety; then the samurai takes off the insignia, leaves and goes into the wilderness; and puts the sword away."
+
+| | Panel | When the player sees it |
 | --- | --- | --- |
-| 1 | The dying lord's request (`flashback-1`, painted) | the first dawn |
-| 2 | He notices the boy | early |
-| 3 | The old lord's end | early |
-| 4 | He tears off his clan's insignia | early |
-| 5 | He walks into the wilderness | early |
-| 6 | His students, who want the boy dead | **held back** until the night of the crest |
-| 7 | He disarms them | with 6 |
-| 8 | They are punished | after the reveal |
-| 9 | Their vow to kill their master | after the reveal |
+| 1 | The exalted master of his clan (`past-master`, Art Pack 38 step 6) | the first dawn |
+| 2 | A war rages (`past-war`, step 6) | the first dawn |
+| 3 | They take the fight to the enemy's palace (`past-assault`, step 6) | the first dawn |
+| 4 | The enemy lord's request: his own life for his son's safety (`flashback-1`) | the first dawn |
+| 5 | He tears off his clan's insignia (`past-insignia`) | the first dawn |
+| 6 | He walks into the wilderness (`past-wilderness`) | the first dawn |
+| 7 | He puts the sword away in the rock (`past-road-4`) | the first dawn; the scene then finds him kneeling at that rock |
+| | He notices the boy (`past-notices`); the old lord's end (`past-death`) | a later night: the outline is known, these fill it in |
+| | The pass, the forest, finding the waterfall (`past-road-1` to `3`) | a later night |
+| | His students, who want the boy dead (`past-students`); he disarms them (`past-disarm`) | **held back** until the night of the crest |
+| | They are punished (`past-punished`); their vow (`past-vow`) | after the reveal |
 
-His road into the wilderness is to be more than one panel (the designer: "I love the one where he heads into the wilderness; maybe you can make more... and then finding the waterfall"): the pass, the forest, finding the waterfall, and putting the sword away in the rock, which is where the first dawn finds it.
-
-The early panels keep the false answer alive (the boy, grown, has sent men). Nothing with the students in it may be shown before the crest.
+The first dawn keeps the false answer alive (the boy, grown, has sent men): it shows the mercy and the leaving and nothing of the students. Nobody in the first three panels may read as one of the five. Nothing with the students in it may be shown before the crest.
 
 ## What the seals unlock (the designer, 2026-12-01)
 
