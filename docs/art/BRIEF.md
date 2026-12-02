@@ -933,6 +933,18 @@ The manner is right and stays exactly as it is (`flashback-1.png` and the step 4
 
 **Sheet `docs/art/candidates/ronin/sheet-38f.png`:** the punished panel before and after, large; the wrapped sword, and the wrapped sword laid across the open hands of `ronin-regard.png` at game size on the red sky. Add a step 4c section to the handoff.
 
+**Step 5, his paintings about the place (added 2026-12-02; designs first, stop for the designer's pick; about US$2).** The designer, on the first GIF of night 1 at the hermitage (`docs/games/ronin/frames-v12/hermitage.gif`, when it has landed; until then the place is `hermitage-back.png`, `hermitage-home.png`, `hermitage-ground.png` laid over each other, and `docs/art/candidates/ronin/sheet-38b.png` shows it): "I think it would be nice if there were paintings in the background too, to show that he's been painting, not just the one on the ground, to anchor his holding a paintbrush." He has lived here alone for thirty years as a painter (`docs/games/ronin/story.md`). The place should say so before a word is read.
+
+**What to paint: pieces on flat green, cut out (Pack 36's method), in the game's flat manner (the place's, not the ink panels'), that the build lays over the three layers.** Do not repaint the three layers. Each piece is lit by his lamp or the moon: pale paper going warm near the lamp, never bright white (men fight in front of them, and a black man in front of pale paper should read better, not worse).
+- **Hanging scrolls** for the wall and porch of his home: three or four tall scrolls of different lengths, slightly weathered, one stirring at its lower corner. Ink paintings on them, small and quiet: the falls, a mountain in mist, a pine, a crane or heron, a plain brushed circle. **One scroll hangs with its face to the wall** (we see only the blank back and the roller): the game hints at his past and does not tell.
+- **Paintings drying on a line:** a cord with five or six sheets pegged along it, lifting a little in the wind, to hang between his home and a post or the pine, against the sky or the cliff.
+- **By his place on the ground:** a low stack of rolled scrolls, an ink stone and a water bowl, two spare brushes in a pot; small.
+- Your own idea for one more way the place can show thirty years of painting is welcome (paintings on the rock face itself, a rack of rolled scrolls under the eave), if it stays readable at the game's size.
+
+**Nothing on any painting may imitate a known artwork, a real family's crest, or any show's or game's design.** No writing on them beyond a small plain red seal mark.
+
+**Sheet `docs/art/candidates/ronin/sheet-38g.png`:** each piece cut out on grey; then **three arrangements mocked on the hermitage at the game's size (874 x 402, shown at 2x)**, with the ronin's ready pose and two ninja standing in front of the home so the designer can judge readability: A, scrolls on the home's wall and porch only; B, A plus the drying line; C, everything, the place of a man who has painted for thirty years. State which you lean to and why. Keep the pieces in `docs/art/candidates/ronin/` until the designer picks; add a step 5 section to the handoff (each piece's size, and where its anchor sits on the 874 x 402 stage in each arrangement).
+
 **Handoff:** `docs/art/HANDOFF-ronin-pack38.md`: the sheet's link; for each place the ground line's height, the clear span, where his home's opening and the falls sit, and how it was cropped; what went wrong and how it was made; what you would tell the next session painting a place.
 
 ### Pack 39: Ronin, the seven seals (designs first, added 2026-12-01)

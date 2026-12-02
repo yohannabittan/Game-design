@@ -363,3 +363,7 @@ The opening night had been waiting for a word the orchestrator asked for three t
 
 - v25: a thrower whose kunai is cut goes home; parries alone stop at wind. A verifier found that one stroke through kunai and man no longer cut him; fixed before landing (the man's own judgement stands).
 - v0.12 A first build: the place and the brush are in. The orchestrator's call, not yet the designer's: right-side throwers must not throw from 95 away (a third of a second to parry); men in front of the dark get a lamp-lit rim and throw from the usual distance (PRD 5c). Told to the designer with the preview GIF. The brush reads heavy in the swing; a slimmer repaint is offered.
+
+### 2026-12-02 09:10 UTC: paintings about the hermitage
+
+The designer, on the hermitage GIF: "The hermitage looks pretty good. I think it would be nice if there were paintings in the background too, to show that he's been painting, not just the one on the ground, to anchor his holding a paintbrush." Art Pack 38 step 5: cut-out pieces laid over the place (hanging scrolls, one with its face to the wall as a hint; a drying line; things by his place), three arrangements on a sheet for their pick; wiring is a small build after the pick.
