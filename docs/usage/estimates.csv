@@ -152,3 +152,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-02,Ronin art Pack 40 step 2: C's look on B's scroll,art,claude-sonnet-5-5,35,yes,,,the long scroll repainted with the winding road and layered depth of C; three screens mocked
 2026-12-02,Ronin art Pack 38 step 7: the shogun and the boy held; the shogun's end,art,claude-sonnet-5-5,40,yes,,,a model sheet of the two; the promise; notices; prepares repainted; a new panel lying in his blood as the samurai leaves
 2026-12-02,Ronin art Pack 41: the forest and the pass as places to fight,art,claude-sonnet-5-5,45,,,,two places in three registered layers each after the ink paintings; mocked at game size
+2026-12-02,Ronin v0.13: the road,build,claude-opus-5-5,100,,,,the journey as the sliding road scroll; he walks it; the place's ink painting at first arrival; rooftops as fallback
