@@ -111,7 +111,7 @@ export default async function (t) {
     for (const d of [0.161 * 0.97, 0.161 * 2.6]) {
       const r = await P(g, () => geo.lookTest(arg), d);
       const keys = Object.keys(r), bad = keys.filter((k) => r[k][0] > 0), empty = keys.filter((k) => r[k][1] === 0);
-      t.ok(`at ${d.toFixed(3)} device px per painting px: nine paintings by four copies, none outside his outline, none empty`, keys.length === 36 && !bad.length && !empty.length, JSON.stringify({ bad: bad.map((k) => [k, r[k]]), empty, n: keys.length }));
+      t.ok(`at ${d.toFixed(3)} device px per painting px: ten paintings by four copies (v0.12 B: the regard too), none outside his outline, none empty`, keys.length === 40 && !bad.length && !empty.length, JSON.stringify({ bad: bad.map((k) => [k, r[k]]), empty, n: keys.length }));
     }
   }
   // 8: the lesson keeps no balance and shows no change

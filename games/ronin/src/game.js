@@ -12,7 +12,7 @@ const TUNING = {
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
   over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
   pause: { w: 52, h: 44, pad: 10, top: 6, veil: 0.74, bw: 200, bh: 50, row: 62, cap: 21 }, // v0.11: the pause button top right (screen pixels from the safe edge), its veil, and its three choices' boxes; the dawn's two buttons share bw and bh
-  card: { row: 44, icon: 34, cap: 15, w: 236, faint: 0.3, jsize: 28, jgap: 31 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint; v0.12.1: the journey's seal and the gap between a night's three (the painted seven need more than the old icons' 20 to be told apart)
+  card: { row: 44, icon: 34, cap: 15, w: 236, faint: 0.3, jsize: 28, jgap: 31, dawn: 64, dawnName: 48 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint; v0.12.1: the journey's seal and the gap between a night's three (the painted seven need more than the old icons' 20 to be told apart); v0.12 B: the dawn's seal, and its name this far below its middle
   // v0.4 B, the three ways. incense: the stick (stage units), its ember, smoke and ash; the last `last` seconds the ember brightens and pulses
   // at `pulse` Hz. dawn: seconds from the roof clearing (ash: the last ash falls; the bell; first light opening; the sheathe starts and runs at
   // sheRate; hud: the fight's HUD fades; cam: the view settles on the moon; brush; saint: the sky darkens first; lock: no skip before this),
@@ -159,6 +159,43 @@ const TUNING = {
   // v0.12, the brush (night 1): kneel: his kneeling hand (that painting's pixel), the brush's point he holds there (its end) and its angle (degrees, facing right); paper and stone:
   // stage units before his hand [from, to]; rise: seconds he takes to stand; tassel: its spring and damping, how far his hand's speed swings it
   brush: { kneel: [836, 750], end: [150, 256], ka: -24, paper: [44, 112], stone: [8, 22], rise: 0.3, tas: { k: 90, damp: 7, swing: 0.0035, max: 1.3 } },
+  // v0.12 B (prd-v0.12 section 8, revised), night 1's dawn, watched: the past first, then the bridge (his face), then the present. full: the
+  // first time, each beat's seconds after the last (scBegin lays them out, leaving out any panel whose painting is missing): fade: [begin,
+  // black, up] the cut through the dark to him kneeling at the cleft; dim: [after, over] the scene darkens round him; words: TWENTY YEARS AGO
+  // [in, hold, out] (only when the captions are off: with them on, panel 1's caption carries it); panel: each panel [in, out] (its hold, from
+  // its start to the next's, is its own, in PAST); face: [in, young, the ink runs, old,
+  // the hat's shadow]; up: back from the dark to him at the cleft; pull: [after, over] he draws the wrapped sword out of the rock; rise: he
+  // stands with it across his hands; unwrap: [after, over] the cloth comes off; regard: the long look; sheathe: the slow sheathe begins this
+  // long after the draw; end: after the click the dawn goes on, from its camera rising (T.dawn.cam[0]). short: every clear after, in seconds
+  // from its start: the draw, the flame, the sheathe; a tap skips it.
+  scene: {
+    full: { fade: [0.9, 1.4, 1.9], dim: [0.2, 0.7], words: [0.8, 1.1, 0.5], gap: 0.25, panel: [0.85, 0.5], face: [1.0, 0.8, 1.8, 0.8, 0.7],
+      up: 0.7, pull: [0.3, 1.0], rise: 0.2, unwrap: [0.3, 1.2], regard: 2.2, sheathe: 0.9, end: 0.5 },
+    short: { fade: [0, 0.2, 0.45], draw: 0.75, sheathe: 1.35, end: 2.9 },
+    // bell: the dawn's bell (the first time only: in the short form the ring takes its place); hud: the fight's HUD fades; lt: the first light
+    // grows from this second to the end, to where the dawn's own stands when it goes on; rise: his kneel dissolves into his standing (s)
+    bell: 0.55, hud: [0.1, 0.9], lt: 0.4, rise: 0.3,
+    // panel: its size and middle (stage units; a face is square), the dark behind the past (the scene's darkness, how dark), the brush's
+    // strokes (count, their wet edge as a share of the width), made this long before it begins; words: their size (capitals, stage units), middle
+    panel: { h: 272, y: 184, face: 262, veil: 0.9, bands: 3, soft: 0.16, prep: 0.5 }, words: { cap: 30, y: 196 },
+    // captions: one small pale line beneath each panel that has one (PAST), brushed in just after it and gone with it; false: none, and TWENTY
+    // YEARS AGO alone before the first panel. caption: its capitals (stage units), how far under the panel's foot, how long after the panel
+    // begins, how long its brushing takes
+    captions: true, caption: { cap: 12, below: 16, delay: 0.45, in: 0.6 },
+    // cleft: the crack in the rock (stage x at its foot, height, width); reach: his kneeling hand this far short of it; grip: where his fist
+    // holds the wrapped sword (its painting's pixel), pullBy: how far he draws it back; stand: where he stands, from where he knelt;
+    // palm: the sword's point that lies on his palms (its painting's pixel), lift: above them
+    cleft: [596, 34, 6], reach: 4, grip: [250, 256], pullBy: 30, stand: 8, palm: [470, 256], lift: 2.5,
+    // flame: where it burns along his blade at the end of the draw (share of the blade), its size, how far its top drifts up and in what
+    // time, how soon the wick goes dark, its smoke; blink: the draw; flash: the arc it leaves; sheRate: the sheathe's clock (sheathe() at
+    // this rate; its click where it brings the hilt home); cloth: the rags of the wrapping (count, how long they fall, gravity)
+    flame: { at: 0.72, h: 12, w: 5.4, rise: 44, drift: 1.3, out: 0.16, smoke: 2.4, glow: 34 },
+    // cut: the painting he ends the draw in, its blade through the flame low before him (the flame stands in front of the far mountain, not
+    // the pale moon); sweep: the arc the draw leaves behind the blade (radians)
+    cut: 'down', sweep: 1.4, blink: 0.08, flash: 0.22, sheRate: 0.85, cloth: { n: 7, fall: 1.3, g: 240 },
+    // ring: the note at the draw: its pitch (Hz), how long it hangs (s), how loud; parts: [pitch, loudness, length] of each partial
+    ring: { f: 1245, dur: 3.4, vol: 0.17, parts: [[1, 1, 1], [1.0032, 0.6, 0.95], [2.76, 0.3, 0.5], [5.4, 0.14, 0.28]] },
+  },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -258,6 +295,7 @@ const CROP = {
   'ninja-run-1': [80, 236, 0.5], 'ninja-run-2': [130, 212, 0.5], 'ninja-reel': [174, 158, 0.5], 'ninja-tell': [124, 120, 0.5], 'ninja-strike': [94, 240, 0.5], 'ninja-kunai': [84, 160, 0.25],
   katana: [64, 184, 0.5], 'ronin-kneel': [100, 176, 0.75], 'ronin-fallen': [118, 183, 0.75],
   brush: [30, 185, 0.5], // v0.12: the brush, cropped like the katana (the place's three layers and the tassel are shipped whole)
+  'ronin-regard': [290, 40, 0.75], 'katana-wrapped': [64, 160, 0.3], 'katana-sheathed': [64, 160, 0.3], // v0.12 B: the dawn's scene (its panels are shipped whole)
 };
 // The ronin. fx, by: his feet (the planted foot in exposed) and the row his soles stand on; T: the tsuba and a: the blade's angle (degrees, clockwise
 // from pointing right) while the pose is held; es: the edge's side; sF, sN: the far and near sleeve openings the forearms start from; free: a
@@ -280,6 +318,27 @@ const FP = {
   kneel: { file: 'ronin-kneel', fx: 618, by: 771, knee: [345, 771], hip: [470, 480], back: [405, 478], still: 1, bare: 1, hat: [[735, 285, 120, 62, 40]] },
   fallen: { file: 'ronin-fallen', fx: 371, by: 808, hip: [330, 520], back: [262, 515], still: 1, bare: 1, hat: [[785, 680, 135, 62, 0], [505, 300, 75, 85, 0]] },
 };
+// v0.12 B: the dawn's scene. regard: standing as in ready (his feet where ready's are), both hands held out open, palms up (palm: between
+// them); its hands are painted, so nothing is drawn on it but what lies across them. SCN: the present's paintings, one set (without them
+// there is no scene); PAST: the past, in the order it is told (each loads on its own, and one that will not load is left out); FACE: the bridge.
+const SCP = { regard: { file: 'ronin-regard', fx: 509, by: 985, palm: [790, 322], a: 0, es: 1, hip: [470, 480], back: [394, 495], still: 1, bare: 1, hat: [[470, 100, 160, 70, 10]] } };
+const SCN = ['katana-wrapped', 'katana-sheathed', 'ronin-regard'], FACE = ['face-young', 'face-old'];
+const PAST = [ // the past as it is told: [painting, seconds it holds before the next begins, its caption (the designer's to change) or null]
+  ['past-master', 2.6, 'TWENTY YEARS AGO. THE FIRST SWORD OF A GREAT HOUSE.'],
+  ['past-war', 2.6, 'THEN WAR.'],
+  ['past-assault', 2.6, 'YOU CARRIED IT TO THEIR GATES.'],
+  ['flashback-1', 2.6, "A FATHER OFFERED HIS LIFE FOR HIS SON'S."],
+  ['past-notices', 2.6, 'THE BOY WAS WATCHING.'],
+  ['past-death', 2.6, null],
+  ['past-fallen', 2.6, 'HE KEPT HIS WORD.'],
+  ['past-insignia', 2.6, 'YOU KEPT YOURS. IT COST YOU YOUR NAME.'],
+  ['past-wilderness', 1.6, 'YOU WALKED UNTIL THE ROADS ENDED.'], // these three as one walk
+  ['past-road-1', 1.6, null],
+  ['past-road-2', 1.6, null],
+  ['past-road-3', 2.6, 'WHERE THE WATER FALLS, YOU STOPPED.'],
+  ['past-road-4', 2.6, 'AND LAID THE SWORD TO REST.'],
+];
+const PAST_SOON = []; // a panel still being painted is named here so it is not asked for (a missing file is a console error)
 // The ninja. cx, cy: the middle of his painted mass (where he stands); by: his lowest sole; top: his highest pixel; hip: his sash; kn, ka: the
 // fist that holds the kunai (in the run, the forward fist, at the same point in both paintings) and the kunai's angle; knot: the head-wrap's knot; eye: his eye slit.
 const NP = {
@@ -301,7 +360,7 @@ const BRUSH = { file: 'brush', grip: [360, 256], tip: [1498, 258], knot: [88, 28
 const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], w: 1536, h: 707 };
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false },
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -309,10 +368,11 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`) };
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN };
+  for (const f of [...PAST.map((p) => p[0]).filter((p) => !PAST_SOON.includes(p)), FACE.join('|')]) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
-    const F = ART[k] || ART.five[k], files = sets[k]; let left = files.length;
+    const F = ART[k] || ART.five[k] || ART.past[k], files = sets[k]; let left = files.length;
     for (const f of files) {
       const im = new Image();
       im.onload = () => { if (F.bad) return; const c = CROP[f] || [0, 0, 1]; ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--left === 0) { if (k === 'nin') buildMasks(new Set(Object.values(NP).map((p) => p.file)), T.paint.ninja); else if (FPOSE[k]) buildMasks(sets[k].slice(0, -1), T.paint.five[k] / FPOSE[k].h); F.ok = true; } };
@@ -321,7 +381,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.brush, ART.seals, ...Object.values(ART.five)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.brush, ART.seals, ART.scene, ...Object.values(ART.five), ...Object.values(ART.past)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -1463,7 +1523,7 @@ function sheathe() { // he turns his back on them, raises the blade across his b
 // The painted ronin: the pose each mode shows, where his feet stand, and the hands and katana drawn on it. In a cut or a parry his hands follow
 // the finger a little from the pose's grip and the blade points at it, as v0.2's did; held poses keep the blade where the painting holds it.
 function ronGeom(p, f, ax, ay, sy, dyn) {
-  const P = RP[p] || FP[p], sc = T.paint.ronin, W = (q) => [ax + f * (q[0] - P.fx) * sc, ay - (P.by - q[1]) * sc * sy];
+  const P = RP[p] || FP[p] || SCP[p], sc = T.paint.ronin, W = (q) => [ax + f * (q[0] - P.fx) * sc, ay - (P.by - q[1]) * sc * sy];
   const ap = f > 0 ? rad(P.a) : Math.PI - rad(P.a); let al = ap, H, bl = T.paint.blade;
   if (!P.T && !P.M) H = W(P.hip); // v0.5: the fall's paintings hold no katana
   else if (P.M) { const M = W(P.M), L = dyn && dyn.L != null ? dyn.L : 46; H = [M[0] - Math.cos(al) * (L + 6.5), M[1] - Math.sin(al) * (L + 6.5)]; bl = L; }
@@ -1690,6 +1750,9 @@ const snd = (() => {
     mercy: (k) => { tone(2093, 0.9, 0.035 * k, 'sine', { dl: 0.05 }); tone(3136, 0.6, 0.018 * k, 'sine', { dl: 0.09 }); },
     ping: () => { tone(1320, 0.3, 0.12, 'sine', { slide: 1760 }); tone(2640, 0.16, 0.05, 'sine'); burst(5200, 0.05, 0.25, 'highpass'); }, // a disarm: the grip struck, a bright ring, no flesh
     step: () => { burst(260, 0.08, 0.12, 'lowpass', { solo: true, to: 90 }); tone(95, 0.07, 0.08, 'sine', { solo: true, slide: 60 }); }, // v0.9 B: a soft footfall on a rooftop
+    // v0.12 B: the katana drawn at night 1's dawn: the steel's hiss leaving the mouth, then one clear note that hangs (a struck bar's partials,
+    // the first doubled a breath apart so it shimmers as it dies away). Solo: the dawn has shut the fight's sounds.
+    ring: () => { const R = T.scene.ring; burst(4200, 0.1, 0.3, 'highpass', { solo: true, to: 9000 }); R.parts.forEach(([m, v, d]) => tone(R.f * m, R.dur * d, R.vol * v, 'sine', { solo: true, dl: 0.04 })); },
   };
 })();
 const buzz = (ms) => { if (EN) EN.haptic(ms); };
@@ -1913,7 +1976,7 @@ function blit(file, x, y, ax, by, sc, f, sy = 1, tint, look) { // the painting's
 // painted pixel by pixel. Each copy is made from his own pixels, so nothing in it lies outside his outline; the white keeps T.balance.inset
 // inside it, so the painted edge stays as an ink line; his hat and head (the pose's hat ellipses) stay dark.
 const LOOKF = {};
-const lookPose = (file) => { if (!LOOKF[file]) for (const P of [...Object.values(RP), ...Object.values(FP)]) LOOKF[P.file] = P; return LOOKF[file]; };
+const lookPose = (file) => { if (!LOOKF[file]) for (const P of [...Object.values(RP), ...Object.values(FP), ...Object.values(SCP)]) LOOKF[P.file] = P; return LOOKF[file]; };
 function preLook(A, file, d, v) {
   const key = 'look' + v + '@' + d.toFixed(4); if (A[key]) return A[key];
   const base = pre(A, d), w = base.width, h = base.height, P = lookPose(file), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -2012,7 +2075,7 @@ function drawRonPaint(G, o = {}) { // his painting, the sash tails on it, and hi
 }
 function drawRonKatana(G, exp) { // the painted katana in his hands; v0.2.1's drawn one if its painting will not load
   if (G.bl <= 0 && !G.P.M) return;
-  if (inkNight()) { drawBrush(G, exp); return; } // v0.12: night 1 is fought with the brush
+  if (inkNight() && !swordOut()) { drawBrush(G, exp); return; } // v0.12: night 1 is fought with the brush (v0.12 B: until he takes up the katana at its dawn)
   if (ART.kat.ok) { katPainted(G, exp); return; }
   KD = { painted: false, al: G.al, t: now };
   cx.save(); cx.translate(G.H[0], G.H[1]); cx.scale(K, K); bladeDraw({ hand: [0, 0], al: G.al, bl: G.bl / K, ef: G.es });
@@ -2505,7 +2568,7 @@ const defG = (ch, w, d) => { GL[ch] = { w, subs: d.split(/(?=M)/).map((q) => ({ 
 const PALE = '#fdf0e1';
 // the call-outs (style D, the designer's pick): the word in small brushed capitals, pale for a kill, gold for a disarm, with one short brushed
 // underline laid along the cut; by the fighter, about half a second, then it fades like ink drying. Each word is brushed once into a canvas.
-const CAP = { cut: 15, mark: 15, behead: 15, butcher: 17, parry: 15, deflect: 15, disarm: 20, lvl: 26 };
+const CAP = { past: T.scene.words.cap, caption: T.scene.caption.cap, cut: 15, mark: 15, behead: 15, butcher: 17, parry: 15, deflect: 15, disarm: 20, lvl: 26 };
 const callLife = (c) => (c.kind === 'disarm' || c.kind === 'butcher' ? T.call.life * 1.25 : T.call.life);
 const hsh = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const nzz = (seed, x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hsh(seed * 57.3 + i) * (1 - u) + hsh(seed * 57.3 + i + 1) * u; };
@@ -2948,6 +3011,7 @@ function endBegin() {
   const had = sealsGot()[way]; // a deeper seal of a way takes its place; a shallower never replaces a deeper
   if (sl && (!had || Math.abs(SEAL_LV[sl]) >= Math.abs(SEAL_LV[had]))) nightStore(NT.id, { seals: Object.assign({}, sealsGot(), { [way]: sl }) });
   if (lost) fallBegin(D);
+  else if (scCan()) scBegin(D); // v0.12 B: night 1's dawn begins with the scene
 }
 // ---------- v0.5: the ronin's fall. The last blow's hit-stop (and one impact frame, if they are on, with no red in it); his katana is struck
 // from his grip and stands in the roof behind him; he reels, kneels; the fighters lower their weapons and back away into the dark; he falls;
@@ -3017,6 +3081,7 @@ function dawnStep(dt) {
   if (D.lost && S.hs > 0) { S.hs -= dt; return; } // v0.5: the last blow's hit-stop
   const t0 = D.t, t = (D.t += dt), at = (x) => t0 < x && t >= x;
   if (D.lost) { fallStep(D, dt); fallPose(D); }
+  else if (D.sc) { if (!D.sc.done) { D.t = t0; scStep(D, dt); return; } scHold(); } // v0.12 B: the dawn waits for the scene, then goes on with him as it left him
   else {
     if (t < A.sheathe) updRonin(dt); else dawnSheathe((t - A.sheathe) * A.sheRate);
     if (at(A.bell)) { snd.bell(); snd.quiet(0, true); buzz(40); }
@@ -3032,6 +3097,10 @@ function dawnStep(dt) {
 function endTap(p, E) { // until the ending is ready nothing goes again; after the lock (a lost night's is longer) a tap, not a stroke, finishes it at once
   const D = S.dawn; if (!D || now - S.overAt > T.over.wait) return false;
   const held = E.time - p.startT, lock = D.lost ? T.dawn.lost.lock : T.dawn.lock; // a real tap: short, still, and down only after the lock
+  if (scOn()) { // v0.12 B: the first time a touch does nothing; after it, a tap begun in the scene skips it
+    if (D.sc.short && p.startT >= D.sc.e0 && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) scEnd(D);
+    return true;
+  }
   if (D.t - held >= lock && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) { D.skip = true; D.t = Math.max(D.t, D.readyAt); S.hs = 0; S.overAt = now - T.over.wait + 0.3; }
   return true;
 }
@@ -3080,6 +3149,7 @@ function hudFade(ctx, E, v, a) { // the fight's HUD, fading as the night ends
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.drawImage(c, 0, 0); ctx.restore();
 }
 function drawEnd(ctx, E, v) {
+  if (scOn()) { scDraw(ctx, E, v, S.dawn); return; } // v0.12 B
   cx = ctx; DS = v.s * E.dpr; IV = 0; RIMC = '#f6cfba';
   const D = S.dawn, A = T.dawn, c = endCam(D), fy = T.ending.crane * c, M = endMoon(c);
   const dk = D.top === 'saint' ? sstep(D.changeAt, D.changeAt + T.ending.saint.dark, D.t) : 0, lt = D.lost ? 0 : sstep(A.light[0], A.light[1], D.t);
@@ -3118,6 +3188,253 @@ function drawEnd(ctx, E, v) {
   if (ha > 0) hudFade(ctx, E, v, ha);
   endWords(ctx, E, v, D);
   ctx.restore();
+}
+
+// =====================================================================================================================================
+// v0.12 B (prd-v0.12 section 8, as revised): night 1's dawn, watched. The first time night 1 is cleared, before its character is brushed: a
+// cut through the dark to him kneeling at the cleft in the rock beside his door; the dark closes round him; TWENTY YEARS AGO, brushed; the past
+// in panels, one after another (PAST); the bridge: his young face, the ink running down to leave his old one, the hat's shadow; back at the
+// cleft he draws the wrapped sword out and stands with it across his open hands; the cloth comes off; he looks at it a long while; the draw,
+// in a blink, with one ringing note; the candle's flame cut, the candle out; the slow sheathe and the click. Every clear after: the draw, the
+// flame and the sheathe, and a tap skips them. Nothing is asked of the player. Without the present's paintings, or the place's, the dawn is as
+// it was; a panel or the face that will not load is left out.
+// =====================================================================================================================================
+const scCan = () => NT.id === 1 && !S.lesson && ART.scene.ok && ART.herm.ok && ART.ron.ok && ART.fall.ok && ART.kat.ok;
+const scOn = () => !!(S && S.dawn && S.dawn.sc && !S.dawn.sc.done);
+const swordOut = () => !!(S && S.dawn && S.dawn.sc && S.dawn.sc.kat); // from the draw on, he has the katana
+function scGeo() { // where he kneels (his hand at the cleft), where he stands, and the flame (where his blade ends the draw)
+  const C = T.scene, ay = GY + T.paint.sink, kx = C.cleft[0] - C.reach - (T.brush.kneel[0] - FP.kneel.fx) * T.paint.ronin, x = kx + C.stand;
+  const G = ronGeom(C.cut, -1, x, ay, 1), u = [Math.cos(G.al), Math.sin(G.al)], d = C.flame.at * G.bl;
+  return { kx, x, ay, flame: [G.H[0] + u[0] * d, G.H[1] + u[1] * d] };
+}
+function scCues() { // the first time's beats laid end to end, in seconds from the scene's start; the past only as many panels as loaded
+  const F = T.scene.full, Q = { fade: F.fade, panels: [] }, sum = (a) => a.reduce((x, y) => x + y, 0); let t = F.fade[2];
+  Q.dim = [t + F.dim[0], t + F.dim[0] + F.dim[1]]; t = Q.dim[1];
+  if (!T.scene.captions) { Q.words = t; t += sum(F.words) + F.gap; }
+  for (const [f, hold, cap] of PAST) if (ART.past[f] && ART.past[f].ok) { Q.panels.push({ f, at: t, hold, cap: T.scene.captions ? cap : null }); t += hold; }
+  if (Q.panels.length) t += F.panel[1] + F.gap;
+  if (ART.past[FACE.join('|')].ok) { Q.face = t; t += sum(F.face); }
+  Q.up = [t, t + F.up]; t += F.up;
+  Q.pull = [t + F.pull[0], t + F.pull[0] + F.pull[1]]; t = Q.pull[1];
+  Q.rise = t + F.rise; t = Q.rise;
+  Q.unwrap = [t + F.unwrap[0], t + F.unwrap[0] + F.unwrap[1]]; t = Q.unwrap[1];
+  Q.draw = t + F.regard; Q.sheathe = Q.draw + F.sheathe; Q.end = Q.sheathe + SHEATHE_CLICK / T.scene.sheRate + F.end;
+  return Q;
+}
+function scBegin(D) {
+  const short = !!EN.save.get('dawnSeen', false);
+  D.sc = { t: 0, short, Q: short ? T.scene.short : scCues(), done: false, kat: false, e0: EN.time, g: scGeo(), from: null, rags: null };
+  S.overAt = now + 1e6; snd.quiet(0, true); // the dawn's buttons wait for the scene; the fight's sounds drop away
+}
+function scStep(D, dt) {
+  const SC = D.sc, C = T.scene, Q = SC.Q, t0 = SC.t, t = (SC.t += dt), at = (x) => x != null && t0 < x && t >= x;
+  if (!SC.short && at(C.bell)) { snd.bell(); buzz(40); }
+  if (at(Q.draw)) { snd.ring(); buzz(18); SC.kat = true; }
+  if (at(Q.sheathe + SHEATHE_CLICK / C.sheRate)) { snd.sheath(); buzz(12); }
+  if (Q.unwrap && at(Q.unwrap[0])) SC.rags = scRags(SC);
+  if (t < Q.fade[1]) updRonin(dt); else scPose(SC);
+  fx(dt);
+  if (t >= Q.end) scEnd(D);
+}
+function scEnd(D) { // the dawn goes on from its camera rising, with him standing sheathed where the scene left him
+  const SC = D.sc; if (SC.done) return;
+  SC.done = true; SC.kat = true; for (const k in PANELS) delete PANELS[k];
+  if (!SC.short) EN.save.set('dawnSeen', true);
+  D.t = T.dawn.cam[0]; scHold();
+  S.overAt = now + D.readyAt - D.t - T.over.wait;
+}
+function scSheathe(x, u) { const R = S.rn; R.x = x - RX - S.rstep; R.face = -1; S.pk = { t: Math.min(1.5, u), fa: -1, marks: [] }; sheathe(); S.pk = null; } // sheathe() on a lent clock, as dawnSheathe
+const scHold = () => scSheathe(S.dawn.sc.g.x, 1.5);
+function scPose(SC) {
+  const C = T.scene, Q = SC.Q, t = SC.t, R = S.rn, g = SC.g; let G;
+  if (Q.rise != null && t < Q.rise) G = ronGeom('kneel', 1, g.kx - C.pullBy * (Q.pull ? ease((t - Q.pull[0]) / (Q.pull[1] - Q.pull[0])) : 0), g.ay, 1);
+  else if (t < Q.draw) G = ronGeom('regard', -1, g.x, g.ay, 1);
+  else if (t < Q.sheathe) G = ronGeom(C.cut, -1, g.x, g.ay, 1);
+  else { scSheathe(g.x, (t - Q.sheathe) * C.sheRate); return; }
+  if (R.g && R.g.p === 'kneel' && G.p === 'regard') SC.from = { G: R.g, at: t }; // he rises: the kneel dissolves into his standing
+  R.g = G; R.face = G.f; R.x = G.ax - RX - S.rstep;
+}
+function scRags(SC) { // the wrapping's rags, falling from along the sword as the cloth comes away
+  const C = T.scene, G = ronGeom('regard', -1, SC.g.x, SC.g.ay, 1), p = G.W(SCP.regard.palm), r = makeRng(29), n = C.cloth.n, span = SC.Q.unwrap[1] - SC.Q.unwrap[0];
+  return Array.from({ length: n }, (_, i) => ({ x: p[0] + 12 - i * 13, y: p[1] - C.lift, vx: (r() - 0.5) * 34, vy: -8 - r() * 22, a: r() * 3, va: (r() - 0.5) * 7, l: 6 + r() * 6, d: span * i / n }));
+}
+function sheathAt(file, H, al, f, grip, clip) { // the katana in its scabbard (or still wrapped), its painting's point grip at H, along al; clip: nothing right of it (in the rock)
+  const A = ART.im[file], sc = (T.paint.blade - 6.5) / KLEN, c = pre(A, sc * DS);
+  cx.save(); if (clip != null) { cx.beginPath(); cx.rect(VL - 10, VT - 10, clip - VL + 10, VB - VT + 20); cx.clip(); }
+  cx.translate(H[0], H[1]); cx.rotate(al); cx.scale(1, f); cx.rotate(-KPHI);
+  cx.drawImage(c, (A.x0 - grip[0]) * sc, (A.y0 - grip[1]) * sc, c.width / DS, c.height / DS); cx.restore();
+}
+function scFig(SC, G) {
+  const C = T.scene, Q = SC.Q, t = SC.t;
+  drawRonPaint(G, { cloth: !G.P.bare });
+  if (G.p === 'kneel') { const h = G.W(T.brush.kneel); sheathAt('katana-wrapped', h, 0, 1, C.grip, C.cleft[0]); fist(h); }
+  else if (G.p === 'regard') {
+    const p = G.W(SCP.regard.palm), H = [p[0], p[1] - C.lift], k = Q.unwrap ? sstep(Q.unwrap[0], Q.unwrap[1], t) : 1, a0 = cx.globalAlpha;
+    sheathAt('katana-sheathed', H, Math.PI, -1, C.palm);
+    if (k < 1) { cx.globalAlpha = a0 * (1 - k); sheathAt('katana-wrapped', H, Math.PI, -1, C.palm); cx.globalAlpha = a0; }
+  } else katPainted(G, 0);
+}
+function scRonin(SC) {
+  const C = T.scene, G = S.rn.g, t = SC.t, F = SC.from; if (!G) return;
+  cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(G.ax + (G.p === 'kneel' ? 12 : 0), GY + 3, (G.p === 'kneel' ? 28 : 17) * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill();
+  const a0 = cx.globalAlpha, k = F ? clamp((t - F.at) / C.rise, 0, 1) : 1;
+  if (k < 1) { cx.globalAlpha = a0 * (1 - k); scFig(SC, F.G); cx.globalAlpha = a0 * k; }
+  scFig(SC, G); cx.globalAlpha = a0;
+  const u = t - SC.Q.draw; // the draw: the arc his blade swept, from raised before him down through the flame, for a moment
+  if (u >= 0 && u < C.flash && G.p === C.cut) { cx.globalAlpha = a0 * (1 - u / C.flash); fanDraw({ al: G.al - G.f * C.sweep }, G); cx.globalAlpha = a0; }
+}
+function scCleft() { // the crack at the foot of the rock beside his door, where the sword has lain
+  const [x, h, w] = T.scene.cleft, P = [[x - w / 2, GY], [x - w * 0.3, GY - h * 0.4], [x - w * 0.45, GY - h * 0.75], [x - 0.5, GY - h], [x + w * 0.2, GY - h * 0.7], [x + w * 0.45, GY - h * 0.35], [x + w / 2, GY]];
+  cx.fillStyle = '#030203'; poly(P); line(P.slice(0, 4), 0.8, 'rgba(246,207,186,0.45)');
+}
+function flameShape(x, y, h, w) { cx.beginPath(); cx.moveTo(x, y - h * 0.55); cx.bezierCurveTo(x + w * 0.62, y - h * 0.12, x + w * 0.56, y + h * 0.45, x, y + h * 0.45); cx.bezierCurveTo(x - w * 0.56, y + h * 0.45, x - w * 0.62, y - h * 0.12, x, y - h * 0.55); cx.fill(); }
+function flameGlow(x, y, k, a) { if (a <= 0.01) return; cx.save(); cx.globalCompositeOperation = 'lighter'; const r = T.scene.flame.glow * Math.max(0.3, k), g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,190,110,${0.5 * a})`); g.addColorStop(1, 'rgba(255,150,80,0)'); cx.fillStyle = g; cx.fillRect(x - r, y - r, 2 * r, 2 * r); cx.restore(); }
+function flameDraw(x, y, k, glow) { // k: its size; glow: its light
+  const Fl = T.scene.flame, fl = 1 + 0.07 * Math.sin(now * 13.3) + 0.05 * Math.sin(now * 7.1 + 1), h = Fl.h * k * fl, w = Fl.w * k, sx = 0.5 * Math.sin(now * 3.3) * k;
+  flameGlow(x, y, k, glow * fl);
+  cx.fillStyle = '#ffa444'; flameShape(x + sx, y, h, w); cx.fillStyle = '#fff3d6'; flameShape(x + sx * 0.6, y + h * 0.14, h * 0.55, w * 0.5);
+}
+function scCandle(SC) { // a tall iron candlestick on three feet, a white candle, its flame where the draw will end; cut, the top drifts up and the wick goes dark
+  const C = T.scene, Fl = C.flame, f = SC.g.flame, wy = f[1] + Fl.h * 0.5, base = wy + 13, tc = SC.t - (SC.Q.draw + C.blink);
+  line([[f[0], GY], [f[0], base + 1]], 1.8, BLK); line([[f[0] - 7, GY + 0.5], [f[0], GY - 7], [f[0] + 7, GY + 0.5]], 1.6, BLK);
+  cx.fillStyle = BLK; cx.fillRect(f[0] - 6, base, 12, 1.8);
+  cx.fillStyle = '#efe4d0'; cx.fillRect(f[0] - 1.9, wy, 3.8, base - wy); cx.fillStyle = 'rgba(10,7,9,0.45)'; cx.fillRect(f[0] + 0.8, wy, 1.1, base - wy);
+  line([[f[0], wy], [f[0], wy - 1.4]], 0.7, BLK);
+  if (tc < 0) { flameDraw(f[0], f[1], 1, 1); return; }
+  const up = clamp(tc / Fl.drift, 0, 1), dn = clamp(tc / Fl.out, 0, 1);
+  if (up < 1) { cx.save(); cx.globalAlpha = 1 - up; cx.beginPath(); cx.rect(f[0] - 20, f[1] - 40 - Fl.rise, 40, 40 + Fl.rise * easeOut(up)); cx.clip(); cx.translate(0, -Fl.rise * easeOut(up)); flameDraw(f[0], f[1], 1 - 0.45 * up, 0); cx.restore(); }
+  if (dn < 1) { flameGlow(f[0], f[1], 1 - dn, 1 - dn); cx.save(); cx.beginPath(); cx.rect(f[0] - 20, f[1], 40, 30); cx.clip(); flameDraw(f[0], f[1] + Fl.h * 0.3 * dn, 1 - dn, 0); cx.restore(); } // its light, unclipped, goes as the wick goes dark
+  const sm = clamp((tc - Fl.out) / Fl.smoke, 0, 1); // a thread of smoke from the wick
+  if (sm > 0 && sm < 1) { const pts = []; for (let i = 0; i <= 10; i++) { const a = i / 10; pts.push([f[0] + Math.sin(a * 6 + now * 2) * a * 4, wy - 2 - a * 34 * (0.4 + sm)]); } line(pts, 1, `rgba(200,192,188,${0.45 * (1 - sm)})`); }
+}
+function scRagsDraw(SC) {
+  const C = T.scene.cloth, R = SC.rags, Q = SC.Q; if (!R) return;
+  for (const q of R) {
+    const tau = SC.t - Q.unwrap[0] - q.d; if (tau < 0) continue;
+    const a = 1 - sstep(C.fall * 0.6, C.fall, tau); if (a <= 0) continue;
+    const tl = (-q.vy + Math.sqrt(q.vy * q.vy + 2 * C.g * Math.max(0, GY - 1.5 - q.y))) / C.g, tt = Math.min(tau, tl), x = q.x + q.vx * tt, y = q.y + q.vy * tt + 0.5 * C.g * tt * tt, an = q.a + q.va * tt;
+    line([[x - Math.cos(an) * q.l / 2, y - Math.sin(an) * q.l / 2], [x + Math.cos(an) * q.l / 2, y + Math.sin(an) * q.l / 2]], 2.2, `rgba(226,214,190,${a})`);
+  }
+}
+const panelVeil = (u, d) => sstep(0, d[0] * 0.5, u) * (1 - sstep(d[0] + d[1], d[0] + d[1] + d[2], u));
+const faceDur = () => { const F = T.scene.full.face; return [F[0], F[1] + F[2] + F[3] + F[4] * 0.6, F[4] * 0.4]; };
+function scDark(SC) { // how dark the place is: the cut through the dark; the dark closing round him for the past; the hat's shadow; back to the cleft
+  const C = T.scene, Q = SC.Q, t = SC.t, F = Q.fade; if (!Q.dim) return t < F[1] ? sstep(F[0], F[1], t) : 1 - sstep(F[1], F[2], t);
+  const f = C.full.face, h0 = Q.face != null ? Q.face + f[0] + f[1] + f[2] + f[3] : Infinity;
+  return Math.max(t < F[1] ? sstep(F[0], F[1], t) : 1 - sstep(F[1], F[2], t), Math.max(sstep(Q.dim[0], Q.dim[1], t) * C.panel.veil, sstep(h0, h0 + f[4], t)) * (1 - sstep(Q.up[0], Q.up[1], t)));
+}
+function scCaption(ctx, E, v, str, u, d) { // a panel's line, under its foot: brushed in left to right just after the panel, gone with it; never over the painting
+  const C = T.scene.caption, u0 = u - C.delay, end = d[0] + d[1] + d[2]; if (u0 < 0 || u > end) return;
+  const I = inkWord('caption', str), y = T.scene.panel.y + T.scene.panel.h / 2 + C.below, k = Math.min(1, (VR - VL - 24) / I.W), w = I.W * k, x0 = RX - w / 2;
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = 1 - sstep(d[0] + d[1], end, u);
+  ctx.beginPath(); ctx.rect(x0, y - I.H, w * ease(u0 / C.in), 2 * I.H); ctx.clip(); ctx.drawImage(I.c, x0, y - I.H * k / 2, w, I.H * k); ctx.restore();
+}
+function scWords(ctx, E, v, u) { // TWENTY YEARS AGO, in the game's brushed capitals: wiped in left to right, held, faded
+  const d = T.scene.full.words, W_ = T.scene.words; if (u < 0 || u > d[0] + d[1] + d[2]) return;
+  const I = inkWord('past', 'TWENTY YEARS AGO'), e = ease(u / d[0]), a = 1 - sstep(d[0] + d[1], d[0] + d[1] + d[2], u), x0 = RX - I.W / 2;
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = a;
+  ctx.beginPath(); ctx.rect(x0, W_.y - I.H, I.W * e, 2 * I.H); ctx.clip(); ctx.drawImage(I.c, x0, W_.y - I.H / 2, I.W, I.H); ctx.restore();
+}
+function scDraw(ctx, E, v, D) {
+  cx = ctx; DS = v.s * E.dpr; IV = 0; RIMC = '#f6cfba';
+  const SC = D.sc, C = T.scene, Q = SC.Q, t = SC.t, A = T.dawn, M = endMoon(0), q = (x) => Math.round(x * 200);
+  const lt = sstep(A.light[0], A.light[1], A.cam[0]) * sstep(C.lt, Q.end, t); // first light grows through the scene to where the dawn's stands when it goes on
+  const back = layerFor('back', E, v, `0|0|${q(lt)}|${moonKey()}|${!!moonArt()}`, () => endSky(M, 0, 0, lt, 0)), fore = layerFor('fore', E, v, 'fore' + NT.id + hermOn(), drawFore);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(fore, 0, 0); ctx.restore();
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
+  hermTop(hermCanvas(false), VT - 10); hermFx();
+  for (const d of S.decals) blot(d);
+  const here = t >= Q.fade[1], R = S.rn, o = R.o;
+  if (here) { scCleft(); scCandle(SC); scRonin(SC); }
+  else if (o) { cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(RX + R.x + S.rstep, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); drawRonStanding(R, o); }
+  for (const h of S.halves) drawHalf(h);
+  if (!here && o) drawRonBlade(R, o);
+  drawParts(); drawSlashes(); if (here) scRagsDraw(SC);
+  const ha = 1 - sstep(C.hud[0], C.hud[1], t); if (ha > 0) hudFade(ctx, E, v, ha);
+  ctx.restore();
+  const dk = scDark(SC);
+  if (dk > 0.003) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(5,3,6,${dk})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); }
+  if (Q.words != null) scWords(ctx, E, v, t - Q.words);
+  if (Q.panels) Q.panels.forEach((p, i) => { const d = [C.full.panel[0], p.hold - C.full.panel[0], C.full.panel[1]]; panelShow(ctx, E, v, 'p' + i, p.f, t - p.at, d); if (p.cap) scCaption(ctx, E, v, p.cap, t - p.at, d); });
+  if (Q.face != null) scFace(ctx, E, v, t - Q.face);
+}
+
+// ---------- a panel of the past, "brushed in" (v0.12 B; the next build's panels use it as it is): any image, revealed by a few broad strokes
+// of a soft brush, left to right and top to bottom, over in seconds; held; faded over out. The image and its strokes are made once, at the size
+// they are drawn, just before it begins (and let go after); a frame draws the panel, and while it is brushed in, a few slivers of each stroke.
+const PANELS = {};
+function brushBand(x, w, h, k, n, r) { // one broad stroke across the panel, of bristles: ragged at both ends and along its edges
+  const yc = h * (0.06 + 0.88 * (k + 0.5) / n), th = 0.88 * h / n * 0.62, N = 30;
+  x.strokeStyle = '#000'; x.lineCap = 'round'; x.lineWidth = th * 2 / N * 2.4;
+  for (let i = 0; i < N; i++) {
+    const o = i / (N - 1) * 2 - 1, e = Math.abs(o), y = yc + o * th + (r() - 0.5) * 2;
+    const x0 = w * (0.012 + 0.035 * r() + (e > 0.6 ? 0.09 * r() * e : 0)), x1 = w * (0.988 - 0.03 * r() - (e > 0.6 ? 0.14 * r() * e : 0));
+    x.globalAlpha = e > 0.85 ? 0.55 + 0.4 * r() : 0.95; x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo((x0 + x1) / 2, y + (r() - 0.5) * th * 0.15, x1, y + (r() - 0.5) * 2); x.stroke();
+  }
+  x.globalAlpha = 1;
+}
+function panelGet(key, file, w, h, also) { // w, h: stage units; also: a second image made at the same size (the face's old one)
+  const W_ = Math.max(1, Math.round(w * DS)), H_ = Math.max(1, Math.round(h * DS)), id = `${file}@${W_}x${H_}`;
+  if (PANELS[key] && PANELS[key].id === id) return PANELS[key];
+  const mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }), at = (f) => { const c = mk(W_, H_); c.getContext('2d').drawImage(ART.im[f].im, 0, 0, W_, H_); return c; };
+  const n = T.scene.panel.bands, r = makeRng(7 + key.length * 13), bands = [];
+  for (let k = 0; k < n; k++) { const c = mk(Math.ceil(W_ / 2), Math.ceil(H_ / 2)); brushBand(c.getContext('2d'), c.width, c.height, k, n, r); bands.push(c); }
+  const im = at(file), full = mk(W_, H_), xf = full.getContext('2d');
+  for (const b of bands) xf.drawImage(b, 0, 0, W_, H_);
+  xf.globalCompositeOperation = 'source-in'; xf.drawImage(im, 0, 0);
+  return (PANELS[key] = { id, W: W_, H: H_, im, bands, full, tmp: mk(W_, H_), also: also ? at(also) : null, own: also ? mk(W_, H_) : null });
+}
+function panelMask(x, P, rev) { // each stroke runs left to right, the next starting before the last is done; its leading edge is wet and soft
+  const n = P.bands.length, sw = T.scene.panel.soft * P.W, sl = 12;
+  P.bands.forEach((b, k) => {
+    const s = n > 1 ? 0.45 * k / (n - 1) : 0, e = (-T.scene.panel.soft + (1 + T.scene.panel.soft) * ease(clamp((rev - s) / 0.55, 0, 1))) * P.W, kx = b.width / P.W, hard = Math.min(P.W, e - sw);
+    if (hard > 1) x.drawImage(b, 0, 0, hard * kx, b.height, 0, 0, hard, P.H);
+    for (let j = 0; j < sl; j++) { const a = Math.max(0, hard + j * sw / sl), c = Math.min(P.W, hard + (j + 1) * sw / sl); if (c - a < 0.5) continue; x.globalAlpha = 1 - (j + 0.5) / sl; x.drawImage(b, a * kx, 0, (c - a) * kx, b.height, a, 0, c - a, P.H); }
+    x.globalAlpha = 1;
+  });
+}
+// u: seconds since it began; d: [in, hold, out]; o: w, h, x, y (stage units, its middle), content: a canvas drawn in the image's place, also: a
+// second image made with it. Returns the panel, made, or null.
+function panelShow(ctx, E, v, key, file, u, d, o = {}) {
+  const Pn = T.scene.panel, total = d[0] + d[1] + d[2];
+  if (u > total) { delete PANELS[key]; return null; }
+  if (u < -Pn.prep) return null;
+  const im = ART.im[file].im, h = o.h || Pn.h, w = o.w || h * im.width / im.height, P = panelGet(key, file, w, h, o.also);
+  if (u < 0) return P;
+  const a = 1 - sstep(d[0] + d[1], total, u), rev = clamp(u / d[0], 0, 1), content = o.content ? o.content(P, u) : null;
+  const X = Math.round(E.dpr * (v.ox + ((o.x != null ? o.x : RX) - w / 2) * v.s)), Y = Math.round(E.dpr * (v.oy + ((o.y != null ? o.y : Pn.y) - h / 2) * v.s));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
+  if (rev >= 1 && !content) ctx.drawImage(P.full, X, Y);
+  else {
+    const x = fresh(P.tmp);
+    if (rev >= 1) { x.drawImage(content, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(P.full, 0, 0); }
+    else { panelMask(x, P, rev); x.globalCompositeOperation = 'source-in'; x.drawImage(content || P.im, 0, 0); }
+    ctx.drawImage(P.tmp, X, Y);
+  }
+  ctx.restore();
+  return P;
+}
+// his face: young, in ink; the ink runs down as wet ink does, column by column, and what it leaves is the same face grown old; then the shadow
+// of his hat comes down over it
+function scFace(ctx, E, v, u) {
+  const F = T.scene.full.face, s = T.scene.panel.face, i1 = F[0] + F[1], i2 = i1 + F[2], i3 = i2 + F[3];
+  panelShow(ctx, E, v, 'face', 'face-young', u, faceDur(), { w: s, h: s, also: 'face-old', content: u < i1 ? null : (P) => {
+    const x = fresh(P.own), W_ = P.W, H_ = P.H;
+    if (u < i2) {
+      const ru = (u - i1) / F[2], N = 96, cw = W_ / N;
+      x.fillStyle = '#f0e7d3'; x.fillRect(0, 0, W_, H_); x.globalAlpha = sstep(0.1, 0.8, ru); x.drawImage(P.also, 0, 0);
+      x.globalCompositeOperation = 'darken';
+      for (let i = 0; i < N; i++) { const h = WINDN(i / 5), d = WINDN(i / 3 + 40); x.globalAlpha = Math.pow(1 - ru, 0.7 + h); x.drawImage(P.im, i * cw, 0, cw + 0.5, H_, i * cw, H_ * ru * ru * (0.15 + 0.7 * h), cw + 0.5, H_ * (1 + ru * (0.1 + 0.5 * d))); } // neighbours run alike, as a wet sheet does, with here and there a longer drip
+    } else x.drawImage(P.also, 0, 0);
+    if (u > i3) {
+      const e = ease((u - i3) / F[4]), ye = lerp(-0.3, 1.2, e) * H_;
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = BLK;
+      x.beginPath(); x.moveTo(-5, -5); x.lineTo(W_ + 5, -5); x.lineTo(W_ + 5, ye - 0.16 * H_); x.quadraticCurveTo(W_ / 2, ye + 0.1 * H_, -5, ye - 0.16 * H_); x.closePath(); x.fill();
+      const g = x.createLinearGradient(0, ye - 0.12 * H_, 0, ye + 0.1 * H_); g.addColorStop(0, 'rgba(10,7,9,0.55)'); g.addColorStop(1, 'rgba(10,7,9,0)'); x.fillStyle = g; x.fillRect(0, ye - 0.12 * H_, W_, 0.22 * H_);
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    return P.own;
+  } });
 }
 
 // ---------- B4: the brush. The night's character, brushed on the moon in code. Each stroke is a smoothed path resampled every stage unit, with a
@@ -3478,8 +3795,8 @@ function endWords(ctx, E, v, D) { // beside the character: the way, then the sea
     else say(D.said[0], lx, y + 16, 'bold 15px system-ui,sans-serif', PAPER, al, boxes);
     say(`${inkNight() ? 'marked' : 'fell'} ${D.cas} · went home ${D.dis}`, lx, y + 50, 'bold 12px system-ui,sans-serif', PAPER, 0.8 * bl, boxes);
     cx.globalAlpha = 1;
-    D.ways.forEach((w, i) => { const sy = y - 14 + i * 46, u = sstep(D.sealAt[i], D.sealAt[i] + 0.14, D.t); seal(w, rx, sy, 36, u, i); boxes.push([rx - 22, sy - 22, rx + 22, sy + 22]);
-      if (u > 0) { const col = SEAL_COL[w][3], I = inkWord('seal', w.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); cx.globalAlpha = u; cx.shadowColor = 'rgba(8,6,8,0.9)'; cx.shadowBlur = 4 * DS; cx.drawImage(I.c, rx - I.W / 2, sy + 34 - I.H / 2, I.W, I.H); cx.shadowBlur = 0; cx.globalAlpha = 1; boxes.push([rx - I.w / 2, sy + 34 - I.cap / 2, rx + I.w / 2, sy + 34 + I.cap / 2]); } }); // v0.11: its name under it
+    D.ways.forEach((w, i) => { const sy = y - 14 + i * 46, u = sstep(D.sealAt[i], D.sealAt[i] + 0.14, D.t), R = T.card.dawn / 2; seal(w, rx, sy, T.card.dawn, u, i); boxes.push([rx - R - 4, sy - R - 4, rx + R + 4, sy + R + 4]);
+      if (u > 0) { const col = SEAL_COL[w][3], I = inkWord('seal', w.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); cx.globalAlpha = u; cx.shadowColor = 'rgba(8,6,8,0.9)'; cx.shadowBlur = 4 * DS; const ny = sy + T.card.dawnName; cx.drawImage(I.c, rx - I.W / 2, ny - I.H / 2, I.W, I.H); cx.shadowBlur = 0; cx.globalAlpha = 1; boxes.push([rx - I.w / 2, ny - I.cap / 2, rx + I.w / 2, ny + I.cap / 2]); } }); // v0.11: its name under it (v0.12 B: the seal drawn larger, a painting)
     cx.restore(); return boxes;
   };
   let boxes;
@@ -3926,7 +4243,7 @@ const LW = { // the lesson's words: one line on screen at a time, at most about 
 // the letters the call-outs never needed
 [['B', 0.8, 'M0,1 L0,0 L.55,0 L.75,.15 L.75,.35 L.55,.5 L0,.5 M.55,.5 L.8,.65 L.8,.85 L.6,1 L0,1'], ['G', 0.8, 'M.8,.2 L.62,0 L.2,0 L0,.2 L0,.8 L.2,1 L.62,1 L.8,.8 L.8,.55 L.45,.55'],
   ['O', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z'], ['U', 0.8, 'M0,0 L0,.8 L.2,1 L.6,1 L.8,.8 L.8,0'], ['W', 1.05, 'M0,0 L.26,1 L.525,.35 L.79,1 L1.05,0'],
-  ['X', 0.8, 'M0,0 L.8,1 M.8,0 L0,1'], ['Q', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z M.5,.7 L.85,1.12'], [',', 0.16, 'M.12,.84 L.02,1.12']].forEach((g) => defG(...g));
+  ['X', 0.8, 'M0,0 L.8,1 M.8,0 L0,1'], ['Q', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z M.5,.7 L.85,1.12'], [',', 0.16, 'M.12,.84 L.02,1.12'], ["'", 0.12, 'M.08,0 L.03,.3']].forEach((g) => defG(...g)); // v0.12 B: the apostrophe, for a caption
 CAP.lesson = T.lesson.cap;
 const lessonDone = () => !!EN.save.get('lessonDone', false);
 const lessonSkip = (E) => ({ x: E.w - 82 - E.safe.right, y: E.safe.top + 6, w: 72, h: 44 }); // top right: the lesson shows no score there
@@ -4063,9 +4380,9 @@ const LADDER = ['void', 'light', 'wind', 'earth', 'sword', 'blood', 'fire']; // 
 const pauseRect = (E) => { const P = T.pause; return { x: E.w - P.w - P.pad - E.safe.right, y: E.safe.top + P.top, w: P.w, h: P.h }; };
 const pauseRows = (E) => { const P = T.pause; return ['resume', 'again', 'journey'].map((k, i) => ({ k, x: E.w / 2 - P.bw / 2, y: E.h / 2 + (i - 1) * P.row - P.bh / 2, w: P.bw, h: P.bh })); };
 const dawnRects = (E) => { const o = T.over, y = E.h - o.menuH - o.menuPad - E.safe.bottom; return { journey: { x: o.menuPad + E.safe.left, y, w: o.menuW, h: o.menuH }, again: { x: E.w - o.menuW - o.menuPad - E.safe.right, y, w: o.menuW, h: o.menuH } }; };
-const sealRect = (E, v) => { const D = S.dawn; if (!D || D.lost || !D.ways.length) return null; const M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 174, r = 30; return { x: (x - r) * v.s + v.ox, y: (y - r) * v.s + v.oy, w: 2 * r * v.s, h: 2 * r * v.s }; }; // the dawn's seal (endWords), screen pixels
+const sealRect = (E, v) => { const D = S.dawn; if (!D || D.lost || !D.ways.length) return null; const M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 174, r = T.card.dawn / 2 + 6; return { x: (x - r) * v.s + v.ox, y: (y - r) * v.s + v.oy, w: 2 * r * v.s, h: 2 * r * v.s }; }; // the dawn's seal (endWords), screen pixels
 const dawnReady = () => S.over && now - S.overAt > T.over.wait;
-const canPause = (E) => !S.lesson && !S.pause && !portrait(E) && !dawnReady();
+const canPause = (E) => !S.lesson && !S.pause && !portrait(E) && !dawnReady() && !scOn(); // v0.12 B: none during the scene
 const heldOn = (id) => { const o = {}; for (const k of Object.values(sealsGot(id))) o[k] = true; return o; };
 function inkButton(ctx, E, r, word, al = 1) {
   ctx.save(); ctx.globalAlpha = al; E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.62)', 'rgba(251,238,221,0.42)');
@@ -4099,7 +4416,7 @@ const play = {
   },
   exit() { snd.hold(false); snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
-  onPause() { if (S && !S.lesson && !S.pause && !dawnReady()) this.pauseNow(); }, // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
+  onPause() { if (S && !S.lesson && !S.pause && !dawnReady() && !scOn()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
   pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
   render(ctx, E) {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
@@ -4161,7 +4478,7 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, brush: ART.brush, seals: ART.seals }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
     herm: () => ({ on: hermOn(), ink: inkNight(), fx: HFX.n, kneel: S.kneel ? kneelA() : 1, open: T.herm.open }), // v0.12
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
@@ -4325,7 +4642,7 @@ const journey = {
     }
   },
 };
-const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin
+const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin (v0.12 B: the title shows no number; the best bullet time is still saved)
   enter(E) { EN = E; artLoad(); S = newRun(); updRonin(0); },
   update(dt, E) { EN = E; artTick(dt); S.now += dt; now = S.now; updRonin(dt); clothStep(dt); },
   render(ctx, E) {
@@ -4339,11 +4656,6 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
     else if (S.rn.o && ART.ron.bad) { drawRonin(RX, GY, Object.assign({}, S.rn.o, { noBlade: true })); drawRoninBlade(RX, GY, S.rn.o); }
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
     cx.font = 'bold 64px Georgia,serif'; cx.lineWidth = 10; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText('RONIN', RX, 62); cx.fillStyle = PAPER; cx.fillText('RONIN', RX, 62);
-    const bbt = E.save.get('bestBT', 0); // v0.6: each night's best and seals are on the journey; the title keeps the best bullet time
-    if (bbt) {
-      const say = (txt, x) => { cx.lineWidth = 5; cx.strokeStyle = 'rgba(10,7,9,0.9)'; cx.strokeText(txt, x, 106); cx.fillStyle = PAPER; cx.fillText(txt, x, 106); }; // pale on the pale moon, with a dark edge
-      cx.font = 'bold 15px system-ui,sans-serif'; cx.fillStyle = 'rgba(10,7,9,0.75)'; disc(RX - 12, 106, 12); shuriken(RX - 12, 106, 9, true); cx.textAlign = 'left'; say(String(bbt), RX + 2); cx.textAlign = 'center';
-    }
     if (menu.ready(E)) {
       const pu = 0.55 + 0.45 * Math.sin(now * 3);
       cx.font = 'bold 20px system-ui,sans-serif'; cx.lineWidth = 6; cx.strokeStyle = 'rgba(10,7,9,0.8)'; cx.strokeText('tap to begin', RX, GY + 40); cx.fillStyle = `rgba(251,238,221,${pu})`; cx.fillText('tap to begin', RX, GY + 40);
@@ -4376,7 +4688,7 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
   wayName: (sl) => wayLine(sl), said: () => S.dawn && S.dawn.said, levelOf: (b, id) => levelOf(b, nightOf(id)), act: (kind, id) => award(kind, RX, 200, 1, 0, S.fighters.find((e) => e.id === id) || null),
   balance: () => ({ bal: balNow(), lv: S.lv, level: levelNow(), shown: S.lvShown, deep: S.deep, name: S.lvName && LV_NAME[S.lvName.lv], nameTop: LVD.top, broke: S.lvBreak && LV_NAME[S.lvBreak.lv], sash: sashCol(), moon: moonPale() }),
   calls: () => S.calls.map((c) => ({ kind: c.kind, str: c.str, ticks: c.ticks, ink: !c.tone ? 'own' : c.tone === ACT_INK.void ? 'void' : c.tone === ACT_INK.fire ? 'fire' : 'none' })),
-  lookTest: (d) => { const out = {}; for (const f of Object.keys(LOOKF).length ? Object.keys(LOOKF) : [...Object.values(RP), ...Object.values(FP)].map((P) => P.file)) { const A = ART.im[f]; if (!A) continue; lookPose(f);
+  lookTest: (d) => { const out = {}; for (const f of Object.keys(LOOKF).length ? Object.keys(LOOKF) : [...Object.values(RP), ...Object.values(FP), ...Object.values(SCP)].map((P) => P.file)) { const A = ART.im[f]; if (!A) continue; lookPose(f);
     const bd = pre(A, d).getContext('2d').getImageData(0, 0, pre(A, d).width, pre(A, d).height).data;
     for (const v of ['b1', 'b2', 'b3', 'w']) { const c = preLook(A, f, d, v), ld = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let out_ = 0, on = 0; for (let i = 3; i < ld.length; i += 4) { if (ld[i] > 0 && bd[i] === 0) out_++; if (ld[i] > 0) on++; } out[f + ':' + v] = [out_, on]; } }
     return out; },
@@ -4389,12 +4701,14 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
 });
 Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
   pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => jSeals(i, fit(EN)), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
+  // v0.12 B: night 1's dawn scene as it stands (null when there is none), and where it puts him, the cleft and the flame
+  scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), PAST_SOON, scGeo, scOn: () => scOn(),
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
 });
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 6,
+  saveVersion: 7,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
     // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
     // seal anywhere has played, and does not meet the lesson first
@@ -4405,6 +4719,7 @@ export const game = {
       const n = {}; for (const [id, o] of Object.entries(d.nights)) { const q = okObj(o), s = (q && okObj(q.seals)) || {}, t = {}; if (s.ronin) t.earth = 'earth'; if (s.saint) t.void = 'wind'; else if (s.samurai) t.fire = 'sword'; n[id] = q ? { ...q, seals: t } : o; }
       d = { ...d, nights: n };
     }
+    if (from < 7) d = { ...d, dawnSeen: false }; // v0.12 B: night 1's dawn scene not yet watched in full
     return d;
   },
   TUNING,

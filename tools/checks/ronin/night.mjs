@@ -57,7 +57,7 @@ export default async function (t) {
   const end = await S(g, (S) => ({ over: S.over, best: S.best, lives: S.lives }));
   t.ok('the clock out and the roof clear end the night with lives left', end.over && end.lives === 3, JSON.stringify(end));
   const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
-  t.ok('the best is written through the save (v0.6: per night, night 4 here)', stored.__v === 6 && stored.data.nights[4].best === 123, JSON.stringify(stored));
+  t.ok('the best is written through the save (v0.6: per night, night 4 here)', stored.__v === 7 && stored.data.nights[4].best === 123, JSON.stringify(stored));
   const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
   t.eq('the best survives a reload', await g2.ev(() => window.__engine.save.get('nights', {})[4].best), 123);
   await g2.ev(() => window.__engine.setScene('play')); await g2.frames(2);

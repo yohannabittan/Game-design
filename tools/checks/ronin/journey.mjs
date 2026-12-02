@@ -30,7 +30,7 @@ export default async function (t) {
       await P(g, () => { S.inv = 1e9; return 1; }); await g.frames(240); // four seconds of the night itself
       const top = await P(g, () => S.night.samurai);
       await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = arg; S.clock = 0.02; return 1; }, top);
-      const ok = await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.t >= S.dawn.readyAt; }, 1500);
+      const ok = await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.t >= S.dawn.readyAt; }, 3500); // v0.12 B: night 1's dawn scene comes first
       const D = await P(g, () => ({ n: S.dawn.n, strokes: S.dawn.strokes, top: S.dawn.top, line: E.ledger.entries.filter((e) => e.k === 'result').at(-1).d }));
       t.ok(`${w}x${h}: night ${n} plays to its ending, its own character whole (${COUNT[n]} strokes), the ronin's change (v0.10: nobody dealt with, the balance at 0)`, ok && D.n === COUNT[n] && D.strokes === COUNT[n] && D.top === 'ronin', JSON.stringify(D));
       t.eq(`${w}x${h}: night ${n}'s export line names it`, D.line.night, n);
@@ -152,7 +152,7 @@ export default async function (t) {
     await g.close();
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
     const n = await g2.ev(() => window.__engine.save.get('nights', {}));
-    t.ok('after a reload: night 2 keeps its own best and the wind seal only, night 4 its v0.5 ones (earth and sword)', stored.__v === 6 && n[2].best === 4700 && JSON.stringify(n[2].seals) === '{"void":"wind"}' && n[4].best === 6120 && n[4].seals.fire === 'sword' && n[4].seals.earth === 'earth' && !n[4].seals.void && !n[1] && !n[3], JSON.stringify(n));
+    t.ok('after a reload: night 2 keeps its own best and the wind seal only, night 4 its v0.5 ones (earth and sword)', stored.__v === 7 && n[2].best === 4700 && JSON.stringify(n[2].seals) === '{"void":"wind"}' && n[4].best === 6120 && n[4].seals.fire === 'sword' && n[4].seals.earth === 'earth' && !n[4].seals.void && !n[1] && !n[3], JSON.stringify(n));
     await g2.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await g2.frames(2);
     t.eq('and night 2 shows its best in play', await P(g2, () => S.best), 4700);
     t.eq('reload: no console errors', g2.errors(), []);

@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v27';
+const CACHE_VERSION = 'ronin-v28';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -42,6 +42,24 @@ const ASSETS = [
   './assets/hermitage-ground.webp',
   './assets/brush.webp', // v0.12: his brush on night 1, and its tassel
   './assets/brush-tassel.webp',
+  './assets/katana-wrapped.webp', // v0.12 B: night 1's dawn: the sword taken from the rock, and the past in panels
+  './assets/katana-sheathed.webp',
+  './assets/ronin-regard.webp',
+  './assets/past-master.webp',
+  './assets/past-war.webp',
+  './assets/past-assault.webp',
+  './assets/flashback-1.webp',
+  './assets/past-notices.webp',
+  './assets/past-death.webp',
+  './assets/past-fallen.webp',
+  './assets/past-insignia.webp',
+  './assets/past-wilderness.webp',
+  './assets/past-road-1.webp',
+  './assets/past-road-2.webp',
+  './assets/past-road-3.webp',
+  './assets/past-road-4.webp',
+  './assets/face-young.webp',
+  './assets/face-old.webp',
   // v0.8: the other five, painted
   './assets/swordsman-guard.webp',
   './assets/swordsman-walk.webp',

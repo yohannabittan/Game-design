@@ -146,7 +146,7 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-02,Ronin v0.12 A join: onto v25; men in front of the dark lit by the lamp,build,claude-opus-5-5,45,yes,,,join wt-ronin26 onto v0.11.3; lamp rim; right throwers at the usual distance
 2026-12-02,Ronin art Pack 38 step 5: his paintings about the hermitage,art,claude-sonnet-5-5,30,yes,,,hanging scrolls (one face to the wall); a drying line; things by his place; three arrangements mocked
 2026-12-02,Ronin v0.12.1: the painted seals,build,claude-sonnet-5-5,35,yes,,20,the seven painted seals in place of the code-drawn icons at dawn; on the journey; on the card; fallback to the icons
-2026-12-02,Ronin v0.12 B: the dawn scene,build,claude-opus-5-5,120,,,,the sword from the cleft; the regard; the draw and its note; the flame; the flashback brushed in; his face young to old; larger dawn seal; no number on the title
+2026-12-02,Ronin v0.12 B: the dawn scene,build,claude-opus-5-5,120,yes,,60,the sword from the cleft; the regard; the draw and its note; the flame; the flashback brushed in; his face young to old; larger dawn seal; no number on the title
 2026-12-02,Ronin art Pack 40 step 1: the road as one painted landscape,art,claude-sonnet-5-5,35,yes,,,three directions for the journey screen: one screen; a long scroll; a winding road in depth
 2026-12-02,Ronin art Pack 38 step 6: three panels that open the past,art,claude-sonnet-5-5,30,yes,,,the master of his clan; a war rages; the fight taken to the enemy's palace; the first dawn's seven in order on a sheet
 2026-12-02,Ronin art Pack 40 step 2: C's look on B's scroll,art,claude-sonnet-5-5,35,yes,,,the long scroll repainted with the winding road and layered depth of C; three screens mocked

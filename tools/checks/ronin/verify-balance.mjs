@@ -35,7 +35,7 @@ export default async function (t) {
     const seals = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v.seals]));
     if (WANT[name]) t.eq(`${name}: seals mapped`, seals, WANT[name]);
     else t.eq(`${name}: no nights invented`, n, {});
-    t.eq(`${name}: version stored 6 after a save`, await g.ev(() => { window.__engine.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')).__v; }), 6);
+    t.eq(`${name}: version stored 7 after a save (v0.12 B)`, await g.ev(() => { window.__engine.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')).__v; }), 7);
     if (name !== 'v5fresh' && name !== 'v5lesson') t.eq(`${name}: lessonDone`, await g.ev(() => window.__engine.save.get('lessonDone', false)), true);
     if (name === 'v5lesson') t.eq(`${name}: lessonDone kept`, await g.ev(() => window.__engine.save.get('lessonDone', false)), true);
     if (name === 'v5samurai1') { t.eq(`${name}: bestBT kept`, await g.ev(() => window.__engine.save.get('bestBT', 0)), 2); t.eq(`${name}: night 1 best kept`, n[1].best, 5200); }
@@ -155,7 +155,7 @@ export default async function (t) {
   {
     const e = await t.boot({ slug: 'ronin', raw: { __v: 6, data: { lessonDone: true } } });
     await e.ev(() => { window.__engine.game.scenes.play.geo.pickNight(1); window.__engine.setScene('play'); }); await e.frames(2);
-    const wait = () => e.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 1500);
+    const wait = () => e.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 3500); // v0.12 B: night 1's dawn scene comes first
     const st = () => P(e, () => ({ bal: S.bal, deep: S.deep, over: !!S.over, lv: S.dawn && S.dawn.lv, seal: S.dawn && S.dawn.seal, saved: E.save.get('nights', {})[1], scene: E.sceneName, shown: S.lvShown }));
     await P(e, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = []; S.bal = 30; S.clock = 0.01; return 1; });
     t.ok('end to end: it dawns', await wait(), '');
