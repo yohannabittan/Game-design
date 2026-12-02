@@ -470,3 +470,7 @@ The designer, on v29: "The candle: can you make him slice it much faster?" Frame
 ### 2026-12-02 13:29 UTC: "even if I parry a kunai they don't leave"
 
 The designer, on the storm night: "It looks like in the storm level even if I parry a kunai they don't leave." A clean cut does send him home on night 2 (probe: 19 of 19). A probe with the finger left down after the cut reproduced it: he goes home only when the stroke ends, so a resting thumb keeps him there, and he throws again. `prd-v0.14.1.md`: he leaves a fifth of a second after the cut at the latest.
+
+### 2026-12-02 16:57 UTC: v33 live; "the first level was excellent"
+
+v33 (a parried thrower leaves even with the thumb down) is live. The designer: "I just played the first level and it was excellent."
