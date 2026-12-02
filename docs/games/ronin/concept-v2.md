@@ -353,3 +353,8 @@ The opening night had been waiting for a word the orchestrator asked for three t
 
 **The panels, two last things (the designer, 2026-12-02):** "In the panels everything looks great, except I would say the punisher looks a bit too much like the samurai, and if you could give him some special uniform then we would be pretty perfect. The only thing is, if the sword is put away in this hole, it would be good to retrieve it from the hole, to connect with the story." The officer repainted in a household uniform (Art Pack 38, step 4c); the dawn scene begins at the same cleft in the rock, with the panel of him laying the sword there, and he draws it out still wrapped (`prd-v0.12.md`, section 3).
 
+
+### 2026-12-02 08:30 UTC: the seals' last corrections and the officer are back
+
+- `sheet-39d.png`: blood as five claws, fire as a wheel of ten horns (twelve horns and eight fan blades as other takes), void in three takes (a radiant ring, b the last trace, c gold). Waiting on the designer's pick of void and a yes to blood and fire before the finals.
+- `sheet-38f.png`: the man with the rod is a household officer (crested vest, lacquered cap); the earlier panel is kept as `past-punished-v2.png`. `katana-wrapped.png` is the sword as it comes out of the cleft, for the dawn scene (v0.12 B).

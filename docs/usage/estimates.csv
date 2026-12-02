@@ -141,5 +141,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-01,Ronin v0.11.2: the painted moon,build,claude-opus-5-5,45,yes,,25,moon B on every night; tinted by the balance and bullet time from prepared copies; the dawn's character still reads
 2026-12-02,Ronin v0.11.3: a parried thrower goes home,build,claude-opus-5-5,40,,,,a thrower whose kunai is cut from the air runs off; parries alone no higher than wind
 2026-12-02,Ronin v0.12 A: the hermitage and the brush,build,claude-opus-5-5,120,,,,night 1 at the painted hermitage; the brush and its bloodless rules; the kneeling start
-2026-12-02,Ronin art Pack 39 step 1d: blood; fire; void repainted in the brushed manner,art,claude-sonnet-5-5,25,,,,blood plainly more than sword; fire a wheel of eight or more horns; void empty but a climax in three takes
-2026-12-02,Ronin art Pack 38 step 4c: the officer's uniform; the wrapped sword,art,claude-sonnet-5-5,20,,,,past-punished repainted with the man with the rod as a household officer; katana-wrapped as a piece
+2026-12-02,Ronin art Pack 39 step 1d: blood; fire; void repainted in the brushed manner,art,claude-sonnet-5-5,25,yes,,,blood plainly more than sword; fire a wheel of eight or more horns; void empty but a climax in three takes
+2026-12-02,Ronin art Pack 38 step 4c: the officer's uniform; the wrapped sword,art,claude-sonnet-5-5,20,yes,,,past-punished repainted with the man with the rod as a household officer; katana-wrapped as a piece
