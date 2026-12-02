@@ -155,4 +155,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-02,Ronin v0.13: the road,build,claude-opus-5-5,100,,,,the journey as the sliding road scroll; he walks it; the place's ink painting at first arrival; rooftops as fallback
 2026-12-02,Ronin v0.12.2: a bigger candle that smokes; no polygon mountain at the hermitage,build,claude-sonnet-5-5,35,yes,,48,the candle about knee high with a large flame and glow; a ribbon of smoke from the cut wick; the code mountain not drawn at the hermitage
 2026-12-02,Ronin v0.14: the forest and the pass,build,claude-opus-5-5,120,,,,nights 2 and 3 at their painted places; arrivals from the place; rims in front of the dark; lanterns on the pass's posts; rooftop as fallback
-2026-12-02,Ronin v0.12.3: the slice through the candle is a blink,build,claude-sonnet-5-5,30,,,,the blade passes through the flame and past it; the flame cut on the same frame; a one-frame arc; then stillness
+2026-12-02,Ronin v0.12.3: the slice through the candle is a blink,build,claude-sonnet-5-5,30,yes,,16,the blade passes through the flame and past it; the flame cut on the same frame; a one-frame arc; then stillness

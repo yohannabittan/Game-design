@@ -170,8 +170,8 @@ const TUNING = {
   // from its start: the draw, the flame, the sheathe; a tap skips it.
   scene: {
     full: { fade: [0.9, 1.4, 1.9], dim: [0.2, 0.7], words: [0.8, 1.1, 0.5], gap: 0.25, panel: [0.85, 0.5], face: [1.0, 0.8, 1.8, 0.8, 0.7],
-      up: 0.7, pull: [0.3, 1.0], rise: 0.2, unwrap: [0.3, 1.2], regard: 2.2, sheathe: 0.9, end: 0.5 },
-    short: { fade: [0, 0.2, 0.45], draw: 0.75, sheathe: 1.35, end: 2.9 },
+      up: 0.7, pull: [0.3, 1.0], rise: 0.2, unwrap: [0.3, 1.2], regard: 2.2, sheathe: 0.5, end: 0.5 },
+    short: { fade: [0, 0.2, 0.45], draw: 0.75, sheathe: 1.25, end: 2.9 },
     // bell: the dawn's bell (the first time only: in the short form the ring takes its place); hud: the fight's HUD fades; lt: the first light
     // grows from this second to the end, to where the dawn's own stands when it goes on; rise: his kneel dissolves into his standing (s)
     bell: 0.55, hud: [0.1, 0.9], lt: 0.4, rise: 0.3,
@@ -186,18 +186,20 @@ const TUNING = {
     // holds the wrapped sword (its painting's pixel), pullBy: how far he draws it back; stand: where he stands, from where he knelt;
     // palm: the sword's point that lies on his palms (its painting's pixel), lift: above them
     cleft: [596, 34, 6], reach: 4, grip: [250, 256], pullBy: 30, stand: 8, palm: [470, 256], lift: 2.5,
-    // flame: where it burns along his blade at the end of the draw (share of the blade), its size, how far its top drifts up and in what
-    // time, how soon the wick goes dark, its smoke; blink: the draw; flash: the arc it leaves; sheRate: the sheathe's clock (sheathe() at
+    // flame: where it burns, on the path his blade travels in the draw (v0.12.3: not where it ends): at this share of the blade (at), on the
+    // blade's way down this far (radians) before the follow-through's angle (cross); its size, how far its top drifts up and in what time, how soon
+    // the wick goes dark, its smoke; jump: how far the severed top has leapt (aside, up) on the first frame of the follow-through; flash: how long the
+    // stroke's arc lasts; sheRate: the sheathe's clock (sheathe() at
     // this rate; its click where it brings the hilt home); cloth: the rags of the wrapping (count, how long they fall, gravity)
     // v0.12.2: the candle is thick and knee high on a flat stone (cw: its width; stone: the stone's half width and its height; wick: the black
     // wick's length), the flame three times as tall; lit: the light it throws on the ground and on him (radius, strength); smoke, once the wick is
     // cut: emit: how long the wick gives it; life: how long each wisp of it lasts (it is gone emit + life, about four seconds, after the cut); rise: its speed (stage units/s) and how soon it slows (s); curl: how far
     // it swings (grows with its age); drift: its lean (units/s); w: its width at the wick and at its widest; a: its strength; ember: the wick's tip glows this long (s)
-    flame: { at: 0.72, h: 36, w: 15, rise: 70, drift: 1.3, out: 0.16, glow: 100, cw: 11, stone: [17, 4], wick: 3, lit: [130, 0.26],
+    flame: { at: 0.96, cross: 0.41, jump: [5, 9], h: 36, w: 15, rise: 70, drift: 1.3, out: 0.05, glow: 100, cw: 11, stone: [17, 4], wick: 3, lit: [130, 0.26],
       smoke: { life: 2, emit: 2.1, rise: 66, tau: 1.7, curl: 9, drift: -3, w: [3, 12], a: 1, ember: 1 } },
-    // cut: the painting he ends the draw in, its blade through the flame low before him (the flame stands in front of the far mountain, not
-    // the pale moon); sweep: the arc the draw leaves behind the blade (radians)
-    cut: 'down', sweep: 1.4, blink: 0.08, flash: 0.22, sheRate: 0.85, cloth: { n: 7, fall: 1.3, g: 240 },
+    // cut: the painting he ends the draw in, the blade clear of the candle (past it, low and before him); sweep: how far back (radians) the blade's
+    // path begins, raised, the arc the stroke leaves
+    cut: 'down', sweep: 1.75, flash: 0.09, sheRate: 0.85, cloth: { n: 7, fall: 1.3, g: 240 },
     // ring: the note at the draw: its pitch (Hz), how long it hangs (s), how loud; parts: [pitch, loudness, length] of each partial
     ring: { f: 1245, dur: 3.4, vol: 0.17, parts: [[1, 1, 1], [1.0032, 0.6, 0.95], [2.76, 0.3, 0.5], [5.4, 0.14, 0.28]] },
   },
@@ -3208,10 +3210,11 @@ function drawEnd(ctx, E, v) {
 const scCan = () => NT.id === 1 && !S.lesson && ART.scene.ok && ART.herm.ok && ART.ron.ok && ART.fall.ok && ART.kat.ok;
 const scOn = () => !!(S && S.dawn && S.dawn.sc && !S.dawn.sc.done);
 const swordOut = () => !!(S && S.dawn && S.dawn.sc && S.dawn.sc.kat); // from the draw on, he has the katana
-function scGeo() { // where he kneels (his hand at the cleft), where he stands, and the flame (where his blade ends the draw)
+function scGeo() { // where he kneels (his hand at the cleft), where he stands, and the flame (on the path his blade travels in the draw; th: the blade's angle as it crosses)
   const C = T.scene, ay = GY + T.paint.sink, kx = C.cleft[0] - C.reach - (T.brush.kneel[0] - FP.kneel.fx) * T.paint.ronin, x = kx + C.stand;
-  const G = ronGeom(C.cut, -1, x, ay, 1), u = [Math.cos(G.al), Math.sin(G.al)], d = C.flame.at * G.bl;
-  return { kx, x, ay, flame: [G.H[0] + u[0] * d, G.H[1] + u[1] * d] };
+  const G = ronGeom(C.cut, -1, x, ay, 1), u = [Math.cos(G.al), Math.sin(G.al)], pv = [G.H[0] + u[0] * 6.5, G.H[1] + u[1] * 6.5];
+  const th = G.al - G.f * C.flame.cross, d = C.flame.at * G.bl; // the blade turns about his hands from raised (al - f*sweep) down to the follow-through (al): the flame is on that way, not where it ends
+  return { kx, x, ay, th, flame: [pv[0] + Math.cos(th) * d, pv[1] + Math.sin(th) * d] };
 }
 function scCues() { // the first time's beats laid end to end, in seconds from the scene's start; the past only as many panels as loaded
   const F = T.scene.full, Q = { fade: F.fade, panels: [] }, sum = (a) => a.reduce((x, y) => x + y, 0); let t = F.fade[2];
@@ -3286,8 +3289,15 @@ function scRonin(SC) {
   const a0 = cx.globalAlpha, k = F ? clamp((t - F.at) / C.rise, 0, 1) : 1;
   if (k < 1) { cx.globalAlpha = a0 * (1 - k); scFig(SC, F.G); cx.globalAlpha = a0 * k; }
   scFig(SC, G); cx.globalAlpha = a0;
-  const u = t - SC.Q.draw; // the draw: the arc his blade swept, from raised before him down through the flame, for a moment
-  if (u >= 0 && u < C.flash && G.p === C.cut) { cx.globalAlpha = a0 * (1 - u / C.flash); fanDraw({ al: G.al - G.f * C.sweep }, G); cx.globalAlpha = a0; }
+  const u = t - SC.Q.draw; // the stroke: the arc his blade swept, from raised back by his side down through the flame to where it ends, for a moment
+  if (u >= 0 && u < C.flash && G.p === C.cut) { cx.globalAlpha = a0 * (1 - u / C.flash); scArc(G); cx.globalAlpha = a0; }
+}
+function scArc(G) { // the blade's path in one bright thin arc: the tip's, with a faint sector behind it, crossing the flame
+  const C = T.scene, pv = [G.H[0] + Math.cos(G.al) * 6.5, G.H[1] + Math.sin(G.al) * 6.5], a0 = G.al - G.f * C.sweep, d = G.f, r1 = G.bl, r0 = r1 * C.flame.at * 0.8;
+  cx.fillStyle = 'rgba(255,232,224,0.2)'; cx.beginPath(); cx.arc(pv[0], pv[1], r1, a0, G.al, d < 0); cx.arc(pv[0], pv[1], r0, G.al, a0, d > 0); cx.closePath(); cx.fill();
+  cx.lineCap = 'round'; cx.strokeStyle = 'rgba(12,6,10,0.5)'; cx.lineWidth = 3.4; cx.beginPath(); cx.arc(pv[0], pv[1], r1 - 0.8, a0, G.al, d < 0); cx.stroke(); // a dark edge under it: the moon is as pale as the arc
+  cx.strokeStyle = 'rgba(255,250,244,0.98)'; cx.lineWidth = 1.7; cx.beginPath(); cx.arc(pv[0], pv[1], r1 - 0.8, a0, G.al, d < 0); cx.stroke();
+  cx.strokeStyle = 'rgba(255,244,230,0.6)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(pv[0], pv[1], r1 * C.flame.at, a0, G.al, d < 0); cx.stroke();
 }
 function scCleft() { // the crack at the foot of the rock beside his door, where the sword has lain
   const [x, h, w] = T.scene.cleft, P = [[x - w / 2, GY], [x - w * 0.3, GY - h * 0.4], [x - w * 0.45, GY - h * 0.75], [x - 0.5, GY - h], [x + w * 0.2, GY - h * 0.7], [x + w * 0.45, GY - h * 0.35], [x + w / 2, GY]];
@@ -3300,7 +3310,7 @@ function flameDraw(x, y, k, glow) { // k: its size; glow: its light
   flameGlow(x, y, k, glow * fl);
   cx.fillStyle = '#ffa444'; flameShape(x + sx, y, h, w); cx.fillStyle = '#fff3d6'; flameShape(x + sx * 0.6, y + h * 0.14, h * 0.55, w * 0.5);
 }
-const scCutAge = (SC) => SC.t - (SC.Q.draw + T.scene.blink) + (SC.done && S.dawn ? S.dawn.t - T.dawn.cam[0] : 0); // seconds since the draw cut the flame (the dawn goes on from where the scene stopped)
+const scCutAge = (SC) => SC.t - SC.Q.draw + (SC.done && S.dawn ? S.dawn.t - T.dawn.cam[0] : 0); // seconds since the draw cut the flame (the dawn goes on from where the scene stopped)
 function scCandle(SC) { // a thick candle on a flat stone, a tall flame where the draw will end; cut, the top drifts up, the wick goes dark and smokes
   const C = T.scene, Fl = C.flame, f = SC.g.flame, wy = f[1] + Fl.h * 0.42, x = f[0], tc = scCutAge(SC), top = wy + 1.5, cw = Fl.cw / 2;
   cx.fillStyle = '#2a2227'; cx.beginPath(); cx.ellipse(x, GY - 0.5, Fl.stone[0], Fl.stone[1], 0, 0, Math.PI * 2); cx.fill();
@@ -3311,9 +3321,10 @@ function scCandle(SC) { // a thick candle on a flat stone, a tall flame where th
   cx.fillStyle = '#e4d6bd'; cx.fillRect(x - cw * 0.55, top, 1.6, 7); cx.fillRect(x - cw * 0.1, top, 1.4, 4); // two runs of wax
   line([[x, top], [x, wy - Fl.wick]], 0.9, BLK);
   if (tc < 0) { flameDraw(x, f[1], 1, 1); return; }
-  const up = clamp(tc / Fl.drift, 0, 1), dn = clamp(tc / Fl.out, 0, 1), W = Fl.w * 2;
-  if (up < 1) { cx.save(); cx.globalAlpha = 1 - up; cx.beginPath(); cx.rect(x - W, f[1] - Fl.h - Fl.rise, W * 2, Fl.h + Fl.rise); cx.clip(); cx.translate(0, -Fl.rise * easeOut(up)); flameDraw(x, f[1], 1 - 0.45 * up, 0); cx.restore(); }
-  if (dn < 1) { cx.save(); cx.beginPath(); cx.rect(x - W, f[1], W * 2, Fl.h); cx.clip(); flameDraw(x, f[1] + Fl.h * 0.4 * dn, 1 - dn, 0); cx.restore(); }
+  const up = clamp(tc / Fl.drift, 0, 1), dn = clamp(tc / Fl.out, 0, 1), W = Fl.w * 2, th = SC.g.th, dx = Math.cos(th) * W, dy = Math.sin(th) * W; // cut along the blade's line as it crossed
+  const half = (s) => { cx.beginPath(); cx.moveTo(x - dx, f[1] - dy); cx.lineTo(x + dx, f[1] + dy); cx.lineTo(x + dx, f[1] + dy + s * 3 * W); cx.lineTo(x - dx, f[1] - dy + s * 3 * W); cx.closePath(); cx.clip(); };
+  if (up < 1) { cx.save(); cx.globalAlpha = 1 - up; cx.translate(Fl.jump[0] * (1 + 0.5 * up), -Fl.jump[1] - Fl.rise * easeOut(up)); half(-1); flameDraw(x, f[1], 1 - 0.45 * up, 0); cx.restore(); } // the top has leapt along the stroke at once
+  if (dn < 1) { cx.save(); half(1); flameDraw(x, f[1] + Fl.h * 0.4 * dn, 1 - dn, 0); cx.restore(); }
   const Sm = Fl.smoke, em = 1 - clamp(tc / Sm.ember, 0, 1); // the wick's tip glows dull orange, then goes dark
   if (em > 0) { cx.fillStyle = `rgba(255,110,40,${0.3 * em})`; cx.beginPath(); cx.arc(x, wy - Fl.wick, 3.4, 0, Math.PI * 2); cx.fill(); cx.fillStyle = `rgba(255,150,70,${0.9 * em})`; cx.beginPath(); cx.arc(x, wy - Fl.wick, 1.3, 0, Math.PI * 2); cx.fill(); }
   scSmoke(x, wy - Fl.wick, tc);
@@ -4735,7 +4746,7 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
 Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
   pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => jSeals(i, fit(EN)), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
   // v0.12 B: night 1's dawn scene as it stands (null when there is none), and where it puts him, the cleft and the flame
-  scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), PAST_SOON, scGeo, scOn: () => scOn(),
+  scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), PAST_SOON, scGeo, scOn: () => scOn(),
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
 });
 export const game = {

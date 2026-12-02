@@ -27,9 +27,20 @@ async function clear1(g) { // night 1, no waves, the incense at its end: dawn
   return g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && !!S.dawn; }, 600);
 }
 const sc = (g) => P(g, () => geo.scene());
-// v0.12.2: where the flame stands against his blade in the cut pose: how far from the blade's line (stage units), and how far along it (share of the blade)
-const throughFlame = (g) => P(g, () => { const G = S.rn.g, f = geo.scGeo().flame, u = [Math.cos(G.al), Math.sin(G.al)], dx = f[0] - G.H[0], dy = f[1] - G.H[1]; return { off: Math.abs(dx * u[1] - dy * u[0]), along: (dx * u[0] + dy * u[1]) / G.bl, h: T.scene.flame.h, pose: G.p }; });
-const flameOk = (b) => b && b.pose === 'down' && b.off < 1 && b.along > 0.5 && b.along < 0.95 && b.off < b.h / 2;
+// v0.12.3: the follow-through pose against the candle: the blade's segment (hilt to tip) to the candle's column (its wax, from the wick down to the ground)
+// and to the flame's middle, in stage units, and where the flame stands on the blade's way (how far from his hands as a share of the blade, and how far
+// back from the follow-through's angle, in radians; the draw swept the blade down through that angle)
+const clearOf = (g) => P(g, () => {
+  const G = S.rn.g, f = geo.scGeo().flame, Fl = T.scene.flame, u = [Math.cos(G.al), Math.sin(G.al)], pv = [G.H[0] + u[0] * 6.5, G.H[1] + u[1] * 6.5];
+  const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
+  const tip = [G.H[0] + u[0] * G.bl, G.H[1] + u[1] * G.bl], x = f[0], top = f[1] + Fl.h * 0.42 + 1.5, gy = E.game.TUNING.stage.ground;
+  let column = 1e9; for (let y = top - Fl.wick - 4; y <= gy; y += 1) for (const dx of [-Fl.cw / 2, 0, Fl.cw / 2]) column = Math.min(column, seg([x + dx, y], G.H, tip));
+  const th = Math.atan2(f[1] - pv[1], f[0] - pv[0]), back = (th - G.al) * -G.f;
+  return { pose: G.p, column, flame: seg(f, G.H, tip), share: Math.hypot(f[0] - pv[0], f[1] - pv[1]) / G.bl, back, sweep: T.scene.sweep };
+});
+// the frames either side of the draw: [t, pose, seconds since the cut]: the pose goes regard -> down in one frame (at most 0.12 s), and the flame is cut (age 0 or more) on that frame and not before
+const blinkOk = (tr) => { const i = tr.findIndex((r) => r[1] === 'down'); return i > 0 && tr[i - 1][1] === 'regard' && tr[i][0] - tr[i - 1][0] <= 0.12 && tr[i - 1][2] < 0 && tr[i][2] >= 0 && tr[i][2] < 0.1 && tr.slice(i).every((r) => r[1] === 'down' && r[2] >= 0); };
+const clearOk = (b) => b && b.pose === 'down' && b.column > 6 && b.flame > 15 && b.share > 0.9 && b.share < 1.01 && b.back > 0.2 && b.back < b.sweep - 0.5;
 
 export default async function (t) {
   // 2, 7: the first clear on a fresh save: the whole scene; touches do nothing; then the character and the seal. The ring once, clear of the rest.
@@ -39,12 +50,14 @@ export default async function (t) {
   let s = await sc(g);
   t.ok('night 1 cleared the first time: the scene begins, in full', !!s && !s.short && !s.done, JSON.stringify(s));
   const seen = new Set(), panels = new Set();
+  const trace = [];
   let bladeFull = null, taps = 0, last = s, dur = 0, hidden = false, buttons = false;
   const rects = await P(g, () => geo.dawnRects(E));
   for (let i = 0; i < 2000; i++) {
-    await g.frames(6); s = await sc(g);
+    await g.frames(s.cues && Math.abs(s.t - s.cues.draw) < 0.25 ? 1 : 6); s = await sc(g);
     if (!s || s.done) break;
-    if (s.pose === 'down' && !bladeFull && s.kat) bladeFull = await throughFlame(g);
+    if (Math.abs(s.t - s.cues.draw) < 0.25) trace.push([s.t, s.pose, s.cutAge]);
+    if (s.pose === 'down' && !bladeFull && s.kat) bladeFull = await clearOf(g);
     seen.add(s.pose); s.panels.forEach((k) => panels.add(k)); dur = s.t;
     if (i % 25 === 5) { await g.tap(422, 195); await g.tap(rects.again.x + 20, rects.again.y + 20); taps += 2; } // a touch in the middle, and where again will be
     if ((await P(g, () => S.card || S.pause || !!S.lesson)) || (await g.ev(() => window.__engine.sceneName)) !== 'play') { buttons = true; break; }
@@ -53,7 +66,10 @@ export default async function (t) {
   }
   s = await sc(g);
   t.ok('the whole scene plays through, every touch doing nothing (no pause, no card, no new night)', !!s && s.done && !s.short && taps >= 6 && !buttons && !hidden, JSON.stringify({ s, taps, buttons }));
-  t.ok('v0.12.2: the blade passes through the flame in the full scene (the flame on its line, near its end)', flameOk(bladeFull), JSON.stringify(bladeFull));
+  t.ok('v0.12.3: in the follow-through the blade is clear of the candle (its wax 6 units or more, its flame 15 or more) and the flame stood on the blade\'s way: 0.9 to 1 of the blade out, 0.2 radians before the end of the sweep or more', clearOk(bladeFull), JSON.stringify(bladeFull));
+  t.ok('v0.12.3: the blade is drawn and through within 0.12 s of the last frame of the regard (one frame), and the flame is cut on that same frame, not a frame before or after', blinkOk(trace), JSON.stringify(trace.slice(0, 12)));
+  const BK = await P(g, () => ({ jump: T.scene.flame.jump, flash: T.scene.flash, hold: T.scene.full.sheathe, shortHold: T.scene.short.sheathe - T.scene.short.draw, blink: T.scene.blink }));
+  t.ok('v0.12.3: the arc is gone within 0.1 s, the severed top has leapt 5 aside and 9 up at once, the follow-through is held half a second (0.5 in full, 0.5 short)', BK.flash <= 0.1 && BK.jump[0] === 5 && BK.jump[1] === 9 && BK.hold === 0.5 && BK.shortHold === 0.5 && BK.blink === undefined, JSON.stringify(BK));
   const cues = await P(g, () => geo.scene().cues), lay = await P(g, () => ({ past: geo.PAST, soon: geo.PAST_SOON }));
   const shipped = lay.past.filter((f) => !lay.soon.includes(f));
   t.ok('it shows him kneeling, regarding the sword, the cut, the sheathe; every shipped panel of the past in the list\'s order, and the face', ['kneel', 'regard', 'down', 'sheathe'].every((p) => seen.has(p)) && JSON.stringify(cues.panels.map((p) => p.f)) === JSON.stringify(shipped) && shipped.every((_, i) => panels.has('p' + i)) && panels.has('face'), JSON.stringify({ seen: [...seen], panels: [...panels], cues: cues.panels }));
@@ -85,8 +101,9 @@ export default async function (t) {
   await clear1(g);
   s = await sc(g);
   t.ok('night 1 cleared again: the short form (the draw, the flame, the sheathe)', !!s && s.short && !s.done, JSON.stringify(s));
-  await g.until(() => { const q = window.__engine.game.scenes.play.state.dawn.sc; return q.t > q.Q.draw + 0.15; }, 300);
-  t.ok('v0.12.2: the blade passes through the flame in the short form too', flameOk(await throughFlame(g)), JSON.stringify(await throughFlame(g)));
+  await g.until(() => { const q = window.__engine.game.scenes.play.state.dawn.sc; return q.t > q.Q.draw - 0.1; }, 300);
+  { const tr = []; let cl = null; for (let i = 0; i < 24; i++) { const q = await sc(g); if (!q || q.done) break; tr.push([q.t, q.pose, q.cutAge]); if (q.pose === 'down' && !cl) cl = await clearOf(g); await g.frames(1); }
+    t.ok('v0.12.3: the short form is the same cut: clear of the candle, and cut on the frame the pose changes', clearOk(cl) && blinkOk(tr), JSON.stringify({ cl, tr: tr.slice(0, 10) })); }
   await g.tap(300, 120); await g.frames(2);
   s = await sc(g);
   t.ok('a tap skips the short form', !!s && s.done && s.t < (await P(g, () => T.scene.short.end)), JSON.stringify(s));
