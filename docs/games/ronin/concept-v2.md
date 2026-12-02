@@ -367,3 +367,7 @@ The opening night had been waiting for a word the orchestrator asked for three t
 ### 2026-12-02 09:10 UTC: paintings about the hermitage
 
 The designer, on the hermitage GIF: "The hermitage looks pretty good. I think it would be nice if there were paintings in the background too, to show that he's been painting, not just the one on the ground, to anchor his holding a paintbrush." Art Pack 38 step 5: cut-out pieces laid over the place (hanging scrolls, one with its face to the wall as a hint; a drying line; things by his place), three arrangements on a sheet for their pick; wiring is a small build after the pick.
+
+### 2026-12-02 09:12 UTC: void is the radiant ring
+
+The designer, on the three voids of `sheet-39d.png`: "Radiant ring is a good void seal, I like it, but for the blood you have to show me again and I'll confirm." Void (a) is decided. Blood and fire shown again, enlarged; waiting on their word before the finals.
