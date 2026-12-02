@@ -119,10 +119,11 @@ His own ink paintings of that time, shown a piece at a time. **It was twenty yea
 | 2 | A war rages (`past-war`, step 6) | the first dawn |
 | 3 | They take the fight to the enemy's palace (`past-assault`, step 6) | the first dawn |
 | 4 | The enemy lord's request: his own life for his son's safety (`flashback-1`) | the first dawn |
-| 5 | He tears off his clan's insignia (`past-insignia`) | the first dawn |
-| 6 | He walks into the wilderness (`past-wilderness`) | the first dawn |
-| 7 | He puts the sword away in the rock (`past-road-4`) | the first dawn; the scene then finds him kneeling at that rock |
-| | He notices the boy (`past-notices`); the old lord's end (`past-death`) | a later night: the outline is known, these fill it in |
+| 5 | He notices the boy (`past-notices`) | the first dawn (the designer, 2026-12-02: "the boy is known in the father's promise", so there is nothing to hide) |
+| 6 | He tears off his clan's insignia (`past-insignia`) | the first dawn |
+| 7 | He walks into the wilderness (`past-wilderness`) | the first dawn |
+| 8 | He puts the sword away in the rock (`past-road-4`) | the first dawn; the scene then finds him kneeling at that rock |
+| | The old lord's end (`past-death`) | a later night, unless the designer wants it in the first dawn too |
 | | The pass, the forest, finding the waterfall (`past-road-1` to `3`) | a later night |
 | | His students, who want the boy dead (`past-students`); he disarms them (`past-disarm`) | **held back** until the night of the crest |
 | | They are punished (`past-punished`); their vow (`past-vow`) | after the reveal |

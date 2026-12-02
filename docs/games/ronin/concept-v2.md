@@ -399,3 +399,7 @@ Asked what the first night's panels were, then: "I think it's missing a little b
 - Three new panels (Art Pack 38 step 6): the master of his clan, the war, the assault on the enemy's palace. Four exist.
 - The orchestrator's ordering of the rest, told to the designer: the past first, ending on the sword laid in the rock; his face young to old as the bridge; then the present, his hands drawing that sword out, the regard, the draw, the flame, the sheath. About 35 to 40 seconds the first time.
 - The builder of v0.12 B was told while building (same round): the panels are a list.
+
+### 2026-12-02 10:12 UTC: he notices the boy is in the first dawn
+
+The designer: "I think 'he notices the boy' doesn't need to be kept for later and hidden, imo, because the boy is known in the father's promise." `past-notices` goes after the promise: eight panels. Asked whether the old lord's end belongs there too.
