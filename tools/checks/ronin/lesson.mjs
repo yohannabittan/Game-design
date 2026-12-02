@@ -95,6 +95,7 @@ export default async function (t) {
     await g.frames(300); t.ok('and it waits there', (await shot(g)).held && (await L(g)).sub === 'held', '');
     await cutShotAt(g, k); await g.frames(3);
     const l4 = await L(g); t.ok('lesson 4: cut from the air, it is a parry; then again, in time', l4.i === 3 && l4.sub === 'full' && l4.line === 'AGAIN, IN TIME.', JSON.stringify(l4));
+    t.ok('lesson 4 (v0.11.3): the lesson holds its thrower; his first kunai cut, he stays for the step', await P(g, () => { const e = geo.lesson().e; return !!e && !S.fighters.find((f) => f.id === e).disarmed && S.disarms === 2; }), '');
     const ts = await P(g, () => S.ts);
     t.ok('lesson 4 then runs slower than a night (about two-thirds)', ts > 0.6 && ts < 0.72, String(ts));
     for (let n = 0; n < 2; n++) await g.until((n) => window.__engine.game.scenes.play.geo.lesson().miss > n, 900, n);
@@ -102,9 +103,13 @@ export default async function (t) {
     t.ok('lesson 4: two kunai get through, no heart is lost, the step stays', s4.l.miss === 2 && s4.lives === 3 && s4.l.i === 3 && (s4.l.line === 'CUT IT AS IT COMES.' || s4.l.next === 'CUT IT AS IT COMES.'), JSON.stringify(s4));
     await g.until(() => { const l = window.__engine.game.scenes.play.geo.lesson(); return !l.busy && window.__engine.game.scenes.play.geo.shots().length; }, 600);
     await g.until(() => { const k = window.__engine.game.scenes.play.geo.shots()[0]; return k && Math.abs(k.x - 437) < 150; }, 300);
+    const k4 = await P(g, () => S.kills);
     k = await shot(g); await cutShotAt(g, k, 2); await g.frames(3);
     await g.frames(8); const p4 = await P(g, () => ({ l: geo.lesson(), cut: S.kunaiCut, lv: S.lv }));
     t.ok('lesson 4 passes on a kunai cut from the air at the easy speed; he leans a little, unspoken', p4.cut === 2 && p4.l.busy && p4.l.line === 'CUT IT AS IT COMES.' && p4.lv > 0, JSON.stringify(p4));
+    const r4 = await P(g, () => { const e = S.fighters.find((f) => !f.dead); return { kills: S.kills, e: e && { d: !!e.disarmed, st: e.state } }; });
+    // (this stroke, close to his hand as he lets go, also fells him, as it did before v0.11.3; standing, he must be running)
+    t.ok('lesson 4 (v0.11.3): passed, his thrower runs off like the others (or lies felled by the same stroke)', r4.e ? r4.e.d && (r4.e.st === 'reel' || r4.e.st === 'flee') : r4.kills === k4 + 1, JSON.stringify(r4));
     await waitStep(g, 4);
     // lesson 5: no strokes in bullet time: it fizzles and is offered once more; then three hands: no blood
     t.eq('lesson 5: the shuriken is full', (await run(g)).focus, 1);

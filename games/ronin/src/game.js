@@ -42,7 +42,7 @@ const TUNING = {
   moon: { endTint: 0.45, disc: 0.992, keep: 6, depth: 1, seas: 0.07 },
   // v0.10, the balance: one number a night, up toward void, down toward fire. acts: what each act on a man moves it by (sent home +2; a parry +1,
   // once for each man; v0.11: CUT down -1, BEHEADED -2, BUTCHERED -3; a kunai cut from the air nothing); a CUT takes it
-  // no lower than the night's first number (NIGHTS lv): only excess carries it on down. open: the seals of a way held to open its second and third levels. lead: how far his look
+  // no lower than the night's first number (NIGHTS lv): only excess carries it on down; v0.11.3: a parry no higher than it, only the hand carries it on up. open: the seals of a way held to open its second and third levels. lead: how far his look
   // has come toward the first step as the number reaches it; ease: seconds his look takes to move one step; white: how far the robe whitens at
   // each step (0 to 3); rim: the pale rim's strength at the third; inset: how far inside his outline the white keeps (painting pixels), so the
   // painted edge stays as an ink line; still: how much stiller the sash hangs at the third step of void; trail: the red trail's length behind
@@ -878,9 +878,9 @@ function award(kind, x, y, k = 1, delay = 0, e = null) {
   S.lastCall = callout(kind, x, y, pts, delay, mv); S.lastMv = mv; // v0.11: kept, so a butchered man's call-out can replace it
   return pts;
 }
-function balMove(kind, e) { // v0.10: what this act moves the night's number by: a parry once for each man; a CUT no lower than the first number
+function balMove(kind, e) { // v0.10: what this act moves the night's number by: a parry once for each man, no higher than the first number (v0.11.3); a CUT no lower than it
   let d = T.balance.acts[kind] || 0;
-  if (kind === 'parry') { if (!e || e.parBal) d = 0; else e.parBal = true; }
+  if (kind === 'parry') { if (!e || e.parBal) d = 0; else e.parBal = true; d = Math.min(d, Math.max(0, NT.lv[0] - S.bal)); }
   if (kind === 'cut') d = Math.max(d, Math.min(0, -NT.lv[0] - S.bal));
   return d;
 }
@@ -986,10 +986,7 @@ function disarm(e, dx, dy, bt, pole) {
     const sticks = W_.w !== 'club' && W_.w !== 'halberd';
     S.parts.push({ k: 'wpn', w: W_.w, pk: W_.pk, fy: W_.fy, len: W_.L, sc: W_.sc, x: W_.c ? W_.c[0] : h[0] + Math.cos(W_.a) * W_.L * 0.4, y: W_.c ? W_.c[1] : h[1] + Math.sin(W_.a) * W_.L * 0.4, vx: ux * D.fly - e.f * 30, vy: -D.up + uy * 60, rot: W_.a, vr: (ux >= 0 ? 1 : -1) * D.spin, life: 0, max: D.stay, g: 900, sticks, sy: GY + 6 + Math.random() * 22, stuck: false });
   }
-  const air = e.state === 'leap' || e.hopping;
-  e.disarmed = true; e.state = 'reel'; e.st = 0; e.rush = false; e.hopping = false; e.peak = false; e.marked = false; e.done = true;
-  e.vx = 0; if (air) { e.gy = GY; } else if (e.y >= e.gy - 0.5) e.vy = 0;
-  S.disarms++;
+  goHome(e);
   const F = flav(); // v0.10: in mercy a disarm's flash is the bright thing
   S.slashes.push({ x: h[0], y: h[1], dx: ux, dy: uy, age: 0, max: 0.22 + 0.12 * F.m, len: 40 * (1 + 0.6 * F.m), pale: true });
   S.floats.push({ x: h[0], y: h[1], age: 0, max: 0.4 + 0.25 * F.m, ring: true, pale: true, big: F.m });
@@ -998,6 +995,12 @@ function disarm(e, dx, dy, bt, pole) {
   if (bt) return;
   S.hs = T.hitstop.disarm; S.shake = Math.max(S.shake, 4); snd.ping(); buzz(18);
   award('disarm', h[0], h[1] - 40); gainFocus(T.focus.perKill);
+}
+function goHome(e) { // he reels, turns and runs off the way he came, untouchable; he does not come back, and is counted among those who went home
+  const air = e.state === 'leap' || e.hopping;
+  e.disarmed = true; e.state = 'reel'; e.st = 0; e.rush = false; e.hopping = false; e.peak = false; e.marked = false; e.done = true;
+  e.vx = 0; if (air) { e.gy = GY; } else if (e.y >= e.gy - 0.5) e.vy = 0;
+  S.disarms++;
 }
 function cutPole(e, h, dx, dy) { // the halberd's pole is cut: the blade end spins away, and he runs as if his hand were struck
   if (figP(e)) { // v0.8: the painted halberd, in two at the cut: the blade end spins away and lies on the roof, the butt end drops
@@ -1022,7 +1025,9 @@ function cutShot(k) { // a kunai cut out of the air: two halves spin away
   for (let i = 0; i < 12; i++) S.parts.push({ k: 'spark', x: k.x, y: k.y, vx: (Math.random() - 0.5) * 460, vy: (Math.random() - 0.5) * 380, life: 0, max: 0.3, col: Math.random() < 0.5 ? '#fff' : RED, r: 2.2, g: 300 });
   S.floats.push({ x: k.x, y: k.y, age: 0, max: 0.3, star: true }); award('parry', k.x, k.y - 30, 1, 0, k.by || null); // v0.10.1: a parry, once for each man who throws
   gainFocus(T.focus.perKill * T.focus.kunai);
+  if (k.by && !S.lesson) kunaiOwners.push({ e: k.by, id: S.strokeId }); // v0.11.3: his one kunai is gone, and so is he, once the stroke is over and has not judged him (settleHalos)
 }
+const kunaiOwners = [];
 function parry(e, sw) { // his swing meets the blade: a bright clang, he is knocked back and open
   const rn = S.rn;
   snd.clang(); buzz(25); S.hs = T.hitstop.parry; S.shake = Math.max(S.shake, 6); S.parries++;
@@ -1118,6 +1123,11 @@ function handAhead(e, x, y, dx, dy) { // is his hand disc still ahead along this
 function haloKill(e, p) { const b = p.b, kind = rewardKill(e, b.x, b.y, p.dx, p.dy, b.limb); killFighter(e, b.x, b.y, p.dx, p.dy, false, kind); }
 function settleHalos(all) { // a halo graze that never reached his hand: it kills, as it always did (at the stroke's end, or once the thumb has paused)
   for (const e of S.fighters) { const p = e.halo; if (!p) continue; if (e.dead || e.disarmed) { e.halo = null; continue; } if (all || p.id !== S.strokeId || !S.down || now - p.at > T.hand.wait) { e.halo = null; haloKill(e, p); } }
+  for (let i = kunaiOwners.length - 1; i >= 0; i--) { // the man whose kunai that stroke cut goes home, if the same stroke did nothing else to him
+    const { e, id } = kunaiOwners[i]; if (!all && id === S.strokeId && S.down) continue;
+    kunaiOwners.splice(i, 1);
+    if (!e.dead && !e.disarmed && !e.gone && !(S.pk && S.pk.marks.some((m) => m.e === e))) goHome(e);
+  }
 }
 
 // ---------- bullet time: the banked focus spent; the fight already on screen slows to a fifth
@@ -3792,7 +3802,7 @@ function lessonStep() {
     if (L.sub === 'held' && L.f.t0 != null && now - L.f.t0 >= T.lesson.let) letGo();
     if (ev.parry) {
       if (L.sub === 'held') { L.sub = 'full'; L.slow = true; lessonSay(L, LW.full, true); lessonAfter(L, 1.2, () => { if (lessonAlive(L.e)) lessonThrow(L.e); L.busy = false; }); }
-      else { L.slow = false; lessonLean(L, 0.5, T.lesson.next, () => lessonGo(L, 4)); }
+      else { L.slow = false; if (lessonAlive(L.e)) { L.e.held = false; goHome(L.e); } lessonLean(L, 0.5, T.lesson.next, () => lessonGo(L, 4)); } // v0.11.3: passed, he runs off like the others
     } else if (ev.kill || ev.dis) {
       if (L.sub === 'held') { if (++L.f.wrong >= T.lesson.wrong) letGo(); else { lessonSay(L, LW.notMan); lessonAfter(L, 0.9, () => lessonReset(L, 'throw')); } }
       else { S.shots = []; lessonMiss(L); }

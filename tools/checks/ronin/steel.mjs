@@ -148,6 +148,7 @@ export default async function (t) {
   await cut(g, at, Math.PI / 2 + 0.2, 70, 3);
   r = await S(g, (S) => ({ cut: S.kunaiCut, shots: S.shots.filter((k) => !k.dead).length, lives: S.lives, score: S.score }));
   t.ok('a thrown kunai is cut out of the air and scores', r.cut === 1 && r.shots === 0 && r.lives === 3 && r.score > 0, JSON.stringify(r));
+  await put(g, { kit: 'throw', dx: 300, move: true }); // v0.11.3: the first has gone home; another throws
   await g.until(() => window.__engine.game.scenes.play.state.shots.some((k) => !k.dead), 600);
   await g.until(() => window.__engine.game.scenes.play.state.shots.length === 0, 300);
   t.eq('a kunai left alone costs a heart', await S(g, (S) => S.lives), 2);
