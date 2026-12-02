@@ -423,3 +423,9 @@ The designer: "OK, the new panels are good. Can you include the old ones in thei
 ### 2026-12-02 10:24 UTC: the shogun and the boy must hold; his death made plain
 
 The designer, on the sixteen panels in order: "OK, almost perfect, except the ones with the old man and the boy change colour of their clothing, and he's not obviously the shogun and doesn't obviously give up his life. There should be one panel where he's lying in his blood, probably, to make this explicit, when the samurai leaves." Art Pack 38 step 7: a model sheet of the shogun and the boy; the promise, the noticing and the preparing repainted with them; a new panel, `past-fallen`. The enemy's mark becomes a plain diamond (the triangle with a dot read as an eye in a triangle). The scene's list gains `past-fallen` after `past-death`; the caption "He kept his word." moves to it.
+
+### 2026-12-02 10:36 UTC: the shogun panels and the road scroll are back; the dawn scene is built
+
+- `sheet-38i.png`: a model sheet of the shogun (wide-shouldered court dress, tall black cap, a diamond crest) and the boy; `flashback-1`, `past-notices`, `past-death` repainted with them in the shogun's hall; new `past-fallen` (he lies in a pool of dull red, the boy stepped out, the samurai walking to the door); `past-assault`'s fallen banners now carry the diamond.
+- `sheet-40b.png`: the road as one scroll about 2.2 screens wide in C's look (the winding pale road, layered ridges, the palace high at the far right). Waiting on the designer's yes.
+- v0.12 B built by Opus in 41 minutes through three changes of the panel list; the orchestrator swapped the repainted panels in (five WebPs, `PAST_SOON` emptied, two check literals) and refilmed. With a verifier now.

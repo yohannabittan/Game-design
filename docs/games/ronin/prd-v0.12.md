@@ -118,7 +118,7 @@ The designer, after playing the lesson and night 1 at the hermitage (2026-12-02)
 **Rules.**
 - Watched, not played: no input is asked for. The first time night 1 is cleared a touch skips nothing; on later clears the scene is shortened to steps 7 to 9 (the draw, the flame, the sheath; about three seconds) and a touch skips even that. Whether it has been seen in full is saved (a new field; bump the save version and migrate; an old save has not seen it).
 - No words on screen during the scene but the panels' captions.
-- The whole scene, first time, is about 45 seconds (it was 18 to 25 before the designer's fuller telling). Every duration in `TUNING`.
+- The whole scene, first time, is about 48 seconds (it was 18 to 25 before the designer's fuller telling). Every duration in `TUNING`.
 - The pause button is hidden during the scene; if the page is hidden mid-scene it resumes where it was.
 - With the images of the present part missing (the wrapped and sheathed sword, the regard), the scene is skipped whole and the dawn is as today; a missing panel or face is only left out.
 - **A panel is "brushed in"** by one small presenter (an image revealed by a soft brush-stroke wipe over a second or so, held, faded) that the next build reuses for the other nights' panels: write it to take an image and durations, nothing specific to this scene.
