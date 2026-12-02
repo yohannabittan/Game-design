@@ -358,3 +358,8 @@ The opening night had been waiting for a word the orchestrator asked for three t
 
 - `sheet-39d.png`: blood as five claws, fire as a wheel of ten horns (twelve horns and eight fan blades as other takes), void in three takes (a radiant ring, b the last trace, c gold). Waiting on the designer's pick of void and a yes to blood and fire before the finals.
 - `sheet-38f.png`: the man with the rod is a household officer (crested vest, lacquered cap); the earlier panel is kept as `past-punished-v2.png`. `katana-wrapped.png` is the sword as it comes out of the cleft, for the dawn scene (v0.12 B).
+
+### 2026-12-02 08:58 UTC: v0.11.3 landed (v25); the hermitage's first build seen
+
+- v25: a thrower whose kunai is cut goes home; parries alone stop at wind. A verifier found that one stroke through kunai and man no longer cut him; fixed before landing (the man's own judgement stands).
+- v0.12 A first build: the place and the brush are in. The orchestrator's call, not yet the designer's: right-side throwers must not throw from 95 away (a third of a second to parry); men in front of the dark get a lamp-lit rim and throw from the usual distance (PRD 5c). Told to the designer with the preview GIF. The brush reads heavy in the swing; a slimmer repaint is offered.

@@ -54,6 +54,15 @@ In `docs/art/final/ronin/`, with points and boxes in `docs/art/HANDOFF-ronin-pac
 - **He begins kneeling at his painting** (the kneeling pose, a sheet of paper and an ink stone before him, the brush in his hand), and stands as the first man comes into view. No input is lost while he rises.
 - **The dawn of night 1, until part B lands,** is the dawn as it is today, at the hermitage.
 
+## 5c. Men in front of the dark (added 2026-12-02, after the first build's frames)
+
+The first build made a thrower on the right wind up at the end of the open shelf, about 95 from him, because further out he stood black against the black cliff and his home. At the kunai's speed that leaves about a third of a second to cut it, on the night a new player meets first. That is undone:
+
+- A man in front of the cliff or his home is lit by the lamp: a warm rim along his outline (the lamp's colour, strongest near the lamp and the lit window, never weaker than plainly readable at phone size), on every pose, his kunai included. The means are the builder's; the shadow night already rims men in the dark.
+- With that, men on the right wind up at the same distance as men on the left. No arrival point makes a kunai's flight shorter than it is on the other nights.
+- A kunai in flight in front of the dark is as readable as one against the sky.
+- Acceptance: a still of a thrower wound up on the right at the usual distance, readable at 667x375; a check that a right-side thrower's wind-up distance on night 1 equals the left side's; the frame's draw count stated.
+
 ## 6. Scope fence
 
 Not in v0.12: the other places (the pass, the village, the city), the journey screen as a road, the story's line before each night, later pieces of the flashback, bosses, powers.
