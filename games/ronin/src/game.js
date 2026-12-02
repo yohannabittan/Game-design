@@ -48,12 +48,12 @@ const TUNING = {
   // painted edge stays as an ink line; still: how much stiller the sash hangs at the third step of void; trail: the red trail's length behind
   // the blade (s); eyes: the eyes' glow at each step of fire; spray: how much more red (fire) or less (void) a cut sprays; name: the level's name
   // brushed top centre: in, hold, fade (s)
-  balance: { acts: { disarm: 2, parry: 1, cut: -1, behead: -2, butcher: -3, deflect: 0 }, open: [0, 1, 3], lead: 0.45, ease: 0.5, white: [0, 0.42, 0.72, 0.95], rim: 0.6, inset: 9, still: 0.85, trail: 0.32, eyes: [0, 0.4, 0.75, 1], spray: 0.45, name: [0.25, 1.1, 0.6] },
+  balance: { acts: { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 }, open: [0, 1, 3], lead: 0.45, ease: 0.5, white: [0, 0.42, 0.72, 0.95], rim: 0.6, inset: 9, still: 0.85, trail: 0.32, eyes: [0, 0.4, 0.75, 1], spray: 0.45, name: [0.25, 1.1, 0.6] },
   impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
   // the acts' points (A4; v0.11: cut, behead, butcher), a disarm, a parry, a kunai cut from the air; the chain multiplies by 1 + chainStep per clean
   // action in a row, up to chainCap actions; full: points for a kill once the shuriken is full
-  score: { cut: 25, behead: 40, butcher: 60, disarm: 60, parry: 10, deflect: 8, chainStep: 0.1, chainCap: 20, full: 5, chainTop: 18 }, // chainTop: the multiplier's top, under the incense
+  score: { cut: 25, mark: 25, behead: 40, butcher: 60, disarm: 60, parry: 10, deflect: 8, chainStep: 0.1, chainCap: 20, full: 5, chainTop: 18 }, // chainTop: the multiplier's top, under the incense
   // v0.11, how a kill is named: BEHEADED when the stroke's line runs through his head (head: its radius, stage units at an adult ninja's size,
   // round the point between his eye and the back of his head) or this close to his neck (neck) at least neckAng (radians) across his body's
   // axis, and passes clear of his chest (chest: its radius, the body's mark in bullet time); CUT otherwise. w: a drawn fighter's half-width (his own units). butcher: after a killing stroke his
@@ -143,6 +143,22 @@ const TUNING = {
   // may take (s; a longer one is quickened to fit); hop: how high a leap rises above the straight line between the roofs; stand: where he stands
   // on a roof (from its middle); edge: where he takes off (from the roof's middle); catch: where he lands (from the next roof's middle); cad: strides a second
   trip: { run: 480, crouch: 0.07, air: 0.2, land: 0.06, max: 1.15, hop: 30, stand: 32, edge: 30, catch: 24, cad: 5 },
+  // v0.12, night 1 at his hermitage (Art Pack 38). k: stage units per painting pixel; row: the painting's ground line, set on the stage's
+  // ground; open: the shelf's clear span (stage x) against the sky (the cliff and his home stand right of it; v0.12.1: a man may wind up beyond
+  // it too, lit by his lamp, rim; a climber on the left comes up no further out than its start); rock:
+  // where a man stands on the far-left rock (x, its top); ledge: on the ledge above his home (x, its top), hidden by the cliff right of hide;
+  // climbR, landR: where a man climbs up or lands right of the ronin (v0.12.1: as far from him as on the left); falls: the pale water's two legs [x0, y0, x1, y1], how fast its shimmer
+  // runs down (stage units/s) and how strong; mist: puffs at its foot (count, span, line, radius, drift, strength); lamp: [x, y, radius,
+  // strength] for the lit room and the lantern, flick: how much they flicker; tint: the painting in bullet time; hill: the far mountain (x, y)
+  herm: { k: 874 / 1536, row: 527, open: [104, 532], rock: [42, 291], ledge: [606, 92], hide: 664, climbR: [557, 764], landR: [542, 672],
+    falls: [[798, -80, 841, 326], [791, 326, 831, 480]], fallV: 55, fallA: 0.22, mist: { n: 7, x: [760, 880], y: 320, r: 24, v: 7, a: 0.2 },
+    lamp: [[702, 262, 44, 0.3], [612, 240, 22, 0.42]], flick: 0.15, tint: '#c8303c', hill: [[150, 310], [345, 246], [470, 268], [600, 288]],
+    // v0.12.1, the lamp's rim on a man before the dark: x: where it starts and is full (stage x); col: its colour; w: its width all round, lamp:
+    // on the lamp's side (stage units); a: its strength far from and at the lamp; near: how far (stage units) from a lamp it is at its strongest
+    rim: { x: [548, 590], col: '#ffb468', w: 1.3, lamp: 2.6, a: [0.8, 1], near: 170 } },
+  // v0.12, the brush (night 1): kneel: his kneeling hand (that painting's pixel), the brush's point he holds there (its end) and its angle (degrees, facing right); paper and stone:
+  // stage units before his hand [from, to]; rise: seconds he takes to stand; tassel: its spring and damping, how far his hand's speed swings it
+  brush: { kneel: [836, 750], end: [150, 256], ka: -24, paper: [44, 112], stone: [8, 22], rise: 0.3, tas: { k: 90, damp: 7, swing: 0.0035, max: 1.3 } },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -241,6 +257,7 @@ const CROP = {
   'swordsman-katana': [64, 187, 0.34], 'armoured-katana': [27, 163, 0.34], 'brute-club': [64, 152, 0.34], 'heavy-nodachi': [2, 147, 0.26], 'spearman-halberd': [48, 172, 0.36],
   'ninja-run-1': [80, 236, 0.5], 'ninja-run-2': [130, 212, 0.5], 'ninja-reel': [174, 158, 0.5], 'ninja-tell': [124, 120, 0.5], 'ninja-strike': [94, 240, 0.5], 'ninja-kunai': [84, 160, 0.25],
   katana: [64, 184, 0.5], 'ronin-kneel': [100, 176, 0.75], 'ronin-fallen': [118, 183, 0.75],
+  brush: [30, 185, 0.5], // v0.12: the brush, cropped like the katana (the place's three layers and the tassel are shipped whole)
 };
 // The ronin. fx, by: his feet (the planted foot in exposed) and the row his soles stand on; T: the tsuba and a: the blade's angle (degrees, clockwise
 // from pointing right) while the pose is held; es: the edge's side; sF, sN: the far and near sleeve openings the forearms start from; free: a
@@ -278,9 +295,13 @@ const KUNAI = { file: 'ninja-kunai', grip: [320, 256], tip: [931, 256] };
 const KAT = { file: 'katana', guard: [442, 254], tip: [1459, 213],
   edge: [[480, 284], [600, 291], [700, 296], [800, 299], [900, 299], [1000, 297], [1100, 292], [1200, 285], [1300, 275], [1380, 264], [1430, 243], [1455, 219]],
   mid: [[470, 258], [600, 266], [800, 273], [1000, 272], [1200, 262], [1380, 245], [1455, 216]] };
+// v0.12: his brush (Art Pack 38), tip right like the katana: its grip (where his front fist closes), tip, and the knot the tassel hangs from;
+// the tassel's own file, hanging from its top (piv). The hermitage's three registered layers, back to front, each 1536 x 707.
+const BRUSH = { file: 'brush', grip: [360, 256], tip: [1498, 258], knot: [88, 288], tas: 'brush-tassel', piv: [56, 0] };
+const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], w: 1536, h: 707 };
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false },
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, brush: { ok: false, bad: false },
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -288,7 +309,7 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))] };
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, brush: [BRUSH.file, BRUSH.tas] };
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
     const F = ART[k] || ART.five[k], files = sets[k]; let left = files.length;
@@ -300,7 +321,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ...Object.values(ART.five)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.brush, ...Object.values(ART.five)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -382,6 +403,7 @@ function climbAt(b) {
 }
 // A fighter you can see can be cut. The one exception is a climber whose head is still under the roof's edge.
 const hid = (e) => {
+  if (e.hideX && e.state === 'walkh' && e.x > e.hideX) return true; // v0.12: still behind the cliff, on the ledge above his home
   if (e.state !== 'climb') return false;
   const c = climbAt(e);
   if (painted(e)) { const P = NP[npose(e)]; return e.y + ndy(e) + (P.top - P.by) * nsc(e) > c.clipB - T.cut.climbShow; }
@@ -536,7 +558,8 @@ function spawn(it, vl, vr) {
     hopping: false, done: false, parry: -1, r };
   if (it.kit === 'armor') b.pl = { helm: 1, padF: 1, padR: 1, chest: 1 };
   if (it.kit === 'heavy') b.pl = { mask: 1, padF: 1, padR: 1, chest: 1 };
-  if (it.arr === 'climb') { b.state = 'climb'; b.x = RX + s * (120 + it.j * 230); }
+  if (hermOn()) hermArrive(b, it, vl, vr); // v0.12: night 1's arrivals come from what the painting shows
+  else if (it.arr === 'climb') { b.state = 'climb'; b.x = RX + s * (120 + it.j * 230); }
   else if (it.arr === 'drop') { b.x = s < 0 ? vl - 40 : vr + 40; b.y = b.gy = PY; b.state = 'walkh'; b.tx = s < 0 ? PLX - 24 : W - PLX + 24; b.land = RX + s * (100 + it.j * 130); }
   else if (it.arr === 'beam') { b.x = s < 0 ? vl - 40 : vr + 40; b.y = b.gy = PY; b.state = 'run'; b.tx = RX + s * 80; b.land = RX - s * (80 + it.j * 70); }
   else b.x = s < 0 ? vl - 40 : vr + 40;
@@ -683,7 +706,7 @@ function weaponCaps(e) {
 }
 const leadOf = (e) => (T.fighters[e.kit] && T.fighters[e.kit].w === 'kunai' ? T.kunaiLead : T.parryLead);
 const inSwing = (e) => e.state === 'strike' || (e.state === 'tell' && e.wt > 0 && e.st >= e.wt * leadOf(e));
-const inView = (e) => e.x > VL + T.cut.view && e.x < VR - T.cut.view;
+const inView = (e) => e.x > VL + T.cut.view && e.x < VR - T.cut.view; // v0.12.1: at the hermitage too, before the cliff and his home (lit by his lamp, hermRims)
 function aheadDist(b) {
   let m = -1e3; const d = Math.abs(b.x - RX);
   for (const o of S.fighters) { if (o === b || o.dead || o.disarmed || o.s !== b.s || hid(o) || o.state === 'leap') continue; const od = Math.abs(o.x - RX); if (od < d) m = m < 0 ? od : Math.min(m, od); }
@@ -781,9 +804,9 @@ function hurt(side) {
   S.rstep = -side * 22; S.rlean = -side * 0.4; rn.stag = 0.42; rn.fcool = 0.6; setFace(side);
   S.lives--; S.inv = T.run.inv; S.hurtT = 0.35; S.redFlash = 0.55; S.shake = 14; S.hs = T.hitstop.hurt; breakChain(); S.heartPop[S.lives] = 0.001;
   snd.hurt(); buzz(60);
-  const last = S.lives <= 0; // v0.5: the last blow is quiet, no blood on him: pale sparks, no red slash
-  for (let i = 0; i < 14; i++) S.parts.push({ k: 'spark', x: RX, y: GY - 44, vx: (Math.random() - 0.5) * 420, vy: -Math.random() * 320, life: 0, max: 0.5, col: last ? '#f4e6d6' : RED, r: 2.6, g: 700 });
-  if (last) S.redFlash = 0.3; else S.slashes.push({ x: RX, y: GY - 44, dx: -0.8, dy: 0.6, age: 0, max: 0.5, len: 80, red: true });
+  const last = S.lives <= 0, pale = last || inkNight(); // v0.5: the last blow is quiet, no blood on him: pale sparks, no red slash; v0.12: on night 1, no blood at all
+  for (let i = 0; i < 14; i++) S.parts.push({ k: 'spark', x: RX, y: GY - 44, vx: (Math.random() - 0.5) * 420, vy: -Math.random() * 320, life: 0, max: 0.5, col: pale ? '#f4e6d6' : RED, r: 2.6, g: 700 });
+  if (last) S.redFlash = 0.3; else S.slashes.push({ x: RX, y: GY - 44, dx: -0.8, dy: 0.6, age: 0, max: 0.5, len: 80, red: !pale, pale });
   if (S.lives <= 0) { if (S.pk) lastHeartInBT(); else finish(); }
 }
 function lastHeartInBT() { // cut down in bullet time: what was cut is still replayed, sheathed and felled, and scores; then the run ends
@@ -800,12 +823,12 @@ function finish() {
 }
 
 // ---------- cuts
-function addDecal(x, y, r, life, big) { const lobes = []; for (let i = 0; i < 11; i++) lobes.push(0.55 + Math.random() * 0.7); S.decals.push({ x, y, r, age: 0, life, lobes, rot: Math.random() * 6, big }); }
+function addDecal(x, y, r, life, big) { const lobes = []; for (let i = 0; i < 11; i++) lobes.push(0.55 + Math.random() * 0.7); S.decals.push({ x, y, r, age: 0, life, lobes, rot: Math.random() * 6, big, ink: inkNight() }); } // v0.12: ink on night 1
 function splash(x, y, nx, ny, n, big) {
   const F = flav(), white = 0.65 - T.balance.spray * F.r + 0.25 * F.m, sz = 1 + 0.4 * F.r - 0.35 * F.m; // v0.10: redder and heavier in blood, paler and lighter in mercy (the same draws, so nothing else moves)
   for (let i = 0; i < n; i++) {
     const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * (big ? 5 : 2.6), v = (big ? 160 : 90) + Math.random() * (big ? 460 : 300);
-    S.parts.push({ k: 'drop', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: 0.7 + Math.random() * 0.7, col: Math.random() < white ? '#ffffff' : (F.r > 0.5 && i % 3 === 0 ? '#9c0f19' : RED), r: ((big ? 2 : 1.6) + Math.random() * (big ? 3.4 : 2.6)) * sz, g: 900 });
+    S.parts.push({ k: 'drop', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: 0.7 + Math.random() * 0.7, col: inkNight() ? (i % 4 ? SUMI : '#3a3034') : Math.random() < white ? '#ffffff' : (F.r > 0.5 && i % 3 === 0 ? '#9c0f19' : RED), r: ((big ? 2 : 1.6) + Math.random() * (big ? 3.4 : 2.6)) * sz, g: 900 });
   }
   addDecal(x, y, big ? 58 + Math.random() * 34 : 15 + Math.random() * 10, big ? 2.4 : 1.4, big);
   if (!big) for (let i = 0; i < 2; i++) addDecal(x + (Math.random() - 0.5) * 50, y + (Math.random() - 0.5) * 40, 6 + Math.random() * 7, 1.1, false);
@@ -815,7 +838,8 @@ function killFighter(b, px, py, dx, dy, big, kind = 'cut', more = []) { // more:
   const F = flav(); if (F.r > 0 && !S.pk) snd.blood(F.r); // v0.10: a low beat under the cut, in blood
   const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const nx = -dy, ny = dx, snap = Object.assign({}, b), H = kind === 'behead' ? headW(b) : null;
   // v0.11: his body is a set of pieces, each his painting cut by every line through it; until it has fallen away (TUNING.kill) it can be cut again
-  const cp = { n: 1, t: 0, hold: 0, sid: S.strokeId, call: S.lastCall, mv: S.lastMv || 0, kind, done: !!S.pk || kind === 'butcher' };
+  const cp = { n: 1, t: 0, hold: 0, sid: S.strokeId, call: S.lastCall, mv: S.lastMv || 0, kind, done: !!S.pk || kind === 'butcher' || kind === 'mark' };
+  if (kind === 'mark') { inkDown(b, snap, cp, px, py, dx, dy); return; } // v0.12: the brush puts him down whole, a slash of ink across him
   for (const sd of [1, -1]) {
     const head = H && ((H[0] - px) * nx + (H[1] - py) * ny) * sd > 0; // BEHEADED: the piece with his head flies up and spins away
     S.halves.push({ snap, cp, px, py, clips: [{ px, py, nx, ny, sd }], x: 0, y: 0, vx: nx * sd * (70 + b.r() * 70) + (b.vx || 0) * 0.5, vy: ny * sd * 70 - 130 - b.r() * 80 - (head ? 170 : 0), r: 0, vr: sd * (1.2 + b.r() * 2.6) * (big ? 1.4 : 1) * (head ? 2 : 1), age: 0 });
@@ -825,6 +849,13 @@ function killFighter(b, px, py, dx, dy, big, kind = 'cut', more = []) { // more:
   S.slashes.push({ x: px, y: py, dx, dy, age: 0, max: big ? 0.5 : 0.18, len: big ? 110 : 80, red: false });
   if (more.length) gore(px, py, nx, ny, true);
   impactAt(px, py, dx, dy); // v0.4 B: a fighter died
+}
+// v0.12: put down in ink: he falls whole, away from the ronin, a slash of ink across him, and lies there until he fades; ink flies
+function inkDown(b, snap, cp, px, py, dx, dy) {
+  const away = Math.sign(b.x - RX) || -b.f;
+  S.halves.push({ snap, cp, px: b.x, py: b.y, clips: [], ink: [px, py, dx, dy], down: away, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, age: 0 });
+  splash(px, py, -dy, dx, 14, false);
+  S.slashes.push({ x: px, y: py, dx, dy, age: 0, max: 0.35, len: 70, ink: true });
 }
 // v0.11: a world point in a piece's own frame (the frame his painting was cut in)
 function pieceLocal(h, x, y) { const c = Math.cos(-h.r), n = Math.sin(-h.r), wx = x - h.x - h.px, wy = y - h.y - h.py; return [h.px + wx * c - wy * n, h.py + wx * n + wy * c]; }
@@ -868,7 +899,7 @@ function butcherTest(ax, ay, bx, by) {
 }
 // ---------- what scores (A4): every clean action pays its points at the chain's multiplier and pops its call-out; a blow or a clank breaks the chain
 const mult = () => 1 + T.score.chainStep * Math.min(S.chain, T.score.chainCap);
-const WORD = { cut: 'CUT', behead: 'BEHEADED', butcher: 'BUTCHERED', disarm: 'DISARMED', parry: 'PARRY', deflect: 'DEFLECT' };
+const WORD = { cut: 'CUT', mark: 'MARKED', behead: 'BEHEADED', butcher: 'BUTCHERED', disarm: 'DISARMED', parry: 'PARRY', deflect: 'DEFLECT' };
 let cutAng = 0; // the line of the cut being scored, for its call-out's underline
 function award(kind, x, y, k = 1, delay = 0, e = null) {
   if (S.lesson) { S.lastCall = callout(kind, x, y, 0, delay, T.balance.acts[kind] || 0); S.lastMv = 0; return 0; } // v0.10.1: with the ticks a night shows; nothing kept // v0.7: the lesson names the cut and scores nothing
@@ -912,6 +943,7 @@ function chestW(e) {
 // a killing stroke's name (v0.11): BEHEADED when its line runs through his head (or across his neck) and passes clear of his chest; CUT otherwise
 const chestR = (e) => T.kill.chest * Math.min(1.35, e.sc / K);
 function cutKind(e, px, py, dx, dy, limb) {
+  if (inkNight()) return 'mark'; // v0.12: the brush marks him; it cannot behead
   if (limb) return 'cut';
   const L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, C = T.kill, b = bodySeg(e), al = Math.hypot(b[2] - b[0], b[3] - b[1]) || 1;
   const off = (q) => Math.abs((q[0] - px) * uy - (q[1] - py) * ux), N = neckW(e), across = Math.abs(ux * (b[3] - b[1]) / al - uy * (b[2] - b[0]) / al);
@@ -1145,7 +1177,7 @@ function startBT() {
 // one mark per fighter: 'cut' (a red line across him for each stroke) or 'dis' (his hand touched: the ring snaps full); a cut is upgraded by a
 // later touch on his hand, a disarm never undone. v0.11: a stroke through his head makes the cut BEHEADED, three strokes across him BUTCHERED.
 // Nothing happens to him until bullet time ends.
-const markKind = (m) => (m.lines.length >= 3 ? 'butcher' : m.sids.some((i) => m.hs[i] && !m.cs[i]) ? 'behead' : 'cut'); // a stroke through his head that kept off his chest
+const markKind = (m) => (inkNight() ? 'mark' : m.lines.length >= 3 ? 'butcher' : m.sids.some((i) => m.hs[i] && !m.cs[i]) ? 'behead' : 'cut'); // a stroke through his head that kept off his chest
 function markFighter(e, k, px, py, dx, dy, head, chest) {
   const pk = S.pk, m = pk.marks.find((q) => q.e === e);
   if (m) {
@@ -1196,8 +1228,9 @@ function execute() { // the replay: the ronin runs the player's own strokes agai
 }
 function cutFx(m) { // the moment the replayed stroke reaches him: red for a cut, pale for a disarm
   const L = Math.hypot(m.dx, m.dy) || 1, dx = m.dx / L, dy = m.dy / L, dis = m.k === 'dis';
-  S.slashes.push({ x: m.px, y: m.py, dx, dy, age: 0, max: 0.3, len: dis ? 40 : 78, red: !dis, pale: dis });
-  for (let i = 0; i < 8; i++) S.parts.push({ k: 'spark', x: m.px, y: m.py, vx: (Math.random() - 0.5) * 520, vy: (Math.random() - 0.5) * 420, life: 0, max: 0.3 + Math.random() * 0.25, col: Math.random() < 0.5 || dis ? '#ffffff' : RED, r: 2.6, g: 300 });
+  const ink = inkNight() && !dis; // v0.12: the brush's stroke reaching him is ink
+  S.slashes.push({ x: m.px, y: m.py, dx, dy, age: 0, max: 0.3, len: dis ? 40 : 78, red: !dis && !ink, pale: dis, ink });
+  for (let i = 0; i < 8; i++) S.parts.push({ k: 'spark', x: m.px, y: m.py, vx: (Math.random() - 0.5) * 520, vy: (Math.random() - 0.5) * 420, life: 0, max: 0.3 + Math.random() * 0.25, col: ink ? SUMI : Math.random() < 0.5 || dis ? '#ffffff' : RED, r: 2.6, g: 300 });
   snd.mark(S.pk.cutN++); S.shake = Math.max(S.shake, 2.5);
 }
 function releaseFall() { // after the sheathe, everything resolves together: the disarmed drop their weapons and run, the cut fall
@@ -1533,7 +1566,7 @@ function fx(dt) {
   }
   S.parts = S.parts.filter((p) => p.life < p.max);
   for (const c of new Set(S.halves.map((h) => h.cp))) { if (c.hold > 0) c.hold -= dt; else c.t += dt; } // v0.11: a further cut holds him a moment
-  for (const h of S.halves) { if (h.cp.hold > 0) continue; h.age += dt; h.vy += 1050 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; }
+  for (const h of S.halves) { if (h.down) { h.age += dt; h.r = h.down * Math.PI / 2 * 0.94 * easeOut(h.age / 0.45); h.y = -6 * easeOut(h.age / 0.45); continue; } if (h.cp.hold > 0) continue; h.age += dt; h.vy += 1050 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; }
   S.halves = S.halves.filter((h) => h.age < 1.5);
   for (const d of S.decals) d.age += dt; S.decals = S.decals.filter((d) => d.age < d.life);
   for (const f of S.floats) { if (f.delay > 0) { f.delay -= dt; continue; } f.age += dt; } S.floats = S.floats.filter((f) => f.age < f.max);
@@ -1566,7 +1599,7 @@ function step(dtR) {
   if (S.lesson && lessonStep()) return; // v0.7: the lesson's controller; true when it has handed over to night 1
   if (S.pk) stepBT(dtR); else S.ts = S.lesson && S.lesson.slow ? T.lesson.slow : 1;
   const dt = dtR * S.ts;
-  updRonin(dtR);
+  updRonin(dtR); kneelCheck(); // v0.12
   if (S.over) { fx(dt); return; }
   if (S.inv > 0) S.inv -= dtR; if (S.hurtT > 0) S.hurtT -= dtR;
   if (!S.pk && !S.lesson) { // the night's clock and new fighters both wait while bullet time lasts (and through the lesson)
@@ -1747,6 +1780,7 @@ function drawWorld() {
 }
 function drawFore() { // the roofs, far and near, and the one he stands on (v0.4 B: the ending draws them under its own sky)
   const iv = IV, L = VL - 10, Wd = VR - VL + 20, B = BTL; let g;
+  if (hermOn()) { hermPlace(); return; } // v0.12: night 1 is his hermitage
   const pl = NT.place; // v0.6: each night's rooftop; night 4's ('way') is the roof as it has always been
   if (pl === 'moon') { cx.save(); cx.translate(640, GY - 26); cx.scale(0.5, 0.5); pagoda(0, 0); cx.restore(); } // the pagoda far off, still to climb to
   if (pl === 'wind') { roofs(lc('#4a0a15', B.roofF, iv), GY - 2, 6, 18, 3); roofs(lc('#2c0610', B.roofB, iv), GY, 3, 10, 9); } // higher up: the town drops away
@@ -1771,7 +1805,7 @@ function drawFore() { // the roofs, far and near, and the one he stands on (v0.4
 // bullet time (whose blood-moon picture has no dark in it) no longer throws the night's picture away.
 const worldCache = { key: '', night: null, blood: null, lv: null };
 function worldLayer(E, view, blood) {
-  const dark = NT.twist === 'shadow' && S && !S.dawn, key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}|${!!moonArt()}|${NT.id}|${dark ? shadeBase(E, view, 0) : ''}`; // v0.4 B3: redrawn as the moon reddens; v0.6: for each night's place, and as its lanterns go out
+  const dark = NT.twist === 'shadow' && S && !S.dawn, key = `${E.w}|${E.h}|${E.dpr}|${moonKey()}|${!!moonArt()}|${NT.id}|${hermOn()}|${dark ? shadeBase(E, view, 0) : ''}`; // v0.4 B3: redrawn as the moon reddens; v0.6: for each night's place, and as its lanterns go out
   if (worldCache.key !== key) { worldCache.key = key; worldCache.night = worldCache.blood = null; }
   const slot = blood ? 'blood' : 'night', lv = dark && !blood ? lanternLevels() : null;
   let part = null;
@@ -1978,6 +2012,7 @@ function drawRonPaint(G, o = {}) { // his painting, the sash tails on it, and hi
 }
 function drawRonKatana(G, exp) { // the painted katana in his hands; v0.2.1's drawn one if its painting will not load
   if (G.bl <= 0 && !G.P.M) return;
+  if (inkNight()) { drawBrush(G, exp); return; } // v0.12: night 1 is fought with the brush
   if (ART.kat.ok) { katPainted(G, exp); return; }
   KD = { painted: false, al: G.al, t: now };
   cx.save(); cx.translate(G.H[0], G.H[1]); cx.scale(K, K); bladeDraw({ hand: [0, 0], al: G.al, bl: G.bl / K, ef: G.es });
@@ -2119,9 +2154,10 @@ function drawFig(b) {
 const midY = (e) => { if (figP(e)) { const P = fpz(e); return fW(e, P, mix(P.eye, P.hip, 0.5))[1]; } if (!painted(e)) return e.y - 34 * e.sc; const P = NP[npose(e)]; return nW(e, P, [P.cx, P.cy])[1] - 8 * e.sc / K; }; // where his rings centre
 const flav = () => { const bp = S && !S.pk && !S.lesson; return { r: bp ? stepsAt([0, 0.45, 0.75, 1], blood()) : 0, m: bp ? stepsAt([0, 0.45, 0.75, 1], mercy()) : 0 }; }; // v0.10: how far the juice takes each side's flavour
 function drawBladeTrail() {
-  const Tr = S.rn.tr; if (Tr.length < 2) return; const F = flav();
+  const Tr = S.rn.tr; if (Tr.length < 2) return; const F = flav(), ink = inkNight();
   for (let i = 1; i < Tr.length; i++) {
     const p = Tr[i - 1], q = Tr[i], k = clamp(1 - (now - q.t) / 0.2, 0, 1); if (k <= 0) continue;
+    if (ink) { cx.fillStyle = `rgba(10,7,9,${0.5 * k})`; cx.beginPath(); cx.moveTo(p.mx, p.my); cx.lineTo(p.tx, p.ty); cx.lineTo(q.tx, q.ty); cx.lineTo(q.mx, q.my); cx.closePath(); cx.fill(); line([[p.tx, p.ty], [q.tx, q.ty]], 1 + 2.6 * k, INK_HI + `${0.5 * k})`); continue; } // v0.12: the brush sweeps ink
     if (F.m < 1) { cx.fillStyle = `rgba(${255 - 90 * F.r | 0},${48 - 36 * F.r | 0},${60 - 36 * F.r | 0},${(0.55 + 0.3 * F.r) * k * (1 - F.m)})`; cx.beginPath(); cx.moveTo(p.mx, p.my); cx.lineTo(p.tx, p.ty); cx.lineTo(q.tx, q.ty); cx.lineTo(q.mx, q.my); cx.closePath(); cx.fill(); }
     line([[p.tx, p.ty], [q.tx, q.ty]], 1 + 3.2 * k * (1 - 0.3 * F.m), `rgba(255,255,255,${k})`); // in mercy only this: a single pale line
   }
@@ -2263,6 +2299,7 @@ function drawFighterBody(b, ov) {
   GC = BLK; fighterShapes(b, P); fighterMetal(b, P); fighterLights(b, P);
 }
 function drawFighter(b) {
+  if (b.hideX && b.state === 'walkh' && !b.clip) { cx.save(); cx.beginPath(); cx.rect(VL - 200, VT - 200, b.hideX - VL + 200, VB - VT + 400); cx.clip(); b.clip = true; drawFighter(b); b.clip = false; cx.restore(); return; } // v0.12: on the ledge, the cliff hides him until he steps out
   if (painted(b)) { drawNinja(b); return; }
   if (figP(b)) { drawFig(b); return; } // v0.8: one draw for each painted man, so a light factor can be applied here
   if (b.state === 'climb') { drawClimb(b); return; }
@@ -2302,6 +2339,7 @@ function drawHalf(h) {
   const k = 420;
   for (const c of h.clips) { const dx = c.ny, dy = -c.nx, sx = c.nx * c.sd * k, sy = c.ny * c.sd * k; cx.beginPath(); cx.moveTo(c.px - dx * k, c.py - dy * k); cx.lineTo(c.px + dx * k, c.py + dy * k); cx.lineTo(c.px + dx * k + sx, c.py + dy * k + sy); cx.lineTo(c.px - dx * k + sx, c.py - dy * k + sy); cx.closePath(); cx.clip(); }
   drawFighter(h.snap);
+  if (h.ink) { const [x, y, ux, uy] = h.ink, A = [x - ux * 26, y - uy * 26], B = [x + ux * 26, y + uy * 26]; line([A, B], 7.5, INK_HI + '0.55)'); line([A, B], 4.6, SUMI); } // v0.12: the ink across him
   for (const c of h.clips) { const dx = c.ny, dy = -c.nx, A = [c.px - dx * 30, c.py - dy * 30], B = [c.px + dx * 30, c.py + dy * 30]; line([A, B], 7, 'rgba(255,40,52,0.9)'); line([A, B], 2.6, '#fff'); }
   cx.restore();
 }
@@ -2309,7 +2347,7 @@ function blot(d) { // blood and light: a red burst with a white heart, quick
   const t = d.age / d.life, a = t < 0.4 ? 1 : 1 - (t - 0.4) / 0.6, sc = easeOut(d.age / 0.08) * (1 + t * 0.15) * (d.big ? 0.6 : 0.8);
   cx.save(); cx.translate(d.x, d.y); cx.rotate(d.rot); cx.globalAlpha = a * (d.big ? 0.32 : 0.9);
   const n = d.lobes.length;
-  for (const [m, col] of [[1, RED], [0.45, '#fff']]) {
+  for (const [m, col] of d.ink ? [[1, SUMI], [0.45, '#3a3034']] : [[1, RED], [0.45, '#fff']]) {
     cx.beginPath();
     for (let i = 0; i <= n; i++) { const an = i / n * Math.PI * 2, r = d.r * sc * d.lobes[i % n] * m, rr = i % 2 ? r * 0.55 : r; i ? cx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : cx.moveTo(Math.cos(an) * rr, Math.sin(an) * rr); }
     cx.closePath(); cx.fillStyle = col; cx.fill();
@@ -2332,6 +2370,7 @@ function drawSlashes() {
   for (const s of S.slashes) {
     const t = s.age / s.max, a = 1 - t, l = s.len * (0.5 + 0.5 * easeOut(t * 3));
     if (s.pale) { cx.globalAlpha = a; line([[s.x - s.dx * l, s.y - s.dy * l], [s.x + s.dx * l, s.y + s.dy * l]], 2.2, '#fff6ec'); cx.globalAlpha = 1; continue; } // a disarm: a thin pale line, no blood
+    if (s.ink) { cx.globalAlpha = a; line([[s.x - s.dx * l, s.y - s.dy * l], [s.x + s.dx * l, s.y + s.dy * l]], 11 * a + 3, INK_HI + '0.3)'); line([[s.x - s.dx * l, s.y - s.dy * l], [s.x + s.dx * l, s.y + s.dy * l]], 8 * a + 1.5, SUMI); cx.globalAlpha = 1; continue; } // v0.12: a slash of ink
     cx.globalAlpha = a; line([[s.x - s.dx * l, s.y - s.dy * l], [s.x + s.dx * l, s.y + s.dy * l]], (s.red ? 11 : 9) * a + 1, s.red ? '#ff2a35' : 'rgba(255,60,70,0.85)');
     line([[s.x - s.dx * l * 0.85, s.y - s.dy * l * 0.85], [s.x + s.dx * l * 0.85, s.y + s.dy * l * 0.85]], 3, '#fff'); cx.globalAlpha = 1;
   }
@@ -2339,11 +2378,12 @@ function drawSlashes() {
 function drawTrail() { // the finger's stroke: red and white; grey when exposed; in bullet time it stays
   const pk = S.pk, life = pk && pk.ph === 'draw' ? 99 : 0.26, pts = S.trail.filter((p) => now - p.t < life);
   if (pts.length < 2) return;
-  const F = flav();
+  const F = flav(), ink = inkNight();
   for (let i = 1; i < pts.length; i++) {
     const p = pts[i - 1], q = pts[i], age = now - q.t;
     const k = life > 50 ? 1 : clamp(1 - age / life, 0, 1), tap = life > 50 ? 1 : 0.35 + 0.65 * (i / pts.length), w = (life > 50 ? 7 : 12) * k * tap + 1;
     if (S.deadId === S.strokeId && !pk) { cx.lineCap = 'round'; cx.strokeStyle = `rgba(118,118,130,${0.75 * k})`; cx.lineWidth = w * 0.8 + 1; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); continue; }
+    if (ink) { cx.lineCap = 'butt'; cx.strokeStyle = INK_HI + `${0.28 * k})`; cx.lineWidth = w * 1.5 + 3; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); cx.lineCap = 'round'; cx.strokeStyle = SUMI; cx.lineWidth = w * 0.8 + 1.2; cx.stroke(); continue; } // v0.12: the brush's stroke is black ink, on a faint pale ground so it reads on the dark
     // v0.10: heavier and darker red in blood; in mercy the red gives way to one pale brushed line
     cx.lineCap = 'butt'; cx.strokeStyle = `rgba(255,70,70,${0.3 * k * (1 + 0.6 * F.r) * (1 - F.m)})`; cx.lineWidth = w * (2.6 + 1.2 * F.r); cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke();
     cx.strokeStyle = F.m > 0 ? `rgba(${lerp(224, 240, F.m) | 0},${lerp(36, 226, F.m) | 0},${lerp(44, 212, F.m) | 0},${0.9 * k * (1 - 0.55 * F.m)})` : `rgba(${224 - 70 * F.r | 0},${36 - 24 * F.r | 0},${44 - 26 * F.r | 0},${0.9 * k})`;
@@ -2425,7 +2465,7 @@ function drawHUD(hud) { // hearts and the shuriken top left, the counts top righ
     cx.fillStyle = `rgba(255,250,235,${0.7 + 0.3 * pu})`; cx.font = 'bold 11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('READY: tap', sx, sy + 46);
   }
   cx.textAlign = 'right'; cx.textBaseline = 'middle'; // v0.10: no score and no best on the screen; who fell and who went home
-  if (S.kills || S.disarms) { cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.75; cx.fillStyle = PAPER; cx.fillText(`fell ${S.kills} · went home ${S.disarms}`, r - 4 - (T.pause.w + 8) / ((play.view && play.view.s) || 1), t + 16); cx.globalAlpha = 1; } // v0.11: left of the pause button
+  if (S.kills || S.disarms) { cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.75; cx.fillStyle = PAPER; cx.fillText(`${inkNight() ? 'marked' : 'fell'} ${S.kills} · went home ${S.disarms}`, r - 4 - (T.pause.w + 8) / ((play.view && play.view.s) || 1), t + 16); cx.globalAlpha = 1; } // v0.11: left of the pause button
   incense(t + 10); // v0.4 B1: the night running out, a stick of incense along the top
   cx.textAlign = 'center';
 }
@@ -2433,7 +2473,7 @@ function drawBTHud(hud) {
   const pk = S.pk; if (!pk || pk.ph === 'in' || pk.ph === 'fall') return;
   // the count sits high, just under the night's clock, above the highest leap (a beam runner's head stays below y 60)
   let d = 0; for (const m of pk.marks) if (m.k === 'dis') d++;
-  const n = pk.marks.length, all = d >= pk.total, txt = `disarmed ${d} · cut ${n - d} of ${pk.total}`, y = hud.t + 24;
+  const n = pk.marks.length, all = d >= pk.total, txt = `disarmed ${d} · ${inkNight() ? 'marked' : 'cut'} ${n - d} of ${pk.total}`, y = hud.t + 24;
   cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 19px Georgia,serif';
   cx.lineJoin = 'round'; cx.lineWidth = 6; cx.strokeStyle = 'rgba(8,8,16,0.8)'; cx.strokeText(txt, RX, y); cx.fillStyle = all ? '#fff4cf' : PAPER; cx.fillText(txt, RX, y);
   cx.restore();
@@ -2465,7 +2505,7 @@ const defG = (ch, w, d) => { GL[ch] = { w, subs: d.split(/(?=M)/).map((q) => ({ 
 const PALE = '#fdf0e1';
 // the call-outs (style D, the designer's pick): the word in small brushed capitals, pale for a kill, gold for a disarm, with one short brushed
 // underline laid along the cut; by the fighter, about half a second, then it fades like ink drying. Each word is brushed once into a canvas.
-const CAP = { cut: 15, behead: 15, butcher: 17, parry: 15, deflect: 15, disarm: 20, lvl: 26 };
+const CAP = { cut: 15, mark: 15, behead: 15, butcher: 17, parry: 15, deflect: 15, disarm: 20, lvl: 26 };
 const callLife = (c) => (c.kind === 'disarm' || c.kind === 'butcher' ? T.call.life * 1.25 : T.call.life);
 const hsh = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const nzz = (seed, x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hsh(seed * 57.3 + i) * (1 - u) + hsh(seed * 57.3 + i + 1) * u; };
@@ -2527,7 +2567,7 @@ function placeCall(x, y, w) { // clear of the ronin and of every weapon hand on 
 }
 // v0.10: the ink an act's word takes: pale toward void, red toward fire, grey when it moves nothing (the lesson and a kunai cut keep theirs)
 const ACT_INK = { void: ['#d9d3d0', '#ffffff'], fire: ['#b8121e', '#ff4c4c'], none: ['#5e585b', '#8f888b'] };
-const actInk = (kind, mv) => (mv == null || kind === 'deflect' ? null : ACT_INK[mv > 0 ? 'void' : mv < 0 ? 'fire' : 'none']);
+const actInk = (kind, mv) => (kind === 'mark' ? INK_CALL : mv == null || kind === 'deflect' ? null : ACT_INK[mv > 0 ? 'void' : mv < 0 ? 'fire' : 'none']); // v0.12: MARKED in black ink, no tick
 function callout(kind, x, y, pts, delay = 0, mv = null) {
   const tone = actInk(kind, mv), ticks = tone ? Math.abs(mv) : 0, str = WORD[kind], w = inkWord(kind, str, tone, ticks).w + 10;
   const busy = S.calls.filter((c) => Math.abs(c.x - x) < w && c.age < callLife(c) * 0.6).length;
@@ -2542,7 +2582,7 @@ function drawCalls() {
     const al = age < life - dry ? 1 : clamp(1 - (age - (life - dry)) / dry, 0, 1), u = clamp((f + 1) / 3, 0, 1), sc = f < 1 ? 1.12 : f < 2 ? 1.04 : 1, rot = c.ang * 0.18;
     cx.save(); cx.translate(c.x, c.y); cx.rotate(rot); cx.scale(sc, sc); cx.globalAlpha = al;
     cx.save(); cx.beginPath(); cx.rect(-I.W / 2, -I.H / 2, I.W * u, I.H); cx.clip(); // the brush lays the word down left to right
-    cx.shadowColor = 'rgba(10,7,9,0.95)'; cx.shadowBlur = 5 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.shadowBlur = 2 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.restore();
+    cx.shadowColor = c.kind === 'mark' ? 'rgba(246,207,186,0.85)' : 'rgba(10,7,9,0.95)'; cx.shadowBlur = 5 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.shadowBlur = 2 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.restore(); // v0.12: black ink takes a pale glow
     {
       const len = I.w * 0.92, U = inkLine(c.kind, len, c.tone), u2 = clamp((f - 1) / 3.5, 0, 1);
       if (u2 > 0) { cx.save(); cx.translate(0, I.cap * 0.78 + 1); cx.rotate(c.ang * 0.5 - rot); cx.beginPath(); cx.rect(-len / 2 - 10, -U.H, (len + 20) * u2, U.H * 2); cx.clip(); cx.shadowColor = 'rgba(10,7,9,0.9)'; cx.shadowBlur = 4 * DS; cx.drawImage(U.c, -len / 2 - 10, -U.H / 2, U.W, U.H); cx.restore(); }
@@ -2647,8 +2687,9 @@ function drawScene(ctx, E, v) {
   mercySky(RX + S.rn.x + S.rstep); // v0.10
   for (const d of S.decals) blot(d);
   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
-  if (!rp) { cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
-  if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; if (ART.ron.ok) drawRonStanding(S.rn, o); else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); }
+  if (!rp) { cx.fillStyle = `rgba(5,5,12,${0.42 * kneelA()})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
+  const ka = kneelA(); if (!rp && ka < 1) drawKneel(1 - ka); // v0.12: night 1 begins with him kneeling at his painting
+  if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; cx.globalAlpha *= ka; if (ART.ron.ok) drawRonStanding(S.rn, o); else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); }
   const tellRing = (e) => { if (e.state !== 'tell') return; const tp = clamp(e.st / e.wt, 0, 1); cx.strokeStyle = IV > 0.5 ? `rgba(255,60,70,${0.3 + 0.5 * tp})` : `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(e.x, midY(e), (34 * (1 - tp) + 14) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); };
   const fs = S.fighters.slice().sort((a, b) => a.y - b.y);
   for (let i = 0; i < fs.length;) {
@@ -2656,6 +2697,7 @@ function drawScene(ctx, E, v) {
     if (n) { for (let k = i; k < i + n; k++) tellRing(fs[k]); i += n; } else { drawFighter(fs[i]); tellRing(fs[i++]); }
   }
   if (NT.twist === 'shadow') drawShadow(); // v0.6, 影: the dark beyond the moonlit middle, and what still shows in it
+  else if (hermOn()) hermRims(); // v0.12.1: men before the cliff and his home, lit by his lamp
   if (T.hand.show) for (const e of S.fighters) { const h = handW(e); if (!h) continue; cx.strokeStyle = '#39ff6a'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = '#39ff6a'; disc(h[0], h[1], 1.2); }
   for (const h of S.halves) drawHalf(h);
   drawShots();
@@ -2666,7 +2708,7 @@ function drawScene(ctx, E, v) {
     cx.beginPath(); cx.rect(VL - 40, VT - 40, VR - VL + 80, VB - VT + 80); cx.arc(RX, GY - 90, r0, 0, Math.PI * 2); cx.fill('evenodd'); // nothing to darken inside its clear middle
   }
   drawBladeTrail();
-  if (!rp && o && !hurtOn) { if (ART.ron.ok) drawRonBlade(S.rn, o); else if (ART.ron.bad) drawRoninBlade(rx, GY, o); }
+  if (!rp && o && !hurtOn) { cx.globalAlpha = ka; if (ART.ron.ok) drawRonBlade(S.rn, o); else if (ART.ron.bad) drawRoninBlade(rx, GY, o); cx.globalAlpha = 1; }
   if (!rp && !pk && S.rn.exp > 0) { // the exposed ring: how long until he can cut again
     const u = S.rn.exp / S.rn.expMax, fl = 0.55 + 0.45 * (Math.sin(now * 30) > 0 ? 1 : 0.5);
     cx.strokeStyle = `rgba(255,40,52,${0.9 * fl})`; cx.lineWidth = 3.2; cx.beginPath(); cx.arc(rx, GY - 52, 50, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * u); cx.stroke();
@@ -2686,7 +2728,7 @@ function drawScene(ctx, E, v) {
       const e = m.e; if (e.dead || (pk.ph === 'zip' && !m.done) || m.px == null) continue;
       const fade = m.k === 'dis' ? (m.up == null ? 0 : clamp(1 - (now - m.up) / 0.35, 0, 1)) : 1; if (fade <= 0) continue;
       const ox = e.x - m.ox, oy = e.y - m.oy; cx.globalAlpha = a * fade;
-      for (const l of m.lines) { const L = Math.hypot(l[2], l[3]) || 1, A = [l[0] + ox - l[2] / L * 30, l[1] + oy - l[3] / L * 30], B = [l[0] + ox + l[2] / L * 30, l[1] + oy + l[3] / L * 30]; line([A, B], 4.2, '#ff2a35'); line([A, B], 1.6, '#fff'); }
+      for (const l of m.lines) { const L = Math.hypot(l[2], l[3]) || 1, A = [l[0] + ox - l[2] / L * 30, l[1] + oy - l[3] / L * 30], B = [l[0] + ox + l[2] / L * 30, l[1] + oy + l[3] / L * 30]; if (inkNight()) { line([A, B], 6, INK_HI + '0.5)'); line([A, B], 3.6, SUMI); } else { line([A, B], 4.2, '#ff2a35'); line([A, B], 1.6, '#fff'); } } // v0.12: ink on night 1
       cx.globalAlpha = 1;
     }
     for (const e of S.fighters) { // v0.11: three marks on each held man, each in the colour of what it costs: his hand pale, his body red, his head deep red
@@ -2694,16 +2736,18 @@ function drawScene(ctx, E, v) {
       const pick = m ? (dis ? 'hand' : m.kind === 'behead' ? 'head' : 'body') : null, dim = (w) => (pick && pick !== w ? 0.22 : 1) * (slow || pick === w ? gl : 0);
       if (!dis) {
         const B = chestW(e), Hd = headW(e), rb = 10 * Math.min(1.35, e.sc / K), rh = headR(e) + 2, on = (w, t) => (pick === w ? 1 + 0.6 * (1 - clamp((now - t) / 0.2, 0, 1)) : 1);
-        const mk = (p, r, col, w, t) => { const al = dim(w); if (al <= 0) return; const sc = on(w, t); cx.save(); cx.globalAlpha = al; cx.shadowColor = 'rgba(10,7,9,0.9)'; cx.shadowBlur = 4 * DS; cx.strokeStyle = col; cx.lineWidth = pick === w ? 2.8 : 1.6; cx.beginPath(); cx.arc(p[0], p[1], r * sc, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = col; cx.globalAlpha = al * (pick === w ? 0.45 : 0.18); cx.fill(); cx.restore(); };
-        mk(B, rb, '#ff4c4c', 'body', m ? m.t : 0); if (!(figArmed(e) && (e.pl.helm || e.pl.mask))) mk(Hd, rh, '#b8121e', 'head', m ? m.ht : 0); // a helmet or mask still on: steel, not a mark
+        const mk = (p, r, col, w, t) => { const al = dim(w); if (al <= 0) return; const sc = on(w, t); cx.save(); cx.globalAlpha = al; cx.shadowColor = col === SUMI ? 'rgba(251,238,221,0.95)' : 'rgba(10,7,9,0.9)'; cx.shadowBlur = 4 * DS; cx.strokeStyle = col; cx.lineWidth = pick === w ? 2.8 : 1.6; cx.beginPath(); cx.arc(p[0], p[1], r * sc, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = col; cx.globalAlpha = al * (pick === w ? 0.45 : 0.18); cx.fill(); cx.restore(); };
+        if (inkNight()) mk(B, rb, SUMI, 'body', m ? m.t : 0); // v0.12: the brush marks his hand and his body, never his head
+        else { mk(B, rb, '#ff4c4c', 'body', m ? m.t : 0); if (!(figArmed(e) && (e.pl.helm || e.pl.mask))) mk(Hd, rh, '#b8121e', 'head', m ? m.ht : 0); } // a helmet or mask still on: steel, not a mark
       }
       if (!h) continue;
       if (dis) { const k = clamp((now - m.t) / 0.14, 0, 1), r = T.hand.r + 18 * (1 - ease(k)); cx.save(); cx.strokeStyle = 'rgba(255,246,236,0.96)'; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.stroke(); if (k < 1) { cx.fillStyle = `rgba(255,246,236,${0.35 * (1 - k)})`; cx.fill(); } cx.restore(); }
       else if (dim('hand') > 0) { cx.strokeStyle = `rgba(255,240,228,${0.6 * dim('hand')})`; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); }
     }
   }
-  if (pk && pk.ph === 'rest') { const k = 1 - clamp(pk.t / 0.6, 0, 1); if (k > 0) for (const s of pk.strokes) line(s.pts, 2.2, `rgba(224,36,44,${0.6 * k})`); }
-  else if (!pk || pk.ph !== 'zip') { if (pk && pk.ph === 'draw') for (const s of pk.acc) line(s, 2, 'rgba(224,36,44,0.4)'); drawTrail(); }
+  const sr = inkNight() ? '10,7,9' : '224,36,44'; // v0.12: ink on night 1
+  if (pk && pk.ph === 'rest') { const k = 1 - clamp(pk.t / 0.6, 0, 1); if (k > 0) for (const s of pk.strokes) line(s.pts, 2.2, `rgba(${sr},${0.6 * k})`); }
+  else if (!pk || pk.ph !== 'zip') { if (pk && pk.ph === 'draw') for (const s of pk.acc) line(s, 2, `rgba(${sr},0.4)`); drawTrail(); }
   if (!S.over) { drawFloats(); drawCalls(); } // the end card stands alone
   if (S.tapFx && now - S.tapFx.t < 0.6) { const u = (now - S.tapFx.t) / 0.6; cx.strokeStyle = `rgba(255,58,68,${1 - u})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(S.tapFx.x, S.tapFx.y, 10 + 60 * easeOut(u), 0, Math.PI * 2); cx.stroke(); }
   drawBTHud(v.hud);
@@ -2960,7 +3004,8 @@ function fallSword(D) { // the katana in flight from his grip, spinning, to stan
 function drawFallSword(D) {
   const k = fallSword(D); if (!k) return;
   const H = [k.g[0] - Math.cos(k.a) * 6.5, k.g[1] - Math.sin(k.a) * 6.5];
-  if (ART.kat.ok) katPainted({ H, al: k.a, es: 1, bl: T.paint.blade, P: { one: 1 } }, 0, true);
+  if (inkNight()) brushAt({ H, al: k.a, f: 1 }); // v0.12: on night 1 it is the brush that flies
+  else if (ART.kat.ok) katPainted({ H, al: k.a, es: 1, bl: T.paint.blade, P: { one: 1 } }, 0, true);
   else { cx.save(); cx.translate(H[0], H[1]); cx.scale(K, K); bladeDraw({ hand: [0, 0], al: k.a, bl: T.paint.blade / K, ef: 1 }); cx.restore(); }
 }
 function dawnSheathe(u) { // sheathe() runs on bullet time's clock: lend it one, facing the way he stands
@@ -3039,12 +3084,13 @@ function drawEnd(ctx, E, v) {
   const D = S.dawn, A = T.dawn, c = endCam(D), fy = T.ending.crane * c, M = endMoon(c);
   const dk = D.top === 'saint' ? sstep(D.changeAt, D.changeAt + T.ending.saint.dark, D.t) : 0, lt = D.lost ? 0 : sstep(A.light[0], A.light[1], D.t);
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
-  const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}|${!!moonArt()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore' + NT.id, drawFore);
+  const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}|${!!moonArt()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore' + NT.id + hermOn(), drawFore);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(fore, sk[0] * v.s * E.dpr, (sk[1] + fy) * v.s * E.dpr); ctx.restore();
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
   if (dk > 0) saintLight(ctx, E, v, M, dk);
   inkDraw(ctx, E, v, D, dk); // over the far roofs and the beam, under the ronin
   ctx.save(); ctx.translate(sk[0], sk[1] + fy);
+  if (hermOn()) hermTop(hermCanvas(false), VT - 10 - fy); // v0.12: the cliff and the falls run on up as the view rises
   const L = A.lost, F = D.fall; // v0.5: a lost night's fall
   if (NT.place === 'wind') for (const [x, f, k] of BANNERS) banner(x, f, k, 0); // v0.6: the night's banners, hanging in the still air
   const LS = placeLanterns(); // v0.6: the night's lanterns, as many as are still lit, going out one after the other in a fall
@@ -3415,7 +3461,7 @@ function endWords(ctx, E, v, D) { // beside the character: the way, then the sea
     const sl = D.lost ? null : D.seal; D.said = [wayLine(sl)];
     if (sl) say(D.said[0], lx, y + 16, 'italic bold 22px Georgia,serif', SEAL_COL[sl][3], al, boxes); // the seal's way, in its colour; no score
     else say(D.said[0], lx, y + 16, 'bold 15px system-ui,sans-serif', PAPER, al, boxes);
-    say(`fell ${D.cas} · went home ${D.dis}`, lx, y + 50, 'bold 12px system-ui,sans-serif', PAPER, 0.8 * bl, boxes);
+    say(`${inkNight() ? 'marked' : 'fell'} ${D.cas} · went home ${D.dis}`, lx, y + 50, 'bold 12px system-ui,sans-serif', PAPER, 0.8 * bl, boxes);
     cx.globalAlpha = 1;
     D.ways.forEach((w, i) => { const sy = y - 14 + i * 46, u = sstep(D.sealAt[i], D.sealAt[i] + 0.14, D.t); seal(w, rx, sy, 36, u, i); boxes.push([rx - 22, sy - 22, rx + 22, sy + 22]);
       if (u > 0) { const col = SEAL_COL[w][3], I = inkWord('seal', w.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); cx.globalAlpha = u; cx.shadowColor = 'rgba(8,6,8,0.9)'; cx.shadowBlur = 4 * DS; cx.drawImage(I.c, rx - I.W / 2, sy + 34 - I.H / 2, I.W, I.H); cx.shadowBlur = 0; cx.globalAlpha = 1; boxes.push([rx - I.w / 2, sy + 34 - I.cap / 2, rx + I.w / 2, sy + 34 + I.cap / 2]); } }); // v0.11: its name under it
@@ -3437,7 +3483,7 @@ const impactRect = (E) => ({ x: 10 + E.safe.left, y: E.h - 52 - E.safe.bottom, w
 function impactButton(E) { const r = impactRect(E); E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text(impactOn() ? 'Flashes on' : 'Flashes off', r.x + r.w / 2, r.y + r.h / 2, { size: 14, color: PAPER }); }
 function impactAt(px, py, dx, dy) { if (!S.pk) impact([[px, py, dx, dy]]); } // in bullet time the whole group shares one, at the fall
 function impact(cuts) {
-  if (!impactOn() || !cuts.length) return;
+  if (!impactOn() || !cuts.length || inkNight()) return; // v0.12: no red frame for a man put down in ink
   const I = S.imp;
   if (I && I.left > 0) { I.cuts.push(...cuts); return; }
   if (I && now - I.at < 1 / T.impact.perSec) return;
@@ -3528,7 +3574,7 @@ function windStreaks(g) { // pale wisps riding the gust across the sky and the r
 }
 // ---------- the place's own lights and cloth, over the cached world: the lanterns (night 3: more of them, going out), the banners, the gust
 const LANTERNS3 = [[PLX - 30, PY + 14], [228, PY + 14], [322, PY + 14], [552, PY + 14], [646, PY + 14], [W - PLX + 30, PY + 14]];
-const placeLanterns = () => (NT.place === 'shadow' ? LANTERNS3 : LANTERNS);
+const placeLanterns = () => (hermOn() ? [] : NT.place === 'shadow' ? LANTERNS3 : LANTERNS); // v0.12: the hermitage hangs none (his own lantern is painted)
 function lanternLevel(i) { // how much light it gives, in steps of a quarter as it dies (the dark is redrawn only at each step)
   const out = S && S.lanternsOut && S.lanternsOut[T.shadow.order[i]]; if (out == null) return 1;
   return Math.round(4 * (1 - sstep(out, out + T.shadow.die, nightT()))) / 4;
@@ -3539,10 +3585,160 @@ function lanternLit(i) { // its flame: 1 lit, 0 out; it gutters for a moment bef
   return t > out - Sh.gutter && t < out + Sh.die ? (1 - u) * (0.55 + 0.45 * Math.abs(Math.sin(now * 23 + i * 3))) : 1 - u;
 }
 function drawPlace() {
+  if (hermOn()) { hermFx(); return; } // v0.12: the falls, the mist, his lamp
   const g = gustNow(), lean = -g * T.wind.lantern;
   if (NT.place === 'wind') for (const [x, f, k] of BANNERS) banner(x, f, k, g);
   if (NT.place !== 'shadow') placeLanterns().forEach(([x, y], i) => lantern(x, y, lanternLit(i), lean));
   if (NT.place === 'wind') windStreaks(g);
+}
+// =====================================================================================================================================
+// v0.12 A (prd-v0.12.md 5b): night 1 at his hermitage, and the brush. Night 1 is drawn from three registered layers (back, home, ground;
+// Art Pack 38) set on the stage's ground line, the game's sky, moon and a far mountain behind. All three lie under the fighters, so they are
+// laid once into the world's cached picture (each pixel size: one copy for the night, one tinted for bullet time); a frame adds only the
+// falls' shimmer (a prepared strip, scrolled), a few mist puffs and his lamp. Should a layer fail, night 1 is the rooftop it was. The brush
+// is night 1's whatever the place: a stroke across a man marks him in ink and puts him down whole; BEHEADED and BUTCHERED cannot happen.
+// =====================================================================================================================================
+const hermOn = () => NT.id === 1 && ART.herm.ok;
+const inkNight = () => NT.id === 1;
+const SUMI = '#0a0709', INK_HI = 'rgba(251,238,221,', INK_CALL = ['#0a0709', '#2a2226'];
+// the arrivals the painting shows: along the path from the left and the shelf from the right; up over the shelf's front edge (on the right
+// only where the shelf is open); down from the far-left rock, and from the ledge above his home (stepping out from behind the cliff). It has
+// no beam: a runner along it comes down from the rocks instead.
+function hermArrive(b, it, vl, vr) {
+  const Hm = T.herm, s = it.s, j = it.j, arr = it.arr === 'beam' ? 'drop' : it.arr;
+  if (arr === 'climb') { b.state = 'climb'; b.x = s < 0 ? lerp(RX - 120, Hm.open[0] + 6, j) : lerp(Hm.climbR[0], Hm.climbR[1], j); }
+  else if (arr === 'drop') {
+    b.state = 'walkh'; b.land = s < 0 ? RX - (100 + j * 130) : lerp(Hm.landR[0], Hm.landR[1], j);
+    if (s < 0) { b.x = vl - 40; b.y = b.gy = Hm.rock[1]; b.tx = Hm.rock[0]; }
+    else { b.x = Hm.hide + 30; b.y = b.gy = Hm.ledge[1]; b.tx = Hm.ledge[0]; b.hideX = Hm.hide; }
+  } else b.x = s < 0 ? vl - 40 : vr + 40;
+}
+// the place, painted: its three layers made into one copy at the screen's size (no larger than the painting's own), and one tinted for
+// bullet time; each laid down with its edge rows and columns stretched out to the screen's edges (the cliff and the falls run on up)
+const HC = { d: 0, night: null, blood: null };
+function hermCanvas(blood) {
+  const d = Math.min(1, T.herm.k * DS);
+  if (HC.d !== d) { HC.d = d; HC.night = HC.blood = null; }
+  const mk = () => Object.assign(document.createElement('canvas'), { width: Math.round(HERM.w * d), height: Math.round(HERM.h * d) });
+  if (!HC.night) { const c = mk(), x = c.getContext('2d'); for (const f of HERM.files) x.drawImage(ART.im[f].im, 0, 0, c.width, c.height); HC.night = c; }
+  if (blood && !HC.blood) {
+    const c = mk(), x = c.getContext('2d'); x.drawImage(HC.night, 0, 0);
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = T.herm.tint; x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(HC.night, 0, 0); HC.blood = c;
+  }
+  return blood ? HC.blood : HC.night;
+}
+const hermY0 = () => GY - T.herm.row * T.herm.k;
+function hermTop(c, top) { const y0 = hermY0(); if (top < y0) cx.drawImage(c, 0, 0, c.width, 1, 0, top, HERM.w * T.herm.k, y0 - top + 0.5); } // the top row, stretched up
+function hermPlace() {
+  const Hm = T.herm, k = Hm.k, y0 = hermY0(), w = HERM.w * k, h = HERM.h * k, iv = IV;
+  cx.fillStyle = lc('#4a0a16', BTL.roofF, iv); cx.beginPath(); cx.moveTo(VL - 10, GY); cx.lineTo(VL - 10, Hm.hill[0][1] + 10); // the far mountain
+  for (const q of Hm.hill) cx.lineTo(q[0], q[1]);
+  cx.lineTo(VR + 10, Hm.hill[Hm.hill.length - 1][1] + 20); cx.lineTo(VR + 10, GY); cx.closePath(); cx.fill();
+  const put = (c, a) => {
+    cx.globalAlpha = a; cx.drawImage(c, 0, y0, w, h); hermTop(c, VT - 10);
+    if (VL < 0) cx.drawImage(c, 0, 0, 1, c.height, VL - 10, y0, 10.5 - VL, h);
+    if (VR > w) cx.drawImage(c, c.width - 1, 0, 1, c.height, w - 0.5, y0, VR + 10 - w, h);
+    if (VB > y0 + h) cx.drawImage(c, 0, c.height - 1, c.width, 1, 0, y0 + h - 0.5, w, VB + 10 - y0 - h);
+  };
+  if (iv < 1) put(hermCanvas(false), 1);
+  if (iv > 0) put(hermCanvas(true), iv);
+  cx.globalAlpha = 1;
+}
+// what moves, made once per pixel size: the falls' streaks (a tile that repeats down), a mist puff, the lamp's warm glow
+const HFX = { d: 0, fall: null, puff: null, glow: null, n: 0 }, FALL_TILE = [48, 200];
+function hermSprites() {
+  if (HFX.d === DS) return; HFX.d = DS;
+  const mk = (w, h) => { const c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w * DS), height: Math.ceil(h * DS) }), x = c.getContext('2d'); x.scale(DS, DS); return [c, x]; };
+  const [fw, fh] = FALL_TILE, [c, x] = mk(fw, fh), r = makeRng(77);
+  x.fillStyle = '#fff6ec';
+  for (let i = 0; i < 46; i++) { const sx = 6 + r() * (fw - 12), y = r() * fh, L = 12 + r() * 46, wd = 0.6 + r() * 1.6; x.globalAlpha = 0.25 + 0.75 * r(); for (const o of [0, -fh, fh]) x.fillRect(sx, y + o, wd, L); }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in';
+  const g = x.createLinearGradient(0, 0, fw, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.3, 'rgba(0,0,0,1)'); g.addColorStop(0.7, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, fw, fh); HFX.fall = c;
+  const blob = (rr, col) => { const [b, y] = mk(2 * rr, 2 * rr), q = y.createRadialGradient(rr, rr, 0, rr, rr, rr); q.addColorStop(0, `rgba(${col},1)`); q.addColorStop(1, `rgba(${col},0)`); y.fillStyle = q; y.fillRect(0, 0, 2 * rr, 2 * rr); return b; };
+  HFX.puff = blob(32, '246,236,228'); HFX.glow = blob(32, '255,176,92');
+}
+function hermFx() {
+  hermSprites();
+  const Hm = T.herm, dim = 1 - 0.65 * IV, [fw, fh] = FALL_TILE, M = Hm.mist; let n = 0;
+  cx.save(); cx.globalAlpha = Hm.fallA * dim;
+  for (const [x0, y0, x1, y1] of Hm.falls) { // the water runs down: the strip drawn down each leg, moving
+    const top = Math.max(y0, VT - 10), xc = (x0 + x1) / 2, sx = (x1 - x0 + 6) / fw * fw;
+    cx.save(); cx.beginPath(); cx.rect(xc - sx / 2, top, sx, y1 - top); cx.clip();
+    for (let y = top - fh + ((now * Hm.fallV) % fh); y < y1; y += fh) { cx.drawImage(HFX.fall, xc - sx / 2, y, sx, fh); n++; }
+    cx.restore();
+  }
+  for (let i = 0; i < M.n; i++) { // the mist at its foot, drifting
+    const span = M.x[1] - M.x[0], x = M.x[0] + ((hsh(i + 3) * span + now * M.v * (i % 2 ? 1 : -0.7)) % span + span) % span, y = M.y - hsh(i + 9) * 16, r = M.r * (0.7 + 0.6 * hsh(i + 5));
+    cx.globalAlpha = M.a * dim * (0.6 + 0.4 * Math.sin(now * 0.6 + i * 1.7)); cx.drawImage(HFX.puff, x - r, y - r, 2 * r, 2 * r); n++;
+  }
+  cx.globalCompositeOperation = 'lighter'; // his lamp and his lantern, warm, a little unsteady
+  Hm.lamp.forEach(([x, y, r, a], i) => { const fl = 1 - Hm.flick * (0.5 + 0.5 * Math.sin(now * 9.1 + i * 2) * Math.sin(now * 3.7 + i)); cx.globalAlpha = a * fl * dim; cx.drawImage(HFX.glow, x - r, y - r, 2 * r, 2 * r); n++; });
+  cx.restore(); HFX.n = n;
+}
+// v0.12.1 (prd-v0.12 5c): a man before the cliff or his home is lit by his lamp: a warm rim all round his outline (his kunai too), wider on
+// the lamp's side, made in the shadow night's rim layer (rimBatch) and laid at a strength that grows toward the lamp; never below rim.a[0]
+const hermLit = (e) => !e.dead && e.state !== 'climb' && !(e.hideX && e.state === 'walkh' && e.x > e.hideX - 40) && e.x > T.herm.rim.x[0] && e.x < VR + 60;
+function hermRim(e, sil) {
+  const R = T.herm.rim, [lx, ly] = T.herm.lamp[0], my = midY(e), d = Math.hypot(lx - e.x, ly - my) || 1, ux = (lx - e.x) / d, uy = (ly - my) / d, w = R.w;
+  sil(ux * R.lamp, uy * R.lamp, R.col); sil(-ux * w, -uy * w, R.col); sil(-uy * w, ux * w, R.col); sil(uy * w, -ux * w, R.col);
+}
+function hermRims() {
+  const R = T.herm.rim, ms = S.fighters.filter(hermLit); if (!ms.length) return;
+  for (let i = 0; i < ms.length;) {
+    const n = rimBatch(ms, i, hermRim);
+    for (let k = i; k < i + n; k++) { const e = ms[k], near = Math.min(...T.herm.lamp.map(([x, y]) => Math.hypot(x - e.x, y - midY(e)))); rimLay(e, (1 - 0.5 * IV) * sstep(R.x[0], R.x[1], e.x) * lerp(R.a[1], R.a[0], clamp(near / R.near, 0, 1))); }
+    i += n;
+  }
+}
+// ---------- the brush in his hands: the piece at the katana's grip and scale, its tip where the blade's was; the tassel hangs from its knot
+// and swings as his hand moves (cosmetic: nothing reads it). Drawn in code (a dark handle, a pale tuft with a black tip) if it will not load.
+let TAS = null;
+function brushAt(G, cut = Infinity, live = false, grip = BRUSH.grip) { // grip: the brush's point in his fist (kneeling, he holds it by its end)
+  const B = BRUSH, sc = (T.paint.blade - 6.5) / KLEN, u = [Math.cos(G.al), Math.sin(G.al)], f = G.f < 0 ? -1 : 1;
+  const at = (q) => { const x = (q[0] - grip[0]) * sc, y = (q[1] - grip[1]) * sc * f; return [G.H[0] + x * u[0] - y * u[1], G.H[1] + x * u[1] + y * u[0]]; };
+  if (ART.brush.ok) {
+    const A = ART.im[B.file], c = pre(A, sc * DS);
+    cx.save(); cx.translate(G.H[0], G.H[1]); cx.rotate(G.al);
+    if (cut < Infinity) { cx.beginPath(); cx.rect(-60, -30, cut + 60, 60); cx.clip(); }
+    cx.scale(1, f); cx.drawImage(c, (A.x0 - grip[0]) * sc, (A.y0 - grip[1]) * sc, c.width / DS, c.height / DS); cx.restore();
+    if (grip === B.grip) tassel(at(B.knot), sc, live);
+  } else {
+    const tip = at(B.tip), fe = at([961, 256]), butt = at([40, 256]);
+    line([butt, fe], 3.2, SUMI); line([fe, mix(fe, tip, 0.62)], 6, '#efe4d2'); line([mix(fe, tip, 0.62), tip], 3.6, SUMI);
+  }
+  KD = { painted: true, brush: true, al: G.al, es: f, gd: G.H, tip: at(B.tip), cut, t: now };
+}
+function tassel(p, sc, live) {
+  const C = T.brush.tas;
+  if (!TAS || now < TAS.t || now - TAS.t > 0.25) TAS = { a: 0, v: 0, p, t: now };
+  if (live && now > TAS.t) {
+    const dt = now - TAS.t, want = clamp(-(p[0] - TAS.p[0]) / dt * C.swing, -C.max, C.max);
+    TAS.v += (C.k * (want - TAS.a) - C.damp * TAS.v) * dt; TAS.a = clamp(TAS.a + TAS.v * dt, -1.6, 1.6); TAS.p = p; TAS.t = now;
+  }
+  const A = ART.im[BRUSH.tas], c = pre(A, sc * DS);
+  cx.save(); cx.translate(p[0], p[1] - 0.6); cx.rotate(-TAS.a); cx.drawImage(c, (A.x0 - BRUSH.piv[0]) * sc, (A.y0 - BRUSH.piv[1]) * sc, c.width / DS, c.height / DS); cx.restore();
+}
+function drawBrush(G, exp) { // in the place of drawRonKatana: the brush, and his fists closed over its handle
+  brushAt(G, G.P.M ? Math.max(0, G.bl) + 6.5 : Infinity, true);
+  if (exp > 0) { const on = Math.sin(now * 46) > 0; cx.globalAlpha = on ? 0.55 : 0.3; line([G.H, KD.tip], 3, '#f01e28'); cx.globalAlpha = 1; } // exposed: it flickers red, as the blade does
+  const u = [Math.cos(G.al), Math.sin(G.al)]; fist(G.H); if (!G.P.one) fist([G.H[0] - u[0] * 9, G.H[1] - u[1] * 9]);
+}
+// ---------- he begins night 1 kneeling at his painting (a sheet of paper and an ink stone before him, the brush in his hand), and stands as
+// the first man shows. Only the picture waits: a stroke is a stroke from the first frame, and one made while he kneels stands him at once.
+const kneelA = () => { const k = S.kneel; if (!k || !ART.fall.ok || !ART.ron.ok) return 1; return k.up < 0 ? 0 : clamp((now - k.up) / T.brush.rise, 0, 1); };
+function kneelCheck() { const k = S.kneel; if (k && k.up < 0 && (S.down || S.fighters.some((e) => e.x > VL && e.x < VR && !hid(e)))) k.up = now; }
+function drawKneel(a) {
+  const B = T.brush, G = ronGeom('kneel', -1, RX + S.rn.x + S.rstep, GY + T.paint.sink, 1), hand = G.W(B.kneel), a0 = cx.globalAlpha;
+  cx.globalAlpha = a0 * a;
+  cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(RX + 20, GY + 3, 30 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill();
+  const px0 = hand[0] - B.paper[1], px1 = hand[0] - B.paper[0]; // the paper, flat on the ground, a few strokes on it; the ink stone by his hand
+  cx.fillStyle = PAPER; cx.fillRect(px0, GY - 3, px1 - px0, 3.4); cx.fillStyle = SUMI; for (const q of [0.14, 0.4, 0.66]) cx.fillRect(lerp(px0, px1, q), GY - 3, 9, 1.6);
+  cx.fillStyle = SUMI; rrect(hand[0] - B.stone[1], GY - 4.5, B.stone[1] - B.stone[0], 4.8, 1.5); cx.fill(); cx.fillStyle = '#5e585b'; cx.fillRect(hand[0] - B.stone[1] + 2, GY - 4.6, B.stone[1] - B.stone[0] - 4, 0.9);
+  drawRonPaint(G);
+  brushAt({ H: hand, al: Math.PI - rad(B.ka), f: -1 }, Infinity, false, B.end); fist(hand);
+  cx.globalAlpha = a0;
 }
 function courtWall(iv) { // night 3's courtyard: a long tiled wall below the far roofs, a gate in it
   const y = GY - 34, c = lc('#3a0914', BTL.roofF, iv);
@@ -3634,28 +3830,32 @@ function rimBox(e, m) { // his rim's box on the screen, in device pixels (m: the
   return [rx, ry, clamp(Math.ceil(Math.abs(q1.x - q0.x)), 0, c.width - rx), clamp(Math.ceil(Math.abs(q1.y - q0.y)), 0, c.height - ry)];
 }
 const RIMAT = new WeakMap(); // where each man's rim is in the layer this frame
-function rimBatch(ms, i) { // makes the rims of ms[i] on, each in its own place in the layer (his shape moved toward the moon, less his shape), as many as fit: how many
+function rimBatch(ms, i, paint = moonRim) { // makes the rims of ms[i] on, each in its own place in the layer (paint: his shape moved toward the light, less his shape), as many as fit: how many
   const c = canvasFor('rim', EN), x = c.getContext('2d'), m = cx.getTransform(), keep = cx; let px = 0, py = 0, row = 0, k = i;
   cx = x;
   for (; k < ms.length; k++) {
     const e = ms[k], r = rimBox(e, m); RIMAT.delete(e); if (r[2] < 1 || r[3] < 1) continue;
     if (px + r[2] > c.width) { px = 0; py += row; row = 0; }
     if (py + r[3] > c.height) { if (k > i) break; px = py = 0; }
-    const sx = px - r[0], sy = py - r[1], ro = rimOff(e.x), sil = silOf(e); RIMAT.set(e, [px, py, r]);
+    const sx = px - r[0], sy = py - r[1], sil = silOf(e, paint !== moonRim); RIMAT.set(e, [px, py, r]);
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(px, py, r[2], r[3]);
     x.save(); x.beginPath(); x.rect(px, py, r[2], r[3]); x.clip(); x.setTransform(m.a, m.b, m.c, m.d, m.e + sx, m.f + sy);
-    sil(ro[0], ro[1], RIMC); x.globalCompositeOperation = 'destination-out'; sil(0, 0, BLK); x.restore();
+    paint(e, sil); x.globalCompositeOperation = 'destination-out'; sil(0, 0, BLK); x.restore();
     px += r[2]; row = Math.max(row, r[3]);
   }
   cx = keep; GC = BLK; WORK.rims += k - i;
   return Math.max(1, k - i);
 }
-function rimLay(e) { // his rim, from the layer, at his lit share
+const moonRim = (e, sil) => { const ro = rimOff(e.x); sil(ro[0], ro[1], RIMC); };
+function rimLay(e, a = 1 - nightDim(e)) { // his rim, from the layer, at his lit share
   const q = RIMAT.get(e); if (!q) return; const [px, py, r] = q;
-  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1 - nightDim(e); cx.drawImage(canvasFor('rim', EN), px, py, r[2], r[3], r[0], r[1], r[2], r[3]); cx.restore();
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = a; cx.drawImage(canvasFor('rim', EN), px, py, r[2], r[3], r[0], r[1], r[2], r[3]); cx.restore();
 }
-function silOf(b) { // his shape, as sil(dx, dy, tint): moved by (dx, dy) and filled with tint
-  if (painted(b)) { const P = NP[npose(b)], pv = npiv(b, P); return (dx, dy, tint) => blit(P.file, pv[0] + dx, pv[1] + dy, P.cx, P.cy, nsc(b), b.f, 1, tint); }
+function silOf(b, kn = false) { // his shape, as sil(dx, dy, tint): moved by (dx, dy) and filled with tint (kn: a painted thrower's kunai in his fist too)
+  if (painted(b)) {
+    const P = NP[npose(b)], pv = npiv(b, P), k = kn && nKunai(b), ks = (T.paint.kunai * b.sc / K) / (KUNAI.tip[0] - KUNAI.grip[0]);
+    return (dx, dy, tint) => { blit(P.file, pv[0] + dx, pv[1] + dy, P.cx, P.cy, nsc(b), b.f, 1, tint); if (k) { cx.save(); cx.translate(k.g[0] + dx, k.g[1] + dy); cx.rotate(k.a); blit(KUNAI.file, 0, 0, KUNAI.grip[0], KUNAI.grip[1], ks, 1, 1, tint); cx.restore(); } };
+  }
   if (figP(b)) { const P = fpz(b), Wp = fWeapon(b); return (dx, dy, tint) => { cx.save(); cx.translate(dx, dy); if (Wp) pieceAt(Wp, tint); blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), b.f, 1, tint); cx.restore(); }; } // v0.8 joined: a painted man's rim
   const P = pose(b); return (dx, dy, tint) => { cx.save(); cx.translate(b.x + dx, b.y + dy); cx.scale(b.f * b.sc, b.sc); GC = tint; fighterShapes(b, P); cx.restore(); };
 }
@@ -3705,7 +3905,7 @@ const LW = { // the lesson's words: one line on screen at a time, at most about 
   hand: 'STRIKE HIS HAND, AND HE RUNS.', only: 'ONLY THE HAND.', dis: 'DISARMED. NO BLOOD.',
   air: 'CUT HIS KUNAI FROM THE AIR.', notMan: 'THE KUNAI, NOT THE MAN.', full: 'AGAIN, IN TIME.', late: 'CUT IT AS IT COMES.', on: 'IT WILL COME. ON WE GO.',
   mercy: 'MERCY OR REVENGE, THAT IS YOUR CHOICE.', weight: 'YOU BEAR THE WEIGHT OF ITS CONSEQUENCES.',
-  star: 'SIX CUTS FILL THE STAR. NOW TAP.', spare: 'A HAND, AND HE IS SPARED.', hands: 'TRY FOR THE HANDS.',
+  star: 'SIX MARKS FILL THE STAR. NOW TAP.', spare: 'A HAND, AND HE IS SPARED.', hands: 'TRY FOR THE HANDS.', // v0.12: marks, with the brush
   night: 'NOW THE NIGHT.',
 };
 // the letters the call-outs never needed
@@ -3779,7 +3979,7 @@ function lessonStep() {
   if (L.i < 0) { lessonGo(L, 0, false); return false; }
   if (L.busy || L.cur) return false;
   if (L.i === 0) { // 1. draw through him: only a kill passes
-    if (ev.kill) { if (L.f.fire) lessonAfter(L, T.lesson.next, () => lessonGo(L, 1)); else { L.f.fire = true; lessonLean(L, -1, T.lesson.next, () => lessonGo(L, 1)); } }
+    if (ev.kill) { if (L.f.fire) lessonAfter(L, T.lesson.next, () => lessonGo(L, 1)); else { L.f.fire = true; lessonLean(L, inkNight() ? 0 : -1, T.lesson.next, () => lessonGo(L, 1)); } } // v0.12: a mark in ink leans him nowhere
     else if (ev.dis || ev.clank) lessonAfter(L, 0.9, () => lessonReset(L, 'crouch'));
   } else if (L.i === 1) { // 2. his blade stops yours: a clank, shown, then a cut that goes round it (or, if they went round it first, a clank asked for)
     if (ev.clank) {
@@ -3880,6 +4080,7 @@ const play = {
     artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.pickId = null; this.cardId = null; this.state = newRun(); snd.init(); snd.hold(false); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
     INC.flakes = []; INC.burnt = 0; INC.at = 0; // v0.11: nothing of the night left by "again" falls into this one
     if (o.lesson) S.lesson = lessonBegin();
+    else if (NT.id === 1) S.kneel = { up: -1 }; // v0.12: night 1 begins with him kneeling at his painting
   },
   exit() { snd.hold(false); snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
@@ -3945,7 +4146,8 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five }), kat: () => KD,
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, brush: ART.brush }), kat: () => KD,
+    herm: () => ({ on: hermOn(), ink: inkNight(), fx: HFX.n, kneel: S.kneel ? kneelA() : 1, open: T.herm.open }), // v0.12
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
     bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },

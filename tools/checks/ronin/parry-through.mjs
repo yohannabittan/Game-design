@@ -25,7 +25,7 @@ export default async function (t) {
     const k = await kunai(g, 190), body = await shape(g, m, 'body');
     await into(g, [k.x, k.y], mid(body), 25, 4); await g.frames(6);
     const r = await snap(g);
-    t.ok('one stroke through the kunai then the body: one kill, nobody went home, PARRY and CUT called', r.kills === 1 && r.home === 0 && r.cut === 1 && r.calls.includes('PARRY') && r.calls.includes('CUT'), JSON.stringify(r));
+    t.ok('one stroke through the kunai then the body: one kill, nobody went home, PARRY and MARKED called (v0.12: night 1 is fought with the brush)', r.kills === 1 && r.home === 0 && r.cut === 1 && r.calls.includes('PARRY') && r.calls.includes('MARKED'), JSON.stringify(r));
     await g.close();
   }
   // (b) one stroke through the kunai only

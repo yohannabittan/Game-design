@@ -33,7 +33,7 @@ export default async function (t) {
   // 2: the table, the nights' numbers, a parry once a man, the lesser cut's floor
   {
     const g = await duel(t, {}); await noLesson(g);
-    t.eq('the acts (v0.11): sent home +2, parry +1, CUT -1, BEHEADED -2, BUTCHERED -3, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, cut: -1, behead: -2, butcher: -3, deflect: 0 });
+    t.eq('the acts (v0.11; v0.12: MARKED nothing): sent home +2, parry +1, CUT -1, BEHEADED -2, BUTCHERED -3, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 });
     t.eq('each night\'s three numbers', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [[10, 25, 45], [12, 30, 55], [15, 35, 65], [20, 45, 80]]);
     await quiet(g, 1, OPEN);
     const id = await put(g, { kit: 'slash', dx: 140 }), id2 = await put(g, { kit: 'slash', dx: -140 });
@@ -121,7 +121,7 @@ export default async function (t) {
     await toNight1(g); await waitStep(g, 0);
     await cutBody(g, await man(g)); await g.frames(40);
     const b = await P(g, () => ({ lesson: !!S.lesson, kills: S.kills, ...geo.balance() }));
-    t.ok('in the lesson a man cut down moves nothing: no number, no level, no name (v0.10.1: he leans toward fire while the line names it)', b.lesson && b.kills >= 1 && b.bal === 0 && b.level === 0 && b.name === null && b.lv < 0, JSON.stringify(b));
+    t.ok('in the lesson a man marked moves nothing: no number, no level, no name (v0.12: the lesson is fought with the brush, and a mark in ink leans him nowhere)', b.lesson && b.kills >= 1 && b.bal === 0 && b.level === 0 && b.name === null && Math.abs(b.lv) < 0.01, JSON.stringify(b));
     await g.frames(240);
     const b2 = await P(g, () => ({ lv: S.lv, step: S.lesson && S.lesson.i }));
     t.ok('and once the next step begins his look is back where it was', Math.abs(b2.lv) < 0.01 && b2.step === 1, JSON.stringify(b2));

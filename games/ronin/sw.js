@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v25';
+const CACHE_VERSION = 'ronin-v26';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -30,6 +30,11 @@ const ASSETS = [
   './assets/ronin-windup.webp',
   './assets/shuriken.webp',
   './assets/moon.webp', // v0.11.2: the painted moon
+  './assets/hermitage-back.webp', // v0.12: night 1's place, in three registered layers
+  './assets/hermitage-home.webp',
+  './assets/hermitage-ground.webp',
+  './assets/brush.webp', // v0.12: his brush on night 1, and its tassel
+  './assets/brush-tassel.webp',
   // v0.8: the other five, painted
   './assets/swordsman-guard.webp',
   './assets/swordsman-walk.webp',

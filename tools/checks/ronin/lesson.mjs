@@ -121,8 +121,9 @@ export default async function (t) {
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.focus === 1 && S.fighters.filter((f) => f.held).length === 3; }, 900);
     await tapStage(g, [437, 120]); await g.frames(30);
     const hands = await P(g, () => S.fighters.map((e) => geo.handW(e)));
-    const rt = hands.filter((p) => p[0] > 437).sort((a, b) => a[0] - b[0]), lf = hands.filter((p) => p[0] < 437);
-    await into(g, [rt[0][0] - 20, rt[0][1] - 10], rt[1], 25, 8); await g.frames(4); await into(g, [lf[0][0] + 40, lf[0][1] - 30], lf[0], 25, 6);
+    // v0.12: two on one side and one on the other (on the roof two stand right; at the hermitage two stand left): one stroke through the pair, nearest first, then the one
+    const rt = hands.filter((p) => p[0] > 437), lf = hands.filter((p) => p[0] < 437), sd = rt.length === 2 ? 1 : -1, two = (sd > 0 ? rt : lf).sort((a, b) => sd * (a[0] - b[0])), one = sd > 0 ? lf : rt;
+    await into(g, [two[0][0] - sd * 20, two[0][1] - 10], two[1], 25, 8); await g.frames(4); await into(g, [one[0][0] + sd * 40, one[0][1] - 30], one[0], 25, 6);
     let sawZip = false, sawRest = false;
     for (let k = 0; k < 200; k++) { await g.frames(1); const ph = await P(g, () => S.pk && S.pk.ph); if (ph === 'zip') sawZip = true; if (ph === 'rest') sawRest = true; if (!ph && k > 5) break; }
     const nb = await P(g, () => ({ d: S.disarms, noBlood: S.noBlood > 0 }));
@@ -145,7 +146,7 @@ export default async function (t) {
     const g = await fresh(t); await toNight1(g); await waitStep(g, 0);
     let m = await man(g); await cutBody(g, m); await g.frames(12);
     const k1 = await P(g, () => ({ l: geo.lesson(), c: geo.calls().at(-1), lv: S.lv }));
-    t.ok('the first kill: no line about it, its call-out red with its ticks, and he leans that way', k1.l.line === 'DRAW THROUGH HIM.' && !k1.l.next && k1.c.ink === 'fire' && k1.c.ticks === 1 && k1.lv < 0 /* v0.11: a body stroke is CUT, one tick */, JSON.stringify(k1));
+    t.ok('the first kill: no line about it; with the brush (v0.12) it is MARKED in black, no tick, and he leans nowhere', k1.l.line === 'DRAW THROUGH HIM.' && !k1.l.next && k1.c.kind === 'mark' && k1.c.str === 'MARKED' && k1.c.ticks === 0 && Math.abs(k1.lv) < 0.01, JSON.stringify(k1));
     await P(g, () => geo.lessonGo(2)); await waitStep(g, 2); m = await man(g); await cutHand(g, m); await g.frames(4);
     const d1 = await P(g, () => ({ c: geo.calls().at(-1) }));
     await g.frames(20);
