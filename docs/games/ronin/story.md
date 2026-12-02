@@ -113,20 +113,25 @@ His own ink paintings of that time, shown a piece at a time. **It was twenty yea
 
 **The first dawn tells the whole outline** (the designer, 2026-12-02, after "I think it's missing a little bit of context"): "twenty years ago; our main character is shown as an exalted samurai, master of his clan; then a war rages; then they take the fight to the enemy's palace; and there's the promise from the enemy to take his own life in exchange for his son's safety; then the samurai takes off the insignia, leaves and goes into the wilderness; and puts the sword away."
 
+The designer, 2026-12-02, on the three new panels: "OK, the new panels are good. Can you include the old ones in their correct order? Do we have one panel where he reaches the waterfall also? I think we could choose to have one small caption per panel if we wanted." All sixteen in order, with draft captions: `sketches/panels-in-order.jpg`.
+
 | | Panel | When the player sees it |
 | --- | --- | --- |
-| 1 | The exalted master of his clan (`past-master`, Art Pack 38 step 6) | the first dawn |
-| 2 | A war rages (`past-war`, step 6) | the first dawn |
-| 3 | They take the fight to the enemy's palace (`past-assault`, step 6) | the first dawn |
-| 4 | The enemy lord's request: his own life for his son's safety (`flashback-1`) | the first dawn |
-| 5 | He notices the boy (`past-notices`) | the first dawn (the designer, 2026-12-02: "the boy is known in the father's promise", so there is nothing to hide) |
-| 6 | He tears off his clan's insignia (`past-insignia`) | the first dawn |
-| 7 | He walks into the wilderness (`past-wilderness`) | the first dawn |
-| 8 | He puts the sword away in the rock (`past-road-4`) | the first dawn; the scene then finds him kneeling at that rock |
-| | The old lord's end (`past-death`) | a later night, unless the designer wants it in the first dawn too |
-| | The pass, the forest, finding the waterfall (`past-road-1` to `3`) | a later night |
-| | His students, who want the boy dead (`past-students`); he disarms them (`past-disarm`) | **held back** until the night of the crest |
-| | They are punished (`past-punished`); their vow (`past-vow`) | after the reveal |
+| 1 | The exalted master of his clan (`past-master`) | the first dawn |
+| 2 | A war rages (`past-war`) | the first dawn |
+| 3 | They take the fight to the enemy's palace (`past-assault`) | the first dawn |
+| 4 | The enemy lord's promise: his own life for his son's safety (`flashback-1`) | the first dawn |
+| 5 | He notices the boy (`past-notices`) | the first dawn ("the boy is known in the father's promise") |
+| 6 | The old lord's end (`past-death`) | the first dawn (the orchestrator's reading of "the old ones in their correct order"; the designer to confirm) |
+| | *His students want the boy dead (`past-students`); he disarms them (`past-disarm`). In time these fall here.* | **held back** until the night of the crest |
+| 7 | He tears off his clan's insignia (`past-insignia`) | the first dawn |
+| 8 | He walks into the wilderness (`past-wilderness`) | the first dawn |
+| 9, 10 | The pass, the forest (`past-road-1`, `-2`) | the first dawn, quickly, as one walk |
+| 11 | He finds the waterfall (`past-road-3`) | the first dawn |
+| 12 | He puts the sword away in the rock (`past-road-4`) | the first dawn; the scene then finds him kneeling at that rock |
+| | *They are punished (`past-punished`); their vow (`past-vow`)* | after the reveal |
+
+**Captions** (the designer: "one small caption per panel if we wanted"): one short line under a panel, second person, saying what happened and not what it means. Drafts are in `prd-v0.12.md`, section 8.
 
 The first dawn keeps the false answer alive (the boy, grown, has sent men): it shows the mercy and the leaving and nothing of the students. Nobody in the first three panels may read as one of the five. Nothing with the students in it may be shown before the crest.
 

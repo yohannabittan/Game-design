@@ -415,3 +415,7 @@ The designer, on `sheet-40.png`: "I think C looks better, but the mechanism of B
 ### 2026-12-02 10:18 UTC: the three opening panels are in
 
 `sheet-38h.png`: `past-master` (he kneels honoured in his lord's hall, rows of bowed backs, the ring-and-stroke crest on the banners), `past-war` (two armies on a plain, a town burning), `past-assault` (he goes first up the steps of the enemy's broken palace). Finals in `docs/art/final/ronin/`. Sent to the designer; the v0.12 B builder told.
+
+### 2026-12-02 10:22 UTC: all the old panels in order, the waterfall, captions
+
+The designer: "OK, the new panels are good. Can you include the old ones in their correct order? Do we have one panel where he reaches the waterfall also? I think we could choose to have one small caption per panel if we wanted." Read as: the first dawn runs every panel up to the sword in story order (twelve; the pass and forest quick, as one walk), the four with his students still held back; each panel may carry one small caption, drafts written by the orchestrator and shown on `sketches/panels-in-order.jpg`. First-time length about 45 seconds. Told to the designer as a reading, to be corrected.
