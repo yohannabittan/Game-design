@@ -360,5 +360,20 @@
         "paint-rack.png"
       ]
     }
+  },
+  "pack40": {
+    "pack": "40",
+    "note": "the road, step 1 designs: A one screen, B long scroll (three pieces joined: road-B-strip.png), C winding road",
+    "assets": {
+      "road-A": [
+        "road-A.png"
+      ],
+      "road-B": [
+        "road-B-strip.png"
+      ],
+      "road-C": [
+        "road-C.png"
+      ]
+    }
   }
 }
