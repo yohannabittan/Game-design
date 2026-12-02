@@ -343,3 +343,9 @@ Then, to talk through: "I think for parrying the kunai it should be that they th
 
 **The seals, third round (the designer, 2026-12-01),** on the painted radial seals (`sheet-39b.png`): "I think I like the wild brushed or the geometric seals better than the ornamental ones, but the saint side is missing a bit of yin-yang, and the void is too complex." In the art brief as Pack 39, step 1c: the ornamental manner dropped; light a true yin-yang; void the emptiest seal (mercy grows by taking away: three, two, one; blood by adding); fire plainly a six-pointed star of horns.
 
+## The morning of 2026-12-02 (the designer)
+
+"Show me the seals and the panels. Also, is the opening night in? I haven't seen it. The difficulty with the throwers: I just played, and I think that once you parry the kunai they should go away, because the way they pull their hand back before they throw, it's hard to disarm them."
+
+The opening night had been waiting for a word the orchestrator asked for three times and did not get; this is taken as it. `prd-v0.12.md` locked and part A dispatched (the place and the brush), part B (the dawn) to follow. The throwers: `prd-v0.11.3.md` (a thrower whose kunai is cut from the air goes home; parries alone go no higher than wind).
+

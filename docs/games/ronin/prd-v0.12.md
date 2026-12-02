@@ -5,7 +5,7 @@
 | Slug | `ronin` |
 | Version | 0.12 |
 | Date | 2026-12-01 |
-| Status | **draft.** The place and the brush are settled, so their art can be designed (Art Pack 38, step 1). The build waits on the three points in section 5 and on the designer's pick of the art. |
+| Status | **locked 2026-12-02.** The designer approved the scene ("That sounds great") and its art, and asked on 2026-12-02 whether it was in. Built in two parts: A, the place and the brush (sections 1, 2 and 5); B, the dawn (section 3), after A has landed. |
 
 **Why.** The designer: "what's missing right now is narrative: why should I care, who am I, why should I play." The story (`story.md`) answers it, and its first scene is theirs: "the first level should actually be a far away hidden house in the mountains. Maybe he lives by himself in a grotto next to a waterfall"; "he's painting in his cave, he's a bit older. Then ninjas appear and you defeat them with your brush. At the end of the night you get the katana from its hiding place, and you flash back to long ago when you spared the enemy." And: "we keep the flashback short at first, and then over time discover additional pieces." Today the game opens on a rooftop with a sword and no reason. The sketch they liked: `sketches/ronin-road/hermitage.png` ("I like these sketches a lot, they're very cool").
 
@@ -31,17 +31,46 @@ Night 1 is no longer a rooftop. It is **his hermitage: a hidden home on a rock s
 - **The way back to the present is his face.** The designer: "Also, we can have his face in the flashback melt away into his current face, showing he's aged." The flashback's last image is his young face, brushed in ink; the ink runs, as wet ink does, and what it leaves is the same face grown old. It is the only time the game shows his face: everywhere else he is a silhouette under a hat. Then the hat's shadow falls across it and he is the silhouette again.
 - Then the night's character, as every dawn.
 
-## 4. What it needs
+## 4. The art (all painted; Art Pack 38)
 
-- **Art (Pack 38):** the hermitage as a cut-out place layer; the brush as a piece; the first piece of the flashback painting. Designs first, for the designer's pick.
-- **Build:** night 1's place; the brush's rules; the kneeling start; the dawn's two beats; the lesson re-dressed. One builder, and a verifier (the first run changes).
+In `docs/art/final/ronin/`, with points and boxes in `docs/art/HANDOFF-ronin-pack38.md`: the place in three registered layers (`hermitage-back`, `hermitage-home`, `hermitage-ground`); `brush` and `brush-tassel`; `katana-sheathed`; `ronin-regard`; `flashback-1`; `face-young` and `face-old`; and the moon already in the game. (The brush's head came out thicker than the designer's pick; it is used as it is and may be repainted slimmer later, the same piece.)
 
-## 5. To settle before the build (the orchestrator's defaults, the designer's to change)
+## 5. Settled for the build (2026-12-02; the orchestrator's defaults, which the designer saw twice and did not change, with one made safer)
 
-1. **Does the brush night keep the balance?** Default: no. It can only be bloodless, so it would always end on void's side. It keeps no number and earns one seal of its own, **ink**; fire and void begin on the second night, with the katana.
-2. **Is this night 1 itself, every time it is played,** or a scene before it played once? Default: it is night 1, always fought with the brush; the lesson's guided steps play the first time only, as today.
-3. **The katana and the flashback: every time, or once?** Default: in full the first time the night is cleared; afterwards the katana in a breath and no flashback.
+1. **The first night keeps its number, and can only rise.** A man put down in ink moves it by nothing; a hand and a parry move it as on any night. So the first night ends on earth or on void's side, never on fire's: the first red comes with the sword. (This replaces the draft's separate "ink" seal: nothing new to collect, and no seal already earned is taken away. Fire-side seals earned on night 1 before this build stay in the save and on the journey as they are.)
+2. **It is night 1 itself, every time it is played,** always fought with the brush. The lesson's guided steps play the first time only, as today.
+3. **The dawn's scene plays in full the first time night 1 is cleared;** afterwards the katana in a breath and no flashback, and a touch skips.
+
+## 5b. Part A in detail: the place, the brush, the kneeling start
+
+- **The place** is drawn from its three layers on night 1 (the fight, the first lesson, and night 1's dawn), with the game's sky and painted moon behind. The ground line is where the roof's floor was. The three arrivals use what is painted: the level path from the left and the open shelf from the right; up over the shelf's front edge out of the gorge; down from the ledge above his home (and from the rocks at the far left). Nobody arrives through his home or the falls. If the painting leaves an arrival with nowhere to come from, say so rather than have a man appear from nothing.
+- **The falls move:** a slow shimmer down the pale water and a drift of mist at its foot, in code, cheap (prepared strips, not per-pixel work).
+- **His lamp is warm and flickers a little.** His home is behind the fight; no fighter is ever hidden by it.
+- **The brush** is in his hands in every pose where the katana was, placed at the same grip; its tassel swings as his sash does. Its stroke leaves a trail of black ink, and ink flies where blood would.
+- **The brush's rules** (section 2): a hand disarms; steel stops it; a kunai cut from the air is a parry; a stroke across a body puts the man down with a slash of black ink across him, whole, no split, no blood. The call-out for a man put down in ink is **MARKED**, in black ink with no tick. BEHEADED and BUTCHERED cannot happen on this night. Bullet time marks hand and body (no head mark); a body marked is put down in ink.
+- **The counts** on this night read "marked" and "went home".
+- **His look** follows the number on void's side as on any night; the fire side never shows.
+- **He begins kneeling at his painting** (the kneeling pose, a sheet of paper and an ink stone before him, the brush in his hand), and stands as the first man comes into view. No input is lost while he rises.
+- **The dawn of night 1, until part B lands,** is the dawn as it is today, at the hermitage.
 
 ## 6. Scope fence
 
 Not in v0.12: the other places (the pass, the village, the city), the journey screen as a road, the story's line before each night, later pieces of the flashback, bosses, powers.
+
+## 7. Acceptance, part A
+
+1. Night 1, its dawn and the first lesson are at the hermitage at 844x390 and 667x375; nights 2 to 4 are unchanged; no console errors.
+2. Every fighter on night 1 arrives from a place the painting shows, and is seen against the sky or the falls for the whole of his wind-up (stills of each arrival).
+3. With the brush: a hand disarms; steel stops the stroke; a kunai cut from the air parries; a body stroke puts the man down in ink, whole and bloodless, with MARKED in black and no tick; the number never goes below 0 on night 1.
+4. No BEHEADED or BUTCHERED on night 1; bullet time shows no head mark there and resolves in ink.
+5. He kneels at the start and is standing, able to cut, by the time the first man can be reached.
+6. The brush sits in his fist in every pose, facing both ways; the tassel swings; the trail is black.
+7. Frame time: what a night-1 frame does for the place is a few image draws from prepared layers (say how many, and how the falls move).
+8. A save from before loads unchanged, with any fire-side seal on night 1 still there.
+9. With the place's images blocked, night 1 is drawn as the rooftop it was and plays.
+10. `npm run check ronin` and `npm run smoke` pass. From the real game in `frames-v12/`: `hermitage.gif` (the kneeling start and twenty seconds of the fight), `brush.png` (him in each pose with the brush), `arrivals.png`.
+
+## 8. Part B, after A: the dawn (section 3)
+
+The regard, the draw and its ringing note, the candle's flame cut, the sheath; in the dark, `flashback-1` brushed in; his young face running like wet ink into his old one; the hat's shadow; then the night's character. Watched, not played; in full the first time night 1 is cleared.
+
