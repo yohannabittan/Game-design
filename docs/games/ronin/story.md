@@ -122,7 +122,7 @@ The designer, 2026-12-02, on the three new panels: "OK, the new panels are good.
 | 3 | They take the fight to the enemy's palace (`past-assault`) | the first dawn |
 | 4 | The enemy lord's promise: his own life for his son's safety (`flashback-1`) | the first dawn |
 | 5 | He notices the boy (`past-notices`) | the first dawn ("the boy is known in the father's promise") |
-| 6 | The old lord's end (`past-death`) | the first dawn (the orchestrator's reading of "the old ones in their correct order"; the designer to confirm) |
+| 6 | The shogun prepares (`past-death`), then lies in his blood as the samurai leaves (`past-fallen`, Art Pack 38 step 7) | the first dawn. The designer, 2026-12-02: "he's not obviously the shogun and doesn't obviously give up his life. There should be one panel where he's lying in his blood, probably, to make this explicit, when the samurai leaves." |
 | | *His students want the boy dead (`past-students`); he disarms them (`past-disarm`). In time these fall here.* | **held back** until the night of the crest |
 | 7 | He tears off his clan's insignia (`past-insignia`) | the first dawn |
 | 8 | He walks into the wilderness (`past-wilderness`) | the first dawn |
@@ -155,6 +155,8 @@ The orchestrator's first thoughts, for the designer to accept or throw out:
 - **Bloodless** (no one fell) belongs to mercy, but it is not the same as void: void can be reached with a few men down. It would not count on the brush night, where no one can fall.
 - A question it raises: is there a mark of the same weight for the way of blood (no one went home)?
 - What they unlock should be things worth looking at: untouched, something about his mastery (a look, or the panel of him as a young master); bloodless, a memory of the mercy itself.
+
+**The old man is the shogun** (the designer, 2026-12-02, calling the enemy lord of the panels "the shogun"). The panels are repainted so he is plainly a ruler in his own hall, the same man and the same boy in each. A question this raises, the orchestrator's and not yet the designer's: the last stage is also "the shogun"; is the one who waits at the end the boy, grown?
 
 ## Still open (the designer's to decide)
 

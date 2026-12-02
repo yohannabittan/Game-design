@@ -88,7 +88,7 @@ The designer, after playing the lesson and night 1 at the hermitage (2026-12-02)
 
 1. The light changes toward dawn; he walks to the cleft in the rock beside his door and kneels. The scene darkens around him.
 2. The scene darkens to the paper of his paintings.
-3. **The past, twelve panels brushed in one after another** (revised again 2026-12-02: the designer asked for "the old ones in their correct order", for the waterfall, and said "we could choose to have one small caption per panel"). A list in the code, each entry an image, a hold in seconds and an optional caption; a panel whose image is missing is left out and the rest still play. Full panels hold about 2.6 s; the three travelling panels (8 to 10) about 1.6 s each, as one walk.
+3. **The past, thirteen panels brushed in one after another** (revised again 2026-12-02: the designer asked for "the old ones in their correct order", for the waterfall, and said "we could choose to have one small caption per panel"). A list in the code, each entry an image, a hold in seconds and an optional caption; a panel whose image is missing is left out and the rest still play. Full panels hold about 2.6 s; the three travelling panels (8 to 10) about 1.6 s each, as one walk.
 
    | | Image | What it is | Draft caption (the designer's to change) |
    | --- | --- | --- | --- |
@@ -97,7 +97,8 @@ The designer, after playing the lesson and night 1 at the hermitage (2026-12-02)
    | 3 | `past-assault` | the fight taken to the enemy's palace | YOU CARRIED IT TO THEIR GATES. |
    | 4 | `flashback-1` | the enemy lord's promise | A FATHER OFFERED HIS LIFE FOR HIS SON'S. |
    | 5 | `past-notices` | he notices the boy | THE BOY WAS WATCHING. |
-   | 6 | `past-death` | the old lord's end | HE KEPT HIS WORD. |
+   | 6 | `past-death` | the shogun prepares | (none) |
+   | 6b | `past-fallen` | the shogun lies in his blood as the samurai leaves (new, Art Pack 38 step 7; the designer: "he's not obviously the shogun and doesn't obviously give up his life. There should be one panel where he's lying in his blood... when the samurai leaves") | HE KEPT HIS WORD. |
    | 7 | `past-insignia` | he tears off the insignia | YOU KEPT YOURS. IT COST YOU YOUR NAME. |
    | 8 | `past-wilderness` | into the wilderness | YOU WALKED UNTIL THE ROADS ENDED. |
    | 9 | `past-road-1` | the pass | (none) |

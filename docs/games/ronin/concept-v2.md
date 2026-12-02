@@ -419,3 +419,7 @@ The designer, on `sheet-40.png`: "I think C looks better, but the mechanism of B
 ### 2026-12-02 10:22 UTC: all the old panels in order, the waterfall, captions
 
 The designer: "OK, the new panels are good. Can you include the old ones in their correct order? Do we have one panel where he reaches the waterfall also? I think we could choose to have one small caption per panel if we wanted." Read as: the first dawn runs every panel up to the sword in story order (twelve; the pass and forest quick, as one walk), the four with his students still held back; each panel may carry one small caption, drafts written by the orchestrator and shown on `sketches/panels-in-order.jpg`. First-time length about 45 seconds. Told to the designer as a reading, to be corrected.
+
+### 2026-12-02 10:24 UTC: the shogun and the boy must hold; his death made plain
+
+The designer, on the sixteen panels in order: "OK, almost perfect, except the ones with the old man and the boy change colour of their clothing, and he's not obviously the shogun and doesn't obviously give up his life. There should be one panel where he's lying in his blood, probably, to make this explicit, when the samurai leaves." Art Pack 38 step 7: a model sheet of the shogun and the boy; the promise, the noticing and the preparing repainted with them; a new panel, `past-fallen`. The enemy's mark becomes a plain diamond (the triangle with a dot read as an eye in a triangle). The scene's list gains `past-fallen` after `past-death`; the caption "He kept his word." moves to it.
