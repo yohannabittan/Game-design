@@ -64,6 +64,8 @@ const TUNING = {
   // look: a stroke grazing his body's near-miss halo while still heading for the disc (within this far along it) waits to see if it reaches it;
   // wait: a thumb that pauses there that long (s) cuts him after all
   hand: { r: 16, look: 72, wait: 0.1, show: false },
+  // v0.14.1: a thrower whose kunai was cut goes home at the stroke's end or this long (s) after the cut, whichever is first: past a fast stroke kunai-to-man, well under his 0.7 wind-up
+  parryHome: 0.2,
   // a disarm: reel: seconds he clutches his wrist; push: how far he reels back (units/s); speed: his run off the roof; up, fly: the weapon's
   // throw (upward and along the stroke, units/s); spin: its turn (rad/s); stay: seconds it stays stuck in the roof; sink: how deep its tip goes in
   disarm: { reel: 0.42, push: 70, speed: 330, up: 330, fly: 150, spin: 15, stay: 5, sink: 4 },
@@ -1161,7 +1163,7 @@ function cutShot(k) { // a kunai cut out of the air: two halves spin away
   for (let i = 0; i < 12; i++) S.parts.push({ k: 'spark', x: k.x, y: k.y, vx: (Math.random() - 0.5) * 460, vy: (Math.random() - 0.5) * 380, life: 0, max: 0.3, col: Math.random() < 0.5 ? '#fff' : RED, r: 2.2, g: 300 });
   S.floats.push({ x: k.x, y: k.y, age: 0, max: 0.3, star: true }); award('parry', k.x, k.y - 30, 1, 0, k.by || null); // v0.10.1: a parry, once for each man who throws
   gainFocus(T.focus.perKill * T.focus.kunai);
-  if (k.by && !S.lesson) kunaiOwners.push({ e: k.by, id: S.strokeId }); // v0.11.3: his one kunai is gone, and so is he, once the stroke is over and has not judged him (settleHalos)
+  if (k.by && !S.lesson) kunaiOwners.push({ e: k.by, id: S.strokeId, at: now }); // v0.11.3: his one kunai is gone, and so is he, once the stroke is over and has not judged him (settleHalos)
 }
 const kunaiOwners = [];
 function parry(e, sw) { // his swing meets the blade: a bright clang, he is knocked back and open
@@ -1260,7 +1262,7 @@ function haloKill(e, p) { const b = p.b, kind = rewardKill(e, b.x, b.y, p.dx, p.
 function settleHalos(all) { // a halo graze that never reached his hand: it kills, as it always did (at the stroke's end, or once the thumb has paused)
   for (const e of S.fighters) { const p = e.halo; if (!p) continue; if (e.dead || e.disarmed) { e.halo = null; continue; } if (all || p.id !== S.strokeId || !S.down || now - p.at > T.hand.wait) { e.halo = null; haloKill(e, p); } }
   for (let i = kunaiOwners.length - 1; i >= 0; i--) { // the man whose kunai that stroke cut goes home, if the same stroke did nothing else to him
-    const { e, id } = kunaiOwners[i]; if (!all && id === S.strokeId && S.down) continue;
+    const { e, id, at } = kunaiOwners[i]; if (!all && id === S.strokeId && S.down && (S.pk || now - at <= T.parryHome)) continue; // v0.14.1: bullet time waits for the sweep; otherwise a held thumb waits only a moment
     kunaiOwners.splice(i, 1);
     if (!e.dead && !e.disarmed && !e.gone && !(S.pk && S.pk.marks.some((m) => m.e === e))) goHome(e);
   }
