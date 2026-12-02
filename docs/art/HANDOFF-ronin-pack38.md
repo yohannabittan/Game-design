@@ -261,3 +261,26 @@ The scrolls' placements are by eye on the home layer (porch beam at stage y abou
 - Not verified: how the pieces look when the moon is warm or blood-red (the paper is tinted in code and would pick up the game's night tint); nothing is wired.
 
 **What I would tell the next session:** a paper painting at 13 px wide is a pale rectangle with a dark mark; paint the paper's size and the number of pieces, not their detail. Ask for the objects "in a row with wide green gaps" and a one-line cut by empty columns separates them without any extra tool.
+
+---
+
+# Step 6, three panels that open the past
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38h.png (allow a minute after the push). The first dawn's seven panels in order, two rows: master, war, assault, `flashback-1`, `past-insignia`, `past-wilderness`, `past-road-4`.
+
+`past-master.png`, `past-war.png`, `past-assault.png` in `docs/art/final/ronin/`, 1536 x 1024, opaque, same finishing as step 4 (paper gained to `#f0e7d3`, 0.6 px blur, 96 colours; 0.9 to 1.0 MB each). Four high images (the assault was repainted once: the first had no followers, only fallen banners), `images/edits` with `flashback-1.png` and `face-young.png` as references, about US$0.88 (ledger total updated). Nothing refused.
+
+- **master:** he kneels at the centre in formal dress with the ring-and-stroke crest on each shoulder, sword on the floor before him, the lord a dim shape behind a bamboo blind on the dais, two long rows of retainers bowed low, backs only, banners with the crest at both sides.
+- **war:** two armies on a plain under smoke; near side with ring-crest banners, far side with a plain triangle mark; a town burning on the horizon with the one dull red; he stands small in front of the near ranks, back turned, sword drawn and held low, with a thin crescent moon above.
+- **assault:** he climbs the wide steps alone toward the dark doorway, seen from behind and below; his followers a dark crowd of helmets, spears and crest banners in smoke below; the enemy's banners trampled at the foot of the steps.
+
+## What breaks the run (read on the sheet)
+
+- **The crest is only on the master.** There it sits on his shoulders; in war and assault he is a back in a plain dark robe, and in `flashback-1` he wears none visible (it is on the breast in `past-insignia`). Banners carry it throughout, consistently as a ring with one slanting stroke.
+- **Manner:** master is the most detailed and darkest (heavy hatching, a lit, reflective floor); war and `past-wilderness` are the softest; assault has the vignetted, torn-edge look of `past-punished`. Same paper, no colour but the war's fire.
+- **The hall of the master is not the hall of `flashback-1`**, which is right (his lord's house against the enemy's), but both have a dais and blind: if the game wants them told apart, the master hall is the one with pillars and banners, the enemy's has the door and the sliding screen.
+- **Followers in assault include a heavy-helmeted samurai in front** with a short crest: faceless and from behind, but he is the nearest thing in these three to the armoured student. I kept it (the helmet is generic and the students are held back); repaint if it worries the designer.
+- **The enemy mark** came out as a triangle with a dot that reads as an eye at small size on the fallen banners in assault.
+- **His face** in master is clear and close to `face-young.png`; in war and assault he is a back, carried by the topknot and the robe alone.
+
+**For the next session:** ask for followers as "a crowd... faceless dark shapes" by name; without it the model fills a gate with debris instead of people.
