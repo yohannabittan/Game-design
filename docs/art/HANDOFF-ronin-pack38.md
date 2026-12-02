@@ -203,3 +203,25 @@ All are 1536 x 1024, ink grey on the same paper, no colour; the road panels are 
 ## What I would tell the next session
 
 Make the model sheet first and name the men by their place in it ("1 lean swordsman, 2 spearman...") and give the sheet with the style reference: it held five different men in three busy scenes where words alone had not. Put the geometry in words as left, centre and right with who is where ("nobody else on that side", "never in front of them"); the model followed it exactly. For a place shown twice in two manners, paint the later one with the earlier as a shape reference only, and say so.
+
+# Step 4c, the officer and the wrapped sword
+
+**Sheet:** https://yohannabittan.github.io/Game-design/docs/art/candidates/ronin/sheet-38f.png (allow a minute after the push). Top: `past-punished` before and after. Middle: `katana-wrapped` beside `katana-sheathed`. Bottom: the wrapped sword laid across the hands of `ronin-regard` at game size (874 x 402, shown 2x) on the red sky.
+
+Two high images, gpt-image-2, `images/edits`, both right first time, about US$0.44 (ledger total US$92.94 of the US$120).
+
+## `past-punished.png` (repainted; 4b's version kept as `candidates/ronin/past-punished-v2.png`)
+
+Given the style reference (`flashback-1`), the current panel as "the composition to keep exactly", and the five's model sheet, with the instruction to change only the man with the rod. He is now **an older, heavier officer of the lord's household**: a stiff wide-shouldered sleeveless vest over a dark robe with **a round crest on its back (a ring crossed by one bar)**, a **low black lacquered cap tied under the chin** (no topknot), sleeves tied back so his forearms are bare, the rod raised in both hands. He stands where he did, at the right, behind and beside the row. **Everything else held**: the five from behind with their marked backs, the war hat, halberd and helmet on the gravel, the lord on the dais, the walls. Same finishing as before (paper tone matched to the previous panel's, 0.6 px blur, 96 colours).
+
+Two small things: he turns a little more to the side than before, so a bit of his face shows under the cap (a heavy, older face, nothing like the hero's); the crest is on his back only in the model's view, the chest crest is not visible from behind, which is correct. Nothing was refused or reworded.
+
+## `katana-wrapped.png`
+
+1536 x 512, RGBA, grip left, tip right, the same way round and the **same length and left end as `katana-sheathed.png`** (x 75 to 1449, centred on its height); keyed from a green ground and registered in code (the model returned it at 1536 x 1024 and the same size to within 0.15%). Pale weathered linen the colour of old bone, wound in a spiral so the curve of the scabbard and the guard still show under it, a few frayed edges and stains, **bound with dark cord in three places (near the grip, at the middle, near the tip), their ends hanging short** (they hang about 40 px below the sword, a little lower than the sheathed katana's cord). The ends of the grip and the scabbard are left dark where the cloth stops. It is a little more textured than the flat game pieces (the cloth shows creases): at game size it reads as flat pale cloth.
+
+On the sheet it is laid across the hands of `ronin-regard` in the same place as the sheathed katana in step 2 (scale 0.0836, about 55% of its length behind the palm). The pale sword is the only light object on the black figure, which is what the dawn scene wants.
+
+## What I would tell the next session
+
+Giving the model the current panel as "the composition to keep exactly" and naming the one thing to change worked: the other seven figures, the hat, the helmet and the dais came back the same. Describe the replacement man by what he wears and how old and heavy he is, not by what he must not look like.
