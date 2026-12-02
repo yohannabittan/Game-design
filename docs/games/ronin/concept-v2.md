@@ -460,3 +460,9 @@ The designer, on v29: "The candle: can you make him slice it much faster?" Frame
 
 - v30: the candle stands on the blade's path; the blade is through and past in one frame, the flame cut on that frame, then half a second of stillness. Built by Sonnet in ten minutes.
 - v0.13, the road, built by Opus on the stopped builder's draft: 2109 checks, none failed, the two KNOWN rooftop overlaps gone with the rooftops. Stops at 172,321 (hermitage), 378,361 (forest), 548,302 (pass), 935,347 (the road down). Save version 8 (`roadSeen`); a fresh save now starts at the hermitage. With a verifier.
+
+### 2026-12-02 13:26 UTC: v31 (the road) and v32 (the forest and the pass) are live
+
+- v31: the journey is the road scroll. The verifier passed it and found three small things (buttons during the walk, a walk starting off screen, a painting counted seen too soon), fixed in v32.
+- v32: nights 2 and 3 at their painted places, built by Opus in 34 minutes, passed by a verifier first time. Left for later: a man climbing onto the pass is unseen for the first half of his climb; a crouching man's head touches the top of the screen on the left bough and ledge; snow hardly shows in the dark; no rain (the game never drew any on the storm night); the near bamboo does not sway.
+- The handoff of Pack 41 was off by up to 50 px on the lantern posts and left out a +26 offset; the builder re-measured from the layers.
