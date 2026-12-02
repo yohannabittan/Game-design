@@ -403,3 +403,7 @@ Asked what the first night's panels were, then: "I think it's missing a little b
 ### 2026-12-02 10:12 UTC: he notices the boy is in the first dawn
 
 The designer: "I think 'he notices the boy' doesn't need to be kept for later and hidden, imo, because the boy is known in the father's promise." `past-notices` goes after the promise: eight panels. Asked whether the old lord's end belongs there too.
+
+### 2026-12-02 10:13 UTC: the road sheet is back
+
+`sheet-40.png`: A, the whole road on one screen; B, a long scroll about two and a half screens wide that slides as he walks (three joined pieces); C, a road winding in depth to the palace in the far upper right. Sent to the designer for their pick. The orchestrator leans B.
