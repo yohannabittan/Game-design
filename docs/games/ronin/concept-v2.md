@@ -407,3 +407,7 @@ The designer: "I think 'he notices the boy' doesn't need to be kept for later an
 ### 2026-12-02 10:13 UTC: the road sheet is back
 
 `sheet-40.png`: A, the whole road on one screen; B, a long scroll about two and a half screens wide that slides as he walks (three joined pieces); C, a road winding in depth to the palace in the far upper right. Sent to the designer for their pick. The orchestrator leans B.
+
+### 2026-12-02 10:18 UTC: the road is C's look on B's scroll
+
+The designer, on `sheet-40.png`: "I think C looks better, but the mechanism of B makes more sense." Art Pack 40 step 2: the long sliding scroll, repainted with C's raised viewpoint, winding road and layered depth; an optional near-foreground strip for parallax.
