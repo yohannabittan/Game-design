@@ -35,9 +35,15 @@ A man waiting to drop crouches on the bough or ledge in plain sight against the 
 - Layers prepared ahead of time at the drawn size, as the hermitage's are; moving things (swaying trunks, leaves, snow, rain) are a few small draws from prepared strips, not full-screen redraws. State the draw count of a frame for each night, against the rooftop's.
 - Six WebPs under 420 KB together, listed in `sw.js`.
 
+## 5. Three small things on the road (found by the verifier of v0.13)
+
+- **The buttons win.** During his walk and during the brushed-in painting, a tap on the back button goes back (the walk is dropped; he stands where he started) and a tap on the lesson button opens the lesson; neither starts the night. A tap anywhere else still skips to the night, as now.
+- **He is never off screen.** If the road has been slid away from him and a stop is tapped, the scroll is brought to him before he sets off (or he waits the moment it takes): no walk begins with him out of view.
+- **A painting counts as seen only when the night after it has begun,** so a player who leaves mid-painting sees it again.
+
 ## Scope fence
 
-No change to nights 1 and 4, to the fight's rules, the balance, the seals, the dawn, the journey or the save. The lesson stays where it is. No new enemies.
+No change to nights 1 and 4, to the fight's rules, the balance, the seals, the dawn or the save; on the journey, only section 5. The lesson stays where it is. No new enemies.
 
 ## Acceptance
 
@@ -47,4 +53,5 @@ No change to nights 1 and 4, to the fight's rules, the balance, the seals, the d
 4. Night 3: the lanterns hang on the painted posts, go out as before, and the dark hides and shows men as before.
 5. With each place's images blocked, that night is the rooftop and plays; no errors but the blocked requests.
 6. Nights 1 and 4 unchanged (a still of each); a version-7 or later save loads unchanged.
-7. Frame cost stated for both nights. `npm run check ronin` and `npm run smoke` pass; older checks that pinned the rooftop on nights 2 and 3 are changed to the new truth and named.
+7. Section 5: back and lesson during the walk and during the painting do their own job; a walk never begins off screen; leaving mid-painting shows it again.
+8. Frame cost stated for both nights. `npm run check ronin` and `npm run smoke` pass; older checks that pinned the rooftop on nights 2 and 3 are changed to the new truth and named.
