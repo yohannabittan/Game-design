@@ -443,3 +443,7 @@ The designer, on the dawn scene, the shogun panels and the road scroll: "OK, sou
 v28 live. The designer: "I love the cinematic start. The only thing is I want the candle a lot bigger, and when you cut the wick it should smoke. Apart from that I love it, it's perfect." Then: "There's one tiny thing that's now slightly out of place, and it's the polygon mountain in the background." `prd-v0.12.2.md`, a look change, dispatched.
 
 The designer's interrupt while typing stopped the road build (v0.13) eleven minutes in; its partial work is left in its worktree. Not restarted without their word.
+
+### 2026-12-02 11:21 UTC: the forest and the pass are painted
+
+`sheet-41.png`: the forest (giant trunks and boughs at both edges, pale bamboo in mist behind an open middle, a stone lantern, a bank of roots and ferns) and the pass (snow-edged flanks, a waymark stone and wind-bent pine, lantern posts, a rope bridge off the right, pale far ranges). Three layers each in `docs/art/final/ronin/`. Sent to the designer. The designer, told their interrupt had stopped the road build: "You pick, sorry I interrupted"; restarted at once alongside the candle build.
