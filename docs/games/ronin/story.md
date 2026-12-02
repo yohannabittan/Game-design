@@ -137,6 +137,17 @@ The early panels keep the false answer alive (the boy, grown, has sent men). Not
 - **His cave holds the scrolls:** every night's character hangs in his home, each painted as its best seal left it. The main menu shows them too, in a livelier way than a list.
 - **A seal shows its level:** each way is one seal that grows through three levels (Art Pack 39).
 
+## Marks beside the seal (the designer, 2026-12-02; an idea, not yet planned)
+
+"While we're finishing seals I realized something else that we could in theory have: an untouchable seal if you've never been hit; and maybe a special seal for 0 kills; and these seals, as we said, should unlock some aesthetics and stories and stuff."
+
+The orchestrator's first thoughts, for the designer to accept or throw out:
+- These are not rungs of the fire-earth-void ladder but **marks stamped beside whatever seal the night earned**: a night can be fire and untouched, or earth and bloodless. So the seven stay seven, and each night gains two more things to earn.
+- **Untouched** (no heart lost all night) is about skill and belongs to both ways.
+- **Bloodless** (no one fell) belongs to mercy, but it is not the same as void: void can be reached with a few men down. It would not count on the brush night, where no one can fall.
+- A question it raises: is there a mark of the same weight for the way of blood (no one went home)?
+- What they unlock should be things worth looking at: untouched, something about his mastery (a look, or the panel of him as a young master); bloodless, a memory of the mercy itself.
+
 ## Still open (the designer's to decide)
 
 - **Why now,** after all these years? (A suggestion: the boy has risen and war has come back because of him; the students have paid for the mercy ever since, and think they were right.)

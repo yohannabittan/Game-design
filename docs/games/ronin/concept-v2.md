@@ -372,11 +372,21 @@ The designer, on the hermitage GIF: "The hermitage looks pretty good. I think it
 
 The designer, on the three voids of `sheet-39d.png`: "Radiant ring is a good void seal, I like it, but for the blood you have to show me again and I'll confirm." Void (a) is decided. Blood and fire shown again, enlarged; waiting on their word before the finals.
 
-### 2026-12-02 09:40 UTC: the hermitage night is live (v26); the paintings sheet is back
+### 2026-12-02 09:22 UTC: the hermitage night is live (v26); the paintings sheet is back
 
 - v26 (v0.12 A): night 1 at the hermitage with the brush, joined onto v25, men in front of the dark lit by the lamp. A verifier passed it first time. Its note for later: a man who drops in close (106 away) leaves about 0.22 s to cut his kunai, the same on every night.
 - `sheet-38g.png`: his paintings as pieces (five hanging scrolls, one face to the wall; a drying line of six sheets; a stack, ink stone, bowl, brush pot; a scroll rack of the artist's own) in three arrangements. Waiting on the designer's pick; wiring is a small build after it.
 
-### 2026-12-02 09:50 UTC: fire is the twelve-horn wheel; the seals go into the game
+### 2026-12-02 09:27 UTC: fire is the twelve-horn wheel; the seals go into the game
 
 The designer: "I like the 12 horn fire alt." With void (a) that settles six of seven; blood stays the five claws unless they say otherwise. No repaint for finals (shown at 28 to 64 px; the picked candidates are the finals). `prd-v0.12.1.md`: the painted seals replace the code-drawn icons, a look change only.
+
+### 2026-12-02 09:51 UTC: the designer played the lesson and the hermitage; what is missing; two new marks
+
+The designer: "OK so we're at a really good place. I played the tutorial, I played the first level, it's very nice and fun and well explained, etc. It's missing the narrative with the panels, it's missing the updated map showing how you get from the countryside to the city, towards the palace, etc. But apart from that we're now in a very good place. While we're finishing seals I realized something else that we could in theory have: an untouchable seal if you've never been hit; and maybe a special seal for 0 kills; and these seals, as we said, should unlock some aesthetics and stories and stuff." Then: "I am also curious why it says 5 shurikens under Ronin on the main menu." And on the painted seals in the game (v27): "Yes, the new seals look amazing."
+
+- v27 live: the painted seals at dawn, on the journey, on the card.
+- The narrative: v0.12 B (the dawn scene, the first panel) is dispatched; its PRD section 8 is locked. The other nights' panels and lines follow as the next build on the same presenter.
+- The map: Art Pack 40, the road as one painted landscape, three directions for their pick.
+- The two marks (untouched, bloodless): recorded in `story.md`, "Marks beside the seal", as an idea with the orchestrator's first thoughts. Not planned or built.
+- The "5 shurikens": the best bullet time, a leftover of the score. Removed from the title in v0.12 B.

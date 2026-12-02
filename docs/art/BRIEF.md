@@ -1012,6 +1012,30 @@ Your own motifs are welcome if they grow better. Level 3 of each way should be t
 
 **Handoff:** `docs/art/HANDOFF-ronin-pack39.md`: the sheet's link; which seals fail at 28 px in each direction and why; how they were made.
 
+### Pack 40: Ronin, the road (the journey screen as one painted landscape; designs first, added 2026-12-02)
+
+**For:** Ronin's journey screen (`docs/games/ronin/story.md`, "The road"; today's screen is `docs/games/ronin/frames-v12/seals-journey.jpg`: four rooftops in a row, a moon with a character above each, three seals under each, the little ronin standing on the one he is at). The designer, 2026-12-02, after playing the new first night at the hermitage: "it's missing the updated map showing how you get from the countryside to the city, towards the palace". And earlier: "The first level should actually be a far away hidden house in the mountains... and then he goes back towards village, then city, then palace."
+
+**What it is:** one long landscape, read left to right, that he walks across: **his hermitage by the waterfall in the mountains, then the high mountain pass, then a village, then the city, and at the far right the lord's palace**, with a single road running through all of it. It is a place and a map at once. The four nights that exist today sit on it as four stops, and there must plainly be more road beyond the fourth:
+1. 月 moon: the hermitage (it must be recognisably the place of `docs/art/final/ronin/hermitage-*.png`: the cliff, his small lit home, the falls), far left;
+2. 嵐 storm: the mountain pass (wind-bent pines, a rope bridge or a notch between peaks, torn cloud);
+3. 影 shadow: the village at night (a street of low houses, lanterns);
+4. 道 the way: the edge of the city (denser roofs, a gate);
+then, further right and not yet reachable: the city's heart and, last and largest, the palace on its height. The far stops should feel distant and a little veiled, a promise.
+
+**What it has to do in the game:** the stage is 874 x 402 (about 2.17:1), landscape, on a phone. Above each stop the game draws a small moon with the night's character and, under the stop, three seals of about 28 px; the little ronin (about 60 px tall, the black silhouette with the wide hat) stands at the stop he is on and walks or leaps along the road to the next. So each stop needs a clear piece of ground on the road to stand on, about 150 px of room around it, and calm enough painting behind the moon and seals for them to read. The road itself must be readable as one line a finger could trace.
+
+**Manner:** the game's flat manner (the hermitage's and the rooftops': near-black silhouettes in layers against a deep red night sky, a few warm lights, the moon the game's own and drawn by the game, so paint no moon). Not the ink panels' manner. One painting, 2172 x 1000 or the nearest size the model gives, cropped to 2.17:1.
+
+**Step 1, the designs (stop after it for the designer's pick): three directions on one sheet, medium quality:**
+- **A, one screen:** the whole road from hermitage to palace in a single 874 x 402 view, the stops evenly spaced, the palace small on the right horizon.
+- **B, a long scroll:** a panorama about two and a half screens wide that slides as he walks (paint it as two or three overlapping pieces that join cleanly, or one wide piece; say which worked), so each place is larger and the palace is only reached by travelling. Show it whole and show the first screen of it as the game would.
+- **C, a winding road in depth:** the road winds from the near-left foreground (the hermitage, large) back and up toward the palace small in the far upper right, the stops shrinking with distance, like a mountain-and-water scroll turned on its side.
+
+For each, mock the game's furniture on it at game size: four small moons with 月 嵐 影 道, three 28 px seals under each (use `docs/art/final/ronin/seal-*.png`), and the little ronin (`docs/art/final/ronin/ronin-ready.png` reduced) standing at the second stop. **Nothing may imitate a known artwork, map, show or game.** No writing in the painting.
+
+**Sheet `docs/art/candidates/ronin/sheet-40.png`.** State which you lean to and why. **Handoff `docs/art/HANDOFF-ronin-pack40.md`:** for each direction, where each stop's ground point sits (stage x, y at 874 x 402), how the road runs between them, what went wrong, how it was made. About US$2.50; record the spend.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
