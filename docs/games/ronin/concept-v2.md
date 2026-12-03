@@ -474,3 +474,7 @@ The designer, on the storm night: "It looks like in the storm level even if I pa
 ### 2026-12-02 16:57 UTC: v33 live; "the first level was excellent"
 
 v33 (a parried thrower leaves even with the thumb down) is live. The designer: "I just played the first level and it was excellent."
+
+### 2026-12-03 14:45 UTC: the roadmap; paintings arrangement B
+
+Asked "what else is on the roadmap", the designer was given it in six groups (ready to build; the story night by night; the two paths; the road beyond; never checked by a person; a suggested order). Then: "Show me the paintings to pick", and on the three arrangements: "B is good." `prd-v0.14.2.md`: the five hanging scrolls and the drying line at the hermitage.
