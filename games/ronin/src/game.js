@@ -41,8 +41,8 @@ const TUNING = {
   ways: { samurai: 7500 }, // the score that brushes the whole character (v0.6: night 4's; each night has its own, NIGHTS)
   moon: { endTint: 0.45, disc: 0.992, keep: 6, depth: 1, seas: 0.07 },
   // v0.10, the balance: one number a night, up toward void, down toward fire. acts: what each act on a man moves it by (sent home +2; a parry +1,
-  // once for each man; v0.11: CUT down -1, BEHEADED -2, BUTCHERED -3; a kunai cut from the air nothing); a CUT takes it
-  // no lower than the night's first number (NIGHTS lv): only excess carries it on down; v0.11.3: a parry no higher than it, only the hand carries it on up. open: the seals of a way held to open its second and third levels. lead: how far his look
+  // once for each man; v0.11: CUT down -1, BEHEADED -2, BUTCHERED -3; a kunai cut from the air nothing); v0.14.3: every CUT counts, at any depth
+  // (a cap on it left the number no way back down after a mistaken disarm); v0.11.3: a parry no higher than it, only the hand carries it on up. open: the seals of a way held to open its second and third levels. lead: how far his look
   // has come toward the first step as the number reaches it; ease: seconds his look takes to move one step; white: how far the robe whitens at
   // each step (0 to 3); rim: the pale rim's strength at the third; inset: how far inside his outline the white keeps (painting pixels), so the
   // painted edge stays as an ink line; still: how much stiller the sash hangs at the third step of void; trail: the red trail's length behind
@@ -1019,10 +1019,9 @@ function award(kind, x, y, k = 1, delay = 0, e = null) {
   S.lastCall = callout(kind, x, y, pts, delay, mv); S.lastMv = mv; // v0.11: kept, so a butchered man's call-out can replace it
   return pts;
 }
-function balMove(kind, e) { // v0.10: what this act moves the night's number by: a parry once for each man, no higher than the first number (v0.11.3); a CUT no lower than it
+function balMove(kind, e) { // v0.10: what this act moves the night's number by: a parry once for each man, no higher than the first number (v0.11.3); v0.14.3: a CUT always -1
   let d = T.balance.acts[kind] || 0;
   if (kind === 'parry') { if (!e || e.parBal) d = 0; else e.parBal = true; d = Math.min(d, Math.max(0, NT.lv[0] - S.bal)); }
-  if (kind === 'cut') d = Math.max(d, Math.min(0, -NT.lv[0] - S.bal));
   return d;
 }
 function breakChain() { S.chain = 0; }
@@ -3212,8 +3211,9 @@ function drawEnd(ctx, E, v) {
   if (dk > 0) saintLight(ctx, E, v, M, dk);
   inkDraw(ctx, E, v, D, dk); // over the far roofs and the beam, under the ronin
   ctx.save(); ctx.translate(sk[0], sk[1] + fy);
-  if (hermOn()) hermTop(hermCanvas(false), VT - 10 - fy); // v0.12: the cliff and the falls run on up as the view rises
-  else if (placeOn()) hermTop(placeCanvas(placeOn(), false), VT - 10 - fy); // v0.14
+  if (hermOn()) hermTop(hermCanvas(false), VT - 10 - fy, VT); // v0.12: the cliff and the falls run on up as the view rises
+  else if (placeOn()) hermTop(placeCanvas(placeOn(), false), VT - 10 - fy, VT); // v0.14
+  if (placeOn() && placeOn().key === 'forest') swayStrips(0, fy); // v0.14.3: the far trunks stand at dawn too (they were cut from the layer and never laid back)
   const L = A.lost, F = D.fall; // v0.5: a lost night's fall
   if (NT.place === 'wind' && !placeOn()) for (const [x, f, k] of BANNERS) banner(x, f, k, 0); // v0.6: the night's banners, hanging in the still air
   const LS = placeLanterns(); // v0.6: the night's lanterns, as many as are still lit, going out one after the other in a fall
@@ -4067,13 +4067,38 @@ function hermPaint(x, f) { // his paintings on the place (paper, warm and dim as
   x.restore();
 }
 const hermY0 = () => GY - T.herm.row * T.herm.k;
-function hermTop(c, top) { const y0 = hermY0(); if (top < y0) cx.drawImage(c, 0, 0, c.width, 1, 0, top, HERM.w * T.herm.k, y0 - top + 0.5); } // the top row, stretched up
+// v0.14.3: above the painting's top row the view shows no edge of it, however far the dawn raises the view (92 stage units; the painting
+// stands 26 below the top of a 874 x 402 screen). The rows above are the painting's top few rows averaged, carried straight up (these
+// places' trunks, bamboo, cliff and falls run up off the page), and the painting's own top rows are eased into that same average once, in
+// the kept copy, so no line is drawn where the painting stops.
+const TOPR = new WeakMap(), TOP_ROWS = 0.025, TOP_FADE = 0.09;
+function topRow(c) { // the 1-pixel row carried up: premultiplied average of the top rows, so a trunk's dark and the sky between keep their weights
+  let row = TOPR.get(c); if (row) return row;
+  const w = c.width, R = Math.max(2, Math.round(c.height * TOP_ROWS)), F = Math.max(R + 2, Math.round(c.height * TOP_FADE)), x = c.getContext('2d'), im = x.getImageData(0, 0, w, F), d = im.data;
+  const avg = new Float32Array(w * 4);
+  for (let i = 0; i < w; i++) for (let y = 0; y < R; y++) { const o = (y * w + i) * 4, k = d[o + 3] / 255; avg[i * 4] += d[o] * k / R; avg[i * 4 + 1] += d[o + 1] * k / R; avg[i * 4 + 2] += d[o + 2] * k / R; avg[i * 4 + 3] += k / R; }
+  for (let y = 0; y < F; y++) { // each row eased from the average (at the top) to itself (F rows down)
+    const u = sstep(0, 1, y / F);
+    for (let i = 0; i < w; i++) {
+      const o = (y * w + i) * 4, k = d[o + 3] / 255, j = i * 4, al = avg[j + 3] * (1 - u) + k * u;
+      const r = avg[j] * (1 - u) + d[o] * k * u, g = avg[j + 1] * (1 - u) + d[o + 1] * k * u, b = avg[j + 2] * (1 - u) + d[o + 2] * k * u;
+      d[o] = al > 0 ? r / al : 0; d[o + 1] = al > 0 ? g / al : 0; d[o + 2] = al > 0 ? b / al : 0; d[o + 3] = Math.round(al * 255);
+    }
+  }
+  x.putImageData(im, 0, 0);
+  row = Object.assign(document.createElement('canvas'), { width: w, height: 1 }); row.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from({ length: w * 4 }, (_, n) => { const j = n - (n % 4), al = avg[j + 3]; return n % 4 === 3 ? Math.round(al * 255) : al > 0 ? avg[n] / al : 0; }), w, 1), 0, 0);
+  TOPR.set(c, row); return row;
+}
+function hermTop(c, top, to = hermY0()) { // to: where the carried band ends (the dawn's stops where the kept layer, lowered with the view, begins)
+  const row = topRow(c);
+  if (top < to) cx.drawImage(row, 0, 0, row.width, 1, 0, top, HERM.w * T.herm.k, to - top);
+}
 function hermPlace() { placePut(hermCanvas); }
 function placePut(cv, foot) { // a place's kept copies (cv(blood)) laid on the stage, the tinted one over it in bullet time (v0.14: for every painted
   // place; foot: below the painting a flat dark of this colour, where the hermitage's last row runs on down)
   const k = T.herm.k, y0 = hermY0(), w = HERM.w * k, h = HERM.h * k, iv = IV;
   const put = (c, a) => {
-    cx.globalAlpha = a; cx.drawImage(c, 0, y0, w, h); hermTop(c, VT - 10);
+    cx.globalAlpha = a; hermTop(c, VT - 10); cx.drawImage(c, 0, y0, w, h);
     if (VL < 0) cx.drawImage(c, 0, 0, 1, c.height, VL - 10, y0, 10.5 - VL, h);
     if (VR > w) cx.drawImage(c, c.width - 1, 0, 1, c.height, w - 0.5, y0, VR + 10 - w, h);
     if (VB > y0 + h) { if (foot) { cx.fillStyle = foot; cx.fillRect(VL - 10, y0 + h - 0.5, VR - VL + 20, VB + 10 - y0 - h); } else cx.drawImage(c, 0, c.height - 1, c.width, 1, 0, y0 + h - 0.5, w, VB + 10 - y0 - h); }
@@ -4159,6 +4184,20 @@ function placeCanvas(P, blood) {
   if (blood && !C.blood) C.blood = tinted(C.night);
   return blood ? C.blood : C.night;
 }
+function swayStrips(g, lift) { // the forest's far trunks, swaying a little, out of step, leaning with the gust (lift: at dawn, how far the view has risen, and they stand upright); returns the draws made
+  const P = placeOn(), Sw = T.place.forest.sway, C = PCV.forest, y0 = hermY0(), top = VT - 10 - (lift || 0); let n = 0;
+  if (!P || !C || !C.strips) return 0;
+  C.strips.forEach((q, i) => {
+    const lean = lift != null ? 0 : Sw.amp * Math.sin(now * Sw.rate[i] + i * 2.3) + Sw.gust * g * (0.85 + 0.15 * Math.sin(now * 2.6 + i)), yb = y0 + q.h;
+    for (const [c, a] of [[q.c, IV < 1 ? 1 : 0], [q.b, IV]]) {
+      if (a <= 0) continue;
+      cx.save(); cx.globalAlpha = a; cx.translate(q.x, yb); cx.transform(1, 0, -lean / q.h, 1, 0, 0); cx.drawImage(c, 0, -q.h, q.w, q.h); n++;
+      if (top < y0) { cx.drawImage(c, 0, 0, c.width, 1, 0, top - yb, q.w, y0 - top + 0.5); n++; } // its top row, stretched up as the place's is
+      cx.restore();
+    }
+  });
+  return n;
+}
 function placeLay() { const P = placeOn(); placePut((b) => placeCanvas(P, b), lc('#08060a', BTL.band, IV)); }
 const PFX = { t: -1, key: '', ps: null, n: 0, leaf: null, ds: 0 };
 function leafSprite(sz) { // a dark leaf, its edge caught by the moon
@@ -4174,16 +4213,8 @@ function placeFx() {
   const span = VR - VL + 40, wrap = (p) => { if (p.x > VR + 20) p.x -= span; if (p.x < VL - 20) p.x += span; };
   cx.save();
   if (P.key === 'forest') {
-    const g = gustNow(), Sw = Pp.sway, L = Pp.leaves, C = PCV[P.key], y0 = hermY0(), top = VT - 10;
-    if (C && C.strips) C.strips.forEach((q, i) => { // far trunks, swaying a little, out of step, leaning with the gust
-      const lean = Sw.amp * Math.sin(now * Sw.rate[i] + i * 2.3) + Sw.gust * g * (0.85 + 0.15 * Math.sin(now * 2.6 + i)), yb = y0 + q.h;
-      for (const [c, a] of [[q.c, IV < 1 ? 1 : 0], [q.b, IV]]) {
-        if (a <= 0) continue;
-        cx.save(); cx.globalAlpha = a; cx.translate(q.x, yb); cx.transform(1, 0, -lean / q.h, 1, 0, 0); cx.drawImage(c, 0, -q.h, q.w, q.h); n++;
-        if (top < y0) { cx.drawImage(c, 0, 0, c.width, 1, 0, top - yb, q.w, y0 - top + 0.5); n++; } // its top row, stretched up as the place's is
-        cx.restore();
-      }
-    });
+    const g = gustNow(), L = Pp.leaves;
+    n += swayStrips(g);
     if (!PFX.ps) PFX.ps = Array.from({ length: L.n }, (_, i) => ({ x: lerp(VL, VR, hsh(i + 1)), y: lerp(L.y[0], L.y[1], hsh(i + 7)), a: hsh(i + 3) * 6, v: L.drift }));
     const sp = leafSprite(L.size), lw = sp.width / DS, lh = sp.height / DS;
     PFX.ps.forEach((p, i) => { // loose leaves: drifting in still air, flung across by a gust (which way the storm blows)

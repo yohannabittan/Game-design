@@ -1,5 +1,5 @@
 // v0.10, the balance (prd-v0.10.md): what moves the night's number (up toward void: sent home +2, a parry +1 once a man; down toward fire: a
-// lesser cut -1, no lower than the night's first number, a neck cut or clean halving -2); the level against each night's three numbers; the
+// lesser cut -1 at any depth (v0.14.3), a neck cut or clean halving -2); the level against each night's three numbers; the
 // deeper levels opened by seals held; his look easing and turning; each act's call-out in its side's ink with its ticks, grey when it moves
 // nothing; a level's name brushed top centre, and the word breaking when the number crosses 0; the seal at dawn in its way's place (deeper
 // replaces shallower); a cleared night brushed whole; the robe's copies inside his outline; the lesson keeps none; a v5 save mapped; night 2
@@ -30,7 +30,7 @@ export default async function (t) {
     const d = await P(g, () => ({ bal: S.bal, dis: S.disarms, call: geo.calls().at(-1) }));
     t.ok(`${w}x${h}: a man sent home moves it up by 2: DISARMED, pale, two ticks`, d.dis === 1 && d.bal === k.bal + 2 && d.call.ink === 'void' && d.call.ticks === 2 && d.call.str === 'DISARMED', JSON.stringify(d));
   }
-  // 2: the table, the nights' numbers, a parry once a man, the lesser cut's floor
+  // 2: the table, the nights' numbers, a parry once a man, a CUT counting at any depth
   {
     const g = await duel(t, {}); await noLesson(g);
     t.eq('the acts (v0.11; v0.12: MARKED nothing): sent home +2, parry +1, CUT -1, BEHEADED -2, BUTCHERED -3, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 });
@@ -44,13 +44,13 @@ export default async function (t) {
     t.eq('a second man parried moves it again', await P(g, () => S.bal), 2);
     await P(g, () => { S.bal = 0; S.calls = []; for (let i = 0; i < 16; i++) geo.act('cut', null); return 1; });
     const gz = await P(g, () => ({ bal: S.bal, calls: geo.calls() }));
-    t.ok('sixteen CUTs on night 1 stop at -10 (the sword\'s floor): CUT red with a tick, then grey', gz.bal === -10 && gz.calls[0].str === 'CUT' && gz.calls[0].ink === 'fire' && gz.calls[0].ticks === 1 && gz.calls[10].ink === 'none' && gz.calls[10].ticks === 0, JSON.stringify({ bal: gz.bal, c: gz.calls.slice(8, 11) }));
+    t.ok('v0.14.3: sixteen CUTs on night 1 reach -16, past the sword\'s -10: every one CUT red with a tick', gz.bal === -16 && gz.calls.length === 16 && gz.calls.every((c) => c.str === 'CUT' && c.ink === 'fire' && c.ticks === 1), JSON.stringify({ bal: gz.bal, c: gz.calls.slice(8, 11) }));
     await g.frames(60); const lv1 = await P(g, () => geo.balance().level);
     await P(g, () => { for (let i = 0; i < 18; i++) geo.act('behead', null); return 1; }); await g.frames(60);
     const nk = await P(g, () => geo.balance());
-    t.ok('CUTs alone end at the sword; beheadings carry it on to fire (v0.11)', lv1 === -1 && nk.bal === -46 && nk.level === -3, JSON.stringify({ lv1, nk }));
+    t.ok('CUTs go on past the sword and beheadings carry it on to fire', lv1 === -1 && nk.bal === -52 && nk.level === -3, JSON.stringify({ lv1, nk }));
     await P(g, () => { S.bal = -10; for (let i = 0; i < 5; i++) geo.act('cut', null); return 1; });
-    t.eq('below the floor a CUT moves nothing', await P(g, () => S.bal), -10);
+    t.eq('v0.14.3: below the first number a CUT still moves it, one step each', await P(g, () => S.bal), -15);
   }
   // 3: the level against each night's three numbers, exactly (one below a number is the level beneath)
   {

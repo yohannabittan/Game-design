@@ -158,4 +158,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-02,Ronin v0.12.3: the slice through the candle is a blink,build,claude-sonnet-5-5,30,yes,,16,the blade passes through the flame and past it; the flame cut on the same frame; a one-frame arc; then stillness
 2026-12-02,Ronin v0.14.1: a parried thrower leaves while the thumb stays down,build,claude-sonnet-5-5,20,yes,,11,he goes home a fifth of a second after the cut or at the stroke's end; the one-stroke case kept
 2026-12-03,Ronin v0.14.2: his paintings at the hermitage,build,claude-sonnet-5-5,35,yes,,16,arrangement B: five hanging scrolls and the drying line; a little sway if cheap; fallback
-2026-12-03,Ronin v0.14.3: every CUT counts; no edge of the painting at dawn,build,claude-sonnet-5-5,40,,,,the CUT's cap at the first level removed; painted layers never end on screen at dawn
+2026-12-03,Ronin v0.14.3: every CUT counts; no edge of the painting at dawn,build,claude-sonnet-5-5,40,yes,,44,the CUT's cap at the first level removed; painted layers never end on screen at dawn

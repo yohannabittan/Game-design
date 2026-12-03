@@ -126,7 +126,7 @@ export default async function (t) {
   t.eq('parry thrice on one man moves once; a second man counts; disarm +2; a deflect moves nothing', seq.map(([k, d]) => [k, d]), [['parry', 1], ['parry', 0], ['parry', 0], ['parry', 1], ['disarm', 2], ['deflect', 0]]);
   t.eq('ticks and ink follow the weight (grey, no tick, when nothing moved)', seq.map(([, , c]) => [c.ticks, c.ink]), [[1, 'void'], [0, 'none'], [0, 'none'], [1, 'void'], [2, 'void'], [0, 'own']]);
   const gz = await P(g, () => { S.bal = -8; const o = []; for (let i = 0; i < 4; i++) { const b0 = S.bal; geo.act('cut', null); o.push([S.bal - b0, geo.calls().at(-1).ticks, geo.calls().at(-1).ink]); } geo.act('behead', null); o.push(S.bal); S.bal = -10; geo.act('butcher', null); o.push(S.bal); return o; });
-  t.eq('CUTs stop at -10 (night 1 sword), grey with no tick; BEHEADED goes on to -12, BUTCHERED from -10 to -13 (v0.11)', gz, [[-1, 1, 'fire'], [-1, 1, 'fire'], [0, 0, 'none'], [0, 0, 'none'], -12, -13]);
+  t.eq('every CUT counts past the first level, red with its tick (v0.14.3); BEHEADED goes on from -12 to -14, BUTCHERED from -10 to -13', gz, [[-1, 1, 'fire'], [-1, 1, 'fire'], [-1, 1, 'fire'], [-1, 1, 'fire'], -14, -13]);
 
   // ---- the first lesson keeps no number; bullet time counts each man by the same table when it resolves
   {

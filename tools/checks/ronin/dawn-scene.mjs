@@ -184,4 +184,28 @@ export default async function (t) {
     });
     t.ok(`${w}x${h}: the title says RONIN and tap to begin, and no number (the best bullet time, 7, is still saved)`, said.includes('RONIN') && said.includes('tap to begin') && !said.some((x) => /\d/.test(x)) && (await g.ev(() => window.__engine.save.get('bestBT', 0))) === 7, JSON.stringify(said));
   }
+
+  // 9 (v0.14.3): no edge of the painting at dawn. Night 2's forest and night 3's pass at 874 x 402 (the designer's phone), settled after the
+  // rise (92 units: the painting's top stands 26 below the screen's top, so 118 px down at the settled dawn). The top rows hold painting or sky, not a
+  // black bar; and no row in the band the painting's top crosses differs from the one above it in the way a layer's edge does.
+  for (const n of [2, 3]) {
+    const g = await t.boot({ slug: 'ronin', w: 874, h: 402, save: { lessonDone: true } });
+    await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
+    await g.ev((n) => { const E = window.__engine, P = E.game.scenes.play; P.geo.pickNight(n); E.setScene('play'); const S = P.state; S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; }, n);
+    await g.frames(20);
+    await P(g, () => { S.fighters = []; S.clock = 0.01; return 1; });
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && !!S.dawn; }, 600);
+    await P(g, () => { const d = S.dawn, c = T.dawn.cam; d.t = Math.max(d.readyAt || 0, c[1] + 3); return 1; }); await g.frames(12);
+    const m = await g.ev(() => {
+      const c = document.querySelector('canvas'), d = window.__engine.dpr, im = c.getContext('2d').getImageData(0, 0, c.width, Math.round(180 * d)), W = c.width, D = im.data;
+      const L = (x, y) => { const o = (y * W + x) * 4; return 0.3 * D[o] + 0.6 * D[o + 1] + 0.1 * D[o + 2]; };
+      let top = 0, n0 = 0, step = 0, at = 0; const x0 = Math.round(225 * d), x1 = Math.round(275 * d), y1 = Math.round(8 * d); // x 225 to 275: the fog between the left trunks and the moon
+      for (let y = 0; y < y1; y++) for (let x = 0; x < W; x++) { n0++; if (L(x, y) < 3) top++; }
+      for (let y = Math.round(100 * d); y < Math.round(140 * d); y++) { let a = 0; for (let x = x0; x < x1; x++) a += Math.abs(L(x, y) - L(x, y - 1)); a /= x1 - x0; if (a > step) { step = a; at = y / d; } }
+      return { black: top / n0, step, at };
+    });
+    t.ok(`night ${n} at 874x402, settled dawn: the top rows are painting or sky, not black bars (black share ${m.black.toFixed(3)})`, m.black < 0.5, JSON.stringify(m));
+    t.ok(`night ${n} at 874x402, settled dawn: no layer edge across the rows the painting's top crosses (largest row-to-row step ${m.step.toFixed(1)} at y ${Math.round(m.at)})`, m.step < 2, JSON.stringify(m));
+    await g.close();
+  }
 }

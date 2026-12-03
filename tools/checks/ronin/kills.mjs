@@ -1,6 +1,5 @@
-// v0.11 A: the three kinds of kill (CUT -1, BEHEADED -2, BUTCHERED -3 for three strokes on one man), the CUT's floor at the night's first
-// number, bullet time's three marks on every kind of fighter and what each stroke of it becomes, and throwers that never leap or throw unseen.
-import { duel, put, into } from './_kit.mjs';
+// v0.11 A: the three kinds of kill (CUT -1, BEHEADED -2, BUTCHERED -3 for three strokes on one man), a CUT counting at any depth (v0.14.3), bullet time's three marks on every kind of fighter and what each stroke of it becomes, and throwers that never leap or throw unseen.
+import { duel, put, into, cut as cutStroke } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, T = window.__engine.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const marks = (g, id) => P(g, () => { const e = S.fighters.find((f) => f.id === arg); const m = geo.marks(e); return { head: m.head, r: m.r, chest: m.chest, hand: m.hand }; }, id);
@@ -46,7 +45,7 @@ export default async function (t) {
     const r = await P(g, () => { geo.pickNight(1); return 1; }); void r;
     await g.ev(() => window.__engine.setScene('play')); await g.frames(2);
     const out = await P(g, () => { S.waves = []; S.pending = []; S.bal = 0; for (let i = 0; i < 40; i++) geo.act('cut', null); const cut = S.bal; for (let i = 0; i < 10; i++) geo.act('behead', null); const deep = S.bal; for (let i = 0; i < 8; i++) geo.act('butcher', null); return { cut, deep, deeper: S.bal, lv: geo.NIGHTS[0].lv, level: geo.balance().level }; });
-    t.ok('night 1: forty CUTs stop at the first number (the sword); beheadings and butchery carry it past blood to fire', out.cut === -out.lv[0] && out.deep < -out.lv[1] && out.deeper <= -out.lv[2], JSON.stringify(out));
+    t.ok('night 1 (v0.14.3): forty CUTs reach -40, past the first number; beheadings and butchery carry it on to fire', out.cut === -40 && out.deep < -out.lv[1] && out.deeper <= -out.lv[2], JSON.stringify(out));
   }
 
   // 5. bullet time's three marks: on every kind of fighter in every pose the head mark is on his head (above his chest, inside his painting)
@@ -174,5 +173,37 @@ export default async function (t) {
       t.eq('no console errors', g.errors(), []);
       await g.close();
     }
+  }
+
+  // 11 (v0.14.3): real strokes on nights 2 and 4 from a number already below the first level (-15): a CUT is -1 with its red tick, a
+  // disarm +2, BEHEADED -2, BUTCHERED -3. (Night 1's brush, where a body is MARKED and nothing moves, is pinned in hermitage.mjs.)
+  for (const night of [2, 4]) {
+    const g = await duel(t, {}); await g.ev(() => { window.__engine.save.set('lessonDone', true); });
+    await P(g, () => { geo.pickNight(arg); window.__engine.setScene('play'); return 1; }, night); await g.frames(2);
+    await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; return 1; });
+    const one = async (dx, how) => {
+      const id = await put(g, { kit: 'throw', dx, tell: 0.05 }); await P(g, () => { S.inv = 99; S.bal = -15; S.calls = []; return 1; });
+      const m = await marks(g, id);
+      if (how === 'cut') await flick(g, m.chest, [1, 0.15]);
+      if (how === 'head') await flick(g, m.head, [-1, 0.1]);
+      if (how === 'butcher') { await flick(g, m.chest, [1, 0.15]); await g.frames(3); await flick(g, [m.chest[0], m.chest[1] + 10], [0, 1]); await g.frames(3); await flick(g, [m.chest[0], m.chest[1] + 20], [1, -0.4]); }
+      await g.frames(3);
+      const r = await P(g, () => ({ bal: S.bal, calls: geo.calls().map((c) => [c.kind, c.ticks, c.ink]), kills: S.kills }));
+      await P(g, () => { S.fighters = []; S.calls = []; return 1; }); await g.frames(10);
+      return r;
+    };
+    let r = await one(150, 'cut');
+    t.ok(`night ${night}, from -15: a CUT moves it to -16, red with one tick`, r.bal === -16 && r.calls.length === 1 && r.calls[0].join() === 'cut,1,fire', JSON.stringify(r));
+    r = await one(-160, 'head');
+    t.ok(`night ${night}, from -15: BEHEADED moves it to -17`, r.bal === -17 && r.calls[0][0] === 'behead', JSON.stringify(r));
+    r = await one(150, 'butcher');
+    t.ok(`night ${night}, from -15: BUTCHERED is -3 in all, to -18`, r.bal === -18 && r.calls.length === 1 && r.calls[0][0] === 'butcher', JSON.stringify(r));
+    const id = await put(g, { kit: 'slash', dx: -110 }); await P(g, () => { S.inv = 99; S.bal = -15; S.calls = []; return 1; });
+    const hd = await P(g, () => geo.handW(S.fighters.find((e) => e.id === arg)), id);
+    await cutStroke(g, hd, Math.PI / 2 + 0.5, 70); await g.frames(4);
+    r = await P(g, () => ({ bal: S.bal, dis: S.disarms, call: geo.calls().at(-1) }));
+    t.ok(`night ${night}, from -15: a disarm moves it +2, to -13, pale`, r.dis === 1 && r.bal === -13 && r.call.ink === 'void', JSON.stringify(r));
+    t.eq(`night ${night}: no console errors`, g.errors(), []);
+    await g.close();
   }
 }
