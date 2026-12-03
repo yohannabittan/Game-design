@@ -142,4 +142,18 @@ export default async function (t) {
   m = await geo(g2, () => geo.marks(S.fighters.find((e) => e.id === arg)), id);
   await cut(g2, m.chest, Math.PI / 2 + 0.3, 70); await g2.frames(3);
   t.ok('with the hermitage blocked, night 1 is the rooftop and plays (with the brush); a fire seal on night 1 from an old save is still there', !h2.herm.on && h2.bad && h2.seals.fire === 'fire' && (await geo(g2, () => S.kills)) === 1, JSON.stringify(h2));
+
+  // 10. (v0.14.2) his paintings: the six images load and are on the place (warm pale paper where the line and a scroll hang); with them blocked
+  // night 1 is as before (no paper, no errors but the blocked requests) and a right-side thrower winds up as far from him as without them
+  const paper = (g, pts) => g.ev(([pts]) => { const c = document.querySelector('canvas'), x = c.getContext('2d'), P = window.__engine.game.scenes.play, r = c.width / window.innerWidth; return pts.map(([sx, sy]) => { const p = P.geo.toScreen(sx, sy), d = x.getImageData(Math.round(p.x * r), Math.round(p.y * r), 1, 1).data; return [d[0], d[1], d[2]]; }); }, [pts]);
+  const spots = [[531, 190], [545, 192], [629, 215], [631, 225], [646, 200]], warm = (q) => q[0] > 110 && q[0] - q[2] > 60; // the moon is pale but not warm
+  const windUp = async (h) => { await geo(h, () => { window.__b = geo.spawn({ kit: 'throw', s: 1, arr: 'walk', j: 0.5 }); return 1; }); let r = null; for (let i = 0; i < 900; i++) { await h.frames(1); r = await geo(h, () => { const b = window.__b; return { st: b.state, x: Math.round(b.x) }; }); if (r.st === 'tell') break; } return r; };
+  const seen = async (h) => { await night(h, 1); await geo(h, () => { S.kneel = null; return 1; }); await h.frames(3); return { art: await geo(h, () => geo.art()), px: await paper(h, spots) }; };
+  const g4 = await open(t), on = await seen(g4); on.wind = await windUp(g4); await g4.close();
+  const g3 = await t.boot({ slug: 'ronin', w: 844, h: 390 });
+  await g3.page.route('**/assets/paint-*.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g3.page.reload(); await g3.page.waitForFunction(() => !!window.__engine);
+  for (let i = 0; i < 300 && !(await g3.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) await g3.frames(1);
+  const off = await seen(g3); off.wind = await windUp(g3);
+  t.ok('his paintings: the six images load and the paper is on the place (warm and pale where the line and a scroll hang)', on.art.paint.ok && on.px.filter(warm).length >= 3, JSON.stringify({ paint: on.art.paint, px: on.px }));
+  t.ok('with the six paintings blocked night 1 is as before: still the hermitage, no paper, and a right-side thrower winds up where he did', off.art.paint.bad && off.art.herm.ok && !off.px.some(warm) && off.wind.st === 'tell' && off.wind.x === on.wind.x, JSON.stringify({ off, on: on.wind }));
 }
