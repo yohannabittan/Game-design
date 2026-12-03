@@ -478,3 +478,7 @@ v33 (a parried thrower leaves even with the thumb down) is live. The designer: "
 ### 2026-12-03 14:45 UTC: the roadmap; paintings arrangement B
 
 Asked "what else is on the roadmap", the designer was given it in six groups (ready to build; the story night by night; the two paths; the road beyond; never checked by a person; a suggested order). Then: "Show me the paintings to pick", and on the three arrangements: "B is good." `prd-v0.14.2.md`: the five hanging scrolls and the drying line at the hermitage.
+
+### 2026-12-03 15:35 UTC: v34 live (his paintings); a phone export; every CUT should count
+
+v34 is live. The designer sent an export of 26 entries and a screenshot of night 2's dawn in the forest: "Latest export, noticed one small bug but overall enjoying it a lot. Found that cut becoming worthless after a while actually makes it extra hard to go deeper, because you can still disarm by mistake, which works you down, so maybe cut should still be +1." Their last run: 52 fell, 9 went home, -20, sword. `prd-v0.14.3.md`: the CUT's cap goes; and the bug read from the screenshot (the forest's layers end in mid-air when the dawn's view rises) is fixed for every painted place. Playtest note: `playtests/2026-12-03-v33-phone.md`.
