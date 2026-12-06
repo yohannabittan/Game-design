@@ -152,7 +152,7 @@ export default async function (t) {
     await g.close();
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
     const n = await g2.ev(() => window.__engine.save.get('nights', {}));
-    t.ok('after a reload: night 2 keeps its own best and the wind seal only, night 4 its v0.5 ones (earth and sword)', stored.__v === 8 && n[2].best === 4700 && JSON.stringify(n[2].seals) === '{"void":"wind"}' && n[4].best === 6120 && n[4].seals.fire === 'sword' && n[4].seals.earth === 'earth' && !n[4].seals.void && !n[1] && !n[3], JSON.stringify(n));
+    t.ok('after a reload: night 2 keeps its own best and the wind seal only, night 4 its v0.5 ones (earth and sword)', stored.__v === 9 && n[2].best === 4700 && JSON.stringify(n[2].seals) === '{"void":"wind"}' && n[4].best === 6120 && n[4].seals.fire === 'sword' && n[4].seals.earth === 'earth' && !n[4].seals.void && !n[1] && !n[3], JSON.stringify(n));
     await g2.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await g2.frames(2);
     t.eq('and night 2 shows its best in play', await P(g2, () => S.best), 4700);
     t.eq('reload: no console errors', g2.errors(), []);

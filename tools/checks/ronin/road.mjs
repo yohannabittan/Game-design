@@ -79,7 +79,7 @@ export default async function (t) {
     // 5: after a reload the paintings seen stay seen; walking back to the forest shows nothing; the pass's still waits
     g = await t.boot({ slug: 'ronin', w, h, raw: stored }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
     r = await R(g);
-    t.ok(`${tag}: after a reload: saved as version 8, the paintings of the forest and the road down seen, he stands at night 4`, stored.__v === 8 && JSON.stringify(r.seen) === '[2,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
+    t.ok(`${tag}: after a reload: saved as version 9 (v0.15), the paintings of the forest and the road down seen, he stands at night 4`, stored.__v === 9 && JSON.stringify(r.seen) === '[2,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
     await drag(g, w * 0.3, h * 0.25, w * 0.6, 16, 10); await g.frames(30); // the forest into view
     [x, y] = await moon(g, 1); await g.tap(x, y);
     const back = await g.until(() => window.__engine.sceneName === 'play', 600);

@@ -243,6 +243,16 @@ const TUNING = {
     // ring: the note at the draw: its pitch (Hz), how long it hangs (s), how loud; parts: [pitch, loudness, length] of each partial
     ring: { f: 1245, dur: 3.4, vol: 0.17, parts: [[1, 1, 1], [1.0032, 0.6, 0.95], [2.76, 0.3, 0.5], [5.4, 0.14, 0.28]] },
   },
+  // v0.15, the story across the nights. line: the brushed line as a night first opens: its capitals and middle (stage units), [in, hold, out]
+  // (the night waits through in and hold; a touch ends the hold). crest: the mark (ring radius, stage units); the moment: slow (time eases to
+  // a stop), look (the dark closes round the sword, it alone lit: hole, the lit radius; veil, how dark), the painting [in, hold, out], lock
+  // (a touch ends it only after this), out (time eases back), grace (no one can hurt him for this long after). dawn: night 4's held-back panels:
+  // at (the dawn's second they begin: he has sheathed, the view not yet risen), dark (the veil's in and out), each panel's [in, out]
+  story: {
+    line: { cap: 14, y: 86, d: [0.7, 2.6, 0.6] },
+    crest: { r: 3, slow: 0.35, look: 0.9, d: [0.9, 2.2, 0.6], lock: 0.8, out: 0.35, grace: 2, hole: 44, veil: 0.8 },
+    dawn: { at: 1.7, dark: [0.6, 0.6], panel: [0.85, 0.5], veil: 0.9 },
+  },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -385,7 +395,19 @@ const PAST = [ // the past as it is told: [painting, seconds it holds before the
   ['past-road-3', 2.6, 'WHERE THE WATER FALLS, YOU STOPPED.'],
   ['past-road-4', 2.6, 'AND LAID THE SWORD TO REST.'],
 ];
-const PAST_SOON = []; // a panel still being painted is named here so it is not asked for (a missing file is a console error)
+// v0.15: the story's words, all here (drafts, the designer's to change): the line before each night; the crest's line and its painting; night
+// 4's dawn, what was held back ([painting, seconds it holds, caption], as PAST)
+const STORY = {
+  lines: { 1: 'AFTER ALL THESE YEARS, THEY HAVE FOUND YOU.', 2: 'THE BOY WOULD BE A MAN BY NOW.', 3: 'SOMETHING IN THAT CUT FEELS FAMILIAR.', 4: 'THE ROAD GOES DOWN INTO THE WORLD.' },
+  crest: 'YOU KNOW THIS CREST.', crestArt: 'past-crest',
+  past: { 4: [
+    ['past-students', 2.8, 'YOUR STUDENTS WANTED THE BOY DEAD.'],
+    ['past-disarm', 2.8, 'YOU TOOK THEIR SWORDS, AND NOT ONE LIFE.'],
+    ['past-punished', 2.8, 'FOR YOUR MERCY, THEY PAID.'],
+    ['past-vow', 2.8, 'THEY SWORE TO KILL THEIR MASTER.'],
+  ] },
+};
+const PAST_SOON = ['past-crest']; // a panel still being painted is named here so it is not asked for (a missing file is a console error)
 // The ninja. cx, cy: the middle of his painted mass (where he stands); by: his lowest sole; top: his highest pixel; hip: his sash; kn, ka: the
 // fist that holds the kunai (in the run, the forward fist, at the same point in both paintings) and the kunai's angle; knot: the head-wrap's knot; eye: his eye slit.
 const NP = {
@@ -418,7 +440,7 @@ const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
   const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
-  for (const f of [...PAST.map((p) => p[0]).filter((p) => !PAST_SOON.includes(p)), FACE.join('|')]) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
+  for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt].filter((p) => !PAST_SOON.includes(p)).concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
     const F = ART[k] || ART.five[k] || ART.past[k], files = sets[k]; let left = files.length;
@@ -651,7 +673,7 @@ const figArmed = (e) => !!e.pl && !e.cracked && !!fpz(e).pl; // the armoured sam
 // his weapon in pose pn: the piece placed in his fist (g, its angle a in his own facing-right frame, ws: stage units per piece pixel), and the
 // stage point of any of its pixels; null once he has lost it
 function fWeapon(e, pn = fpn(e)) {
-  if (e.disarmed) return null;
+  if (e.disarmed || e.dropW) return null; // v0.15: dropW: a fallen man's pieces, his sword already lying apart from them
   const F = FPOSE[e.kit], P = F.p[pn], Wd = FWPN[F.w], g = fW(e, P, P.kn), a = rad(P.ka), c = Math.cos(a), s = Math.sin(a);
   const ws = T.paint.wlen[e.kit] / Math.hypot(Wd.tip[0] - Wd.grip[0], Wd.tip[1] - Wd.grip[1]) * e.sc / (K * T.fighters[e.kit].size);
   const W_ = (q) => { const dx = q[0] - Wd.grip[0], dy = q[1] - Wd.grip[1]; return [g[0] + e.f * (dx * c - dy * s) * ws, g[1] + (dx * s + dy * c) * ws]; };
@@ -692,7 +714,7 @@ function pose(b, ov) {
   else if (st === 'knock') mode = 'knock';
   else if (st === 'climb') mode = 'climb';
   const air = b.y < gy - 4 || st === 'leap' || st === 'knock' || st === 'climb';
-  const spearKit = b.kit === 'spear' && !b.disarmed, swordKit = ((b.kit === 'slash' || b.kit === 'armor' || b.kit === 'heavy') && !b.disarmed) || spearKit;
+  const spearKit = b.kit === 'spear' && !b.disarmed, swordKit = ((b.kit === 'slash' || b.kit === 'armor' || b.kit === 'heavy') && !b.disarmed && !b.dropW) || spearKit;
   const SL = spearKit ? 60 : (b.kit === 'heavy' ? 74 : 46);
   let lean = 0.1, drop = 0, fh = [15, -27], rh = [9, -21], ang = -0.55, hilt = null, kick = null, eyes = false;
   let kn = b.kit === 'throw' && !b.disarmed ? { a: -0.85 } : null;
@@ -953,6 +975,7 @@ function killFighter(b, px, py, dx, dy, big, kind = 'cut', more = []) { // more:
   // v0.11: his body is a set of pieces, each his painting cut by every line through it; until it has fallen away (TUNING.kill) it can be cut again
   const cp = { n: 1, t: 0, hold: 0, sid: S.strokeId, call: S.lastCall, mv: S.lastMv || 0, kind, done: !!S.pk || kind === 'butcher' || kind === 'mark' };
   if (kind === 'mark') { inkDown(b, snap, cp, px, py, dx, dy); return; } // v0.12: the brush puts him down whole, a slash of ink across him
+  if (crestOn() && CREST_W[T.fighters[b.kit].w]) { dropSword(b); snap.dropW = true; } // v0.15: on night 4 his sword falls from his hand and lies where it fell
   for (const sd of [1, -1]) {
     const head = H && ((H[0] - px) * nx + (H[1] - py) * ny) * sd > 0; // BEHEADED: the piece with his head flies up and spins away
     S.halves.push({ snap, cp, px, py, clips: [{ px, py, nx, ny, sd }], x: 0, y: 0, vx: nx * sd * (70 + b.r() * 70) + (b.vx || 0) * 0.5, vy: ny * sd * 70 - 130 - b.r() * 80 - (head ? 170 : 0), r: 0, vr: sd * (1.2 + b.r() * 2.6) * (big ? 1.4 : 1) * (head ? 2 : 1), age: 0 });
@@ -1674,6 +1697,7 @@ function fx(dt) {
       p.stuck = true; p.vx = p.vy = p.vr = p.g = 0;
       if (p.sticks) { p.rot = Math.PI / 2 + (p.x < RX ? -1 : 1) * (0.15 + Math.random() * 0.35); p.x -= Math.cos(p.rot) * (p.len / 2 - T.disarm.sink); p.y = p.sy - Math.sin(p.rot) * (p.len / 2 - T.disarm.sink); }
       else { p.rot = (Math.random() - 0.5) * 0.12; p.y = GY - 3; }
+      if (crestOn() && CREST_W[p.w]) crestRest(p); // v0.15
     }
   }
   S.parts = S.parts.filter((p) => p.life < p.max);
@@ -1709,12 +1733,15 @@ function step(dtR) {
   if (S.dawn) { dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it
   if (S.hs > 0) { S.hs -= dtR; updRonin(dtR, true); return; }
   if (S.lesson && lessonStep()) return; // v0.7: the lesson's controller; true when it has handed over to night 1
+  if (S.line) { lineStep(dtR); if (S.line && S.line.held) return; } // v0.15: the night waits for its line
+  if (S.crest && S.crest.t < 0 && !S.pk && !S.over) crestBegin(); // v0.15: once bullet time and the hit-stop are over
   if (S.pk) stepBT(dtR); else S.ts = S.lesson && S.lesson.slow ? T.lesson.slow : 1;
+  if (S.crest && S.crest.t >= 0) S.ts = crestStep(dtR);
   const dt = dtR * S.ts;
   updRonin(dtR); kneelCheck(); // v0.12
   if (S.over) { fx(dt); return; }
-  if (S.inv > 0) S.inv -= dtR; if (S.hurtT > 0) S.hurtT -= dtR;
-  if (!S.pk && !S.lesson) { // the night's clock and new fighters both wait while bullet time lasts (and through the lesson)
+  if (S.inv > 0 && !crestHeld()) S.inv -= dtR; if (S.hurtT > 0) S.hurtT -= dtR;
+  if (!S.pk && !S.lesson && !crestHeld()) { // the night's clock and new fighters both wait while bullet time lasts (and through the lesson; v0.15: and the crest's moment)
     S.clock = Math.max(0, S.clock - dtR); if (!S.clock) { S.wtimer = 1e9; S.pending.length = 0; } // v0.4 B: the incense is out, nobody new comes
     S.wtimer -= dtR;
     if (S.wtimer <= 0 && S.wi < S.waves.length) { const w = S.waves[S.wi++]; w.items.forEach((it) => S.pending.push({ at: it.d, it })); S.wtimer = w.gap; }
@@ -1724,7 +1751,7 @@ function step(dtR) {
   for (const e of S.fighters) if (!e.dead && !e.held) updFighter(e, dt); // held: only the lesson holds a fighter in his pose
   updShots(dt);
   S.fighters = S.fighters.filter((e) => !e.dead && !e.gone);
-  if (!S.clock && !S.pk && !S.fighters.length && !S.shots.length) finish(); // v0.4 B: the incense is out and the roof is clear: dawn
+  if (!S.clock && !S.pk && !S.fighters.length && !S.shots.length && !crestWait()) finish(); // v0.4 B: the incense is out and the roof is clear: dawn
   fx(dt);
 }
 
@@ -2477,7 +2504,7 @@ function drawParts() {
     else if (p.k === 'plate') { cx.save(); cx.globalAlpha = Math.min(1, a * 2); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = '#56627e'; cx.strokeStyle = '#f0f5fc'; cx.lineWidth = 1.2; cx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); cx.strokeRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); cx.restore(); }
     else if (p.k === 'pole') { cx.save(); cx.globalAlpha = Math.min(1, a * 2); cx.translate(p.x, p.y); cx.rotate(p.rot); line([[0, 0], [p.len - 34 * p.sc, 0]], 3.4, BLK); bladeLit([p.len - 34 * p.sc + 6, 0], [p.len, 0], { w: 8.5 * p.sc, sori: 6.5 * p.sc, gs: 0, ph: 0, gr: 0 }); cx.restore(); }
     else if (p.k === 'kn') { cx.save(); cx.globalAlpha = Math.min(1, a * 2); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = '#e4ebf6'; const e = p.sd > 0 ? 10 : -10; poly([[0, -2], [e, 0], [0, 2]]); line([[0, 0], [e, 0]], 1, '#fff'); cx.restore(); }
-    else if (p.k === 'wpn') { cx.save(); cx.globalAlpha = clamp((p.max - p.life) / 0.5, 0, 1); cx.translate(p.x, p.y); cx.rotate(p.rot); weaponDraw(p.w, p.len, p.sc, p); cx.restore(); }
+    else if (p.k === 'wpn') { const wa = clamp((p.max - p.life) / 0.5, 0, 1); cx.save(); cx.globalAlpha = wa; cx.translate(p.x, p.y); cx.rotate(p.rot); weaponDraw(p.w, p.len, p.sc, p); cx.restore(); if (p.crest) crestMark(p, wa); } // v0.15: night 4's crest
     else if (p.k === 'drop') { cx.globalAlpha = Math.min(1, a * 2); cx.fillStyle = p.col; disc(p.x, p.y, p.r); cx.globalAlpha = 1; }
     else { cx.globalAlpha = a * 0.45; cx.fillStyle = lc('#f6cfba', '#7a2a32', IV); disc(p.x, p.y, p.r * (1 + p.life * 3)); cx.globalAlpha = 1; }
   }
@@ -3066,6 +3093,7 @@ function endBegin() {
   if (sl && (!had || Math.abs(SEAL_LV[sl]) >= Math.abs(SEAL_LV[had]))) nightStore(NT.id, { seals: Object.assign({}, sealsGot(), { [way]: sl }) });
   if (lost) fallBegin(D);
   else if (scCan()) scBegin(D); // v0.12 B: night 1's dawn begins with the scene
+  else if (p4Can()) D.p4 = p4Cues(); // v0.15: night 4's first dawn waits, after the sheathe, for what was held back
 }
 // ---------- v0.5: the ronin's fall. The last blow's hit-stop (and one impact frame, if they are on, with no red in it); his katana is struck
 // from his grip and stands in the roof behind him; he reels, kneels; the fighters lower their weapons and back away into the dark; he falls;
@@ -3136,6 +3164,7 @@ function dawnStep(dt) {
   const t0 = D.t, t = (D.t += dt), at = (x) => t0 < x && t >= x;
   if (D.lost) { fallStep(D, dt); fallPose(D); }
   else if (D.sc) { if (!D.sc.done) { D.t = t0; scStep(D, dt); return; } scHold(); } // v0.12 B: the dawn waits for the scene, then goes on with him as it left him
+  else if (D.p4 && !D.p4.done && t >= T.story.dawn.at) { D.t = Math.max(t0, T.story.dawn.at); p4Step(D, dt); fx(dt); return; } // v0.15
   else {
     if (t < A.sheathe) updRonin(dt); else dawnSheathe((t - A.sheathe) * A.sheRate);
     if (at(A.bell)) { snd.bell(); snd.quiet(0, true); buzz(40); }
@@ -3151,6 +3180,7 @@ function dawnStep(dt) {
 function endTap(p, E) { // until the ending is ready nothing goes again; after the lock (a lost night's is longer) a tap, not a stroke, finishes it at once
   const D = S.dawn; if (!D || now - S.overAt > T.over.wait) return false;
   const held = E.time - p.startT, lock = D.lost ? T.dawn.lost.lock : T.dawn.lock; // a real tap: short, still, and down only after the lock
+  if (D.p4 && !D.p4.done) return true; // v0.15: night 4's held-back panels are watched; a touch does nothing
   if (scOn()) { // v0.12 B: the first time a touch does nothing; after it, a tap begun in the scene skips it
     if (D.sc.short && p.startT >= D.sc.e0 && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) scEnd(D);
     return true;
@@ -3245,6 +3275,7 @@ function drawEnd(ctx, E, v) {
   if (ha > 0) hudFade(ctx, E, v, ha);
   endWords(ctx, E, v, D);
   ctx.restore();
+  if (D.p4 && D.p4.on) p4Draw(ctx, E, v, D); // v0.15
 }
 
 // =====================================================================================================================================
@@ -3419,10 +3450,10 @@ function scDark(SC) { // how dark the place is: the cut through the dark; the da
   const f = C.full.face, h0 = Q.face != null ? Q.face + f[0] + f[1] + f[2] + f[3] : Infinity;
   return Math.max(t < F[1] ? sstep(F[0], F[1], t) : 1 - sstep(F[1], F[2], t), Math.max(sstep(Q.dim[0], Q.dim[1], t) * C.panel.veil, sstep(h0, h0 + f[4], t)) * (1 - sstep(Q.up[0], Q.up[1], t)));
 }
-function scCaption(ctx, E, v, str, u, d) { // a panel's line, under its foot: brushed in left to right just after the panel, gone with it; never over the painting
+function scCaption(ctx, E, v, str, u, d, al = 1) { // a panel's line, under its foot: brushed in left to right just after the panel, gone with it; never over the painting
   const C = T.scene.caption, u0 = u - C.delay, end = d[0] + d[1] + d[2]; if (u0 < 0 || u > end) return;
   const I = inkWord('caption', str), y = T.scene.panel.y + T.scene.panel.h / 2 + C.below, k = Math.min(1, (VR - VL - 24) / I.W), w = I.W * k, x0 = RX - w / 2;
-  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = 1 - sstep(d[0] + d[1], end, u);
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = al * (1 - sstep(d[0] + d[1], end, u));
   ctx.beginPath(); ctx.rect(x0, y - I.H, w * ease(u0 / C.in), 2 * I.H); ctx.clip(); ctx.drawImage(I.c, x0, y - I.H * k / 2, w, I.H * k); ctx.restore();
 }
 function scWords(ctx, E, v, u) { // TWENTY YEARS AGO, in the game's brushed capitals: wiped in left to right, held, faded
@@ -3459,45 +3490,59 @@ function scDraw(ctx, E, v, D) {
 // of a soft brush, left to right and top to bottom, over in seconds; held; faded over out. The image and its strokes are made once, at the size
 // they are drawn, just before it begins (and let go after); a frame draws the panel, and while it is brushed in, a few slivers of each stroke.
 const PANELS = {};
-function brushBand(x, w, h, k, n, r) { // one broad stroke across the panel, of bristles: ragged at both ends and along its edges
+function brushBand(x, w, h, k, n, r) { // one broad stroke across the panel, of bristles: ragged along its edges (v0.15: its ends are panelEdge's)
   const yc = h * (0.06 + 0.88 * (k + 0.5) / n), th = 0.88 * h / n * 0.62, N = 30;
   x.strokeStyle = '#000'; x.lineCap = 'round'; x.lineWidth = th * 2 / N * 2.4;
   for (let i = 0; i < N; i++) {
     const o = i / (N - 1) * 2 - 1, e = Math.abs(o), y = yc + o * th + (r() - 0.5) * 2;
-    const x0 = w * (0.012 + 0.035 * r() + (e > 0.6 ? 0.09 * r() * e : 0)), x1 = w * (0.988 - 0.03 * r() - (e > 0.6 ? 0.14 * r() * e : 0));
+    const x0 = w * (0.004 + 0.01 * r()), x1 = w * (0.996 - 0.01 * r());
     x.globalAlpha = e > 0.85 ? 0.55 + 0.4 * r() : 0.95; x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo((x0 + x1) / 2, y + (r() - 0.5) * th * 0.15, x1, y + (r() - 0.5) * 2); x.stroke();
   }
   x.globalAlpha = 1;
+}
+function panelEdge(c, seed) { // v0.15: the panel's left and right ends: soft, and in and out along their height as a dry brush leaves them (no straight bands)
+  const x = c.getContext('2d'), w = c.width, h = c.height, step = Math.max(1, h / 160);
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'destination-out';
+  for (let y = 0; y < h; y += step) for (const s of [0, 1]) {
+    const n = WINDN(y / h * 9 + seed * 17 + s * 50), d = w * (0.035 + 0.06 * n * n), a = s ? w : 0, b = s ? w - d : d, g = x.createLinearGradient(a, 0, b, 0);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(s ? w - d : 0, y, d, step + 0.5);
+  }
+  return c;
 }
 function panelGet(key, file, w, h, also) { // w, h: stage units; also: a second image made at the same size (the face's old one)
   const W_ = Math.max(1, Math.round(w * DS)), H_ = Math.max(1, Math.round(h * DS)), id = `${file}@${W_}x${H_}`;
   if (PANELS[key] && PANELS[key].id === id) return PANELS[key];
   const mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b }), at = (f) => { const c = mk(W_, H_); c.getContext('2d').drawImage(ART.im[f].im, 0, 0, W_, H_); return c; };
   const n = T.scene.panel.bands, r = makeRng(7 + key.length * 13), bands = [];
-  for (let k = 0; k < n; k++) { const c = mk(Math.ceil(W_ / 2), Math.ceil(H_ / 2)); brushBand(c.getContext('2d'), c.width, c.height, k, n, r); bands.push(c); }
+  const edge = panelEdge(mk(Math.ceil(W_ / 2), Math.ceil(H_ / 2)), key.length);
+  for (let k = 0; k < n; k++) { const c = mk(Math.ceil(W_ / 2), Math.ceil(H_ / 2)), g = c.getContext('2d'); brushBand(g, c.width, c.height, k, n, r); g.globalCompositeOperation = 'destination-in'; g.drawImage(edge, 0, 0); bands.push(c); }
   const im = at(file), full = mk(W_, H_), xf = full.getContext('2d');
   for (const b of bands) xf.drawImage(b, 0, 0, W_, H_);
   xf.globalCompositeOperation = 'source-in'; xf.drawImage(im, 0, 0);
   return (PANELS[key] = { id, W: W_, H: H_, im, bands, full, tmp: mk(W_, H_), also: also ? at(also) : null, own: also ? mk(W_, H_) : null });
 }
 function panelMask(x, P, rev) { // each stroke runs left to right, the next starting before the last is done; its leading edge is wet and soft
-  const n = P.bands.length, sw = T.scene.panel.soft * P.W, sl = 12;
+  const n = P.bands.length, sw = T.scene.panel.soft * P.W, w = P.wet || (P.wet = Object.assign(document.createElement('canvas'), { width: P.W, height: P.H })), g = w.getContext('2d');
   P.bands.forEach((b, k) => {
-    const s = n > 1 ? 0.45 * k / (n - 1) : 0, e = (-T.scene.panel.soft + (1 + T.scene.panel.soft) * ease(clamp((rev - s) / 0.55, 0, 1))) * P.W, kx = b.width / P.W, hard = Math.min(P.W, e - sw);
-    if (hard > 1) x.drawImage(b, 0, 0, hard * kx, b.height, 0, 0, hard, P.H);
-    for (let j = 0; j < sl; j++) { const a = Math.max(0, hard + j * sw / sl), c = Math.min(P.W, hard + (j + 1) * sw / sl); if (c - a < 0.5) continue; x.globalAlpha = 1 - (j + 0.5) / sl; x.drawImage(b, a * kx, 0, (c - a) * kx, b.height, a, 0, c - a, P.H); }
-    x.globalAlpha = 1;
+    const s = n > 1 ? 0.45 * k / (n - 1) : 0, e = (-T.scene.panel.soft + (1 + T.scene.panel.soft) * ease(clamp((rev - s) / 0.55, 0, 1))) * P.W, kx = b.width / P.W, end = Math.min(P.W, e);
+    if (end < 1) return;
+    if (e - sw >= P.W) { x.drawImage(b, 0, 0, b.width, b.height, 0, 0, P.W, P.H); return; }
+    // v0.15: the wet edge is one smooth fade, slanted as a brush's tip (no stepped slivers)
+    const sl = k % 2 ? 0.3 : -0.22, L = Math.hypot(1, sl), y0 = P.H / 2, gr = g.createLinearGradient(e - sw, y0, e - sw + sw / L / L, y0 + sl * sw / L / L);
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, P.W, P.H); g.drawImage(b, 0, 0, b.width, b.height, 0, 0, P.W, P.H);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr; g.fillRect(0, 0, P.W, P.H);
+    x.drawImage(w, 0, 0);
   });
 }
 // u: seconds since it began; d: [in, hold, out]; o: w, h, x, y (stage units, its middle), content: a canvas drawn in the image's place, also: a
-// second image made with it. Returns the panel, made, or null.
+// second image made with it, a: its strength (v0.15: the crest's moment fades it early). Returns the panel, made, or null.
 function panelShow(ctx, E, v, key, file, u, d, o = {}) {
   const Pn = T.scene.panel, total = d[0] + d[1] + d[2];
   if (u > total) { delete PANELS[key]; return null; }
   if (u < -Pn.prep) return null;
   const im = ART.im[file].im, h = o.h || Pn.h, w = o.w || h * im.width / im.height, P = panelGet(key, file, w, h, o.also);
   if (u < 0) return P;
-  const a = 1 - sstep(d[0] + d[1], total, u), rev = clamp(u / d[0], 0, 1), content = o.content ? o.content(P, u) : null;
+  const a = (o.a != null ? o.a : 1) * (1 - sstep(d[0] + d[1], total, u)), rev = clamp(u / d[0], 0, 1), content = o.content ? o.content(P, u) : null;
   const X = Math.round(E.dpr * (v.ox + ((o.x != null ? o.x : RX) - w / 2) * v.s)), Y = Math.round(E.dpr * (v.oy + ((o.y != null ? o.y : Pn.y) - h / 2) * v.s));
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
   if (rev >= 1 && !content) ctx.drawImage(P.full, X, Y);
@@ -3522,15 +3567,113 @@ function scFace(ctx, E, v, u) {
       x.globalCompositeOperation = 'darken';
       for (let i = 0; i < N; i++) { const h = WINDN(i / 5), d = WINDN(i / 3 + 40); x.globalAlpha = Math.pow(1 - ru, 0.7 + h); x.drawImage(P.im, i * cw, 0, cw + 0.5, H_, i * cw, H_ * ru * ru * (0.15 + 0.7 * h), cw + 0.5, H_ * (1 + ru * (0.1 + 0.5 * d))); } // neighbours run alike, as a wet sheet does, with here and there a longer drip
     } else x.drawImage(P.also, 0, 0);
-    if (u > i3) {
-      const e = ease((u - i3) / F[4]), ye = lerp(-0.3, 1.2, e) * H_;
-      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = BLK;
-      x.beginPath(); x.moveTo(-5, -5); x.lineTo(W_ + 5, -5); x.lineTo(W_ + 5, ye - 0.16 * H_); x.quadraticCurveTo(W_ / 2, ye + 0.1 * H_, -5, ye - 0.16 * H_); x.closePath(); x.fill();
-      const g = x.createLinearGradient(0, ye - 0.12 * H_, 0, ye + 0.1 * H_); g.addColorStop(0, 'rgba(10,7,9,0.55)'); g.addColorStop(1, 'rgba(10,7,9,0)'); x.fillStyle = g; x.fillRect(0, ye - 0.12 * H_, W_, 0.22 * H_);
+    if (u > i3) { // v0.15: the shadow of his hat's wide brim: a long shallow curve, soft and a little ragged (straw), coming down until only the mouth and chin show
+      const e = ease((u - i3) / (F[4] * 0.6)), ye = lerp(-0.3, 0.4, e) * H_ + 0.04 * H_ * clamp((u - i3 - F[4] * 0.6) / (F[4] * 0.4), 0, 1), soft = 0.08 * H_, N = 28, M = 32;
+      const brim = (o) => { x.beginPath(); x.moveTo(-5, -5); x.lineTo(W_ + 5, -5); for (let i = M; i >= 0; i--) { const px = W_ * i / M, q = (px - W_ / 2) / (W_ * 0.72); x.lineTo(px, ye + o + 0.15 * H_ * (1 - q * q) + 0.02 * H_ * WINDN(i * 0.9 + 11)); } x.closePath(); x.fill(); };
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = 'rgba(10,7,9,0.11)';
+      for (let k = 0; k < N; k++) brim(soft * (2 * k / (N - 1) - 2));
+      x.fillStyle = 'rgba(10,7,9,0.9)'; brim(-2.2 * soft);
     }
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     return P.own;
   } });
+}
+
+// =====================================================================================================================================
+// v0.15 (prd-v0.15.md): the story across the four nights. The first time a night opens, one line is brushed and the night waits for it; on
+// night 4 every sword that comes to rest bears his clan's crest, and the first time ever the fight holds its breath over it (the painting,
+// YOU KNOW THIS CREST.); night 4's first dawn shows what was held back. The line and the crest's moment and the panels run when a night is
+// entered the player's way (the road, the lesson's end, "again"); the checks' bare setScene('play') skips them, as it skips the road.
+// =====================================================================================================================================
+Object.assign(CAP, { line: T.story.line.cap });
+const CREST_W = { katana: 1, nodachi: 1 }; // the swords: a club, a halberd or a kunai bears no crest
+const seenList = (k) => { const a = EN.save.get(k, []); return Array.isArray(a) ? a.filter((n) => Number.isInteger(n)) : []; };
+const crestOn = () => !!S && NT.id === 4 && !S.lesson;
+const crestHeld = () => !!(S && S.crest && S.crest.t >= 0);
+const crestSeen = () => !!EN.save.get('crestSeen', false);
+const crestWait = () => !!S.crest || (S.story && crestOn() && !S.crestDone && !crestSeen() && S.parts.some((p) => p.k === 'wpn' && !p.stuck && CREST_W[p.w])); // the night does not end under a sword still falling to the moment
+function lineBegin() { S.line = { t: 0, held: true, str: STORY.lines[NT.id] }; EN.save.set('linesSeen', [...seenList('linesSeen'), NT.id]); }
+function lineStep(dt) { // held: he stands, nothing comes, the incense waits; then the night opens as the line fades
+  const L = S.line, d = T.story.line.d; L.t += dt;
+  if (L.held) { updRonin(dt); fx(dt); if (L.t >= d[0] + d[1]) L.held = false; }
+  if (L.t >= d[0] + d[1] + d[2]) S.line = null;
+}
+function lineCut() { const L = S.line, d = T.story.line.d; L.t = Math.max(L.t, d[0] + d[1]); L.held = false; }
+function storyLine(ctx, E, v, str, u, d, y, al = 1) { // a line in the captions' brushed capitals, laid down left to right, held, faded; dark-edged so it reads on the moon
+  const I = inkWord('line', str), end = d[0] + d[1] + d[2]; if (u <= 0 || u > end) return;
+  const k = Math.min(1, (VR - VL - 24) / I.W), w = I.W * k, h = I.H * k, x0 = RX - w / 2, D_ = v.s * E.dpr;
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = al * (1 - sstep(d[0] + d[1], end, u));
+  ctx.beginPath(); ctx.rect(x0, y - h, w * ease(clamp(u / d[0], 0, 1)), 2 * h); ctx.clip();
+  ctx.shadowColor = 'rgba(10,7,9,0.95)'; ctx.shadowBlur = 6 * D_; for (let i = 0; i < 2; i++) ctx.drawImage(I.c, x0, y - h / 2, w, h);
+  ctx.shadowBlur = 2 * D_; ctx.drawImage(I.c, x0, y - h / 2, w, h); ctx.restore();
+}
+const lineDraw = (ctx, E, v) => storyLine(ctx, E, v, S.line.str, S.line.t, T.story.line.d, T.story.line.y);
+// the crest: where it sits on a weapon at rest (its own frame, +x to the tip): on the guard
+function crestLocal(p) {
+  if (p.pk && FWPN[p.pk]) { const D = FWPN[p.pk], ws = p.len / (D.tip[0] - D.butt); return [-p.len / 2 + (D.steel[0][0] - D.butt) * ws, (D.steel[0][1] - D.grip[1]) * ws * (p.fy < 0 ? -1 : 1)]; }
+  return [p.len * (0.22 - 0.5), 0];
+}
+const crestAt = (p) => { const [a, b] = crestLocal(p), c = Math.cos(p.rot), s = Math.sin(p.rot); return [p.x + a * c - b * s, p.y + a * s + b * c]; };
+function crestMark(p, a) { // a ring with one stroke across it, small and pale, dark beneath so it reads on the moon and on the pale roof
+  const q = crestAt(p), r = T.story.crest.r;
+  cx.save(); cx.translate(q[0], q[1]); cx.rotate(p.rot); cx.globalAlpha = a; cx.lineCap = 'round';
+  const g = cx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4); g.addColorStop(0, 'rgba(255,244,226,0.3)'); g.addColorStop(1, 'rgba(255,244,226,0)'); cx.fillStyle = g; cx.fillRect(-r * 2.4, -r * 2.4, r * 4.8, r * 4.8);
+  for (const [w, col] of [[2.8, 'rgba(10,7,9,0.8)'], [1.15, '#f7eddc']]) { cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.moveTo(0, -r * 0.72); cx.lineTo(0, r * 0.72); cx.stroke(); }
+  cx.restore();
+}
+function dropSword(b) { // a fallen man's sword drops from his hand and lies on the roof
+  const W_ = weaponOf(b), c = W_.c || [b.x, midY(b)];
+  S.parts.push({ k: 'wpn', w: W_.w, pk: W_.pk, fy: W_.fy, len: W_.L, sc: W_.sc, x: c[0], y: c[1], vx: (b.vx || 0) * 0.4 + (Math.random() - 0.5) * 40, vy: -40, rot: W_.a, vr: (Math.random() - 0.5) * 3, life: 0, max: T.disarm.stay, g: 900, sticks: false, sy: GY + 6, stuck: false, fell: true });
+}
+function crestRest(p) { // a sword at rest on night 4 bears the crest; the first ever (the player's way in), the fight holds its breath over it
+  p.crest = true;
+  if (S.story && !S.over && !S.crest && !S.crestDone && !crestSeen()) S.crest = { t: -1, p };
+}
+function crestBegin() { // time eases to a stop; no one can strike, a stroke in hand ends as if lifted; the world goes quiet
+  const C = S.crest, Cr = T.story.crest;
+  C.t = 0; C.inv = S.inv; S.inv = 1e3; closeHeld(); EN.save.set('crestSeen', true); snd.quiet(0.85);
+  C.art = !!(ART.past[STORY.crestArt] && ART.past[STORY.crestArt].ok);
+  C.pAt = Cr.slow + Cr.look; C.rel = C.pAt + Cr.d[0] + Cr.d[1] + Cr.d[2] * 0.5; C.end = C.rel + Cr.out; C.cutAt = null;
+}
+function crestStep(dt) { // the time scale this frame: easing to a stop, held, easing back; then a grace before anyone can hurt him
+  const C = S.crest, Cr = T.story.crest, t = (C.t += dt);
+  if (t >= C.end) { S.crest = null; S.crestDone = true; S.inv = Math.max(C.inv, Cr.grace); snd.quiet(0); delete PANELS.crest; return 1; }
+  return t < Cr.slow ? 1 - ease(t / Cr.slow) : t < C.rel ? 0 : ease((t - C.rel) / Cr.out);
+}
+function crestCut() { // a touch, after the lock: everything fades and time eases back from here
+  const C = S.crest, Cr = T.story.crest; if (C.t < Cr.lock || C.cutAt != null || C.t >= C.rel) return;
+  C.cutAt = C.t; C.rel = C.t; C.end = C.t + Cr.out;
+}
+function crestDraw(ctx, E, v) { // the dark closes round the sword, lit where the crest is; then the painting and its line (or the line alone)
+  const C = S.crest, Cr = T.story.crest, t = C.t, out = C.cutAt != null ? 1 - sstep(C.cutAt, C.end, t) : 1;
+  const va = Cr.veil * sstep(0, C.pAt, t) * (1 - sstep(C.rel - Cr.d[2] * 0.5, C.end, t)) * out;
+  if (va > 0.003) {
+    const q = crestAt(C.p), k = v.s * E.dpr, X = E.dpr * v.ox + q[0] * k, Y = E.dpr * v.oy + q[1] * k, R = Cr.hole * k;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(X, Y, R * 0.3, X, Y, R);
+    g.addColorStop(0, 'rgba(5,3,6,0)'); g.addColorStop(1, `rgba(5,3,6,${va})`); ctx.fillStyle = g; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+  }
+  const u = t - C.pAt; if (u < -T.scene.panel.prep) return;
+  if (C.art) { panelShow(ctx, E, v, 'crest', STORY.crestArt, u, Cr.d, { a: out }); scCaption(ctx, E, v, STORY.crest, u, Cr.d, out); }
+  else storyLine(ctx, E, v, STORY.crest, u, Cr.d, T.story.line.y, out);
+}
+// night 4's first dawn: after the sheathe, before the view rises, the dark closes and the held-back panels are brushed in, one after another
+const p4On = () => !!(S && S.dawn && S.dawn.p4 && S.dawn.p4.on);
+const p4Can = () => NT.id === 4 && S.story && !EN.save.get('dawn4Seen', false) && STORY.past[4].some((p) => ART.past[p[0]] && ART.past[p[0]].ok);
+function p4Cues() { // the panels that loaded, in order, from the dark's closing
+  const Dn = T.story.dawn, Q = []; let t = Dn.dark[0];
+  for (const [f, hold, cap] of STORY.past[4]) if (ART.past[f] && ART.past[f].ok) { Q.push({ f, at: t, hold, cap }); t += hold; }
+  return { t: 0, on: false, done: false, Q, end: t + Dn.panel[1] + Dn.dark[1] };
+}
+function p4Step(D, dt) { // the dawn's clock and its buttons wait; once watched it is saved and the dawn goes on
+  const P4 = D.p4; if (!P4.on) { P4.on = true; S.overAt = now + 1e6; }
+  P4.t += dt; if (P4.t < P4.end) return;
+  P4.done = true; P4.on = false; P4.Q.forEach((_, i) => delete PANELS['q' + i]);
+  EN.save.set('dawn4Seen', true); S.overAt = now + D.readyAt - D.t - T.over.wait;
+}
+function p4Draw(ctx, E, v, D) {
+  const P4 = D.p4, Dn = T.story.dawn, t = P4.t, a = Dn.veil * sstep(0, Dn.dark[0], t) * (1 - sstep(P4.end - Dn.dark[1], P4.end, t));
+  if (a > 0.003) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(5,3,6,${a})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); }
+  P4.Q.forEach((p, i) => { const d = [Dn.panel[0], p.hold - Dn.panel[0], Dn.panel[1]]; panelShow(ctx, E, v, 'q' + i, p.f, t - p.at, d); if (p.cap) scCaption(ctx, E, v, p.cap, t - p.at, d); });
 }
 
 // ---------- B4: the brush. The night's character, brushed on the moon in code. Each stroke is a smoothed path resampled every stage unit, with a
@@ -4489,7 +4632,7 @@ const jLesson = (E) => ({ x: E.w - 102 - E.safe.right, y: E.safe.top + 6, w: 92,
 function lessonBegin() { return { lean: 0, i: -1, line: null, old: null, next: null, wait: null, cur: null, busy: false, slow: false, miss: 0, tries: 0, f: {}, e: null, hurts: 0, c: null, skipId: null }; }
 const lessonCounts = () => ({ k: S.kills, d: S.disarms, p: S.parries + S.kunaiCut, x: S.exposures || 0, h: S.lesson.hurts });
 function lessonHurt() { S.lesson.hurts++; S.redFlash = Math.max(S.redFlash, 0.3); S.shake = Math.max(S.shake, 7); snd.nope(); } // his blow lands, and does nothing
-function lessonEnd() { EN.save.set('lessonDone', true); NT = NIGHTS[0]; EN.setScene('play'); } // skipping counts as done
+function lessonEnd() { EN.save.set('lessonDone', true); NT = NIGHTS[0]; EN.setScene('play', { story: true }); } // skipping counts as done
 function lessonSay(L, str, now_) {
   if (L.line && L.line.str === str) { L.next = null; return; }
   if (L.line && !now_ && now - L.line.t < T.lesson.read) { L.next = str; return; } // a new line only once the last has been read
@@ -4620,7 +4763,7 @@ const pauseRows = (E) => { const P = T.pause; return ['resume', 'again', 'journe
 const dawnRects = (E) => { const o = T.over, y = E.h - o.menuH - o.menuPad - E.safe.bottom; return { journey: { x: o.menuPad + E.safe.left, y, w: o.menuW, h: o.menuH }, again: { x: E.w - o.menuW - o.menuPad - E.safe.right, y, w: o.menuW, h: o.menuH } }; };
 const sealRect = (E, v) => { const D = S.dawn; if (!D || D.lost || !D.ways.length) return null; const M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 174, r = T.card.dawn / 2 + 6; return { x: (x - r) * v.s + v.ox, y: (y - r) * v.s + v.oy, w: 2 * r * v.s, h: 2 * r * v.s }; }; // the dawn's seal (endWords), screen pixels
 const dawnReady = () => S.over && now - S.overAt > T.over.wait;
-const canPause = (E) => !S.lesson && !S.pause && !portrait(E) && !dawnReady() && !scOn(); // v0.12 B: none during the scene
+const canPause = (E) => !S.lesson && !S.pause && !portrait(E) && !dawnReady() && !scOn() && !p4On() && !crestHeld(); // v0.12 B: none during the scene; v0.15: nor the panels at night 4's dawn, nor the crest's moment
 const heldOn = (id) => { const o = {}; for (const k of Object.values(sealsGot(id))) o[k] = true; return o; };
 function inkButton(ctx, E, r, word, al = 1) {
   ctx.save(); ctx.globalAlpha = al; E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.62)', 'rgba(251,238,221,0.42)');
@@ -4651,10 +4794,12 @@ const play = {
     INC.flakes = []; INC.burnt = 0; INC.at = 0; // v0.11: nothing of the night left by "again" falls into this one
     if (o.lesson) S.lesson = lessonBegin();
     else if (NT.id === 1) S.kneel = { up: -1 }; // v0.12: night 1 begins with him kneeling at his painting
+    S.story = !!o.story && !o.lesson; // v0.15: entered the player's way (the road, the lesson's end, again): the story's beats run
+    if (S.story && STORY.lines[NT.id] && !seenList('linesSeen').includes(NT.id)) lineBegin();
   },
   exit() { snd.hold(false); snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
-  onPause() { if (S && !S.lesson && !S.pause && !dawnReady() && !scOn()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
+  onPause() { if (S && !S.lesson && !S.pause && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
   pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
   render(ctx, E) {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
@@ -4663,6 +4808,7 @@ const play = {
     WORK.dark = WORK.runs = WORK.re = WORK.rims = WORK.md = 0;
     (S.dawn ? drawEnd : drawScene)(ctx, E, this.view); // v0.4 B: the dawn and the ending
     if (!P) impactDraw(ctx, E, this.view); // v0.4 B5
+    if (S.line && !S.dawn) lineDraw(ctx, E, this.view); if (crestHeld()) crestDraw(ctx, E, this.view); // v0.15
     S.shake = sk;
     if (S.lesson) lessonDraw(ctx, E, this.view); // v0.7
     if (dawnReady()) { // v0.11: again and journey, bottom right and left, inside the safe area
@@ -4680,6 +4826,8 @@ const play = {
     if (S.card) { this.cardId = p.id; return; } // v0.11: a touch closes the seven seals, and does nothing else
     if (S.pause) { this.pickId = p.id; return; } // v0.11: a choice is made where the touch lifts
     if (canPause(E) && E.hit(pauseRect(E), p)) { this.pauseNow(); return; } // v0.11: never a stroke, never the bullet-time tap
+    if (crestHeld()) { crestCut(); return; } // v0.15: a touch only ends the crest's moment (after its lock), and only ends the night's line
+    if (S.line && S.line.held) { lineCut(); return; }
     if (S.over) { // the dawn: only its two buttons and its seal answer
       const ready = dawnReady(), R = dawnRects(E), sr = sealRect(E, this.view);
       this.again = ready && E.hit(R.again, p) ? p.id : null; this.menuId = ready && E.hit(R.journey, p) ? p.id : null; this.sealId = ready && sr && E.hit(sr, p) ? p.id : null; return;
@@ -4698,7 +4846,7 @@ const play = {
     if (S.pause) {
       if (p.id !== this.pickId) return; this.pickId = null;
       const r = pauseRows(E).find(on); if (!r) return;
-      if (r.k === 'resume') { S.pause = null; snd.hold(false); } else E.setScene(r.k === 'again' ? 'play' : 'journey'); // leaving writes nothing: no result, seal or best
+      if (r.k === 'resume') { S.pause = null; snd.hold(false); } else if (r.k === 'again') E.setScene('play', { story: S.story }); else E.setScene('journey'); // leaving writes nothing: no result, seal or best
       return;
     }
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
@@ -4706,7 +4854,7 @@ const play = {
     if (S.over) { // v0.11: a touch that is not on a button or the seal does nothing
       const R = dawnRects(E), sr = sealRect(E, this.view), a = this.again, m = this.menuId, sl = this.sealId; this.again = this.menuId = this.sealId = null;
       if (m === p.id && on(R.journey)) E.setScene('journey');
-      else if (a === p.id && on(R.again)) E.setScene('play');
+      else if (a === p.id && on(R.again)) E.setScene('play', { story: S.story });
       else if (sl === p.id && sr && on(sr)) S.card = { at: now };
       return;
     }
@@ -4904,7 +5052,7 @@ const journey = {
   },
   go(E, i) { // v0.14: a painting counts as seen only once the night after it begins (a player who leaves mid-painting sees it again)
     if (this.show && this.show.i === i) E.save.set('roadSeen', [...roadSeen(), i + 1]);
-    this.walk = null; this.show = null; delete PANELS.road; NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone() }); }, // v0.7: night 1's first time begins with the lesson
+    this.walk = null; this.show = null; delete PANELS.road; NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone(), story: true }); }, // v0.7: night 1's first time begins with the lesson
   render(ctx, E) {
     if (portrait(E)) { turnCard(ctx, E); return; }
     const v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; DS = v.s * E.dpr; now = this.t;
@@ -5033,12 +5181,15 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
   pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => journey.sealsRect(i, EN), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
   // v0.12 B: night 1's dawn scene as it stands (null when there is none), and where it puts him, the cleft and the flame
   scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), PAST_SOON, scGeo, scOn: () => scOn(),
+  // v0.15: the story as it stands: the night's line, the crest's moment, night 4's dawn panels, the weapons at rest; and the words
+  story: () => { if (!S) return null; const D = S.dawn, P4 = D && D.p4; return { story: !!S.story, line: S.line ? { t: S.line.t, held: S.line.held, str: S.line.str } : null, crest: S.crest ? { t: S.crest.t, art: !!S.crest.art, cut: S.crest.cutAt != null } : null, crestDone: !!S.crestDone, ts: S.ts, inv: S.inv,
+    p4: P4 ? { t: P4.t, on: P4.on, done: P4.done, Q: P4.Q.map((q) => q.f), caps: P4.Q.map((q) => q.cap), panels: Object.keys(PANELS) } : null, wpn: S.parts.filter((p) => p.k === 'wpn').map((p) => ({ w: p.w, stuck: p.stuck, crest: !!p.crest, fell: !!p.fell, rot: p.rot })) }; }, STORY,
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
 });
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 8,
+  saveVersion: 9,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
     // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
     // seal anywhere has played, and does not meet the lesson first
@@ -5051,6 +5202,7 @@ export const game = {
     }
     if (from < 7) d = { ...d, dawnSeen: false }; // v0.12 B: night 1's dawn scene not yet watched in full
     if (from < 8) d = { ...d, roadSeen: [] }; // v0.13: none of the road's paintings seen
+    if (from < 9) d = { ...d, linesSeen: [], crestSeen: false, dawn4Seen: false }; // v0.15: no night's line, the crest's moment nor night 4's held-back panels seen
     return d;
   },
   TUNING,

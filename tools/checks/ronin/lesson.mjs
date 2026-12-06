@@ -185,6 +185,7 @@ export default async function (t) {
       if (!lessonFirst) await noLesson(g);
       await toNight1(g);
       if (lessonFirst) { await P(g, () => { geo.lessonGo(5); return 1; }); await g.until(() => !window.__engine.game.scenes.play.state.lesson, 400); await g.frames(3); }
+      if (await P(g, () => !!(S.line && S.line.held))) { await g.tap(g.w / 2, g.h * 0.6); await g.frames(2); } // v0.15: night 1's first entry shows its line; a touch ends it (and is not a stroke)
       await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; for (const [dx, seed] of [[-185, 5], [185, 6], [330, 7]]) { const e = geo.spawn({ kit: 'throw', s: Math.sign(dx), seed }); e.x = 437 + dx; e.speed = 0; e.gt = 99; e.ph = 4; } return 1; });
       await g.frames(2);
       const ids = await P(g, () => S.fighters.map((e) => e.id)), out = [];
