@@ -482,3 +482,12 @@ Asked "what else is on the roadmap", the designer was given it in six groups (re
 ### 2026-12-03 15:35 UTC: v34 live (his paintings); a phone export; every CUT should count
 
 v34 is live. The designer sent an export of 26 entries and a screenshot of night 2's dawn in the forest: "Latest export, noticed one small bug but overall enjoying it a lot. Found that cut becoming worthless after a while actually makes it extra hard to go deeper, because you can still disarm by mistake, which works you down, so maybe cut should still be +1." Their last run: 52 fell, 9 went home, -20, sword. `prd-v0.14.3.md`: the CUT's cap goes; and the bug read from the screenshot (the forest's layers end in mid-air when the dawn's view rises) is fixed for every painted place. Playtest note: `playtests/2026-12-03-v33-phone.md`.
+
+### 2026-12-06 23:00 UTC: a big push before the credits refresh
+
+The designer: "Hey, before our credits refresh tomorrow we should do a big push on our roadmap." Started at once, in the order suggested on 2026-12-03 (which they had seen and not changed): the four nights as one told story first.
+
+- `prd-v0.15.md` (Opus): a line before each night; the crest on night 4 and its moment; the students' panels at night 4's dawn; the hat's shadow and the panels' edges. Words are drafts.
+- `prd-v0.15.1.md` (Sonnet): the pass climber, the road's faint marks and seals, his walking figure.
+- Art Pack 42: the crest panel; night 4's place (the road down to the village); six options for the two marks (untouched, bloodless).
+- Queued behind them: night 4 at its place; the two marks; then powers, which need the designer's word on how they are triggered.
