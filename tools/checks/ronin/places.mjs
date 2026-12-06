@@ -24,6 +24,15 @@ const POSTS = [[270, 278], [378, 289], [487, 282], [605, 288]];
 // how many of the rim's (dyed green) pixels the frame has in a box about the man (screen px)
 const rim = (g, box) => g.ev((b) => { const c = document.querySelector('canvas'), x = c.getContext('2d'), d = window.__engine.dpr, im = x.getImageData(Math.round(b[0] * d), Math.round(b[1] * d), Math.round(b[2] * d), Math.round(b[3] * d)).data; let n = 0; for (let i = 0; i < im.length; i += 4) if (im[i + 1] > 140 && im[i] < 110 && im[i + 2] < 110) n++; return n; }, box);
 
+// how many pixels (screen px, box about the man) differ between the frame as drawn and the same frame without window.__b
+const differs = (g, box) => g.ev((b) => {
+  const E = window.__engine, P = E.game.scenes.play, S = P.state, c = document.querySelector('canvas'), x = c.getContext('2d'), d = E.dpr, r = b.map((v) => Math.round(v * d)), keep = S.fighters;
+  P.render(x, E); const A = x.getImageData(r[0], r[1], r[2], r[3]).data;
+  S.fighters = keep.filter((f) => f !== window.__b); P.render(x, E); const B = x.getImageData(r[0], r[1], r[2], r[3]).data; S.fighters = keep;
+  let n = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 30) n++;
+  return n;
+}, box);
+
 export default async function (t) {
   // 1. the places: the forest on night 2 and the pass on night 3, at both sizes; the hermitage on night 1; night 4 the rooftop
   for (const [w, h] of [[844, 390], [667, 375]]) {
@@ -80,6 +89,34 @@ export default async function (t) {
     }
     const mid = await geo(g, () => geo.place().zone(437 + 150));
     t.ok(`night ${n}, 667x375: a man before ${cases.map((c) => c[1]).join(' and before ')} is rimmed in the drawn frame (his rim, dyed green, counted about him); the open middle is not rim country`, res.every((r) => r.zone > 0.85 && r.green > 60) && mid === 0, JSON.stringify({ res, mid }));
+    await g.close();
+  }
+
+  // 4b. v0.15.1: a man climbing up over the edge is drawn from his first frame, both sides, both nights: the frame drawn with him and again, in
+  // the same instant, without him differs above the edge about him on every frame of the climb, the first included; he stays untouchable (and a
+  // stroke across his visible tip kills no one) until he is up, as on the rooftop
+  for (const n of [2, 3]) {
+    const g = await open(t, { n }); const res = [];
+    for (const s of [-1, 1]) {
+      await night(g, n); await geo(g, () => { S.clock = S.night.secs - 1; return 1; });
+      await geo(g, () => { window.__b = geo.spawn({ kit: 'throw', s: arg, arr: 'climb', j: 0.5 }); window.__b.speed = 0; return 1; }, s);
+      const frames = [];
+      for (let i = 0; i < 120; i++) {
+        await g.frames(1);
+        const q = await geo(g, () => { const b = window.__b, a = geo.toScreen(b.x - 70, b.y - 140), c = geo.toScreen(b.x + 70, b.y - 5); return { st: b.state, hid: geo.hid(b), box: [a.x, a.y, c.x - a.x, c.y - a.y] }; });
+        if (q.st !== 'climb') break;
+        frames.push({ hid: q.hid, green: await differs(g, q.box) });
+      }
+      const hidden = frames.filter((f) => f.hid);
+      // a stroke across the visible tip, begun while he is still under the edge: nobody is cut
+      await night(g, n); await geo(g, () => { S.clock = S.night.secs - 1; window.__b = geo.spawn({ kit: 'throw', s: arg, arr: 'climb', j: 0.5 }); window.__b.speed = 0; return 1; }, s);
+      await g.frames(6); const tip = await geo(g, () => { const b = window.__b; return [b.x, b.y - 14]; });
+      await cut(g, tip, Math.PI / 2, 60, 3); await g.frames(2);
+      const after = await geo(g, () => ({ dead: !!window.__b.dead, kills: S.kills, st: window.__b.state, hid: geo.hid(window.__b) }));
+      res.push({ s, n: frames.length, hidN: hidden.length, first: frames[0]?.green, minHid: Math.min(...hidden.map((f) => f.green)), after });
+    }
+    t.ok(`night ${n}: a man climbing up over the ${n === 2 ? 'roots' : 'rock face'} from either side is drawn above the edge on his first frame and on every frame while he is still under it (a long hidden climb), and a stroke across what shows cuts nobody`,
+      res.every((r) => r.n > 40 && r.hidN > 15 && r.first > 20 && r.minHid > 20 && !r.after.dead && r.after.kills === 0 && r.after.st === 'climb' && r.after.hid), JSON.stringify(res));
     await g.close();
   }
 

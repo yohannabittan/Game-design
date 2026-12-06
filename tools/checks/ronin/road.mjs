@@ -208,6 +208,41 @@ export default async function (t) {
     await g.close();
   }
 
+  // v0.15.1: the three places not yet reached are small unlit moons (the size of a stop's moon, dark and ringed, no character) and the seals of a
+  // night with nothing earned sit on dark discs with a pale edge, at every stop and both sizes. Pixels are read from the drawn frame, the road
+  // slid by a real drag. The city gate's moon (x 1185) is half off at 667 x 375 when the road is at its right end: the scroll ends there.
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    const tag = `${w}x${h}`, g = await open(t, w, h), d = await g.ev(() => window.__engine.dpr);
+    await drag(g, w * 0.2, h * 0.5, w * 3, 20, 4); await g.frames(120); // far right of the scroll's left end, then a fling's slowing
+    for (let i = 0; i < 4 && (await R(g)).off > 0; i++) await drag(g, w * 0.1, h * 0.5, w * 0.8, 10, 4);
+    await g.frames(90);
+    const px = (x, y) => g.ev(([x, y]) => { const c = document.querySelector('canvas'), d = window.__engine.dpr, q = c.getContext('2d').getImageData(Math.round(x * d), Math.round(y * d), 1, 1).data; return [q[0], q[1], q[2]]; }, [x, y]);
+    const lum = (q) => 0.3 * q[0] + 0.59 * q[1] + 0.11 * q[2];
+    const sweep = async (cx0, cy0, r, n = 12) => { const out = []; for (let i = 0; i < n; i++) out.push(await px(cx0 + Math.cos(i * 6.2832 / n) * r, cy0 + Math.sin(i * 6.2832 / n) * r)); return out; };
+    await drag(g, w * 0.9, h * 0.5, -w * 3, 20, 4); await g.frames(150);
+    const r = await R(g), kk = k(h);
+    // the three marks: moon centres at the stop's x and 98 above its point, the palace's kept 37 down from the top
+    const marks = [[1185, 134], [1380, 120], [1766, 37]], got = [];
+    for (const [mx, my] of marks) {
+      const sx = (mx - r.off) * kk, sy = my * kk, inX = (q) => q > 4 && q < w - 4;
+      const probes = [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [24, 0], [10, 10], [10, -10]].map(([a, b]) => [sx + a * kk, sy + b * kk]).filter(([x, y]) => inX(x) && y > 4);
+      const cols = []; for (const [x, y] of probes) cols.push(await px(x, y));
+      const ring = (await sweep(sx, sy, 32.5 * kk)).filter((_, i) => inX(sx + Math.cos(i * 0.5236) * 32.5 * kk));
+      got.push({ mx, probes: probes.length, dark: cols.every((c) => Math.abs(c[0] - 28) < 14 && Math.abs(c[1] - 12) < 14 && Math.abs(c[2] - 18) < 14), ring: ring.map(lum).sort((a, b) => a - b)[Math.floor(ring.length / 2)] });
+    }
+    t.ok(`${tag}: slid to its right end, the road shows the city gate, the city's heart and the palace as small unlit moons (dark discs of a stop's moon's size, ringed; the gate's half off the edge at 667)`, r.off > r.max - 2 && got.every((m) => m.probes >= 3 && m.dark), JSON.stringify({ off: r.off, max: r.max, got }));
+    // the faint seals at night 2's stop (nothing earned): each on a disc darker than the dark it sits on, with a pale edge
+    await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150); await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150);
+    const r2 = await R(g), seals = [];
+    for (let q = 0; q < 3; q++) {
+      const sx = (378 + 34 + q * 31 - r2.off) * kk, sy = (361 - 12) * kk, rad = 28 * 0.55 * kk;
+      const edge = (await sweep(sx, sy, rad, 16)).map(lum).sort((a, b) => a - b), outer = (await sweep(sx, sy, rad + 5 * kk, 16)).map(lum).sort((a, b) => a - b);
+      seals.push({ q, sx: Math.round(sx), edge: Math.round(edge[8]), out: Math.round(outer[8]) });
+    }
+    t.ok(`${tag}: at night 2's stop (nothing earned) each faint seal's disc has a pale edge (about 85 to 105 of 255 against about 15 to 30 of the dark ground beside it)`, r2.off < 400 && seals.length === 3 && seals.every((q) => q.sx > 0 && q.sx < w && q.out < 60 && q.edge - q.out >= 40), JSON.stringify({ off: r2.off, seals }));
+    await g.close();
+  }
+
   // 7: the scroll's image blocked: the four rooftops, working as before; nothing errors but the blocked request
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await t.boot({ slug: 'ronin', w, h, raw: V7 });

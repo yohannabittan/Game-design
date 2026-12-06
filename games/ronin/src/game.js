@@ -111,7 +111,7 @@ const TUNING = {
   // trailing toe this far into it (stage units)
   // katW: the painted katana's width against its length (1: as painted), so it reads as broad as v0.3's drawn blade; katRim: its dark edge
   // (stage units), so the pale steel holds its shape over the moon; katRoll: the narrowest the blade gets as the wrist rolls it over
-  paint: { ronin: 0.161, ninja: 0.175, runLift: 10, runSink: 8, kunai: 24, blade: 82, reach: 6, smear: 0.035, bob: 0.006, sink: 3, climbK: 1.45, cell: 8, wait: 4, cloth: true,
+  paint: { ronin: 0.161, ninja: 0.175, runLift: 10, runSink: 8, kunai: 24, blade: 82, reach: 6, smear: 0.035, bob: 0.006, sink: 3, climbK: 1.45, tip: 22, cell: 8, wait: 4, cloth: true,
     sash: { grav: 0.25, wind: 0.1, flut: 0.05, spring: 0.1, damp: 0.86, lag: 0.3, rise: 5, bend: 1.75, snap: 5, kick: 2.5 },
     katW: 1.18, katRim: 0.5, katRoll: 0.25,
     // v0.9, the end of a stroke: hold: the blade stays where the finger lifted (seconds); back: then he returns to guard, eased; ghost: the cut
@@ -515,8 +515,8 @@ const hid = (e) => {
   if (e.hideX && e.state === 'walkh' && e.x > e.hideX) return true; // v0.12: still behind the cliff, on the ledge above his home
   if (e.state !== 'climb') return false;
   const c = climbAt(e);
-  if (painted(e)) { const P = NP[npose(e)]; return e.y + ndy(e) + (P.top - P.by) * nsc(e) > c.clipB - T.cut.climbShow; }
-  if (figP(e)) { const P = fpz(e); return e.y + fdy(e) + (P.top - P.by) * fsc(e) > c.clipB - T.cut.climbShow; } // v0.8
+  if (painted(e)) { const P = NP[npose(e)]; return e.y + ndy(e, true) + (P.top - P.by) * nsc(e) > c.clipB - T.cut.climbShow; }
+  if (figP(e)) { const P = fpz(e); return e.y + fdy(e, true) + (P.top - P.by) * fsc(e) > c.clipB - T.cut.climbShow; } // v0.8
   const P = pose(e); return e.y + c.off * e.sc + c.up + (P.head[1] - 6) * e.sc > c.clipB - T.cut.climbShow;
 };
 // the painted ninja (the kunai thrower): which painting, at what scale, and where a painting point is on the stage
@@ -530,9 +530,12 @@ function npose(e) {
   return Math.sin(e.ph) > 0 ? 'run-1' : 'run-2';
 }
 const nsc = (e) => T.paint.ninja * e.sc / K;
-const ndy = (e) => { // a climber is drawn this far below his feet
+// v0.15.1: on a place a climber is drawn only as low as his top still shows T.paint.tip above the edge (his blade, his hands, then his head),
+// where the roof's start is under it; whether he can be cut (hid) goes by the roof's own depth (old), so he is as untouchable as before
+const climbDy = (e, c, k, H, old) => c.off * (old || !placeOn() ? k : Math.min(k, (H + 4 - T.paint.tip) / 74)) + c.up;
+const ndy = (e, old) => { // a climber is drawn this far below his feet
   if (e.state !== 'climb') { const p = npose(e); return p === 'run-1' ? -T.paint.runLift * e.sc / K : p === 'run-2' ? T.paint.runSink * e.sc / K : 0; }
-  const c = climbAt(e); return c.off * e.sc * T.paint.climbK + c.up;
+  const P = NP[npose(e)]; return climbDy(e, climbAt(e), e.sc * T.paint.climbK, (P.by - P.top) * nsc(e), old);
 };
 const npiv = (e, P) => [e.x, e.y + ndy(e) + (P.cy - P.by) * nsc(e)];
 const nW = (e, P, q) => { const s = nsc(e), pv = npiv(e, P); return [pv[0] + e.f * (q[0] - P.cx) * s, pv[1] + (q[1] - P.cy) * s]; };
@@ -642,7 +645,7 @@ const fpn = (e) => { // which painting: the walk pair only while he moves; the w
 const figP = (e) => !!FPOSE[e.kit] && ART.five[e.kit].ok;
 const fpz = (e) => FPOSE[e.kit].p[fpn(e)];
 const fsc = (e) => T.paint.five[e.kit] / FPOSE[e.kit].h * e.sc / (K * T.fighters[e.kit].size); // stage units per painting pixel
-const fdy = (e) => { if (e.state !== 'climb') return 0; const c = climbAt(e), P = fpz(e); return c.off * (P.by - P.top) * fsc(e) / 64 + c.up; }; // a climber is drawn this far below his feet
+const fdy = (e, old) => { if (e.state !== 'climb') return 0; const P = fpz(e), H = (P.by - P.top) * fsc(e); return climbDy(e, climbAt(e), H / 64, H, old); }; // a climber is drawn this far below his feet
 const fW = (e, P, q) => [e.x + e.f * (q[0] - P.ox) * fsc(e), e.y + fdy(e) + (q[1] - P.by) * fsc(e)];
 const figArmed = (e) => !!e.pl && !e.cracked && !!fpz(e).pl; // the armoured samurai's and (v0.8, Pack 37 step 3) the heavy's painted plates
 // his weapon in pose pn: the piece placed in his fist (g, its angle a in his own facing-right frame, ws: stage units per piece pixel), and the
@@ -4250,7 +4253,8 @@ function placeRim(e, sil) {
   const d = Math.hypot(lx - e.x, ly - my) || 1, ux = (lx - e.x) / d, uy = (ly - my) / d, w = R.w;
   climbClip(e, () => { sil(ux * R.lit, uy * R.lit, col); sil(-uy * w, ux * w, col); sil(uy * w, -ux * w, col); }); // the light's side and both flanks of it (three, not four: night 3's frame)
 }
-const placeLit = (e) => !e.dead && !hid(e) && e.x > VL - 60 && e.x < VR + 60 && placeZone(e) > 0.02;
+const placeClimb = (e) => e.state === 'climb' && !!placeOn(); // v0.15.1: drawn from his first frame, though he cannot be cut yet
+const placeLit = (e) => !e.dead && (!hid(e) || placeClimb(e)) && e.x > VL - 60 && e.x < VR + 60 && placeZone(e) > 0.02;
 function placeRims() { // night 2 (night 3's are made with the dark's, drawShadow)
   const R = T.place[placeOn().key].rim, ms = S.fighters.filter(placeLit); if (!ms.length) return;
   for (let i = 0; i < ms.length;) { const n = rimBatch(ms, i, placeRim); for (let k = i; k < i + n; k++) rimLay(ms[k], (1 - 0.5 * IV) * R.a * placeZone(ms[k])); i += n; }
@@ -4385,9 +4389,9 @@ function drawShadow() { // each man's rim, then his lights, over every man drawn
   // (as many as fit; then the next ones), so the screen is drawn to without a change of target between them (v0.11.1)
   // v0.14: on the pass a man before its dark masses is rimmed in the snow's colour too, at the stronger of the two, a climber once he shows
   const P = placeOn(), z = P ? placeZone : () => 0, A = P ? T.place[P.key].rim.a * (1 - 0.5 * IV) : 0, lit = (e) => Math.max(1 - nightDim(e), z(e) * A);
-  const ms = S.fighters.filter((e) => lit(e) > 0.04 && !e.dead && (e.state !== 'climb' || (P && !hid(e))) && e.x > VL - 60 && e.x < VR + 60);
+  const ms = S.fighters.filter((e) => lit(e) > 0.04 && !e.dead && (e.state !== 'climb' || P) && e.x > VL - 60 && e.x < VR + 60);
   const paint = P ? (e, sil) => (z(e) > 0.02 ? placeRim(e, sil) : climbClip(e, () => moonRim(e, sil))) : moonRim; // before the masses, the snow's colour
-  for (let i = 0; i < ms.length;) { const n = rimBatch(ms, i, paint); for (let k = i; k < i + n; k++) { rimLay(ms[k], lit(ms[k])); nightLights(ms[k], 1 - nightDim(ms[k])); } i += n; }
+  for (let i = 0; i < ms.length;) { const n = rimBatch(ms, i, paint); for (let k = i; k < i + n; k++) { rimLay(ms[k], lit(ms[k])); climbClip(ms[k], () => nightLights(ms[k], 1 - nightDim(ms[k]))); } i += n; }
   if (!P) placeLanterns().forEach(([x, y], i) => lantern(x, y, lanternLit(i))); // on the pass they stand behind the men (placeFx)
 }
 function rimBox(e, m) { // his rim's box on the screen, in device pixels (m: the screen's transform)
@@ -4804,7 +4808,7 @@ function jMoonDraw(M, N, open, edge) { // edge (v0.13): a thin dark ring and a p
 const jWord = (str, x, y) => { cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 13px system-ui,sans-serif'; cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText(str, x, y); cx.fillStyle = PAPER; cx.fillText(str, x, y); };
 const jSealsDraw = (sv, x, y, pad) => WAYS.forEach((w, k) => { // v0.10: fire's place, earth's, void's; no best. pad (v0.13): a dark ground under each, so it holds on the painting
   const got = SEAL_LV[sv.seals[w]] != null ? sv.seals[w] : null, sx = x + (k - 1) * T.card.jgap;
-  if (pad) { cx.fillStyle = 'rgba(10,7,9,0.5)'; disc(sx, y, T.card.jsize * 0.55); cx.strokeStyle = 'rgba(246,187,165,0.3)'; cx.lineWidth = 0.8; cx.beginPath(); cx.arc(sx, y, T.card.jsize * 0.55, 0, 7); cx.stroke(); }
+  if (pad) { cx.fillStyle = got ? 'rgba(10,7,9,0.5)' : 'rgba(10,7,9,0.82)'; disc(sx, y, T.card.jsize * 0.55); cx.strokeStyle = got ? 'rgba(246,187,165,0.3)' : 'rgba(246,187,165,0.6)'; cx.lineWidth = got ? 0.8 : 1; cx.beginPath(); cx.arc(sx, y, T.card.jsize * 0.55, 0, 7); cx.stroke(); } // v0.15.1: a seal not yet earned sits on a darker disc with a paler edge, so it still reads on dark ground
   seal(got || { fire: 'sword', earth: 'earth', void: 'wind' }[w], sx, y, T.card.jsize, 1, k, !got);
 });
 function journeyDraw() { // the fallback: the town's skyline at night, one silhouette climbing to the castle, and the four rooftops on it
@@ -4855,7 +4859,8 @@ function roadDraw(ctx, E, J) { // a frame: the tiles in view, the marks and each
   RD.tiles.forEach((c, n) => { const x = n * RD.tw - ox; if (x < ctx.canvas.width && x + c.width > 0) ctx.drawImage(c, x, 0); });
   NIGHTS.forEach((N, i) => { const [x, y] = RS()[i].at, B = roadBadge(i, N, nightOpen(N.id), nightSave(N.id), D); if (x + 160 < J.off || x - 80 > J.off + vw) return; ctx.drawImage(B.c, Math.round((x - B.x0) * D) - ox, Math.round((y - B.y0) * D)); });
   ctx.setTransform(D, 0, 0, D, -ox, 0); cx = ctx; DS = D;
-  for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at; cx.fillStyle = 'rgba(10,7,9,0.55)'; disc(x, y - 4, 4.5); cx.strokeStyle = 'rgba(246,187,165,0.4)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(x, y - 4, 4.5, 0, 7); cx.stroke(); } // not yet: an unlit mark on the road
+  for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at, my = Math.max(y - R.moon, 31 + 6); // not yet: a small unlit moon above its place on the road, no word, no seals (v0.15.1: the size of a stop's moon, and plain)
+    cx.fillStyle = 'rgba(10,7,9,0.7)'; disc(x, y - 4, 3); jMoonDraw({ x, y: my, r: 31 }, null, false, true); }
   let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
   if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { const [x, y] = RS()[k].at, pu = 0.5 + 0.5 * Math.sin(J.t * 3); cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y - R.moon, 36 + 3 * pu, 0, 7); cx.stroke(); }
   const fs = R.fig, W = J.walk, glow = (x, y, a) => { const r = R.glow[0] * fs, g = cx.createRadialGradient(x, y - 22 * fs, 0, x, y - 22 * fs, r); g.addColorStop(0, `rgba(255,226,204,${R.glow[1] * a})`); g.addColorStop(1, 'rgba(255,226,204,0)'); cx.fillStyle = g; cx.fillRect(x - r, y - 22 * fs - r, 2 * r, 2 * r); }; // a little light about him, so he holds on the dark ground
