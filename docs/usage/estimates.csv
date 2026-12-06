@@ -164,3 +164,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-06,Ronin art Pack 42: the road down; the crest; two marks,art,claude-sonnet-5-5,45,,,,past-crest panel; night 4's place in three layers; six mark options for a pick
 2026-12-06,Ronin art Pack 42b: a scroll for a memory,art,claude-sonnet-5-5,15,,,,the scroll tied and open; a small sheet
 2026-12-06,Ronin v0.16: memories earned and kept,build,claude-opus-5-5,100,,,,a notice when one is earned; scrolls at each stop; rewatch from the road; the title's count
+2026-12-06,Ronin v0.17: night 4 on the road down,build,claude-opus-5-5,90,,,,night 4 at its painted place; arrivals; rims; the crest there; rooftop as fallback
