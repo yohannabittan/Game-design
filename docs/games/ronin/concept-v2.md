@@ -495,3 +495,9 @@ The designer: "Hey, before our credits refresh tomorrow we should do a big push 
 ### 2026-12-06 23:10 UTC: memories must be earned, kept and rewatchable
 
 The designer: "I also think we need to be more explicit about the memories: earning them, being able to rewatch them from the level selector without doing the whole level again." `prd-v0.16.md`: six named memories; a notice when one is earned; a scroll for each at its stop on the road (tied until earned); a tap replays it over the road; a count on the title. Built after v0.15 and v0.15.1 land. Art Pack 42b: the scroll in two states.
+
+### 2026-12-06 23:30 UTC: the image key is rejected; the art of the push is stopped
+
+Both art sessions (Pack 42 and 42b) stopped at once: api.openai.com answers 401 with the saved key (confirmed from this session with a models request; a 401 is a rejected key, not spent credit). The designer was shown the secure form for a new key and dismissed it. No art until a new key is saved in the environment's settings. What waits on it: the crest panel (the crest's moment shows its line alone meanwhile), night 4's place, the two marks, the painted memory scroll (drawn in code meanwhile).
+
+Order of the push without art: the story (building), the small fixes (built; its landing failed once under a shared machine and waits for the story build's suite to end), memories, then powers (`prd-v0.18.md`, a draft that fires by itself, since the question was not answered).

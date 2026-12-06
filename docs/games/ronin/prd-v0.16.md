@@ -35,6 +35,8 @@ The sword, the candle and the sheath of the first dawn are the present, not a me
 - A tap on a tied scroll does nothing but a small shake of the scroll (it is not yet earned; nothing explains how).
 - The scrolls are touch targets of their own (44 px), clear of the stop's moon (which starts the night) and the seals (which open the card of the seven); at 667x375 a stop with three scrolls (stop 4) must still be hittable without starting the night by mistake.
 
+**Until the scroll is painted** (2026-12-06: the image key was rejected and the art sessions stopped; Art Pack 42b is waiting on a new key): the two scrolls are drawn in code as a stopgap, a small rolled scroll with a cord and the same scroll partly open with pale paper, and the painted ones take their place by file name when they land (use them if their images load, the code-drawn ones if not).
+
 ## 4. The title
 
 Under RONIN on the title, small: the scroll and a count, earned of all (for example the open scroll and "3 of 6"), in the game's lettering. No number is shown before the first memory is earned.
