@@ -1,0 +1,36 @@
+# Ronin: where things are
+
+One file, `games/ronin/src/game.js` (about 5,000 lines). Line numbers move with every build: find a name with `node tools/codemap.mjs ronin --where <word>`, and see `INDEX.md` (generated) for every declaration. This page says which names to ask for. It is kept by hand from builders' "what I had to hunt for"; if a name here is gone, say so in your report.
+
+| To change | Ask for |
+| --- | --- |
+| Any number | `TUNING` (`T.`): `balance`, `score`, `hand`, `cut`, `kill`, `paint`, `scene`, `road`, `place`, `herm`, `card`, `shadow`, `wind`, `lesson`, `focus`, `bt` |
+| A night: its men, length, levels, twist | `NIGHTS` (`lv` is the three levels; `twist`: `wind`, `shadow`), `POOL`, `OPENING`, `pickNight` |
+| What a stroke does | `strokeTest`, `strokePiece`, `strokeUp`, `firstTouch`, `settleHalos` (a halo graze, and the thrower whose kunai was cut: `kunaiOwners`, `T.parryHome`) |
+| Kills and their kinds | `killFighter`, `rewardKill`, `cutKind`, `markKind` (the brush), `haloKill` |
+| Sending a man home | `disarm`, `goHome`, `cutPole`, `cutShot` (a kunai cut from the air) |
+| The night's number | `balMove` (what each act moves it by; the parry's cap), `award`, `callout`, `actInk`, `WORD`, `CAP`, `T.balance.acts` |
+| His look by level | `flav`, the `look` copies (`lookPose`), `T.balance.white`, `eyes`, `trail` |
+| Men: arriving, attacking | `spawn`, `updFighter`, `atkOf`, `rangeOf`, `hid` (not yet touchable), `climbAt`, `climbDy`, `ndy`, `fdy`, `nKunai`, `handW` |
+| Thrown kunai, the storm | `S.shots`, `windPath`, `drawShots` |
+| Bullet time | `S.pk` (marks), `T.bt`, the marks' drawing in the play render |
+| The places (nights 1 to 3) | `PLC`, `T.place`, `placeOn`, `placePut`, `placeFx`, `placeLit`, `placeClimb`; the hermitage: `HERM`, `T.herm`, `hermOn`, `hermCanvas`, `hermPaint` (his paintings), `HFX`; the top carried on at dawn: `topRow`, `hermTop`; the forest's swaying trunks: `swayStrips` |
+| Rims on men in front of the dark | `rimBatch`, `rimLay`, `silOf`, `T.place.*.rim`, `T.herm.rim`; night 3's dark: `lanternLit`, `lanternLevel`, `lanternOrder`, `T.shadow` (cost is guarded by `tools/checks/ronin/darkcost.mjs`) |
+| The brush night | `inkNight`, `markKind`, `inkDown`, `S.kneel`, `kneelA` |
+| Painted figures and loading | `ART`, `artLoad`, `artSettled`, `RP` (the ronin's poses), `NP`/`FP` (the fighters'), `KAT`, `BRUSH`, `ronGeom` |
+| Dawn | `drawEnd`, `S.dawn` (`D`), `T.ending` (`crane` is the view's rise), `T.dawn`, the stamp: `seal`, `sealSized`, `sealIcon` (fallback), `T.card` |
+| The first dawn's scene | `S.dawn.sc` (`SC`), `scDraw`, `scRonin`, `scCandle`, `scCandleLight`, `scSmoke`, `scArc`, `scGeo`, `scCutAge`, `T.scene`; the panels: `PAST` (image, hold, caption), `PAST_SOON`, `panelShow`, `scCaption`, `PANELS` |
+| The journey (the road) | the `journey` scene, `T.road` (stops, legs, drag), `roadDraw`, `jMoonDraw`, `jSealsDraw`, `jSeals`, `sealCard`; the rooftops are the fallback only |
+| The first lesson | `lessonStep`, `lessonGo`, `lessonSay`, `LW` (its words), `T.lesson` |
+| The title and pause | the `menu` scene; `T.pause`, the engine's `onPause` |
+| Sound | `snd` (`ring`, `stamp`, `throw`, `tink`, `ping`); at dawn the main bus is quiet, so a dawn sound must be solo (`snd.quiet`) |
+| The save | `E.save`, `saveVersion`, `migrate`; fields: `nights` (seals, bests), `last`, `lessonDone`, `dawnSeen`, `roadSeen`, `bestBT` |
+| What the checks read | `geo` (the play scene's hooks: `spawn`, `act`, `calls`, `shots`, `toScreen`, `scene`, `place`, `art`, `herm`) |
+
+## Checks
+
+`tools/checks/ronin/`: one file per feature; `_kit.mjs` boots a quiet night (`duel`, `put`, `shape`, `cut`, `into`, `tapStage`); `_road.mjs` finds a stop on the road. Run some with `node tools/checks/run.mjs ronin <name> ... --jobs 2`. The full suite takes eight minutes or more and fails under a shared machine: run it once, in the background, and never while a landing runs.
+
+- A rule changed? Grep every check file for the old number and words; older checks pin rules in files you would not guess (`verify-balance.mjs`, `journey.mjs`).
+- Every stroke rule needs one check with the finger left down: a real thumb rests on the glass.
+- To sample a pixel: `geo.toScreen` times the canvas-to-window ratio. To see whether a man is drawn: render the same instant with and without him.
