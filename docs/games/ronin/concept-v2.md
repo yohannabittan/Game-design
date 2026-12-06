@@ -491,3 +491,7 @@ The designer: "Hey, before our credits refresh tomorrow we should do a big push 
 - `prd-v0.15.1.md` (Sonnet): the pass climber, the road's faint marks and seals, his walking figure.
 - Art Pack 42: the crest panel; night 4's place (the road down to the village); six options for the two marks (untouched, bloodless).
 - Queued behind them: night 4 at its place; the two marks; then powers, which need the designer's word on how they are triggered.
+
+### 2026-12-06 23:10 UTC: memories must be earned, kept and rewatchable
+
+The designer: "I also think we need to be more explicit about the memories: earning them, being able to rewatch them from the level selector without doing the whole level again." `prd-v0.16.md`: six named memories; a notice when one is earned; a scroll for each at its stop on the road (tied until earned); a tap replays it over the road; a count on the title. Built after v0.15 and v0.15.1 land. Art Pack 42b: the scroll in two states.

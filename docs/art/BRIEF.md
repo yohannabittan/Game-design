@@ -1109,6 +1109,13 @@ Pale ink for both (they belong to no side), on green and cut out, about 512 px, 
 
 Nothing may imitate a known artwork, a real crest, a known symbol, or any show's, film's or game's design. No writing.
 
+### Pack 42b: Ronin, a scroll for a memory (added 2026-12-06; under US$0.50; straight to finals)
+
+**For:** `docs/games/ronin/prd-v0.16.md`. The designer wants the game's memories (his ink paintings of the past) to be things the player earns, keeps on the journey's road beside each night's seals, and can open again. Each memory is shown on the road as a small scroll. Two pieces, the same scroll in two states, in the game's flat manner (as the seals sit on the night ground: readable at about 22 px, beside 28 px seals; look at `docs/games/ronin/frames-v13/road.jpg` for where they will sit):
+- `docs/art/final/ronin/memory-scroll-tied.png`: a small hand scroll rolled shut and tied with a cord, seen at a slight angle, dark with a thin pale rim: something held but not yet opened.
+- `docs/art/final/ronin/memory-scroll.png`: the same scroll partly unrolled, its paper warm and pale (the paper colour of his paintings at the hermitage, `paint-scroll-*.png`), a few brushed ink strokes on it: something to open.
+On flat green and cut out, about 512 px, the same scroll, size and angle in both so they can swap in place. No writing, nothing that imitates a known artwork or symbol. Show both at 22 px beside `seal-sword.png` at 28 px on the road's dark ground in a small sheet `docs/art/candidates/ronin/sheet-42b.png`. Another art session (Pack 42) is running on this branch and also writes the ledger: pull before you write it and add your rows without dropping theirs.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
