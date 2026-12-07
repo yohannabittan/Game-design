@@ -501,3 +501,10 @@ The designer: "I also think we need to be more explicit about the memories: earn
 Both art sessions (Pack 42 and 42b) stopped at once: api.openai.com answers 401 with the saved key (confirmed from this session with a models request; a 401 is a rejected key, not spent credit). The designer was shown the secure form for a new key and dismissed it. No art until a new key is saved in the environment's settings. What waits on it: the crest panel (the crest's moment shows its line alone meanwhile), night 4's place, the two marks, the painted memory scroll (drawn in code meanwhile).
 
 Order of the push without art: the story (building), the small fixes (built; its landing failed once under a shared machine and waits for the story build's suite to end), memories, then powers (`prd-v0.18.md`, a draft that fires by itself, since the question was not answered).
+
+### 2026-12-07 00:10 UTC: v36 and v37 live; the story verified; powers begin
+
+- v36 (the small fixes) and v37 (the story across the four nights) are live. v37 was landed on a clean full suite and verified straight after: the verifier found nothing a player would meet. Its notes: a first stroke during a night's opening line is spent ending the line; a player who quits during a line never sees it again.
+- Ronin has a hand-kept `CODEMAP.md` and a generated `INDEX.md`.
+- The memories build (v0.16) is running. The powers build (v0.18) starts now on the orchestrator's defaults, the designer not having answered.
+- Art is still stopped (the image key).

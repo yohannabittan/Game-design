@@ -1,6 +1,6 @@
 # Ronin v0.18: the first powers
 
-Status: draft 2026-12-06, the orchestrator's first shape of the designer's idea, to be built in the push unless the designer changes it. Nothing here is built yet.
+Status: locked 2026-12-07 on the orchestrator's defaults. The designer was asked on 2026-12-06 how powers should fire and whether to change this shape, and had not answered when the push reached it; they were told it would then be built the automatic way. Every number and word here is theirs to change.
 
 ## Why
 
