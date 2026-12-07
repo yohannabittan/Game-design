@@ -516,3 +516,9 @@ v38 (memories earned, kept on the road, rewatchable) is live, landed on a clean 
 ### 2026-12-07 01:00 UTC: memories verified; one real gap
 
 The verifier of v0.16 found nothing broken in normal play (426 hit checks at three sizes; replays, old saves, blocked images). One gap worth fixing at once: skipping the first walk to a stop strands that stop's memory (it can then only be earned by walking there again from elsewhere, and nothing says so). `prd-v0.16.1.md`: the painting shows whenever the night is entered with it unseen; and the crest's notice is owed from the moment's start.
+
+### 2026-12-07 01:45 UTC: v39 and v40 live: the memory fix and the first powers
+
+- v39: a night entered from the road shows its unseen painting first, so skipping his walk no longer strands a memory.
+- v40: the first powers (blood: a heart from the butchered; light: the wave; fire and void stronger), on the orchestrator's defaults. A verifier is run after landing.
+- Landings failed twice tonight under two suites at once and passed alone: the machine holds one full suite at a time.
