@@ -116,10 +116,14 @@ function snapshot(cosmetic) {
   return { frame: E.frame, scene: E.sceneName, time: E.time, state: E.sceneName === 'play' || E.sceneName === 'over' ? plain(P.state, 0) : null, sceneFields };
 }
 
-export async function launch(script, { root = HERE } = {}) {
+// share: one browser for the whole process, each game a context in it (the check runner: a browser per game is about ten processes,
+// and a file that holds twenty games open ran the machine out of memory). Whoever shares calls closeShared() at the end.
+let shared = null;
+export const closeShared = async () => { if (shared) { const b = await shared; shared = null; await b.close(); } };
+export async function launch(script, { root = HERE, share = false } = {}) {
   const { chromium } = await loadPlaywright();
   const srv = await serve(root);
-  const browser = await chromium.launch();
+  const browser = share ? await (shared || (shared = chromium.launch())) : await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: script.w || 844, height: script.h || 390 }, deviceScaleFactor: script.dpr || 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   const slug = script.slug || 'arena';
   const errs = [];
@@ -179,7 +183,7 @@ export async function launch(script, { root = HERE } = {}) {
       });
       return { ...s, ...extra };
     },
-    close: async () => { await browser.close(); srv.close(); },
+    close: async () => { await (share ? ctx.close() : browser.close()); srv.close(); },
   };
   // the start: TUNING paths, then the scene (for play, the fighter is built in the page from the roll, weapon, kit and sidearm)
   await page.evaluate((st) => {

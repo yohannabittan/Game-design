@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { boot } from './exact.mjs';
+import { closeShared } from '../replay.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -26,12 +27,12 @@ const show = (v) => { const s = JSON.stringify(v); return s === undefined ? Stri
 
 async function runFile(name) {
   const lines = [], games = [];
-  let pass = 0, fail = 0, known = 0;
+  let pass = 0, fail = 0, known = 0, live = 0, peak = 0; // peak: the most games (a browser each) this file held open at once
   const say = (ok, what, detail) => { if (ok) pass++; else fail++; lines.push(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${what}${ok || !detail ? '' : `\n       ${detail}`}`); };
   const t = {
     flags,
     // a game on the fake clock; closed, and its console checked for errors, when the file ends
-    async boot(o) { const g = await boot(o); games.push(g); return g; },
+    async boot(o) { const g = await boot({ ...o, share: true }), shut = g.close; live++; peak = Math.max(peak, live); g.close = async () => { if (!g.shut) { g.shut = true; live--; } return shut(); }; games.push(g); return g; },
     ok: (what, cond, detail = '') => say(!!cond, what, detail),
     eq: (what, got, want) => say(isDeepStrictEqual(got, want), what, `expected ${show(want)}, got ${show(got)}`),
     // a predicate on a value, with the value shown when it fails: t.is('x is small', v, (v) => v < 3, 'under 3')
@@ -54,7 +55,7 @@ async function runFile(name) {
     say(!errs.length, `no console errors (${g.w}x${g.h})`, errs.slice(0, 3).join(' | '));
     await g.close().catch(() => {});
   }
-  return { name, lines, pass, fail, known, s: (Date.now() - t0) / 1000 };
+  return { name, lines, pass, fail, known, peak, s: (Date.now() - t0) / 1000 };
 }
 
 const t0 = Date.now(), results = new Array(files.length);
@@ -69,4 +70,8 @@ for (const r of results) {
 }
 const secs = ((Date.now() - t0) / 1000).toFixed(0);
 console.log(`\n${slug}: ${pass} ok, ${fail} failed${known ? `, ${known} known bugs` : ''}, in ${secs} s (${results.map((r) => `${r.name} ${r.s.toFixed(0)} s`).join(', ')})`);
+// a browser is about ten processes: a file that holds many open at once is what runs the machine out of memory
+const heavy = results.filter((r) => r.peak > 6).sort((a, b) => b.peak - a.peak);
+if (heavy.length) console.log(`games held open at once: ${heavy.map((r) => `${r.name} ${r.peak}`).join(', ')} (close each with g.close() when its part is done)`);
+await closeShared();
 process.exit(fail ? 1 : 0);
