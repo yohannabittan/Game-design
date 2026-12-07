@@ -522,3 +522,7 @@ The verifier of v0.16 found nothing broken in normal play (426 hit checks at thr
 - v39: a night entered from the road shows its unseen painting first, so skipping his walk no longer strands a memory.
 - v40: the first powers (blood: a heart from the butchered; light: the wave; fire and void stronger), on the orchestrator's defaults. A verifier is run after landing.
 - Landings failed twice tonight under two suites at once and passed alone: the machine holds one full suite at a time.
+
+### 2026-12-07 02:15 UTC: powers verified; a heart in flight did not save him
+
+The verifier of v0.18 found nothing broken and one unfair case: with one heart left, a blow in the second while a taken heart is flying kills him; and a heart earned in a night's last second is lost. `prd-v0.18.1.md`: the heart counts the moment it is given. Also checked there: the wave at the painted places (the verifier only tried the rooftop), and void's dawn line off the roofline. Its automatic player never filled the ring in natural play, so whether the wave is too strong is still the designer's to feel.
