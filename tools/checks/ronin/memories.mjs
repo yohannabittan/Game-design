@@ -172,7 +172,7 @@ export default async function (t) {
     t.eq(`a version-${v} save: the title counts three of six`, await shown(g), 3);
     await title(g); await g.frames(10); m = await M(g);
     t.ok(`a version-${v} save: the first dawn, the forest and the pass are earned, no notice, no glow owed`, JSON.stringify(m.list.filter((q) => q.got).map((q) => q.key)) === '["twenty","forest","pass"]' && !m.note && !m.owed.length && m.list.every((q) => q.glow == null) && (await sc(g)) === 'journey' && !(await R(g)).show, JSON.stringify(m));
-    t.eq(`a version-${v} save: stored as version 10`, await g.ev(() => { window.__engine.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')).__v; }), 10);
+    t.eq(`a version-${v} save: stored as version 11 (v0.19: the marks)`, await g.ev(() => { window.__engine.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')).__v; }), 11);
     t.eq(`a version-${v} save: no console errors`, g.errors(), []);
     await g.close();
   }

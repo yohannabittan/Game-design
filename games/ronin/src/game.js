@@ -9,10 +9,15 @@ import { makeRng, clamp, lerp } from './engine.js';
 const TUNING = {
   bg: '#0a0709',
   stage: { w: 874, h: 402, ground: 326, ronin: 437, upper: 150, upperEnd: 140, fig: 1.18 }, // upper: how far above the ground the higher roofs stand
+  // v0.22, the title's hanging scrolls (stage units): cord: from off the left edge [x, y] to the drying line's post top, sagging by sag; x0, gap:
+  // the first scroll's x and the step to the next (six fit left of the moon); w, h: the paper; z: the character's box; seal: its size at the
+  // foot; paper: its colour top to foot; stir: the sway's size (radians) and its rates (one per scroll, out of step)
+  title: { cord: [-10, 90], sag: 16, x0: 32, gap: 45, w: 34, h: 84, z: 30, seal: 11, paper: ['#e6c69c', '#d2a676'], stir: [0.022, [0.71, 0.93, 0.62, 0.84, 1.02, 0.77]] },
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
   over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
   pause: { w: 52, h: 44, pad: 10, top: 6, veil: 0.74, bw: 200, bh: 50, row: 62, cap: 21 }, // v0.11: the pause button top right (screen pixels from the safe edge), its veil, and its three choices' boxes; the dawn's two buttons share bw and bh
-  card: { row: 44, icon: 34, cap: 15, w: 236, faint: 0.3, jsize: 28, jgap: 31, dawn: 64, dawnName: 48 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint; v0.12.1: the journey's seal and the gap between a night's three (the painted seven need more than the old icons' 20 to be told apart); v0.12 B: the dawn's seal, and its name this far below its middle
+  card: { row: 40, icon: 34, cap: 15, w: 236, faint: 0.3, jsize: 28, jgap: 31, dawn: 64, dawnName: 48 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint; v0.12.1: the journey's seal and the gap between a night's three (the painted seven need more than the old icons' 20 to be told apart); v0.12 B: the dawn's seal, and its name this far below its middle
+  mark: { dawn: 36, side: 30, name: 27, cap: 10, at: 0.4, step: 0.32, stamp: 0.16, line: 0.3, road: 20, rgap: 25, card: 26, cardRow: 32, cardGap: 10 }, // v0.19: the two marks (stage units): at dawn their size, the gap from the seal, the name below; when stamped after the seal; on the road; on the card
   // v0.4 B, the three ways. incense: the stick (stage units), its ember, smoke and ash; the last `last` seconds the ember brightens and pulses
   // at `pulse` Hz. dawn: seconds from the roof clearing (ash: the last ash falls; the bell; first light opening; the sheathe starts and runs at
   // sheRate; hud: the fight's HUD fades; cam: the view settles on the moon; brush; saint: the sky darkens first; lock: no skip before this),
@@ -60,6 +65,9 @@ const TUNING = {
   // name, the gap between its two lines (a long one is broken), [after the seal is pressed, brushing in] (s)
   power: { heart: { wait: 8, fireK: 0.5, rise: 0.3, up: 26, fly: 0.65, arc: 70, r: 7, pop: 0.45 }, wave: { full: 5, ring: [46, 11], a: 0.7, ease: 4, speed: 620, h: 170, fade: 0.5, spare: 50, last: 2 },
     line: { cap: 12, below: 20, gap: 14, at: [0.35, 0.9] } },
+  // v0.20, the wild looks (sizes in stage units; a: alphas; rise: how far a spark climbs); on: 0 switches them off (the checks' baseline)
+  wild: { on: 1, blood: { coat: 0.75, drips: 3, mist: 0.85, eyeT: 0.3 }, fire: { tongues: 7, h: 24, body: 46, embers: 14, rise: 85, glow: 0.85 },
+    light: { halo: 44, a: 0.9, motes: 10, rise: 80, edge: 0.95 }, void: { ring: 240, a: 0.55, turn: 0.12, line: 0.95, trail: 0.4 } },
   impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
   // the acts' points (A4; v0.11: cut, behead, butcher), a disarm, a parry, a kunai cut from the air; the chain multiplies by 1 + chainStep per clean
@@ -467,6 +475,7 @@ const TELL = {
   'past-vow': ['YOU TAUGHT THEM THIS.', 'THEY COME AS STUDENTS STILL.'],
 };
 const SCROLL = ['memory-scroll', 'memory-scroll-tied'], SCROLL_SOON = ['memory-scroll', 'memory-scroll-tied'];
+const MARKS = ['untouched', 'bloodless'], MARK_SOON = ['mark-untouched', 'mark-bloodless']; // v0.19: the marks' paintings (Art Pack 42), not asked for while named here; until then drawn in code
 // The ninja. cx, cy: the middle of his painted mass (where he stands); by: his lowest sole; top: his highest pixel; hip: his sash; kn, ka: the
 // fist that holds the kunai (in the run, the forward fist, at the same point in both paintings) and the kunai's angle; knot: the head-wrap's knot; eye: his eye slit.
 const NP = {
@@ -490,7 +499,7 @@ const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], 
 const PLC = { 2: { key: 'forest', files: ['forest-back', 'forest-mid', 'forest-ground'] }, 3: { key: 'pass', files: ['pass-back', 'pass-mid', 'pass-ground'] } };
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -501,6 +510,7 @@ function artLoad() {
   const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
   for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt].filter((p) => !PAST_SOON.includes(p)).concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
   if (SCROLL.some((f) => SCROLL_SOON.includes(f))) ART.scroll.bad = true; else sets.scroll = SCROLL; // v0.16: both or neither
+  if (MARKS.some((k) => MARK_SOON.includes(`mark-${k}`))) ART.mark.bad = true; else sets.mark = MARKS.map((k) => `mark-${k}`); // v0.19: both or neither
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
     const F = ART[k] || ART.five[k] || ART.past[k], files = sets[k]; let left = files.length;
@@ -512,7 +522,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ...Object.values(ART.five), ...Object.values(ART.past)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -998,7 +1008,7 @@ function hurt(side) {
   if (S.inv > 0 || S.lives <= 0) return;
   const rn = S.rn;
   S.rstep = -side * 22; S.rlean = -side * 0.4; rn.stag = 0.42; rn.fcool = 0.6; setFace(side);
-  S.lives--; S.inv = T.run.inv; S.hurtT = 0.35; S.redFlash = 0.55; S.shake = 14; S.hs = T.hitstop.hurt; breakChain(); S.heartPop[S.lives] = 0.001;
+  S.lives--; S.struck = true; S.inv = T.run.inv; S.hurtT = 0.35; S.redFlash = 0.55; S.shake = 14; S.hs = T.hitstop.hurt; breakChain(); S.heartPop[S.lives] = 0.001;
   snd.hurt(); buzz(60);
   const last = S.lives <= 0, pale = last || inkNight(); // v0.5: the last blow is quiet, no blood on him: pale sparks, no red slash; v0.12: on night 1, no blood at all
   for (let i = 0; i < 14; i++) S.parts.push({ k: 'spark', x: RX, y: GY - 44, vx: (Math.random() - 0.5) * 420, vy: -Math.random() * 320, life: 0, max: 0.5, col: pale ? '#f4e6d6' : RED, r: 2.6, g: 700 });
@@ -1626,7 +1636,7 @@ function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cu
       R.tr.push({ tx: tp[0], ty: tp[1], mx: md[0], my: md[1], t: now });
     }
   }
-  while (R.tr.length && now - R.tr[0].t > 0.22) R.tr.shift();
+  while (R.tr.length && now - R.tr[0].t > 0.22 + T.wild.void.trail * wild('void')) R.tr.shift();
 }
 // v0.9: where the blade ends when the finger lifts: where the finger left it, or a little further along a flick's own line, never turned down.
 // After a parry it stays on the parry. Anything else (a stagger, being exposed) goes straight back to guard.
@@ -2189,8 +2199,8 @@ function lookPaint(G) { // v0.10: his robe as the night stands: the blood copies
   }
 }
 function lookRim(G) { // void's side, behind him: a dark ink contour, so the paler he goes the more he still reads on the pale moon; at the third step a soft pale rim outside it
-  const m = mercy(); if (m <= 0.01) return; const a0 = cx.globalAlpha, k = clamp(m - 2, 0, 1) * T.balance.rim;
-  if (k > 0.01) { cx.globalAlpha = a0 * k * 0.55; blitRing(G, 'rim'); }
+  const m = mercy(); if (m <= 0.01) return; const a0 = cx.globalAlpha, k = clamp(m - 2, 0, 1) * T.balance.rim, wv = wild('void') * T.wild.void.line; // v0.20: void's look draws it in light
+  if (wv > 0.01 && wv > k * 0.55) { cx.globalAlpha = a0 * wv; blitRing(G, 'rim'); } else if (k > 0.01) { cx.globalAlpha = a0 * k * 0.55; blitRing(G, 'rim'); }
   cx.globalAlpha = a0 * Math.min(1, m * 1.5); blitRing(G, 'edge'); cx.globalAlpha = a0;
 }
 // his silhouette grown by a few stage units, in one colour (edge: ink, 1.5 units; rim: pale, 3.2): made once per painting and screen size from
@@ -2254,6 +2264,7 @@ function katPainted(G, exp, bare) { // bare: no fists on it (v0.5: the katana st
   const d = sc * DS, r = T.paint.katRim, dark = pre(A, d, '#0a0709');
   for (let i = 0; i < 8; i++) put(dark, Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r);
   put(pre(A, d));
+  const wb = wild('blood'); if (wb > 0) { cx.globalAlpha = wb * T.wild.blood.coat; put(pre(A, d, '#8a0812'), 0, 0, 1.5); cx.globalAlpha = 1; } // v0.20: the blade runs red
   if (exp > 0 && G.bl > 8) { const on = Math.sin(now * 46) > 0; cx.globalAlpha = on ? 0.8 : 0.5; put(pre(A, d, on ? '#f01e28' : '#780a14'), 0, 0, 1.5); cx.globalAlpha = 1; } // exposed: the blade flickers red
   const ed = KAT.edge.map(kw).filter((p) => along(p) <= cut), bl = blood();
   if (bl > 0.01 && ed.length > 1) { // v0.10: the edge wet red, and drops running off it
@@ -2262,7 +2273,7 @@ function katPainted(G, exp, bare) { // bare: no fists on it (v0.5: the katana st
   }
   const g = (now * 0.8) % 2.2; if (g < 1 && ed.length > 1) { const q = ed[Math.round(g * (ed.length - 1))]; cx.fillStyle = '#fff'; cx.globalAlpha = 0.9 * Math.sin(Math.PI * g); star(q[0], q[1], 5.5 * K); cx.globalAlpha = 1; } // the glint
   if (!bare) { fist(G.H); if (!G.P.one) fist([G.H[0] - u[0] * 9, G.H[1] - u[1] * 9]); } // his fists close over the wrap
-  KD = { painted: true, al: G.al, es: sy, gd, tip: kw(KAT.tip), cut, t: now };
+  KD = { painted: true, al: G.al, es: sy, gd, tip: kw(KAT.tip), cut, t: now, ed };
 }
 // v0.10: the red trail to the sword. Where the blade has been in the last T.balance.trail seconds, its outer half laid down in red behind it.
 // v0.10.1: it belongs to the run (each run's clock starts at 0) and to one cut: laid only while he cuts or parries, as his white trail is, and a
@@ -2276,11 +2287,12 @@ function bladeTrailPush(R) {
   while (B.length && now - B[0].t > T.balance.trail) B.shift();
 }
 function redTrail(R) {
-  const BTR = R.btr, r = blood(); if (r < 0.01 || BTR.length < 2 || S.pk) return; const e = stepsAt([0, 0.5, 0.8, 1], r);
+  const BTR = R.btr, r = blood(); if (r < 0.01 || BTR.length < 2 || S.pk) return; const e = stepsAt([0, 0.5, 0.8, 1], r); const wf = wild('fire');
   for (let i = 1; i < BTR.length; i++) {
     const p = BTR[i - 1], q = BTR[i], k = clamp(1 - (now - q.t) / T.balance.trail, 0, 1); if (k <= 0 || Math.hypot(q.tip[0] - p.tip[0], q.tip[1] - p.tip[1]) < 0.3) continue;
     cx.fillStyle = `rgba(150,8,20,${0.5 * k * e})`; cx.beginPath(); cx.moveTo(p.mid[0], p.mid[1]); cx.lineTo(p.tip[0], p.tip[1]); cx.lineTo(q.tip[0], q.tip[1]); cx.lineTo(q.mid[0], q.mid[1]); cx.closePath(); cx.fill();
     line([p.tip, q.tip], 1 + 3 * k * e, `rgba(230,30,40,${0.85 * k * e})`);
+    if (wf > 0) line([p.tip, q.tip], 0.8 + 1.6 * k, `rgba(255,176,64,${0.9 * k * wf})`); // v0.20: fire's look edges it with flame
   }
 }
 function fanDraw(G0, G) { // the swept sector between the last pose's blade and this one's
@@ -2292,9 +2304,64 @@ function fanDraw(G0, G) { // the swept sector between the last pose's blade and 
 const smearOn = (R) => R.sm && now - R.sm.t < (R.sm.dur || T.paint.smear);
 function drawRonStanding(R, o) { // the ronin where he stands: a snap shows the last pose's ghost for a moment
   if (smearOn(R)) { const a0 = cx.globalAlpha; cx.globalAlpha = a0 * 0.45 * (R.sm.dur ? 1 - (now - R.sm.t) / R.sm.dur : 1); drawRonPaint(R.sm.G); cx.globalAlpha = a0; }
-  drawRonPaint(R.g, { cloth: true, aura: o.aura ? 0.85 : 0 });
+  wildBehind(R.g); drawRonPaint(R.g, { cloth: true, aura: o.aura ? 0.85 : 0 }); wildFront(R.g, R);
 }
-function drawRonBlade(R, o) { redTrail(R); if (smearOn(R) && !R.sm.dur) fanDraw(R.sm.G, R.g); drawRonKatana(R.g, o.exp); bladeTrailPush(R); }
+function drawRonBlade(R, o) { redTrail(R); if (smearOn(R) && !R.sm.dur) fanDraw(R.sm.G, R.g); drawRonKatana(R.g, o.exp); wildBlade(R); bladeTrailPush(R); }
+// v0.20, the wild looks: a deep seal held from any night (as its power is, POWER_OF) is worn while the night's number stands at its level or
+// deeper, easing in as his look does (S.lv). Each is a few draws of small pieces made once (a soft dot of a colour, a flame), placed by the clock
+// alone, so nothing is kept and nothing random is drawn: blood and fire, a red-running blade, a mist, a red after-image of the eyes, flame
+// on the blade and off its tip, embers off his hat, the ground lit; light, a halo behind his hat, motes, the edge a line of light; void, the
+// seal's ring turning behind him, his outline in light (lookRim), a long white trail (drawBladeTrail). All of it under the men but the blade's.
+const wild = (k) => { if (!T.wild.on || !S || !S.pw || S.lesson || !S.pw.held[k]) return 0; const [way, d] = POWER_OF[k]; if (way === 'fire' && NT.id === 1) return 0; return clamp((way === 'fire' ? blood() : mercy()) - d + 1, 0, 1); }; // the brush night never wears blood or fire
+const WSPR = {};
+const WGLOW = { ember: [[0, '255,244,190,1'], [0.22, '255,150,48,0.85'], [1, '255,110,30,0']], mote: [[0, '255,255,246,1'], [0.25, '255,226,156,0.7'], [1, '255,226,156,0']] };
+function wSprite(kind) { // 'flame'; an ember or a mote (a pale core in a glow); or a soft dot of the colour 'r,g,b'
+  if (WSPR[kind]) return WSPR[kind];
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  if (kind === 'flame') { // three nested tongues, red to a pale core; drawn upright, its root at 52/64 down
+    c.width = 32; c.height = 64; x.shadowColor = '#ff5a14'; x.shadowBlur = 5;
+    for (const [w, top, col] of [[10, 3, '#d8301a'], [6.5, 20, '#ff9228'], [3.6, 34, '#ffeaa8']]) { x.fillStyle = col; x.beginPath(); x.moveTo(16, top); x.quadraticCurveTo(16 + w * 1.3, 52 - (52 - top) * 0.45, 16 + w, 52); x.arc(16, 52, w, 0, Math.PI); x.quadraticCurveTo(16 - w * 1.3, 52 - (52 - top) * 0.45, 16, top); x.fill(); x.shadowBlur = 0; }
+  } else { c.width = c.height = 64; const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [at, col] of WGLOW[kind] || [[0, kind + ',1'], [0.35, kind + ',0.5'], [1, kind + ',0']]) g.addColorStop(at, `rgba(${col})`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+  return (WSPR[kind] = c);
+}
+const wDot = (col, x, y, rx, ry = rx) => cx.drawImage(wSprite(col), x - rx, y - ry, rx * 2, ry * 2);
+const wFlame = (x, y, h) => cx.drawImage(wSprite('flame'), x - h * 0.25, y - h * 0.81, h * 0.5, h);
+const wHat = (G) => (G.P.hat ? G.W(G.P.hat[0]) : [G.ax, G.ay - 130]);
+// sparks on a loop of their own: n of them, each rising `rise` over `per` seconds from a spot drawn again each time round
+function wSparks(n, per, seed, at, rise, put) { for (let i = 0; i < n; i++) { const P = per * (1 + 0.5 * hsh(seed + i)), q = now / P + hsh(seed + 40 + i), u = q % 1, c = Math.floor(q); put(at(hsh(seed + i * 13 + c * 7), hsh(seed + i * 29 + c * 3)), u, rise * u, i); } }
+function wildBehind(G) { // behind him and so behind every man: void's ring, light's halo, fire's lit ground, blood's mist
+  const wv = wild('void'), wl = wild('light'), wf = wild('fire'), wb = wild('blood'); if (!(wv || wl || wf || wb)) return;
+  const a0 = cx.globalAlpha, hat = wHat(G), ft = [G.ax, G.ay], ch = mix(hat, ft, 0.42), V = T.wild.void, L = T.wild.light;
+  if (wv > 0 && sealArt('void')) { const m = cx.getTransform(), c = sealSized('void', Math.max(8, Math.round(V.ring * Math.hypot(m.a, m.b)))); cx.save(); cx.translate(ch[0], ch[1]); cx.rotate(now * V.turn); cx.globalAlpha = a0 * wv * V.a; cx.drawImage(c, -V.ring / 2, -V.ring / 2, V.ring, V.ring); cx.restore(); }
+  if (wl > 0) { cx.globalAlpha = a0 * wl * L.a; wDot('255,226,160', hat[0], hat[1] - 6, L.halo); cx.globalAlpha = a0 * wl; cx.strokeStyle = '#ffe2a0'; cx.lineWidth = 2.2; cx.beginPath(); cx.arc(hat[0], hat[1] - 6, L.halo * 0.6, 0, 7); cx.stroke(); }
+  if (wf > 0) { const F = T.wild.fire; cx.globalAlpha = a0 * wf * F.glow * (0.85 + 0.15 * Math.sin(now * 9)); wDot('255,120,30', ft[0], ft[1] + 1, 62, 13); // the ground lit
+    cx.globalAlpha = a0 * wf; for (let i = 0; i < 5; i++) { const s = (i - 2) / 2; wFlame(hat[0] + s * 26, hat[1] + 26 + Math.abs(s) * 6, F.body * (0.7 + 0.3 * Math.sin(now * (9 + i) + i * 1.9)) * (1 - 0.3 * Math.abs(s))); } } // licking up behind his shoulders
+  if (wb > 0) for (let j = 0; j < 3; j++) { const u = (now * 0.3 + j / 3) % 1; cx.globalAlpha = a0 * wb * T.wild.blood.mist * Math.sin(Math.PI * u); wDot('140,8,20', ft[0] + (u * 2 - 1) * 30 + (j - 1) * 8, ft[1] - 6, 40, 14); }
+  cx.globalAlpha = a0;
+}
+function wildFront(G, R) { // on him, under the men: blood's after-image of his eyes as he turns, fire's embers, light's motes
+  const e = G.P.eye && G.W(G.P.eye); // where his eyes were before he turned: kept for the after-image
+  if (e) { if (R.wEf != null && R.wEf !== G.f && R.wEp) R.wEt = { t: now, p: R.wEp }; R.wEf = G.f; R.wEp = e; }
+  const wb = wild('blood'), wf = wild('fire'), wl = wild('light'); if (!(wb || wf || wl)) return;
+  const a0 = cx.globalAlpha, hat = wHat(G), ft = [G.ax, G.ay];
+  if (wb > 0 && e && R.wEt && now - R.wEt.t < T.wild.blood.eyeT) { const k = 1 - (now - R.wEt.t) / T.wild.blood.eyeT; cx.globalAlpha = a0 * wb * k; line([R.wEt.p, e], 0.6 + 2.4 * k, '#ff2a2a'); wDot('255,40,30', R.wEt.p[0], R.wEt.p[1], 6 * k + 2); }
+  if (wf > 0) { const F = T.wild.fire; wSparks(F.embers, 1.1, 11, (a, b) => [hat[0] + (a - 0.5) * 46, hat[1] + 4 + b * 26], F.rise, (p, u, r, i) => { const x = p[0] + Math.sin(now * 3 + i) * 6 * u, y = p[1] - r; cx.globalAlpha = a0 * wf * (1 - u) * Math.min(1, u * 8); wDot('ember', x, y, 6.5); }); }
+  if (wl > 0) { const L = T.wild.light; wSparks(L.motes, 3, 61, (a, b) => [ft[0] + (a - 0.5) * 90, ft[1] - 20 - b * 60], L.rise, (p, u, r, i) => { cx.globalAlpha = a0 * wl * 0.9 * Math.sin(Math.PI * u); const x = p[0] + Math.sin(now * 1.3 + i * 2) * 5; wDot('mote', x, p[1] - r, 6.5); }); }
+  cx.globalAlpha = a0;
+}
+function wildBlade(R) { // on the painted katana only (never the brush): blood's drips to the ground, fire's tongues and its trail's flames, light's edge
+  const k = KD; if (!k || !k.painted || k.t !== now || !k.ed || k.ed.length < 2) return;
+  const wb = wild('blood'), wf = wild('fire'), wl = wild('light'); if (!(wb || wf || wl)) return;
+  const a0 = cx.globalAlpha;
+  if (wb > 0 && k.tip[1] < GY) for (let j = 0; j < T.wild.blood.drips; j++) { const u = (now * 0.7 + j * 0.5) % 1; cx.globalAlpha = a0 * wb * (1 - 0.6 * u); cx.fillStyle = '#a3101c'; disc(k.tip[0], lerp(k.tip[1], GY, u * u), 2.4 - 0.7 * u); }
+  if (wf > 0) {
+    const F = T.wild.fire, n = F.tongues; cx.globalAlpha = a0 * wf;
+    for (let i = 0; i < n; i++) { const q = k.ed[Math.round((i + 0.6) / n * (k.ed.length - 1))]; wFlame(q[0], q[1], F.h * (0.65 + 0.35 * Math.sin(now * 14 + i * 2.1)) * (0.6 + 0.4 * i / n)); }
+    for (const b of R.btr) { const age = (now - b.t) / T.balance.trail; if (age < 1) { cx.globalAlpha = a0 * wf * (1 - age); wFlame(b.tip[0], b.tip[1], F.h * (1 - 0.5 * age)); } } // off the tip, where it has just been
+  }
+  if (wl > 0) { cx.globalAlpha = a0 * wl; line(k.ed, 3.6, 'rgba(255,244,214,0.3)'); line(k.ed, 1.1, `rgba(255,253,240,${T.wild.light.edge})`); }
+  cx.globalAlpha = a0;
+}
 // the replay's dash: the cut-across painting, its hands on the stroke, the blade along it
 function dashGeom(x, y, ang) { const f = Math.cos(ang) >= 0 ? 1 : -1, H = ronGeom('across', f, 0, 0, 1).H; return ronGeom('across', f, x - H[0], y - H[1], 1, { al: ang }); }
 // the painted ninja: his painting, the kunai in his fist, the ties of his head-wrap streaming from the knot, his eyes, and the glint of his swing
@@ -2368,9 +2435,9 @@ function drawFig(b) {
 const midY = (e) => { if (figP(e)) { const P = fpz(e); return fW(e, P, mix(P.eye, P.hip, 0.5))[1]; } if (!painted(e)) return e.y - 34 * e.sc; const P = NP[npose(e)]; return nW(e, P, [P.cx, P.cy])[1] - 8 * e.sc / K; }; // where his rings centre
 const flav = () => { const bp = S && !S.pk && !S.lesson; return { r: bp ? stepsAt([0, 0.45, 0.75, 1], blood()) : 0, m: bp ? stepsAt([0, 0.45, 0.75, 1], mercy()) : 0 }; }; // v0.10: how far the juice takes each side's flavour
 function drawBladeTrail() {
-  const Tr = S.rn.tr; if (Tr.length < 2) return; const F = flav(), ink = inkNight();
+  const Tr = S.rn.tr; if (Tr.length < 2) return; const F = flav(), ink = inkNight(); const life = 0.2 + T.wild.void.trail * wild('void'); // v0.20: void's look leaves it long
   for (let i = 1; i < Tr.length; i++) {
-    const p = Tr[i - 1], q = Tr[i], k = clamp(1 - (now - q.t) / 0.2, 0, 1); if (k <= 0) continue;
+    const p = Tr[i - 1], q = Tr[i], k = clamp(1 - (now - q.t) / life, 0, 1); if (k <= 0) continue;
     if (ink) { cx.fillStyle = `rgba(10,7,9,${0.5 * k})`; cx.beginPath(); cx.moveTo(p.mx, p.my); cx.lineTo(p.tx, p.ty); cx.lineTo(q.tx, q.ty); cx.lineTo(q.mx, q.my); cx.closePath(); cx.fill(); line([[p.tx, p.ty], [q.tx, q.ty]], 1 + 2.6 * k, INK_HI + `${0.5 * k})`); continue; } // v0.12: the brush sweeps ink
     if (F.m < 1) { cx.fillStyle = `rgba(${255 - 90 * F.r | 0},${48 - 36 * F.r | 0},${60 - 36 * F.r | 0},${(0.55 + 0.3 * F.r) * k * (1 - F.m)})`; cx.beginPath(); cx.moveTo(p.mx, p.my); cx.lineTo(p.tx, p.ty); cx.lineTo(q.tx, q.ty); cx.lineTo(q.mx, q.my); cx.closePath(); cx.fill(); }
     line([[p.tx, p.ty], [q.tx, q.ty]], 1 + 3.2 * k * (1 - 0.3 * F.m), `rgba(255,255,255,${k})`); // in mercy only this: a single pale line
@@ -3167,6 +3234,7 @@ function endBegin() {
   if (sl && (!had || Math.abs(SEAL_LV[sl]) >= Math.abs(SEAL_LV[had]))) nightStore(NT.id, { seals: Object.assign({}, sealsGot(), { [way]: sl }) });
   giftBegin(D, had); // v0.18
   tellBegin(D, had); // v0.21
+  marksBegin(D); // v0.19
   if (lost) fallBegin(D);
   else if (scCan()) scBegin(D); // v0.12 B: night 1's dawn begins with the scene
   else if (p4Can()) D.p4 = p4Cues(); // v0.15: night 4's first dawn waits, after the sheathe, for what was held back
@@ -3251,6 +3319,7 @@ function dawnStep(dt) {
     if (D.top === 'saint' && at(D.changeAt + G.saint.dark)) snd.shimmer();
     for (const s of D.sealAt) if (at(s)) { snd.stamp(); buzz(10); }
     if (D.gift && at(D.giftAt)) snd.gift(D.way); // v0.18
+    if (D.marks) for (const s of D.markAt) if (at(s)) { snd.stamp(); buzz(6); } // v0.19
   }
   fx(dt);
 }
@@ -3353,6 +3422,7 @@ function drawEnd(ctx, E, v) {
   endWords(ctx, E, v, D);
   ctx.restore();
   giftDraw(ctx, E, v, D); // v0.18
+  marksDraw(ctx, E, v, D); // v0.19
   if (D.p4 && D.p4.on) p4Draw(ctx, E, v, D); // v0.15
 }
 
@@ -4096,7 +4166,7 @@ function seal(kind, x, y, s, u, i, ghost) { // u: how far it has been pressed (0
   cx.restore();
 }
 const okObj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : null); // a hand-edited save reads as nothing kept
-const nightSave = (id) => { const o = okObj((okObj(EN.save.get('nights', {})) || {})[id]); return { best: o && +o.best > 0 ? +o.best : 0, seals: (o && okObj(o.seals)) || {} }; };
+const nightSave = (id) => { const o = okObj((okObj(EN.save.get('nights', {})) || {})[id]); return { best: o && +o.best > 0 ? +o.best : 0, seals: (o && okObj(o.seals)) || {}, ...(o && okObj(o.marks) ? { marks: o.marks } : {}) }; }; // v0.19: marks only once one is earned
 function nightStore(id, patch) { const all = Object.assign({}, okObj(EN.save.get('nights', {}))); all[id] = Object.assign(nightSave(id), patch); EN.save.set('nights', all); }
 const sealsGot = (id = NT.id) => nightSave(id).seals; // v0.6: kept per night
 function endWords(ctx, E, v, D) { // beside the character: the way, then the seal's name, who fell and who went home; the seal and (v0.11) its name under it
@@ -4966,6 +5036,90 @@ function powerMark(k, x, y) { // on the card of the seven, beside a seal whose p
   cx.save(); cx.globalAlpha = 1; cx.lineJoin = 'round'; star4(); cx.strokeStyle = 'rgba(8,6,8,0.9)'; cx.lineWidth = 2.5; cx.stroke(); cx.fillStyle = col; cx.fill(); cx.restore();
 }
 
+// ---------- v0.19 (prd-v0.19.md): two marks beside the seal. UNTOUCHED: cleared with no heart lost at any point (a heart the blood power gives
+// back does not undo it: S.struck is set by the blow). BLOODLESS: cleared with nobody fallen and at least one man sent home; never on night 1,
+// where the brush lets nobody fall. Kept per night once earned (nights[n].marks); the first time ever each is earned, one brushed line.
+const MARK_LINE = { untouched: 'NOT ONE OF THEM REACHED YOU.', bloodless: 'NOT ONE OF THEM FELL.' };
+const marksGot = (id = NT.id) => nightSave(id).marks || {};
+const markPlaces = (id) => (id === 1 ? ['untouched'] : MARKS); // night 1 has only the one place
+Object.assign(CAP, { mk: T.mark.cap });
+function marksBegin(D) {
+  D.marks = []; D.markAt = []; D.markNew = [];
+  if (D.lost || S.lesson) return;
+  const Mk = T.mark, got = D.marks = MARKS.filter((k) => (k === 'untouched' ? !S.struck : !inkNight() && S.kills === 0 && S.disarms > 0)); if (!got.length) return;
+  nightStore(NT.id, { marks: Object.assign({}, marksGot(), ...got.map((k) => ({ [k]: true }))) });
+  D.markAt = got.map((_, i) => D.sealAt[0] + Mk.at + i * Mk.step);
+  let end = D.markAt[got.length - 1] + Mk.stamp;
+  D.markNew = got.filter((k) => !EN.save.get(`${k}Seen`, false));
+  if (D.markNew.length) {
+    for (const k of D.markNew) EN.save.set(`${k}Seen`, true);
+    D.markLineAt = Math.max(end + Mk.line, D.gift ? D.giftAt + T.power.line.at[1] + 0.2 : 0); end = D.markLineAt + T.power.line.at[1] * D.markNew.length;
+  }
+  D.readyAt = Math.max(D.readyAt, end + 0.3); S.overAt = now + D.readyAt - T.over.wait;
+}
+const MARKC = {}, MARKPX = new Map();
+function markBrushed(kind) { // until the paintings come: pale ink, a stroke or a sheathed sword, never a ring or a wheel, so never taken for a seal
+  if (MARKC[kind]) return MARKC[kind];
+  const Z = 192, c = Object.assign(document.createElement('canvas'), { width: Z, height: Z }), g = c.getContext('2d'), tones = ['#a89a8a', '#fbf3e6'];
+  const P = (pts, n = 2) => resamp(chaikin(pts.map(([x, y]) => [x * Z, y * Z]), n), 0.8), dry = { nb: 10, ws: 24, ds: 10, dry0: 0.72, dryAmt: 0.9, taper: 0.85, base: 0.02 };
+  g.translate(Z / 2, Z / 2);
+  if (kind === 'untouched') bristles(g, P([[-0.44, 0.05], [-0.22, -0.01], [0.08, -0.03], [0.46, 0.0]]), Z * 0.25, 41, tones, dry); // one unbroken level stroke, running dry at its tail
+  else { // a sheathed sword, tip up and right, bound below the guard with a cord whose knot hangs
+    const a = -0.5, ca = Math.cos(a), sa = Math.sin(a), R = ([x, y]) => [x * ca - y * sa, x * sa + y * ca], firm = { ...dry, dry0: 0.9, dryAmt: 0.3, taper: 0.4 };
+    bristles(g, P([[-0.47, 0], [-0.22, 0]].map(R), 1), Z * 0.12, 51, tones, firm); // the hilt
+    bristles(g, P([[-0.19, -0.12], [-0.19, 0.12]].map(R), 1), Z * 0.07, 53, tones, firm); // the guard
+    bristles(g, P([[-0.16, 0], [0.12, -0.005], [0.36, -0.02], [0.48, -0.045]].map(R)), Z * 0.14, 57, tones, { ...firm, taper: 0.6 }); // the scabbard
+    for (const x of [-0.11, -0.04]) bristles(g, P([[x - 0.015, -0.1], [x + 0.015, 0.1]].map(R), 1), Z * 0.05, 61 + x * 100, ['#7a2420', '#e0756b'], firm); // the cord, twice round
+    const [kx, ky] = R([-0.075, 0.11]);
+    g.strokeStyle = '#e0756b'; g.lineWidth = Z * 0.03; g.lineCap = 'round';
+    g.beginPath(); g.ellipse(kx * Z - Z * 0.035, ky * Z + Z * 0.02, Z * 0.03, Z * 0.022, -0.4, 0, 7); g.stroke(); g.beginPath(); g.ellipse(kx * Z + Z * 0.035, ky * Z + Z * 0.02, Z * 0.03, Z * 0.022, 0.4, 0, 7); g.stroke(); // the knot's two loops
+    g.beginPath(); g.moveTo(kx * Z, ky * Z + Z * 0.03); g.quadraticCurveTo(kx * Z - Z * 0.03, ky * Z + Z * 0.14, kx * Z - Z * 0.01, ky * Z + Z * 0.22); g.moveTo(kx * Z, ky * Z + Z * 0.03); g.quadraticCurveTo(kx * Z + Z * 0.04, ky * Z + Z * 0.12, kx * Z + Z * 0.05, ky * Z + Z * 0.19); g.stroke(); // its tails hanging
+  }
+  return (MARKC[kind] = c);
+}
+function markSized(kind, px) { // made once at the pixels drawn, halved down in steps, as the seals are
+  const key = `${kind}|${px}|${ART.mark.ok}`; let c = MARKPX.get(key); if (c) return c;
+  let src = ART.mark.ok ? ART.im[`mark-${kind}`].im : markBrushed(kind), w = src.width;
+  while (w / 2 >= px) { w = Math.ceil(w / 2); const t = document.createElement('canvas'); t.width = t.height = w; t.getContext('2d').drawImage(src, 0, 0, w, w); src = t; }
+  c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(src, 0, 0, px, px); MARKPX.set(key, c); return c;
+}
+function markDraw(kind, x, y, s, u = 1, ghost = false) { // u: how far it has been pressed; ghost: its place, not held
+  if (u <= 0) return;
+  const m = cx.getTransform(), c = markSized(kind, Math.max(8, Math.round(s * Math.hypot(m.a, m.b)))), sc = 1 + 0.6 * (1 - u) ** 2;
+  cx.save(); cx.translate(x, y); cx.scale(sc, sc); cx.globalAlpha *= Math.min(1, u * 1.6) * (ghost ? T.card.faint : 1); cx.drawImage(c, -s / 2, -s / 2, s, s); cx.restore();
+}
+const markName = (k) => inkWord('mk', k.toUpperCase(), ['#9d9184', '#f4ece2']);
+function marksDraw(ctx, E, v, D) { // at dawn, beside the stamped seal: one mark to its right, two either side of it; each name beneath; then the first-time lines
+  if (!D.marks || !D.marks.length || D.t < D.markAt[0]) return;
+  const Mk = T.mark, M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 170, dx = T.card.dawn / 2 + Mk.side + Mk.dawn / 2, xs = D.marks.length > 1 ? [x - dx, x + dx] : [x + dx];
+  const B = D.markBoxes = []; // apart from D.boxes (the words' and the power line's), so each check reads its own
+  cx = ctx; ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); DS = v.s * E.dpr;
+  D.marks.forEach((k, i) => {
+    const u = sstep(D.markAt[i], D.markAt[i] + Mk.stamp, D.t); if (u <= 0) return;
+    ctx.shadowColor = 'rgba(8,6,8,0.9)'; ctx.shadowBlur = 6 * DS; markDraw(k, xs[i], y, Mk.dawn, u); ctx.shadowBlur = 0;
+    const I = markName(k), ny = y + Mk.name; ctx.globalAlpha = u; ctx.shadowBlur = 4 * DS; ctx.drawImage(I.c, xs[i] - I.W / 2, ny - I.H / 2, I.W, I.H); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    B.push([xs[i] - Mk.dawn / 2, y - Mk.dawn / 2, xs[i] + Mk.dawn / 2, y + Mk.dawn / 2], [xs[i] - I.w / 2, ny - I.cap / 2, xs[i] + I.w / 2, ny + I.cap / 2]);
+  });
+  if (D.markNew.length && D.t >= D.markLineAt) { // brushed left to right, under the seal's name (and the power's line, if one opened)
+    const L = T.power.line, room = 2 * Math.min(x - M.x - M.r, v.hud.r - x) - 8, tone = ['#b3a596', '#fbf3e6'], y0 = 174 + T.card.dawnName + L.below + (D.gift ? 3 * L.gap : 0);
+    D.markNew.forEach((k, i) => {
+      const I = inkWord('gift', MARK_LINE[k], tone), kk = Math.min(1, room / I.w), yy = y0 + i * L.gap * 1.2, p = clamp((D.t - D.markLineAt - i * L.at[1]) / L.at[1], 0, 1); if (p <= 0) return;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - I.W * kk / 2, yy - I.H, I.W * kk * ease(p), 2 * I.H); ctx.clip();
+      ctx.shadowColor = 'rgba(8,6,8,0.95)'; ctx.shadowBlur = 5 * DS; ctx.drawImage(I.c, x - I.W * kk / 2, yy - I.H * kk / 2, I.W * kk, I.H * kk); ctx.shadowBlur = 0; ctx.drawImage(I.c, x - I.W * kk / 2, yy - I.H * kk / 2, I.W * kk, I.H * kk); ctx.restore();
+      B.push([x - I.w * kk / 2, yy - I.cap * kk / 2, x + I.w * kk / 2, yy + I.cap * kk / 2]);
+    });
+  }
+  ctx.restore();
+}
+function jMarksDraw(sv, id, x, y, pad) { // v0.19: on the road, after the night's three seals: a small place for each mark, the mark in full when held, faint when not
+  const Mk = T.mark, got = sv.marks || {};
+  markPlaces(id).forEach((k, i) => {
+    const mx = x + i * Mk.rgap;
+    if (pad) { cx.fillStyle = got[k] ? 'rgba(10,7,9,0.5)' : 'rgba(10,7,9,0.82)'; rrect(mx - Mk.road * 0.6, y - Mk.road * 0.5, Mk.road * 1.2, Mk.road, 4); cx.fill(); }
+    markDraw(k, mx, y, Mk.road, 1, !got[k]);
+  });
+}
+
 // ---------- v0.11 (prd-v0.11.md, B1 and B2): the pause, the dawn's two buttons and the card of the seven seals. Their words are brushed in the
 // call-outs' capitals; each button is a dark box like the others, 44 px or more.
 defG('J', 0.66, 'M.66,0 L.66,.78 L.46,1 L.18,1 L0,.82');
@@ -4987,8 +5141,8 @@ function pauseDraw(ctx, E) {
   ctx.save(); ctx.fillStyle = `rgba(6,2,8,${T.pause.veil})`; ctx.fillRect(0, 0, E.w, E.h); ctx.restore();
   for (const r of pauseRows(E)) inkButton(ctx, E, r, r.k);
 }
-function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon with its name; those held on that night in full ink, the rest faint
-  const C = T.card, hh = LADDER.length * C.row + 20, x0 = RX - C.w / 2, y0 = H / 2 - hh / 2, ix = x0 + 26 + C.icon / 2;
+function sealCard(ctx, E, v, held, id) { // the ladder, top to bottom, each icon with its name; those held on that night in full ink, the rest faint
+  const C = T.card, Mk = T.mark, mp = markPlaces(id), mg = marksGot(id), hh = LADDER.length * C.row + 20 + Mk.cardGap + mp.length * Mk.cardRow, x0 = RX - C.w / 2, y0 = H / 2 - hh / 2, ix = x0 + 26 + C.icon / 2;
   ctx.save(); ctx.fillStyle = 'rgba(6,2,8,0.7)'; ctx.fillRect(0, 0, E.w, E.h);
   ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); cx = ctx;
   cx.fillStyle = '#150b10'; rrect(x0, y0, C.w, hh, 12); cx.fill(); cx.strokeStyle = 'rgba(251,238,221,0.4)'; cx.lineWidth = 1.2; cx.stroke();
@@ -4997,6 +5151,13 @@ function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon wit
     cx.globalAlpha = held[k] ? 1 : C.faint; seal(k, ix, y, C.icon, 1, i);
     cx.drawImage(I.c, ix + C.icon / 2 + 22 - I.cap / 2, y - I.H / 2, I.W, I.H); cx.globalAlpha = 1;
     powerMark(k, ix + C.icon / 2 + 22 - I.cap / 2 + I.W / 2 + I.w / 2 + 12, y); // v0.18
+  });
+  const my = y0 + 10 + LADDER.length * C.row + Mk.cardGap; // v0.19: the marks, set a little apart beneath the seven
+  cx.strokeStyle = 'rgba(251,238,221,0.18)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x0 + 22, my); cx.lineTo(x0 + C.w - 22, my); cx.stroke();
+  mp.forEach((k, i) => {
+    const y = my + Mk.cardRow * (i + 0.5), I = markName(k);
+    cx.globalAlpha = mg[k] ? 1 : C.faint; markDraw(k, ix, y, Mk.card); cx.globalAlpha = mg[k] ? 1 : C.faint;
+    cx.drawImage(I.c, ix + C.icon / 2 + 22 - I.cap / 2, y - I.H / 2, I.W, I.H); cx.globalAlpha = 1;
   });
   ctx.restore();
 }
@@ -5031,7 +5192,7 @@ const play = {
       inkButton(ctx, E, R.journey, 'journey', al); inkButton(ctx, E, R.again, 'again', al);
     }
     if (P) pauseDraw(ctx, E); else if (canPause(E)) inkButton(ctx, E, pauseRect(E), 'I I', 0.9);
-    if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id));
+    if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id), NT.id);
   },
   menuRect(E) { return dawnRects(E).journey; }, // the checks' name for the dawn's journey button
   againRect(E) { return dawnRects(E).again; },
@@ -5103,7 +5264,8 @@ const RS = () => T.road.stops;
 const roadK = (E) => E.h / T.road.h;
 const roadMax = (E) => Math.max(0, T.road.w - E.w / roadK(E));
 const rStop = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, H_ = T.road.hit; return { x: (x - H_[0] - off) * k, y: (y - H_[1]) * k, w: 2 * H_[0] * k, h: (H_[1] + H_[2]) * k }; }; // screen pixels
-const rSeals = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, S0 = T.road.seals, g = T.card.jgap; return { x: (x + S0[0] - g / 2 - off) * k, y: (y + S0[1] - 25) * k, w: 3 * g * k, h: 50 * k }; };
+const jMarkX = () => T.road.seals[0] + 2.5 * T.card.jgap + T.mark.road * 0.6 + 4; // v0.19: the first mark's place, from the stop
+const rSeals = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, S0 = T.road.seals, g = T.card.jgap, Mk = T.mark, n = NIGHTS[i] ? markPlaces(NIGHTS[i].id).length : 0; return { x: (x + S0[0] - g / 2 - off) * k, y: (y + S0[1] - 25) * k, w: (3 * g + (n ? jMarkX() - S0[0] - 2.5 * g + (n - 1) * Mk.rgap + Mk.road * 0.6 : 0)) * k, h: 50 * k }; }; // v0.19: and the marks' places after them
 const roadSeen = () => { const a = EN.save.get('roadSeen', []); return Array.isArray(a) ? a.filter((n) => Number.isInteger(n)) : []; };
 const pastOf = (i) => { const P = RS()[i].past; return P && ART.past[P[0]] && ART.past[P[0]].ok && !roadSeen().includes(i + 1) ? P : null; }; // the first arrival only, and only if it came
 function roadPath(i, j) { // the road from stop i to stop j, its points [x, y, seen, distance along it]
@@ -5209,11 +5371,11 @@ function roadTiles(E) {
 }
 const BADGE = {};
 function roadBadge(i, N, open, sv, D) { // a stop's moon, word and seals, made once at the size drawn (D: device px to a unit); its ground point at (x0, y0)
-  const R = T.road, key = `${open}|${JSON.stringify(sv.seals)}|${ART.seals.ok}|${D}`, B = BADGE[i]; if (B && B.key === key) return B;
-  const x0 = 62, y0 = R.moon + 62, w = x0 + R.seals[0] + 3 * T.card.jgap + 10, h = y0 + 30, c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w * D), height: Math.ceil(h * D) }), keep = cx;
+  const R = T.road, key = `${open}|${JSON.stringify(sv.seals)}|${JSON.stringify(sv.marks || {})}|${ART.seals.ok}|${ART.mark.ok}|${D}`, B = BADGE[i]; if (B && B.key === key) return B;
+  const x0 = 62, y0 = R.moon + 62, w = x0 + jMarkX() + 2 * T.mark.rgap + 10, h = y0 + 30, c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w * D), height: Math.ceil(h * D) }), keep = cx;
   cx = c.getContext('2d'); cx.setTransform(D, 0, 0, D, x0 * D, y0 * D);
   jMoonDraw({ x: 0, y: -R.moon, r: 31 }, N, open, true);
-  if (open) { jWord(N.word, 0, -R.word); jSealsDraw(sv, R.seals[0] + T.card.jgap, R.seals[1], true); }
+  if (open) { jWord(N.word, 0, -R.word); jSealsDraw(sv, R.seals[0] + T.card.jgap, R.seals[1], true); jMarksDraw(sv, N.id, jMarkX(), R.seals[1], true); } // v0.19
   cx = keep; return (BADGE[i] = { key, c, x0, y0 });
 }
 function roadDraw(ctx, E, J) { // a frame: the tiles in view, the marks and each stop's badge, the furthest open night's moon breathing, the ronin
@@ -5458,7 +5620,7 @@ const journey = {
     else if (W && W.past && W.t > W.dur - T.scene.panel.prep) roadPast(ctx, E, v, W.to, W.t - W.dur); // made just before it is shown
     if (this.note && roadOn()) { const k = roadK(E), [x, y] = RS()[this.note.i].at, m = 100 * k; memNoteDraw(ctx, E, clamp((x - this.off) * k, m, E.w - m), (y - T.mem.road) * k, k, this.note); } // v0.16: above him
     if (this.mem) { memPlayDraw(ctx, E, v, this.mem); back(); } // v0.16: over the road; back stays on top
-    if (this.card) sealCard(ctx, E, v, heldOn(this.card)); // v0.11
+    if (this.card) sealCard(ctx, E, v, heldOn(this.card), this.card); // v0.11
   },
   onPointerDown(p) {
     this.shut = null; if (this.card) { this.cardId = p.id; return; }
@@ -5518,18 +5680,88 @@ const journey = {
     play: M ? { key: M.m.key, i: M.i, n: M.L.length, t: M.t, end: M.end, L: M.L.map((p) => p.f || (p.face ? 'face' : 'line')), panels: Object.keys(PANELS), tell: M.tell, tells: M.tells, caps: M.L.map((p) => p.cap || p.line || null), seals: M.tells.length > 1 ? tellRects(EN, M.tells.length) : [] } : null, note: this.note ? { key: this.note.m.key, t: this.note.t } : null,
     tells: Object.fromEntries(MEMS.map((m) => [m.key, memGot(m) ? tellsOf(m) : []])) }; }, // v0.21
 };
+// =====================================================================================================================================
+// v0.22 (prd-v0.22): the title is his home. The hermitage as night 1 draws it, him with the brush (the katana once the first dawn has been
+// seen), and on a cord from off the left edge to his drying line's post one hanging scroll for each night: a cleared night's character
+// dressed as its best dawn left it (the deepest seal held on either side; at the same depth, mercy's), that seal small at its foot; a night
+// not yet cleared hangs blank. Each scroll is made once at its drawn pixel size; a frame lays each down turned a little. Should the place's
+// paintings fail, the title is the rooftop it was.
+// =====================================================================================================================================
+function bestSeal(id) {
+  let b = null;
+  for (const k of Object.values(nightSave(id).seals)) { const lv = SEAL_LV[k]; if (lv == null) continue; const o = b && SEAL_LV[b]; if (!b || Math.abs(lv) > Math.abs(o) || (Math.abs(lv) === Math.abs(o) && lv > o)) b = k; }
+  return b;
+}
+const shrink = (src, px) => { let c = src; while (c.width / 2 >= px) { const t = Object.assign(document.createElement('canvas'), { width: Math.ceil(c.width / 2), height: Math.ceil(c.height / 2) }); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); c = t; } return c; };
+const CHARB = new Map(), CHAR_Z = 240; // a night's character at a level, brushed once at the dawn's size (its flames, blood and glow in proportion), centred
+function charBig(N, lv) {
+  const key = `${N.id}|${lv}`; let c = CHARB.get(key); if (c) return c;
+  const Z = CHAR_Z, side = Math.ceil(1.6 * Z), C = side / 2, X0 = C - 0.4325 * Z, Y0 = C - 0.51 * Z, GL = glyphOf(N), keep = cx;
+  const mk = (tone) => GL.map((d) => brushBuild(d, X0, Y0, Z, tone, 1, 1)), D = { box: { X0, Y0, Z }, lv, n: GL.length, quick: quickOf(N) };
+  c = Object.assign(document.createElement('canvas'), { width: side, height: side }); const x = cx = c.getContext('2d');
+  if (lv > 0) { // mercy's side: white, on a dark wash (the dawn's darkened sky, small); light and void glow, void rings
+    const g = x.createRadialGradient(C, C, 0, C, C, 0.64 * Z); g.addColorStop(0, 'rgba(6,3,7,0.92)'); g.addColorStop(0.7, 'rgba(6,3,7,0.84)'); g.addColorStop(1, 'rgba(6,3,7,0)'); x.fillStyle = g; x.fillRect(0, 0, side, side);
+    const Wt = mk(INK_TONES.saint);
+    if (lv >= 2) {
+      const L = Object.assign(document.createElement('canvas'), { width: side, height: side }); for (const B of Wt) brushDraw(L.getContext('2d'), B, 1);
+      const g4 = shrink(L, side / 4), g8 = shrink(g4, side / 8);
+      x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.9; x.drawImage(g8, 0, 0, side, side); x.globalAlpha = 0.6; x.drawImage(g4, 0, 0, side, side); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    }
+    for (const B of Wt) brushDraw(x, B, 1);
+    if (lv === 3) levelExtra(D, null, 99);
+  } else if (lv < 0) { const R = mk(INK_TONES.samurai); for (const B of R) brushDraw(x, B, 1); if (lv <= -2) splatDraw(D, 99); if (lv === -3) levelExtra(D, { red: R }, 99); } // blood's side: red; blood's drops; fire's flames
+  else for (const B of mk(INK_TONES.ronin)) brushDraw(x, B, 1);
+  cx = keep; CHARB.set(key, c); return c;
+}
+const TSC = { key: '', c: [], made: 0 }; // the scrolls at the screen's pixel size
+const SCR_TOP = -2, SCR_PAD = 5;
+function scrollMake(N, kind) {
+  const Ti = T.title, w = Ti.w, h = Ti.h, d = DS, keep = cx, foot = 11 + h;
+  const c = Object.assign(document.createElement('canvas'), { width: Math.ceil((w + 2 * SCR_PAD) * d), height: Math.ceil((foot + 8 - SCR_TOP) * d) }), x = cx = c.getContext('2d');
+  x.scale(d, d); x.translate(w / 2 + SCR_PAD, -SCR_TOP);
+  x.strokeStyle = '#1a0f0c'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(-w * 0.36, 10); x.lineTo(0, 0.4); x.lineTo(w * 0.36, 10); x.stroke(); // the hanging string
+  const g = x.createLinearGradient(0, 11, 0, foot); g.addColorStop(0, Ti.paper[0]); g.addColorStop(1, Ti.paper[1]); x.fillStyle = g; x.fillRect(-w / 2, 11, w, h);
+  x.strokeStyle = 'rgba(96,52,34,0.45)'; x.lineWidth = 0.6; x.strokeRect(-w / 2 + 2, 13, w - 4, h - 4); // the mount's inner edge
+  if (kind) {
+    const big = charBig(N, SEAL_LV[kind]), side = big.width * Ti.z / CHAR_Z, gy = 11 + h * 0.4;
+    x.save(); x.beginPath(); x.rect(-w / 2, 11, w, h); x.clip(); x.drawImage(shrink(big, side * d), -side / 2, gy - side / 2, side, side); x.restore();
+    const sy = foot - 4 - Ti.seal / 2; if (SEAL_LV[kind] > 0) { x.fillStyle = 'rgba(10,7,9,0.55)'; x.beginPath(); x.arc(0, sy, Ti.seal * 0.56, 0, 7); x.fill(); } // mercy's pale seals on a dark ground, so they read on the paper
+    seal(kind, 0, sy, Ti.seal, 1, 0);
+  }
+  x.fillStyle = '#1a0f0c'; rrect(-w / 2 - 2.5, 8.6, w + 5, 3, 1.2); x.fill(); // the rod it hangs from
+  rrect(-w / 2 - 3.5, foot - 1, w + 7, 5, 2.2); x.fill(); x.fillStyle = '#4a2c1e'; rrect(-w / 2 - 3.5, foot - 0.2, 2.4, 3.4, 1); x.fill(); rrect(w / 2 + 1.1, foot - 0.2, 2.4, 3.4, 1); x.fill(); // its weight, the roller's ends caught by the moon
+  cx = keep; return c;
+}
+const cordAt = (t) => { const Ti = T.title, [ax, ay] = Ti.cord, [bx, by] = T.herm.paint.post, cy = (ay + by) / 2 + 2 * Ti.sag; return [lerp(ax, bx, t), (1 - t) ** 2 * ay + 2 * t * (1 - t) * cy + t * t * by]; };
+function titleScrolls() { // the cord and one scroll a night; returns what each shows (for the checks)
+  const Ti = T.title, [ax] = Ti.cord, bx = T.herm.paint.post[0], kinds = NIGHTS.map((N) => bestSeal(N.id)), key = `${DS}|${ART.seals.ok}|${kinds.join()}`;
+  if (TSC.key !== key) { TSC.key = key; TSC.c = NIGHTS.map((N, i) => scrollMake(N, kinds[i])); TSC.made += TSC.c.length; }
+  const [x0, y0] = cordAt(0), [x1, y1] = cordAt(1), cy = (y0 + y1) / 2 + 2 * Ti.sag;
+  cx.strokeStyle = 'rgba(20,10,12,0.85)'; cx.lineWidth = 0.9; cx.beginPath(); cx.moveTo(x0, y0); cx.quadraticCurveTo((x0 + x1) / 2, cy, x1, y1); cx.stroke();
+  const [A, R] = Ti.stir, w = Ti.w;
+  TSC.c.forEach((c, i) => {
+    const [hx, hy] = cordAt((Ti.x0 + i * Ti.gap - ax) / (bx - ax));
+    cx.save(); cx.translate(hx, hy); cx.rotate(A * Math.sin(now * R[i % R.length] + i * 1.9)); cx.drawImage(c, -w / 2 - SCR_PAD, SCR_TOP, c.width / DS, c.height / DS); cx.restore();
+  });
+  return kinds;
+}
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin (v0.12 B: the title shows no number; the best bullet time is still saved)
+  // v0.22: his hermitage, when its paintings are in
   enter(E) { EN = E; artLoad(); S = newRun(); updRonin(0); },
   update(dt, E) { EN = E; artTick(dt); S.now += dt; now = S.now; updRonin(dt); clothStep(dt); },
   render(ctx, E) {
     if (portrait(E)) { turnCard(ctx, E); return; }
+    const nt = NT, home = this.home = ART.herm.ok; if (home) NT = NIGHTS[0]; // drawn as night 1 draws it; the night the journey picks is kept
     const v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; DS = v.s * E.dpr;
     ctx.drawImage(worldLayer(E, v, false), 0, 0, E.w, E.h);
     ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
     drawPlace();
+    this.scrolls = home ? titleScrolls() : null;
     cx.fillStyle = 'rgba(5,5,12,0.42)'; cx.beginPath(); cx.ellipse(RX, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill();
-    if (S.rn.o && ART.ron.ok) { drawRonStanding(S.rn, S.rn.o); drawRonBlade(S.rn, S.rn.o); } // the menu waits for the paintings
-    else if (S.rn.o && ART.ron.bad) { drawRonin(RX, GY, Object.assign({}, S.rn.o, { noBlade: true })); drawRoninBlade(RX, GY, S.rn.o); }
+    const blade = () => { if (home && E.save.get('dawnSeen', false)) NT = NIGHTS[NIGHTS.length - 1]; }; // after the first dawn he holds the katana
+    if (S.rn.o && ART.ron.ok) { drawRonStanding(S.rn, S.rn.o); blade(); drawRonBlade(S.rn, S.rn.o); } // the menu waits for the paintings
+    else if (S.rn.o && ART.ron.bad) { drawRonin(RX, GY, Object.assign({}, S.rn.o, { noBlade: true })); blade(); drawRoninBlade(RX, GY, S.rn.o); }
+    this.held = inkNight() && !swordOut() ? 'brush' : 'katana'; NT = nt;
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
     cx.font = 'bold 64px Georgia,serif'; cx.lineWidth = 10; cx.strokeStyle = 'rgba(10,7,9,0.85)'; cx.strokeText('RONIN', RX, 62); cx.fillStyle = PAPER; cx.fillText('RONIN', RX, 62);
     const nm = this.shown = MEMS.filter(memGot).length; if (nm) { const I = inkWord('memc', `${nm} OF ${MEMS.length}`), y = T.mem.title.y, sl = T.mem.len, x0 = RX - (sl + 8 + I.w) / 2; // v0.16: the memories earned, of all; nothing before the first
@@ -5547,6 +5779,8 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
     impactButton(E); // v0.4 B5: the impact frames' switch
   },
   soundRect(E) { const w = 104, h = 44; return { x: E.w - w - 10 - E.safe.right, y: E.h - h - 8 - E.safe.bottom, w, h }; },
+  scrollPt(i, E) { const v = fit(E), Ti = T.title, [hx, hy] = cordAt((Ti.x0 + i * Ti.gap - Ti.cord[0]) / (T.herm.paint.post[0] - Ti.cord[0])); return { x: v.ox + hx * v.s, y: v.oy + (hy + 11 + Ti.h / 2) * v.s }; }, // a scroll's middle on the screen
+  made: () => TSC.made, // v0.22: the scrolls made so far (once per pixel size and save), for the checks
   ready: (E) => !portrait(E) && S.now >= T.over.menuGrace && artSettled(), // the paintings come first; the tap that came here from the end card's menu button is not a tap to begin
   onTap(p, E) {
     if (!menu.ready(E)) return;
@@ -5579,8 +5813,10 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
   LW, lessonSkip, jLesson, lessonDone: () => lessonDone(), lessonGo: (i) => { lessonGo(S.lesson, i, false); S.lesson.c = lessonCounts(); }, lessonBox: (str) => { const I = inkWord('lesson', str); return { w: I.w + I.cap, h: I.cap * 1.3, y: T.lesson.y }; },
 });
 Object.assign(play.geo, { // v0.18, for the checks and the stills: the powers as they stand, and the dawn's line
+  wild: () => Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, wild(k)])), // v0.20
   power: () => { const P = S && S.pw; return P ? { held: P.held, on: Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerOn(k)])), ring: P.ring, fly: P.fly.length, q: P.q.length, wave: P.wave ? { t: P.wave.t, d: P.wave.d, sides: P.wave.sides } : null, given: P.given, waves: P.waves, sent: P.sent } : null; },
   gift: () => (S && S.dawn ? { gift: S.dawn.gift || null, at: S.dawn.giftAt, t: S.dawn.t } : null), POWER_LINE,
+  dawnMarks: () => (S && S.dawn ? { marks: S.dawn.marks || [], at: S.dawn.markAt || [], fresh: S.dawn.markNew || [], t: S.dawn.t, ready: S.dawn.readyAt, struck: !!S.struck } : null), MARK_LINE, // v0.19
 });
 Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
   pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => journey.sealsRect(i, EN), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
@@ -5595,7 +5831,7 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 10,
+  saveVersion: 11,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
     // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
     // seal anywhere has played, and does not meet the lesson first
@@ -5610,6 +5846,7 @@ export const game = {
     if (from < 8) d = { ...d, roadSeen: [] }; // v0.13: none of the road's paintings seen
     if (from < 9) d = { ...d, linesSeen: [], crestSeen: false, dawn4Seen: false }; // v0.15: no night's line, the crest's moment nor night 4's held-back panels seen
     if (from < 10) d = { ...d, memGlow: [] }; // v0.16: no scroll owes a glow (what was seen is earned already)
+    if (from < 11) d = { ...d, untouchedSeen: false, bloodlessSeen: false }; // v0.19 marks: no night holds one, no first-time line seen
     return d;
   },
   TUNING,

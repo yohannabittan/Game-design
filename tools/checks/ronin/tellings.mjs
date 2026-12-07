@@ -103,7 +103,7 @@ export default async function (t) {
   d = await dawn();
   t.ok('blood earned again on night 2: no notice', d.seal === 'blood' && !d.seen.length, JSON.stringify(d));
   const kept = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
-  t.eq('the save is not changed in shape (version 10)', kept.__v, 10);
+  t.eq('the save is not changed in shape (version 11)', kept.__v, 11);
   await g.close();
   g = await open(t, { raw: kept }); await title(g); await g.frames(30);
   t.ok('after a reload: no notice on the road', !(await M(g)).note, JSON.stringify(await M(g)));

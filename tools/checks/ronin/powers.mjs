@@ -225,7 +225,7 @@ export default async function (t) {
     await flick(g, m.chest, [1, 0.15]); await g.frames(4); await flick(g, [m.chest[0], m.chest[1] + 10], [0, 1]); await g.frames(4); await flick(g, [m.chest[0], m.chest[1] + 20], [1, -0.4]);
     const at = await P(g, () => ({ clock: S.clock, over: S.over, butcher: geo.calls().some((c) => c.kind === 'butcher'), lives: S.lives }));
     t.ok('a butchery inside the last half second (the clock still running as it fell): the heart is counted at once', at.butcher && at.clock > 0 && !at.over && at.lives === 3, JSON.stringify(at));
-    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.dawn.t > S.dawn.readyAt + 0.2; }, 600);
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.dawn.t > S.dawn.readyAt + 0.2; }, 900); // v0.19: 900, not 600: this dawn is a little longer, untouched's first-time line follows the seal
     t.eq('the night ends with the heart still in the air: the dawn counts three hearts', await P(g, () => [S.over, S.lives]), [true, 3]);
     await again(g); await g.frames(3);
     t.eq('"again" mid-flight: the next night starts with three hearts and nothing in the air', await P(g, () => [S.over, S.lives, geo.power().fly, geo.power().q]), [false, 3, 0, 0]);
