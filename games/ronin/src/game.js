@@ -59,7 +59,7 @@ const TUNING = {
   // starts in the last `last` seconds of a night. line: the dawn's line under the seal the first time a power is held: capitals, below the seal's
   // name, the gap between its two lines (a long one is broken), [after the seal is pressed, brushing in] (s)
   power: { heart: { wait: 8, fireK: 0.5, rise: 0.3, up: 26, fly: 0.65, arc: 70, r: 7, pop: 0.45 }, wave: { full: 5, ring: [46, 11], a: 0.7, ease: 4, speed: 620, h: 170, fade: 0.5, spare: 50, last: 2 },
-    line: { cap: 12, below: 30, gap: 19, at: [0.35, 0.9] } },
+    line: { cap: 12, below: 20, gap: 14, at: [0.35, 0.9] } },
   impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
   // the acts' points (A4; v0.11: cut, behead, butcher), a disarm, a parry, a kunai cut from the air; the chain multiplies by 1 + chainStep per clean
@@ -2636,7 +2636,8 @@ function drawHUD(hud) { // hearts and the shuriken top left, the counts top righ
   for (let i = 0; i < 3; i++) {
     const x = l + 14 + i * 28, y = t + 16, pop = S.heartPop[i];
     const fp = S.pw ? (now - S.pw.fill[i]) / T.power.heart.pop : 9, fs = fp >= 0 && fp < 1 ? 1 + 0.45 * Math.sin(Math.PI * fp) * (1 - fp) : 1; // v0.18: a heart taken swells as it fills
-    if (i < S.lives) { cx.fillStyle = RED; cx.strokeStyle = PAPER; cx.lineWidth = 1.8; heartPath(x, y, 9 * fs); cx.fill(); cx.stroke(); if (fs > 1) { cx.save(); cx.globalAlpha = 1 - fp; cx.strokeStyle = '#ff5a5e'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, 9 + 22 * easeOut(fp), 0, 7); cx.stroke(); cx.restore(); } }
+    if (i < S.lives && S.pw && S.pw.fly.some((f) => f.slot === i)) { cx.strokeStyle = RED; cx.lineWidth = 1.8; cx.globalAlpha = 0.55 + 0.25 * Math.sin(now * 9); cx.setLineDash([3, 3]); heartPath(x, y, 9); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1; } // v0.18.1: counted, its spark still on the way: an outline
+    else if (i < S.lives) { cx.fillStyle = RED; cx.strokeStyle = PAPER; cx.lineWidth = 1.8; heartPath(x, y, 9 * fs); cx.fill(); cx.stroke(); if (fs > 1) { cx.save(); cx.globalAlpha = 1 - fp; cx.strokeStyle = '#ff5a5e'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, 9 + 22 * easeOut(fp), 0, 7); cx.stroke(); cx.restore(); } }
     else {
       cx.fillStyle = 'rgba(241,232,212,0.12)'; heartPath(x, y, 9); cx.fill();
       if (pop > 0 && pop < 0.7) { cx.save(); cx.globalAlpha = 1 - pop / 0.7; cx.fillStyle = RED; for (let k = 0; k < 5; k++) { const a = k * 1.26 + 0.4, d = pop * 70; cx.fillRect(x + Math.cos(a) * d - 3, y + Math.sin(a) * d + pop * pop * 90 - 3, 6, 6); } cx.restore(); }
@@ -4817,7 +4818,17 @@ function powerOn(pw) { // its seal held, and the number there or deeper now
   const [way, d] = POWER_OF[pw], L = levelNow(); return way === 'fire' ? L <= -d : L >= d;
 }
 const powerWait = () => !!(S.pk || S.crest || S.lesson || S.over || (S.line && S.line.held)); // bullet time, the crest's moment, the lesson: it waits
-function powerKill(kind, x, y) { if (kind === 'butcher' ? powerOn('blood') : kind === 'behead' && powerOn('fire')) S.pw.q.push([x, y]); }
+function powerKill(kind, x, y) { if (kind === 'butcher' ? powerOn('blood') : kind === 'behead' && powerOn('fire')) { S.pw.q.push([x, y]); if (!powerWait()) heartGive(); } } // v0.18.1: a heart is his the moment it is given
+function heartGive() { // the count rises now; the spark in flight is only its picture, and its slot shows as arriving until it lands
+  const P = S.pw, Hh = T.power.heart, wait = Hh.wait * (powerOn('fire') ? Hh.fireK : 1);
+  for (const [x, y] of P.q) {
+    if (S.lives > 0 && S.lives < T.run.hearts && now - P.last >= wait) {
+      P.fly = P.fly.filter((f) => f.slot < S.lives); // a spark bound for a slot that a blow emptied went with it
+      P.last = now; P.fly.push({ x, y, t: 0, slot: S.lives }); S.lives++; P.given++;
+    }
+  }
+  P.q.length = 0;
+}
 function powerDisarm() { const P = S.pw; if (P && powerOn('light') && P.ring < T.power.wave.full) { P.ring++; P.ringAt = now; } }
 // a man the wave can send home: armed, on the roof, not climbing or on the higher roof or leaping down
 const waveMan = (e) => !e.dead && !e.gone && !e.disarmed && !hid(e) && !['climb', 'walkh', 'run', 'cr', 'leap'].includes(e.state);
@@ -4834,14 +4845,10 @@ function powerStep(dt) {
   if (powerWait()) return;
   for (const f of P.fly) { // a heart in flight fills its place as it lands
     f.t += dt; if (f.landed || f.t < Hh.rise + Hh.fly) continue;
-    f.landed = true; if (S.lives > 0 && S.lives < T.run.hearts) { P.fill[S.lives] = now; S.lives++; P.given++; snd.beat(); buzz(30); }
+    f.landed = true; if (f.slot < S.lives) { P.fill[f.slot] = now; snd.beat(); buzz(30); } // into its slot, unless a blow emptied it on the way
   }
   P.fly = P.fly.filter((f) => !f.landed);
-  for (const [x, y] of P.q) {
-    const wait = Hh.wait * (powerOn('fire') ? Hh.fireK : 1);
-    if (S.lives > 0 && S.lives + P.fly.length < T.run.hearts && now - P.last >= wait) { P.last = now; P.fly.push({ x, y, t: 0, slot: S.lives + P.fly.length }); }
-  }
-  P.q.length = 0;
+  heartGive();
   const V = P.wave;
   if (V) { // the light goes out; each man it has reached on the ground drops his weapon and goes home, unless the thumb is already at his hand
     V.t += dt; V.d += Wv.speed * dt;

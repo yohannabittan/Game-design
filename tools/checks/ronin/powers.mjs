@@ -5,7 +5,10 @@
 // him; nothing in bullet time, the last two seconds, the crest's moment or the lesson; the dawn's line the first time only; an old save's seals.
 // Set up directly (and said here): the seals held (the save), the night's number, his hearts, the men placed and held, his invulnerability, the
 // night's clock, and for the fairness checks the ring's count (the ring is filled for real in the light and void checks).
-import { duel, put, into, cut } from './_kit.mjs';
+// v0.18.1 (prd-v0.18.1): the heart is his the moment it is given (the flight is only its picture); the wave at the painted places on nights 1 to 3;
+// void's line clear of the roofline. Set up directly there: the number, his hearts, the clock, his invulnerability off (so a placed man's blow lands),
+// the ring's count (4, the fifth is a real disarm) and the men placed; every stroke and every blow goes through the game's own paths.
+import { duel, put, into, cut, again } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const BLOOD = { 2: { seals: { fire: 'blood' } } }, FIRE = { 1: { seals: { fire: 'fire' } }, 2: { seals: { fire: 'fire' } }, 3: { seals: { fire: 'fire' } } };
@@ -53,9 +56,9 @@ export default async function (t) {
     t.ok(`${w}x${h}: blood held at -50: the blood power is on, fire's not`, await P(g, () => geo.power().on.blood && !geo.power().on.fire));
     t.ok(`${w}x${h}: a real three-stroke butchery`, await butcher(g));
     await g.frames(12); const mid = await pw(g); const midLives = await P(g, () => S.lives);
-    await g.until(() => window.__engine.game.scenes.play.geo.power().given > 0, 90);
+    await g.frames(80);
     const a = await P(g, () => ({ lives: S.lives, p: geo.power() }));
-    t.ok(`${w}x${h}: ...gives the third heart: first seen in flight (the heart not yet filled), then filled`, mid.fly === 1 && midLives === 2 && a.lives === 3 && a.p.given === 1 && a.p.fly === 0, JSON.stringify({ mid, midLives, a }));
+    t.ok(`${w}x${h}: ...gives the third heart at once (v0.18.1: counted when given, its spark still flying), and the flight ends with nothing in the air`, mid.fly === 1 && midLives === 3 && mid.given === 1 && a.lives === 3 && a.p.given === 1 && a.p.fly === 0, JSON.stringify({ mid, midLives, a }));
     // a second within eight seconds gives none
     await P(g, () => { S.lives = 2; S.calls = []; return 1; }); await g.frames(30); await butcher(g, -150); await g.frames(90);
     const b = await P(g, () => ({ lives: S.lives, p: geo.power() }));
@@ -173,9 +176,96 @@ export default async function (t) {
     t.ok('blood earned again: no line', b.seal === 'blood' && b.gift.gift === null, JSON.stringify(b));
     const c = await dawn({ 1: { seals: { void: 'light' } }, 2: { seals: { void: 'wind' } }, 3: { seals: { void: 'wind' } } }, 90);
     t.ok('void first earned (light held): void\'s line, not light\'s', c.seal === 'void' && c.gift.gift === 'void', JSON.stringify(c));
+    const rows = (await P(g, () => S.dawn.boxes.slice(-2))), GYc = await P(g, () => T.stage.ground), name = (await P(g, () => S.dawn.boxes))[3];
+    t.ok('void\'s line (two rows at this width) stands between its name and the roofline, clear of both', rows.length === 2 && rows[0][1] > name[3] && rows.every((r) => r[3] < GYc - 3) && rows[1][3] < GYc - 3, JSON.stringify({ rows, GYc, name }));
     t.eq('the four lines', await P(g, () => geo.POWER_LINE), { blood: 'THE BLADE DRINKS.', light: 'THE LIGHT GOES BEFORE YOU.', fire: 'IT IS NEVER FULL.', void: 'NOTHING STANDS AGAINST NOTHING.' });
     const o = await t.boot({ slug: 'ronin', raw: { __v: 9, data: { lessonDone: true, impact: true, nights: { 3: { best: 900, seals: { fire: 'fire', void: 'wind' } } } } } });
     await o.ev(() => { window.__engine.setScene('play'); }); await o.frames(2);
     t.eq('a save from before: its fire seal holds blood\'s power and fire\'s; its wind none', await P(o, () => geo.power().held), { blood: true, fire: true, light: false, void: false });
   }
+
+  // 10 (v0.18.1): the heart is his the moment it is given. One heart, blood held, the number below blood: a real three-stroke butchery, then a real
+  // blow from a second man (placed in his wind-up with the game's own wind) while the spark is in the air: he lives
+  const blow = (g, dx) => P(g, () => { S.inv = 0; const b = geo.spawn({ kit: 'slash', s: arg < 0 ? -1 : 1 }); b.x = 437 + arg; b.speed = 0; b.gt = 99; b.state = 'tell'; b.wt = T.attacks[b.atk].wind; b.st = b.wt - 0.2; return b.id; }, dx);
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    for (const had of [1, 2]) {
+      const g = await duel(t, { w, h }); await quiet(g, BLOOD);
+      await P(g, () => { S.bal = -50; S.lives = arg; return 1; }, had); await g.frames(70);
+      t.ok(`${w}x${h}: ${had} heart(s), blood held: a real three-stroke butchery`, await butcher(g));
+      const k = await P(g, () => ({ lives: S.lives, fly: geo.power().fly, given: geo.power().given, over: S.over }));
+      t.ok(`${w}x${h}: ${had} heart(s): the heart is counted the moment it is given (${had + 1}), its spark in the air`, k.lives === had + 1 && k.fly === 1 && k.given === 1 && !k.over, JSON.stringify(k));
+      await blow(g, -80); let hit = null;
+      for (let i = 0; i < 90 && !hit; i++) { await g.frames(1); const s = await P(g, () => ({ lives: S.lives, fly: geo.power().fly, over: S.over })); if (s.lives < had + 1) hit = s; }
+      t.ok(`${w}x${h}: ${had} heart(s): a real blow while it flies takes a heart like any other and he is not dead`, !!hit && hit.lives === had && hit.fly === 1 && !hit.over, JSON.stringify(hit));
+      await g.until(() => window.__engine.game.scenes.play.geo.power().fly === 0, 120); await g.frames(4);
+      const f = await P(g, () => ({ lives: S.lives, fly: geo.power().fly, given: geo.power().given, over: S.over }));
+      t.ok(`${w}x${h}: ${had} heart(s): after it lands he holds ${had} (the arriving slot was emptied by the blow), nothing in the air, still alive`, f.lives === had && f.fly === 0 && f.given === 1 && !f.over, JSON.stringify(f));
+      t.eq(`${w}x${h}: no console errors (heart in flight)`, g.errors(), []);
+      await g.close();
+    }
+  }
+  // the same blow with no flight (a blow with one heart and no butchery) does kill him: the flight is what keeps him alive
+  {
+    const g = await duel(t, {}); await quiet(g, BLOOD); await P(g, () => { S.bal = -50; S.lives = 1; return 1; }); await g.frames(70);
+    await blow(g, -80); await g.until(() => window.__engine.game.scenes.play.state.over, 90);
+    t.eq('control: one heart and the same blow, no butchery: he falls', await P(g, () => [S.over, S.lives]), [true, 0]);
+  }
+  // a blow after the spark has landed takes a heart too (the landed heart is an ordinary one)
+  {
+    const g = await duel(t, {}); await quiet(g, BLOOD); await P(g, () => { S.bal = -50; S.lives = 1; return 1; }); await g.frames(70);
+    await butcher(g); await g.until(() => window.__engine.game.scenes.play.geo.power().fly === 0, 120); await g.frames(4);
+    await blow(g, -80); await g.until(() => window.__engine.game.scenes.play.state.lives < 2, 90);
+    t.eq('the spark landed: the next blow takes the landed heart, he lives with one', await P(g, () => [S.lives, S.over]), [1, false]);
+  }
+  // a butchery in a night's last half second: the dawn counts the heart; and "again" (tapped) starts the next night with three and nothing in the air
+  {
+    const g = await duel(t, {}); await quiet(g, BLOOD); await P(g, () => { S.bal = -50; S.lives = 2; return 1; }); await g.frames(70);
+    const id = await put(g, { kit: 'throw', dx: 150, tell: 0.05 }), m = await marks(g, id);
+    await P(g, () => { S.clock = 0.5; return 1; });
+    await flick(g, m.chest, [1, 0.15]); await g.frames(4); await flick(g, [m.chest[0], m.chest[1] + 10], [0, 1]); await g.frames(4); await flick(g, [m.chest[0], m.chest[1] + 20], [1, -0.4]);
+    const at = await P(g, () => ({ clock: S.clock, over: S.over, butcher: geo.calls().some((c) => c.kind === 'butcher'), lives: S.lives }));
+    t.ok('a butchery inside the last half second (the clock still running as it fell): the heart is counted at once', at.butcher && at.clock > 0 && !at.over && at.lives === 3, JSON.stringify(at));
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.dawn.t > S.dawn.readyAt + 0.2; }, 600);
+    t.eq('the night ends with the heart still in the air: the dawn counts three hearts', await P(g, () => [S.over, S.lives]), [true, 3]);
+    await again(g); await g.frames(3);
+    t.eq('"again" mid-flight: the next night starts with three hearts and nothing in the air', await P(g, () => [S.over, S.lives, geo.power().fly, geo.power().q]), [false, 3, 0, 0]);
+    t.eq('no console errors (the last half second)', g.errors(), []);
+  }
+  // never above three, with the spark in the air: a butchery at three hearts gives none and sends none
+  {
+    const g = await duel(t, {}); await quiet(g, BLOOD); await P(g, () => { S.bal = -50; S.lives = 3; return 1; }); await g.frames(70);
+    await butcher(g); await g.frames(10);
+    t.eq('three hearts and a butchery: still three, nothing in the air', await P(g, () => [S.lives, geo.power().fly, geo.power().given]), [3, 0, 0]);
+  }
+  // 11 (v0.18.1): the wave at the painted places, nights 1 (the hermitage and its brush, with light held), 2 (the forest) and 3 (the pass), as on the rooftop:
+  // armed men on the ground on the fuller side go home; men climbing, or crouched on a bough or ledge, are untouched and fight on when they arrive;
+  // nobody is left frozen. Placed: two armed men on the right, one on the left (disarmed by a real stroke: the fifth step), a climber and a man
+  // dropping from the bough or ledge on the right; the ring set to four before the stroke.
+  for (const n of [1, 2, 3, 4]) {
+    const g = await duel(t, {}); await quiet(g, LIGHT, n); await P(g, () => { S.bal = 50; S.inv = 99; return 1; }); await g.frames(70);
+    await P(g, () => { S.pw.ring = 4; S.pw.ringAt = -9; return 1; });
+    const gr = [await put(g, { kit: 'slash', dx: 170, tell: 0.05 }), await put(g, { kit: 'heavy', dx: 260, tell: 0.05 })], lf = await put(g, { kit: 'slash', dx: -110 });
+    const cl = await P(g, () => { const a = geo.spawn({ kit: 'slash', s: 1, arr: 'climb', j: 0 }), b = geo.spawn({ kit: 'slash', s: 1, arr: 'drop', j: 1 }); return [a.id, b.id]; });
+    await g.frames(20);
+    const h0 = await P(g, () => geo.handW(S.fighters.find((e) => e.id === arg)), lf); await cut(g, h0, Math.PI / 2 + 0.5, 70);
+    await g.until(() => window.__engine.game.scenes.play.geo.power().waves > 0, 60);
+    const st = await P(g, () => ({ waves: geo.power().waves, men: arg.map((id) => { const e = S.fighters.find((f) => f.id === id); return e ? [e.state, !e.disarmed] : null; }) }), cl);
+    await g.until(() => !window.__engine.game.scenes.play.geo.power().wave, 200);
+    const R = await armed(g, gr), C = await armed(g, cl), L = await armed(g, [lf]);
+    t.ok(`night ${n}: the wave went out (five real steps) and every armed man on the ground on the right went home`, st.waves === 1 && R.every((a) => a === false) && L[0] === false, JSON.stringify({ st, R, L }));
+    t.ok(`night ${n}: the climber and the man waiting on the bough or ledge were not on the ground when it passed, and are still armed`, st.men.every((m) => m && m[0] !== 'tell' && m[0] !== 'adv' && m[1]) && C.every((a) => a === true), JSON.stringify({ st, C }));
+    await P(g, () => { S.inv = 99; return 1; });
+    let frozen = null; const seen = [false, false];
+    for (let i = 0; i < 900 && !seen.every(Boolean); i++) { await g.frames(2); const r = await P(g, () => arg.map((id, k) => { const e = S.fighters.find((f) => f.id === id); return !!e && !e.disarmed && e.y >= T.stage.ground - 1 && (k === 0 ? ['tell', 'strike'] : ['adv', 'tell', 'strike', 'recover']).includes(e.state); }), cl); r.forEach((v, k) => { if (v) seen[k] = true; }); }
+    const fought = seen.every(Boolean);
+    t.ok(`night ${n}: both fight on when they arrive (the climber reaches a wind-up, the dropper is down on the roof in the fight, both armed; only one man at a time winds up, so the second may wait his turn)`, fought, JSON.stringify(seen));
+    // nobody frozen: every man still on the field changes state or place within three seconds, unless he is held in a wind-up by this check
+    const snap = () => P(g, () => S.fighters.filter((e) => !e.dead && !e.gone).map((e) => [e.id, e.state, Math.round(e.x), Math.round(e.y), e.disarmed]));
+    const a = await snap(); await g.frames(180); const b = await snap();
+    frozen = a.filter((m) => { const q = b.find((r) => r[0] === m[0]); return q && q[1] === m[1] && q[2] === m[2] && q[3] === m[3] && !['tell', 'strike'].includes(m[1]); });
+    t.ok(`night ${n}: nobody left frozen after the wave`, frozen.length === 0, JSON.stringify({ frozen, a, b }));
+    t.eq(`night ${n}: no console errors (wave at the place)`, g.errors(), []);
+    await g.close();
+  }
+  // night 1's brush: the wave with light held does not need the dark's help (the number is real, the ring four then five): checked above on night 1
 }
