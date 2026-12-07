@@ -530,3 +530,7 @@ The verifier of v0.18 found nothing broken and one unfair case: with one heart l
 ### 2026-12-07 03:20 UTC: the push, as it stands
 
 Seven builds live since 23:00 UTC: v36 (small fixes), v37 (the story across the four nights), v38 (memories), v39 (no memory stranded), v40 (the first powers), v41 (a heart taken is his at once). Each verified by an independent agent, three of them after landing; the verifiers' findings became v39 and v41. Waiting on the designer: the art key (the crest panel, night 4's place, the marks, the painted scroll), their play of the powers (is the wave too strong; is the ring seen), and the levels' numbers now that every CUT counts.
+
+### 2026-12-07 15:05 UTC: a second push: unlockables
+
+The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what's more that you can work on for me now with this 50 minutes, frontloading the credit usage, unlockables?" Three builds started at once on Opus, none needing art: `prd-v0.19.md` (the two marks: untouched, bloodless), `prd-v0.20.md` (the wild looks unlocked by the deep seals), `prd-v0.21.md` (each memory told three ways: plain, blood, mercy; the words drafted by the orchestrator). The image key still answers 401 ("Missing bearer authentication in header"): the saved value lacks the word Bearer.
