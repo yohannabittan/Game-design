@@ -61,7 +61,7 @@ export default async function (t) {
     t.ok(`${what}: the ghost of the whole character shows before any ink`, gh.ghost > 0 && gh.done === 0 && !gh.black.length && D.first > D.brushAt, JSON.stringify(gh));
     t.ok(`${what}: black strokes, whole when cleared, as far as the night got when lost (${want})`, D.n === Math.ceil(want) && Math.abs(D.strokes - want) < 1e-6, JSON.stringify(D));
     t.ok(`${what}: the change after the ink, then the name, then the score, then the seals`, D.changeAt > D.inkEnd && D.nameAt > D.changeAt && D.textAt > D.nameAt && D.sealAt.every((s) => s > D.textAt) && D.readyAt > Math.max(D.textAt, ...D.sealAt), JSON.stringify(D));
-    const span = D.readyAt - 0.2 - D.brushAt;
+    const span = (D.sealAt.length ? D.sealAt.at(-1) + (await P(g, () => T.ending.seal)) : D.readyAt - 0.2) - D.brushAt; // v0.18: to the last seal pressed (readyAt waits longer when a power's line follows it)
     if (D.top === 'samurai' || D.top === 'saint') t.ok(`${what}: from the first ghost to the last seal in five to six and a half seconds (${span.toFixed(2)})`, span >= 5 && span <= 6.5, '');
     else t.ok(`${what}: shorter than the samurai's (${span.toFixed(2)})`, span < 5.2, '');
     await at(g, D.readyAt + 0.1); t.eq(`${what}: no console errors through the reveal`, g.errors(), []);

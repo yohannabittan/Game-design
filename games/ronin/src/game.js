@@ -49,6 +49,17 @@ const TUNING = {
   // the blade (s); eyes: the eyes' glow at each step of fire; spray: how much more red (fire) or less (void) a cut sprays; name: the level's name
   // brushed top centre: in, hold, fade (s)
   balance: { acts: { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 }, open: [0, 1, 3], lead: 0.45, ease: 0.5, white: [0, 0.42, 0.72, 0.95], rim: 0.6, inset: 9, still: 0.85, trail: 0.32, eyes: [0, 0.4, 0.75, 1], spray: 0.45, name: [0.25, 1.1, 0.6] },
+  // v0.18, the first powers (prd-v0.18): a seal of blood, fire, light or void held on any night opens its power on every night, acting while the
+  // night's number stands at that level or deeper. heart: a BUTCHERED man (fire: a BEHEADED one too) gives a heart back, at most one every `wait`
+  // seconds (fire: times fireK), never above the hearts he starts with; the dark red spark lifts off the body (rise, s; up, stage units), then flies
+  // to its place among the hearts (fly, s) on a path bowed up by arc; r: its size; pop: the heart's swell as it fills (s). wave: each disarm fills
+  // one of `full` steps of the ring at his feet (ring: its radii; a: its strength; ease: how fast it shows and hides, 1/s); full, pale light goes
+  // out along the roof (speed, units/s; h: its height; fade: it dies away over this once it has reached the edge) to the side with more men (void:
+  // both) and every armed man it reaches on the roof drops his weapon and goes home, unless the thumb is within spare of his weapon hand; it never
+  // starts in the last `last` seconds of a night. line: the dawn's line under the seal the first time a power is held: capitals, below the seal's
+  // name, the gap between its two lines (a long one is broken), [after the seal is pressed, brushing in] (s)
+  power: { heart: { wait: 8, fireK: 0.5, rise: 0.3, up: 26, fly: 0.65, arc: 70, r: 7, pop: 0.45 }, wave: { full: 5, ring: [46, 11], a: 0.7, ease: 4, speed: 620, h: 170, fade: 0.5, spare: 50, last: 2 },
+    line: { cap: 12, below: 30, gap: 19, at: [0.35, 0.9] } },
   impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
   // the acts' points (A4; v0.11: cut, behead, butcher), a disarm, a parry, a kunai cut from the air; the chain multiplies by 1 + chainStep per clean
@@ -542,6 +553,7 @@ function newRun() {
   };
   now = 0; CL.P = null;
   twistSetup(); // v0.6: the night's gusts or lanterns, from its seed
+  S.pw = powersNew(); // v0.18
   return S;
 }
 
@@ -1050,7 +1062,7 @@ function butcherTest(ax, ay, bx, by) {
     const B = T.balance.acts.butcher, pts = S.lesson ? 0 : Math.round((T.score.butcher - T.score[cp.kind]) * mult());
     if (!S.lesson) { S.bal += B - cp.mv; S.score += pts; }
     callout('butcher', p[0], p[1] - 40, pts, 0, B);
-    impactAt(p[0], p[1], -ny, nx);
+    impactAt(p[0], p[1], -ny, nx); powerKill('butcher', p[0], p[1]); // v0.18
   }
 }
 // ---------- what scores (A4): every clean action pays its points at the chain's multiplier and pops its call-out; a blow or a clank breaks the chain
@@ -1108,7 +1120,7 @@ function cutKind(e, px, py, dx, dy, limb) {
 function rewardKill(e, px, py, dx, dy, limb) {
   S.hs = T.hitstop.kill; S.shake = Math.max(S.shake, 5); snd.cut(S.chain); buzz(14);
   const kind = cutKind(e, px, py, dx, dy, limb);
-  award(kind, px, py - 40);
+  award(kind, px, py - 40); powerKill(kind, px, py); // v0.18
   gainFocus(T.focus.perKill);
   return kind;
 }
@@ -1181,7 +1193,7 @@ function disarm(e, dx, dy, bt, pole) {
   for (let i = 0; i < 8; i++) S.parts.push({ k: 'spark', x: h[0], y: h[1], vx: (Math.random() - 0.5) * 320, vy: -Math.random() * 260, life: 0, max: 0.3, col: Math.random() < 0.6 ? '#ffffff' : '#ffe9c8', r: 1.8, g: 500 });
   if (bt) return;
   S.hs = T.hitstop.disarm; S.shake = Math.max(S.shake, 4); snd.ping(); buzz(18);
-  award('disarm', h[0], h[1] - 40); gainFocus(T.focus.perKill);
+  award('disarm', h[0], h[1] - 40); gainFocus(T.focus.perKill); powerDisarm(); // v0.18
 }
 function goHome(e) { // he reels, turns and runs off the way he came, untouchable; he does not come back, and is counted among those who went home
   const air = e.state === 'leap' || e.hopping;
@@ -1395,6 +1407,7 @@ function releaseFall() { // after the sheathe, everything resolves together: the
     const e = m.e, kind = m.k === 'dis' ? 'disarm' : m.kind, base = 2 * C[kind] + i * T.bt.step, top = figP(e) ? fW(e, fpz(e), [0, fpz(e).top])[1] - 10 : e.y - (painted(e) ? 120 : 70) * e.sc / K;
     if (m.k === 'dis') { dis++; e.marked = false; disarm(e, m.dx, m.dy, true); } else killFighter(e, m.px, m.py, m.dx, m.dy, true, kind, kind === 'butcher' ? m.lines.slice(1, 3).map((l) => { const L = Math.hypot(l[2], l[3]) || 1; return [l[0], l[1], l[2] / L, l[3] / L]; }) : []);
     cutAng = Math.atan2(m.dy, m.dx); award(kind, e.x, top, base / C[kind], i * 0.12, e);
+    if (m.k === 'dis') powerDisarm(); else powerKill(kind, m.px, m.py); // v0.18: each waits for bullet time to end
   });
   S.bestChain = Math.max(S.bestChain, S.chain);
   impact(ms.filter((m) => m.k !== 'dis').map((m) => [m.px, m.py, m.dx, m.dy])); // v0.4 B: one impact frame for the group's dead; none for the disarmed
@@ -1768,6 +1781,7 @@ function step(dtR) {
     if (S.wtimer <= 0 && S.wi < S.waves.length) { const w = S.waves[S.wi++]; w.items.forEach((it) => S.pending.push({ at: it.d, it })); S.wtimer = w.gap; }
     for (let i = S.pending.length - 1; i >= 0; i--) { const p = S.pending[i]; p.at -= dtR; if (p.at <= 0) { spawn(p.it, VL, VR); S.pending.splice(i, 1); } }
   }
+  powerStep(dt); // v0.18
   settleHalos(false);
   for (const e of S.fighters) if (!e.dead && !e.held) updFighter(e, dt); // held: only the lesson holds a fighter in his pose
   updShots(dt);
@@ -1854,6 +1868,11 @@ const snd = (() => {
     // v0.12 B: the katana drawn at night 1's dawn: the steel's hiss leaving the mouth, then one clear note that hangs (a struck bar's partials,
     // the first doubled a breath apart so it shimmers as it dies away). Solo: the dawn has shut the fight's sounds.
     ring: () => { const R = T.scene.ring; burst(4200, 0.1, 0.3, 'highpass', { solo: true, to: 9000 }); R.parts.forEach(([m, v, d]) => tone(R.f * m, R.dur * d, R.vol * v, 'sine', { solo: true, dl: 0.04 })); },
+    // v0.18: beat: a heart taken, one low double beat; wave: the pale light going out, a breath of air rising under three soft bells; gift: the
+    // dawn's line as a power is first held (solo), blood's beat or mercy's bells, slower
+    beat: (o = {}) => { for (const [dl, v] of [[0, 0.55], [0.19, 0.4]]) { tone(58, 0.26, v, 'sine', { slide: 36, dl: dl + (o.dl || 0), solo: o.solo }); burst(240, 0.14, v * 0.45, 'lowpass', { to: 90, dl: dl + (o.dl || 0), solo: o.solo }); } },
+    wave: (o = {}) => { burst(500, 0.9, 0.16, 'bandpass', { to: 4200, q: 1.1, solo: o.solo }); [1568, 2093, 2637].forEach((f, i) => tone(f, 1.3, 0.045, 'sine', { dl: 0.06 + i * (o.slow ? 0.2 : 0.09), solo: o.solo })); },
+    gift: (way) => (way === 'fire' ? snd.beat({ solo: true, dl: 0.05 }) : snd.wave({ solo: true, slow: true })),
   };
 })();
 const buzz = (ms) => { if (EN) EN.haptic(ms); };
@@ -2616,7 +2635,8 @@ function drawHUD(hud) { // hearts and the shuriken top left, the counts top righ
   const { l, r, t } = hud;
   for (let i = 0; i < 3; i++) {
     const x = l + 14 + i * 28, y = t + 16, pop = S.heartPop[i];
-    if (i < S.lives) { cx.fillStyle = RED; cx.strokeStyle = PAPER; cx.lineWidth = 1.8; heartPath(x, y, 9); cx.fill(); cx.stroke(); }
+    const fp = S.pw ? (now - S.pw.fill[i]) / T.power.heart.pop : 9, fs = fp >= 0 && fp < 1 ? 1 + 0.45 * Math.sin(Math.PI * fp) * (1 - fp) : 1; // v0.18: a heart taken swells as it fills
+    if (i < S.lives) { cx.fillStyle = RED; cx.strokeStyle = PAPER; cx.lineWidth = 1.8; heartPath(x, y, 9 * fs); cx.fill(); cx.stroke(); if (fs > 1) { cx.save(); cx.globalAlpha = 1 - fp; cx.strokeStyle = '#ff5a5e'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, 9 + 22 * easeOut(fp), 0, 7); cx.stroke(); cx.restore(); } }
     else {
       cx.fillStyle = 'rgba(241,232,212,0.12)'; heartPath(x, y, 9); cx.fill();
       if (pop > 0 && pop < 0.7) { cx.save(); cx.globalAlpha = 1 - pop / 0.7; cx.fillStyle = RED; for (let k = 0; k < 5; k++) { const a = k * 1.26 + 0.4, d = pop * 70; cx.fillRect(x + Math.cos(a) * d - 3, y + Math.sin(a) * d + pop * pop * 90 - 3, 6, 6); } cx.restore(); }
@@ -2854,6 +2874,7 @@ function drawScene(ctx, E, v) {
   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
   if (!rp) { cx.fillStyle = `rgba(5,5,12,${0.42 * kneelA()})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
   const ka = kneelA(); if (!rp && ka < 1) drawKneel(1 - ka); // v0.12: night 1 begins with him kneeling at his painting
+  if (!rp) ringDraw(rx); // v0.18
   if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; cx.globalAlpha *= ka; if (ART.ron.ok) drawRonStanding(S.rn, o); else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); }
   const tellRing = (e) => { if (e.state !== 'tell') return; const tp = clamp(e.st / e.wt, 0, 1); cx.strokeStyle = IV > 0.5 ? `rgba(255,60,70,${0.3 + 0.5 * tp})` : `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(e.x, midY(e), (34 * (1 - tp) + 14) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); };
   const fs = S.fighters.slice().sort((a, b) => a.y - b.y);
@@ -2866,7 +2887,7 @@ function drawScene(ctx, E, v) {
   else if (placeOn()) placeRims(); // v0.14: men before the forest's trunks
   if (T.hand.show) for (const e of S.fighters) { const h = handW(e); if (!h) continue; cx.strokeStyle = '#39ff6a'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = '#39ff6a'; disc(h[0], h[1], 1.2); }
   for (const h of S.halves) drawHalf(h);
-  drawShots();
+  drawShots(); waveDraw(); // v0.18
   if (IV > 0.01) { // the night closes in slowly while the stroke is drawn
     const pr = pk ? (pk.ph === 'draw' ? clamp((pk.t - T.bt.ramp) / pk.limit, 0, 1) : (pk.ph === 'in' ? 0 : 1)) : 0, vg = IV * (0.3 + 0.7 * ease(pr));
     const inner = lerp(W * 0.95, W * 0.38, vg), r0 = inner * 0.55, g = cx.createRadialGradient(RX, GY - 90, r0, RX, GY - 90, inner * 1.25);
@@ -2923,7 +2944,7 @@ function drawScene(ctx, E, v) {
   if (S.redFlash > 0) { const g = cx.createRadialGradient(RX, H / 2, H * 0.3, RX, H / 2, W * 0.6); g.addColorStop(0, 'rgba(184,36,44,0)'); g.addColorStop(1, `rgba(184,36,44,${S.redFlash * 0.9})`); cx.fillStyle = g; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   if (S.flash > 0) { cx.fillStyle = `rgba(255,250,235,${Math.min(1, S.flash) * (pk && pk.ph === 'rest' ? 0.15 : 0.55)})`; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   drawNoBlood();
-  if (!S.over && !S.lesson) { drawHUD(v.hud); drawLevelName(v.hud); } // v0.7: the lesson has no hearts, score or incense
+  if (!S.over && !S.lesson) { drawHUD(v.hud); drawLevelName(v.hud); heartsFlyDraw(v.hud); } // v0.7: the lesson has no hearts, score or incense; v0.18: a heart flying in
   ctx.restore();
 }
 
@@ -3113,6 +3134,7 @@ function endBegin() {
   S.overAt = now + D.readyAt - T.over.wait; // "tap to go again" and the menu button wait for the ending
   const had = sealsGot()[way]; // a deeper seal of a way takes its place; a shallower never replaces a deeper
   if (sl && (!had || Math.abs(SEAL_LV[sl]) >= Math.abs(SEAL_LV[had]))) nightStore(NT.id, { seals: Object.assign({}, sealsGot(), { [way]: sl }) });
+  giftBegin(D, had); // v0.18
   if (lost) fallBegin(D);
   else if (scCan()) scBegin(D); // v0.12 B: night 1's dawn begins with the scene
   else if (p4Can()) D.p4 = p4Cues(); // v0.15: night 4's first dawn waits, after the sheathe, for what was held back
@@ -3196,6 +3218,7 @@ function dawnStep(dt) {
     if (D.top === 'samurai' && at(D.changeAt)) { snd.drum(); buzz(30); }
     if (D.top === 'saint' && at(D.changeAt + G.saint.dark)) snd.shimmer();
     for (const s of D.sealAt) if (at(s)) { snd.stamp(); buzz(10); }
+    if (D.gift && at(D.giftAt)) snd.gift(D.way); // v0.18
   }
   fx(dt);
 }
@@ -3297,6 +3320,7 @@ function drawEnd(ctx, E, v) {
   if (ha > 0) hudFade(ctx, E, v, ha);
   endWords(ctx, E, v, D);
   ctx.restore();
+  giftDraw(ctx, E, v, D); // v0.18
   if (D.p4 && D.p4.on) p4Draw(ctx, E, v, D); // v0.15
 }
 
@@ -4776,6 +4800,134 @@ function lessonDraw(ctx, E, v) {
   ctx.restore();
   const r = lessonSkip(E); E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('skip', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER });
 }
+// =====================================================================================================================================
+// v0.18 (prd-v0.18.md): the first powers. Holding the seal of blood, fire, light or void on any night opens its power on every night, and the
+// power acts by itself while the night's number stands at that level or deeper. Blood: a BUTCHERED man gives a heart back, seen as a dark red
+// spark flying from the body to the hearts (fire: a BEHEADED man too, and sooner). Light: a faint ring at his feet fills as he sends men home;
+// full, pale light goes out along the roof and the side with more men drops its weapons and goes home (void: both sides), moving nothing. Nothing
+// is written in a fight. A power waits out bullet time, the crest's moment and the lesson; the wave never starts in a night's last seconds.
+// =====================================================================================================================================
+const POWER_OF = { blood: ['fire', 2], fire: ['fire', 3], light: ['void', 2], void: ['void', 3] }; // each power's way, and its seal's depth there
+const POWER_LINE = { blood: 'THE BLADE DRINKS.', light: 'THE LIGHT GOES BEFORE YOU.', fire: 'IT IS NEVER FULL.', void: 'NOTHING STANDS AGAINST NOTHING.' }; // the dawn's four lines
+Object.assign(CAP, { gift: T.power.line.cap });
+const powerHeld = (pw, but = null) => { const [way, d] = POWER_OF[pw]; return NIGHTS.some((N) => { const s = N.id !== but && nightSave(N.id).seals[way]; return !!s && Math.abs(SEAL_LV[s]) >= d; }); }; // a deeper seal holds the shallower's power too
+const powersNew = () => ({ held: EN ? Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerHeld(k)])) : {}, q: [], fly: [], last: -1e9, fill: [-9, -9, -9], ring: 0, ringA: 0, ringAt: -9, wave: null, given: 0, waves: 0, sent: 0 });
+function powerOn(pw) { // its seal held, and the number there or deeper now
+  if (!S || !S.pw || S.lesson || !S.pw.held[pw]) return false;
+  const [way, d] = POWER_OF[pw], L = levelNow(); return way === 'fire' ? L <= -d : L >= d;
+}
+const powerWait = () => !!(S.pk || S.crest || S.lesson || S.over || (S.line && S.line.held)); // bullet time, the crest's moment, the lesson: it waits
+function powerKill(kind, x, y) { if (kind === 'butcher' ? powerOn('blood') : kind === 'behead' && powerOn('fire')) S.pw.q.push([x, y]); }
+function powerDisarm() { const P = S.pw; if (P && powerOn('light') && P.ring < T.power.wave.full) { P.ring++; P.ringAt = now; } }
+// a man the wave can send home: armed, on the roof, not climbing or on the higher roof or leaping down
+const waveMan = (e) => !e.dead && !e.gone && !e.disarmed && !hid(e) && !['climb', 'walkh', 'run', 'cr', 'leap'].includes(e.state);
+function waveSides() { // the side with more men (even: the side whose nearest man is nearer him); void: both
+  const men = S.fighters.filter(waveMan), side = (s) => men.filter((e) => Math.sign(e.x - RX) === s);
+  if (powerOn('void')) return [-1, 1].filter((s) => side(s).length);
+  const L = side(-1), R = side(1); if (!L.length && !R.length) return [];
+  const near = (a) => Math.min(...a.map((e) => Math.abs(e.x - RX)));
+  return [L.length !== R.length ? (L.length > R.length ? -1 : 1) : near(L) <= near(R) ? -1 : 1];
+}
+function powerStep(dt) {
+  const P = S.pw, Wv = T.power.wave, Hh = T.power.heart; if (!P) return;
+  P.ringA = chs(P.ringA, powerOn('light') ? 1 : 0, Wv.ease, dt);
+  if (powerWait()) return;
+  for (const f of P.fly) { // a heart in flight fills its place as it lands
+    f.t += dt; if (f.landed || f.t < Hh.rise + Hh.fly) continue;
+    f.landed = true; if (S.lives > 0 && S.lives < T.run.hearts) { P.fill[S.lives] = now; S.lives++; P.given++; snd.beat(); buzz(30); }
+  }
+  P.fly = P.fly.filter((f) => !f.landed);
+  for (const [x, y] of P.q) {
+    const wait = Hh.wait * (powerOn('fire') ? Hh.fireK : 1);
+    if (S.lives > 0 && S.lives + P.fly.length < T.run.hearts && now - P.last >= wait) { P.last = now; P.fly.push({ x, y, t: 0, slot: S.lives + P.fly.length }); }
+  }
+  P.q.length = 0;
+  const V = P.wave;
+  if (V) { // the light goes out; each man it has reached on the ground drops his weapon and goes home, unless the thumb is already at his hand
+    V.t += dt; V.d += Wv.speed * dt;
+    if (V.d < V.far) for (const s of V.sides) S.parts.push({ k: 'spark', x: RX + s * V.d + (Math.random() - 0.5) * 16, y: GY - Math.random() * 30, vx: s * 40 * Math.random(), vy: -60 - Math.random() * 90, life: 0, max: 0.5 + Math.random() * 0.4, col: '#fff6e2', r: 1.4, g: -40 }); // motes rising off it
+    const tip = S.down && S.trail.length ? S.trail[S.trail.length - 1] : null;
+    for (const e of V.men) {
+      if (e.disarmed || e.dead || e.gone || Math.abs(e.x - RX) > V.d || e.hopping || e.y < (e.gy || GY) - 1 || !waveMan(e)) continue;
+      const h = handW(e); if (tip && h && Math.hypot(tip.x - h[0], tip.y - h[1]) < Wv.spare) { V.men = V.men.filter((q) => q !== e); continue; } // spared by this wave
+      disarm(e, Math.sign(e.x - RX), -0.4, true); P.sent++;
+    }
+    if (V.d > V.far && V.t > V.far / Wv.speed + Wv.fade) P.wave = null;
+  } else if (P.ring >= Wv.full && powerOn('light') && S.clock > Wv.last) {
+    const sides = waveSides(); if (!sides.length) return;
+    P.wave = { t: 0, d: 0, sides, far: Math.max(RX - VL, VR - RX) + 30, men: S.fighters.filter((e) => waveMan(e) && sides.includes(Math.sign(e.x - RX))) };
+    P.ring = 0; P.ringAt = now; P.waves++; S.flash = Math.max(S.flash, 0.18); snd.wave(); buzz(40);
+  }
+}
+function ringDraw(x) { // at his feet: a faint ellipse, its steps lit as men go home; full, it breathes
+  const P = S.pw, Wv = T.power.wave; if (!P || P.ringA < 0.02) return;
+  const [rx, ry] = Wv.ring, y = GY + 3, n = Wv.full, gap = 0.16, full = P.ring >= n, pu = full ? 0.75 + 0.25 * Math.sin(now * 5) : 1, k = clamp((now - P.ringAt) / 0.3, 0, 1);
+  cx.save(); cx.globalAlpha = P.ringA * Wv.a;
+  cx.strokeStyle = 'rgba(255,246,230,0.45)'; cx.lineWidth = 1; cx.beginPath(); cx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); cx.stroke();
+  cx.lineCap = 'round'; cx.shadowColor = 'rgba(255,244,220,0.9)'; cx.shadowBlur = 5 * DS;
+  for (let i = 0; i < P.ring; i++) { // from the front, round to his left and on
+    const a0 = Math.PI / 2 + i * Math.PI * 2 / n + gap, a1 = a0 + Math.PI * 2 / n - 2 * gap, fresh = i === P.ring - 1 ? 1 + 1.5 * (1 - k) : 1;
+    cx.strokeStyle = `rgba(255,250,238,${pu})`; cx.lineWidth = 2.6 * fresh; cx.beginPath(); cx.ellipse(x, y, rx, ry, 0, a0, a1); cx.stroke();
+  }
+  cx.restore();
+  if (!P.ring && now - P.ringAt < 0.5) { const u = (now - P.ringAt) / 0.5; cx.save(); cx.globalAlpha = (1 - u) * 0.8; cx.strokeStyle = '#fffbe8'; cx.lineWidth = 3 * (1 - u) + 0.5; cx.beginPath(); cx.ellipse(x, y, rx * (1 + 3 * easeOut(u)), ry * (1 + 3 * easeOut(u)), 0, 0, Math.PI * 2); cx.stroke(); cx.restore(); } // it empties into the wave
+}
+function waveDraw() { // pale light along the roof from his feet to the front, the front a soft column rising off the ridge
+  const V = S.pw && S.pw.wave; if (!V) return;
+  const Wv = T.power.wave, d = Math.min(V.d, V.far), al = 1 - clamp((V.t - V.far / Wv.speed) / Wv.fade, 0, 1); if (al <= 0) return;
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (const s of V.sides) {
+    const fx_ = RX + s * d, g = cx.createLinearGradient(RX, 0, fx_, 0);
+    g.addColorStop(0, 'rgba(255,246,228,0)'); g.addColorStop(0.75, `rgba(255,246,228,${0.18 * al})`); g.addColorStop(1, `rgba(255,250,238,${0.5 * al})`);
+    cx.fillStyle = g; cx.beginPath(); cx.ellipse((RX + fx_) / 2, GY + 2, Math.max(1, d / 2), 9, 0, 0, Math.PI * 2); cx.fill(); // the wash along the ridge
+    cx.strokeStyle = g; cx.lineWidth = 2.2; cx.beginPath(); cx.moveTo(RX, GY); cx.lineTo(fx_, GY); cx.stroke(); // its bright edge on the ridge
+    cx.save(); cx.translate(fx_, GY + 4); cx.scale(1, Wv.h / 34); const c = cx.createRadialGradient(0, 0, 0, 0, 0, 34);
+    c.addColorStop(0, `rgba(255,253,244,${0.95 * al})`); c.addColorStop(0.3, `rgba(255,244,222,${0.45 * al})`); c.addColorStop(1, 'rgba(255,240,214,0)');
+    cx.fillStyle = c; cx.beginPath(); cx.arc(0, 0, 34, Math.PI, 2 * Math.PI); cx.fill(); cx.restore(); // the front
+  }
+  cx.restore();
+}
+function heartsFlyDraw(hud) { // the dark red spark: it lifts off the body, then flies to its place among the hearts
+  const P = S.pw, Hh = T.power.heart; if (!P || !P.fly.length) return;
+  for (const f of P.fly) {
+    const tx = hud.l + 14 + f.slot * 28, ty = hud.t + 16, y0 = f.y - Hh.up, at = (t) => {
+      if (t < Hh.rise) { const u = easeOut(t / Hh.rise); return [f.x, f.y - Hh.up * u, 0.4 + 0.6 * u]; }
+      const u = ease((t - Hh.rise) / Hh.fly), m = [(f.x + tx) / 2, Math.min(y0, ty) - Hh.arc]; // a quadratic path, bowed up
+      return [(1 - u) * (1 - u) * f.x + 2 * u * (1 - u) * m[0] + u * u * tx, (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * m[1] + u * u * ty, 1 + 0.4 * u];
+    };
+    cx.save(); cx.shadowColor = 'rgba(200,16,30,0.95)';
+    for (let k = 6; k >= 1; k--) { const t = f.t - k * 0.03; if (t < 0) continue; const [x, y, s] = at(t); cx.shadowBlur = 4 * DS; cx.globalAlpha = 0.6 * (1 - k / 7); cx.fillStyle = '#7a0a16'; disc(x, y, Hh.r * s * (0.75 - k * 0.07)); } // embers behind it
+    const [x, y, s] = at(f.t), pu = 1 + 0.12 * Math.sin(f.t * 30); cx.globalAlpha = 1; cx.shadowBlur = 12 * DS; cx.fillStyle = '#a3101e'; cx.strokeStyle = '#ffc8c0'; cx.lineWidth = 1.4;
+    heartPath(x, y, Hh.r * s * pu); cx.fill(); cx.shadowBlur = 0; cx.stroke(); // a dark red heart, rimmed pale so it reads over blood and moon
+    cx.restore();
+  }
+}
+function giftBegin(D, had) { // the dawn at which a seal opens a power for the first time: one line under the seal (the deepest, if two open at once)
+  if (!D.seal || !D.way) return;
+  const pw = ['fire', 'blood', 'void', 'light'].find((k) => POWER_OF[k][0] === D.way && Math.abs(SEAL_LV[D.seal]) >= POWER_OF[k][1] && !powerHeld(k, NT.id) && !(had && Math.abs(SEAL_LV[had]) >= POWER_OF[k][1]));
+  if (!pw) return;
+  const L = T.power.line; D.gift = pw; D.giftAt = D.sealAt[0] + L.at[0]; D.readyAt = Math.max(D.readyAt, D.giftAt + L.at[1] + 0.3); S.overAt = now + D.readyAt - T.over.wait;
+}
+function giftDraw(ctx, E, v, D) { // the line, brushed in the seal's colour under its name, broken in two where it would not fit
+  if (!D.gift || D.t < D.giftAt) return;
+  const L = T.power.line, M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, room = 2 * Math.min(x - M.x - M.r, v.hud.r - x) - 8, col = SEAL_COL[D.seal][3], tone = [col, hexLerp(col, PAPER, 0.3)]; // a shade paler than the seal's name: blood's red must read on the dark
+  const str = POWER_LINE[D.gift], one = inkWord('gift', str, tone), ws = str.split(' '), half = Math.ceil(ws.length / 2);
+  const rows = one.w <= room ? [str] : [ws.slice(0, half).join(' '), ws.slice(half).join(' ')], y0 = 174 + T.card.dawnName + L.below, u = clamp((D.t - D.giftAt) / L.at[1], 0, 1);
+  cx = ctx; ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); DS = v.s * E.dpr;
+  rows.forEach((r, i) => {
+    const I = inkWord('gift', r, tone), k = Math.min(1, room / I.w), y = y0 + i * L.gap, p = clamp(u * rows.length - i, 0, 1); if (p <= 0) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(x - I.W * k / 2, y - I.H, I.W * k * ease(p), 2 * I.H); ctx.clip();
+    ctx.shadowColor = 'rgba(8,6,8,0.95)'; ctx.shadowBlur = 5 * DS; ctx.drawImage(I.c, x - I.W * k / 2, y - I.H * k / 2, I.W * k, I.H * k); ctx.shadowBlur = 0; ctx.drawImage(I.c, x - I.W * k / 2, y - I.H * k / 2, I.W * k, I.H * k); ctx.restore();
+    if (D.boxes) D.boxes.push([x - I.w * k / 2, y - I.cap * k / 2, x + I.w * k / 2, y + I.cap * k / 2]);
+  });
+  ctx.restore();
+}
+function powerMark(k, x, y) { // on the card of the seven, beside a seal whose power is held: a small four-pointed glint in its colour
+  if (!POWER_OF[k] || !powerHeld(k)) return;
+  const col = SEAL_COL[k][3], r = 6, star4 = () => { cx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * 0.32 : r; cx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } cx.closePath(); };
+  cx.save(); cx.globalAlpha = 1; cx.lineJoin = 'round'; star4(); cx.strokeStyle = 'rgba(8,6,8,0.9)'; cx.lineWidth = 2.5; cx.stroke(); cx.fillStyle = col; cx.fill(); cx.restore();
+}
+
 // ---------- v0.11 (prd-v0.11.md, B1 and B2): the pause, the dawn's two buttons and the card of the seven seals. Their words are brushed in the
 // call-outs' capitals; each button is a dark box like the others, 44 px or more.
 defG('J', 0.66, 'M.66,0 L.66,.78 L.46,1 L.18,1 L0,.82');
@@ -4806,6 +4958,7 @@ function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon wit
     const y = y0 + 10 + C.row * (i + 0.5), col = SEAL_COL[k][3], I = inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]);
     cx.globalAlpha = held[k] ? 1 : C.faint; seal(k, ix, y, C.icon, 1, i);
     cx.drawImage(I.c, ix + C.icon / 2 + 22 - I.cap / 2, y - I.H / 2, I.W, I.H); cx.globalAlpha = 1;
+    powerMark(k, ix + C.icon / 2 + 22 - I.cap / 2 + I.W / 2 + I.w / 2 + 12, y); // v0.18
   });
   ctx.restore();
 }
@@ -5344,6 +5497,10 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
   lesson: () => { const L = S && S.lesson; return L ? { i: L.i, sub: L.sub || '', line: L.line && L.line.str, next: L.next, busy: L.busy || !!L.cur, slow: L.slow, miss: L.miss, e: L.e && S.fighters.includes(L.e) ? L.e.id : null } : null; },
   shots: () => S.shots.filter((k) => !k.dead).map((k) => ({ x: k.x, y: k.y, held: !!k.held, by: k.by ? k.by.id : null })), // v0.10.1
   LW, lessonSkip, jLesson, lessonDone: () => lessonDone(), lessonGo: (i) => { lessonGo(S.lesson, i, false); S.lesson.c = lessonCounts(); }, lessonBox: (str) => { const I = inkWord('lesson', str); return { w: I.w + I.cap, h: I.cap * 1.3, y: T.lesson.y }; },
+});
+Object.assign(play.geo, { // v0.18, for the checks and the stills: the powers as they stand, and the dawn's line
+  power: () => { const P = S && S.pw; return P ? { held: P.held, on: Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerOn(k)])), ring: P.ring, fly: P.fly.length, q: P.q.length, wave: P.wave ? { t: P.wave.t, d: P.wave.d, sides: P.wave.sides } : null, given: P.given, waves: P.waves, sent: P.sent } : null; },
+  gift: () => (S && S.dawn ? { gift: S.dawn.gift || null, at: S.dawn.giftAt, t: S.dawn.t } : null), POWER_LINE,
 });
 Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
   pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => journey.sealsRect(i, EN), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
