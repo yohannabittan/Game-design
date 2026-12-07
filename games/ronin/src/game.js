@@ -3654,12 +3654,13 @@ function crestRest(p) { // a sword at rest on night 4 bears the crest; the first
 function crestBegin() { // time eases to a stop; no one can strike, a stroke in hand ends as if lifted; the world goes quiet
   const C = S.crest, Cr = T.story.crest;
   C.t = 0; C.inv = S.inv; S.inv = 1e3; closeHeld(); EN.save.set('crestSeen', true); snd.quiet(0.85);
+  EN.save.set('memGlow', [...memOwed().filter((k) => k !== 'crest' && k !== CREST_NOTE), 'crest', CREST_NOTE]); // v0.16.1: owed from here: the glow, and the notice until the moment has shown it
   C.art = !!(ART.past[STORY.crestArt] && ART.past[STORY.crestArt].ok);
   C.pAt = Cr.slow + Cr.look; C.rel = C.pAt + Cr.d[0] + Cr.d[1] + Cr.d[2] * 0.5; C.end = C.rel + Cr.out; C.cutAt = null;
 }
 function crestStep(dt) { // the time scale this frame: easing to a stop, held, easing back; then a grace before anyone can hurt him
   const C = S.crest, Cr = T.story.crest, t = (C.t += dt);
-  if (t >= C.end) { S.crest = null; S.crestDone = true; S.memNote = memEarn('crest', 'top'); S.inv = Math.max(C.inv, Cr.grace); snd.quiet(0); delete PANELS.crest; return 1; }
+  if (t >= C.end) { S.crest = null; S.crestDone = true; EN.save.set('memGlow', memOwed().filter((k) => k !== CREST_NOTE)); S.memNote = memEarn('crest', 'top'); S.inv = Math.max(C.inv, Cr.grace); snd.quiet(0); delete PANELS.crest; return 1; }
   return t < Cr.slow ? 1 - ease(t / Cr.slow) : t < C.rel ? 0 : ease((t - C.rel) / Cr.out);
 }
 function crestCut() { // a touch, after the lock: everything fades and time eases back from here
@@ -5057,6 +5058,7 @@ function roadPast(ctx, E, v, i, u) { // the painting of the place from his walk 
 Object.assign(CAP, { memo: T.mem.cap[0], memn: T.mem.cap[1], memc: T.mem.title.cap });
 const memGot = (m) => (m.road != null ? roadSeen().includes(m.road + 1) : m.got());
 const memsAt = (i) => MEMS.filter((m) => m.stop === i);
+const CREST_NOTE = 'note:crest'; // v0.16.1: in the owed list (no save change): the crest's moment began and did not show its notice
 const memOwed = () => { const a = EN.save.get('memGlow', []); return Array.isArray(a) ? a.filter((k) => typeof k === 'string') : []; };
 function memEarn(key, where) { // a first showing has ended: the notice; a scroll not on the screen now owes a glow
   if (where !== 'road' && !memOwed().includes(key)) EN.save.set('memGlow', [...memOwed(), key]);
@@ -5182,11 +5184,13 @@ const journey = {
       const n = Math.floor(W.t * R.cad); if (n > W.steps && Q.a > 0.5) snd.step(); W.steps = n;
       if (W.t >= W.dur) this.arrive(E, W.to);
     } else if (this.show) { this.show.t += dt; if (this.show.t >= R.show[0] + R.show[1] + R.show[2]) this.toNote(E); }
-    else if (this.note) { if (!memNoteTick(this.note, dt)) this.go(E, this.note.i); } // v0.16: a memory returns, then the night
+    else if (this.note) { if (!memNoteTick(this.note, dt)) this.noteEnd(E); } // v0.16: a memory returns, then the night
     else if (!this.drag && this.vel) { this.off += this.vel * dt; this.vel *= Math.exp(-R.glide * dt); if (Math.abs(this.vel) < 5) this.vel = 0; }
     if (this.off < 0 || this.off > mx) { this.off = clamp(this.off, 0, mx); this.vel = 0; } // firm ends
     if (this.mem && !memPlayStep(this.mem, dt)) { memPlayEnd(this.mem); this.mem = null; } // v0.16: a memory watched again, then the road as it was
     for (const k in this.fx) { const F = this.fx[k]; if (F.g != null && (F.g += dt) > T.mem.glow) delete F.g; if (F.s != null && (F.s += dt) > T.mem.shake) delete F.s; }
+    if (!W && !this.show && !this.note && !this.mem && !this.drag && memOwed().includes(CREST_NOTE)) { // v0.16.1: the crest's moment began and was cut short: its notice, above stop 4, with its glow
+      E.save.set('memGlow', memOwed().filter((k) => k !== CREST_NOTE && k !== 'crest')); this.note = { ...memEarn('crest', 'road'), i: MEMS.find((q) => q.key === 'crest').stop, stay: true }; }
     if (!W && !this.show && !this.note && !this.mem) { const vw = E.w / roadK(E), owed = memOwed(); // an earned scroll owed a glow glows once it is on the screen
       for (const m of MEMS) if (owed.includes(m.key) && memGot(m)) { const x = memSpot(m)[0]; if (x > this.off + 10 && x < this.off + vw - 10) { this.fx[m.key] = { ...this.fx[m.key], g: 0 }; E.save.set('memGlow', memOwed().filter((k) => k !== m.key)); } } }
   },
@@ -5195,9 +5199,13 @@ const journey = {
     this.show = null; delete PANELS.road;
     if (m) this.note = { ...memEarn(m.key, 'road'), i }; else this.go(E, i);
   },
+  noteEnd(E) { if (this.note.stay) this.note = null; else this.go(E, this.note.i); },
+  begin(E, i) { // v0.16.1: a night entered from the road: its painting first, if it is unseen (walked, skipped, or standing there); then the notice; then the night
+    this.walk = null; this.last = NIGHTS[i].id;
+    if (pastOf(i)) this.show = { i, t: 0 }; else this.go(E, i);
+  },
   arrive(E, i) { // the walk is over: the first time at a place he passed on his walk out, its painting; then the night
-    const P = this.walk.past; this.walk = null; this.last = NIGHTS[i].id;
-    if (P && ART.past[P[0]].ok) this.show = { i, t: 0 }; else this.go(E, i);
+    this.begin(E, i);
   },
   go(E, i) { // v0.16: a painting counts as seen once it is over or cut short (toNote); a player who leaves mid-painting sees it again
     this.walk = null; this.show = null; this.note = null; delete PANELS.road; NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone(), story: true }); }, // v0.7: night 1's first time begins with the lesson
@@ -5250,9 +5258,9 @@ const journey = {
     const drop = () => { this.walk = null; this.show = null; this.note = null; delete PANELS.road; }; // v0.14: the buttons win over a walk and a painting: he stays where he started
     if (!p.jMoved && E.hit(jBack(E), p)) { drop(); E.setScene('menu'); return; }
     if (!p.jMoved && E.hit(jLesson(E), p)) { drop(); E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
-    if (this.walk) { this.go(E, this.walk.to); return; } // a second tap anywhere else skips the walk (the painting waits for a later arrival)
+    if (this.walk) { this.begin(E, this.walk.to); return; } // a second tap anywhere else skips the walk (v0.16.1: the painting still comes, if unseen)
     if (this.show) { this.toNote(E); return; } // and a tap ends the painting early (v0.16: then the notice)
-    if (this.note) { this.go(E, this.note.i); return; } // a tap ends the notice: the night
+    if (this.note) { this.noteEnd(E); return; } // a tap ends the notice: the night (the crest's, shown late, only closes)
     if (p.jMoved) return; // a drag is not a tap
     if (p.jCaught) return; // a touch on a gliding road only stops it (the buttons work all the same)
     const li = this.li();
@@ -5265,7 +5273,7 @@ const journey = {
     for (const m of MEMS) if (E.hit(memRect(m, E, this.off), p)) { if (!memGot(m)) this.fx[m.key] = { ...this.fx[m.key], s: 0 }; else this.mem = memPlayBegin(m); return; } // v0.16: a scroll, before the seals and the stop
     for (let i = 0; i < NIGHTS.length; i++) if (nightOpen(NIGHTS[i].id) && E.hit(rSeals(i, E, this.off), p)) { this.card = NIGHTS[i].id; return; }
     for (let i = 0; i < NIGHTS.length; i++) if (E.hit(rStop(i, E, this.off), p) && nightOpen(NIGHTS[i].id)) { // he walks there first, unless he is there
-      if (i === li) this.go(E, i); else { snd.init(); this.walk = roadPath(li, i); const sx = (RS()[li].at[0] - this.off) * roadK(E); this.walk.wait = sx < T.road.edge || sx > E.w - T.road.edge; } // v0.14: never off screen
+      if (i === li) this.begin(E, i); else { snd.init(); this.walk = roadPath(li, i); const sx = (RS()[li].at[0] - this.off) * roadK(E); this.walk.wait = sx < T.road.edge || sx > E.w - T.road.edge; } // v0.14: never off screen
       return;
     }
   },

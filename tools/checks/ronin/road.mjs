@@ -57,10 +57,15 @@ export default async function (t) {
     await g.frames(30); await g.tapRect(await P(g, () => geo.pauseRect(E))); await g.frames(2); await g.tapRect((await P(g, () => geo.pauseRows(E)))[2]); await g.frames(3);
     r = await R(g);
     t.ok(`${tag}: "journey" from pause: he stands at the forest`, (await sc(g)) === 'journey' && r.last === 2, JSON.stringify(r));
-    // 2: a second tap skips the walk; the pass's painting waits for an arrival
+    // 2: a second tap skips the walk; v0.16.1: the pass's painting is still shown (unseen), then the notice, then the night
     await g.frames(30); [x, y] = await moon(g, 2); await g.tap(x, y); await g.frames(20);
     const mid = await R(g); await g.tap(w / 2, h * 0.2); await g.frames(2);
-    t.ok(`${tag}: a second tap during the walk to the pass begins night 3 at once, the painting not shown nor marked seen`, mid.walk && mid.walk.to === 2 && (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 3 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2]', JSON.stringify(mid));
+    const sk = await R(g);
+    t.ok(`${tag}: v0.16.1: a second tap during the walk to the pass skips the walk but not the painting: it shows, not yet counted seen, the night not begun`, mid.walk && mid.walk.to === 2 && (await sc(g)) === 'journey' && !sk.walk && sk.show && sk.show.i === 2 && sk.last === 3 && JSON.stringify(sk.seen) === '[2]', JSON.stringify({ mid, sk }));
+    await g.tap(w / 2, h * 0.2); await g.frames(2);
+    t.ok(`${tag}: a tap ends the pass's painting: counted seen, A MEMORY RETURNS for the pass`, (await sc(g)) === 'journey' && (await P(g, () => J.mems().note?.key)) === 'pass' && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,3]', '');
+    await g.tap(w / 2, h * 0.2); await g.frames(2);
+    t.ok(`${tag}: a tap ends the notice and night 3 begins`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 3, '');
     // won, from the dawn: at the pass
     await endNight(g, true);
     r = await R(g);
@@ -71,26 +76,25 @@ export default async function (t) {
     await g.tap(x, y); let hid = false; f = 0;
     while ((await R(g)).walk && f < 500) { await g.frames(5); f += 5; const q = await R(g); if (q.walk && q.walk.at.a < 0.05) hid = true; }
     r = await R(g);
-    t.ok(`${tag}: the walk to the road down passes behind the rise (he is hidden a while) and ends in the painting (not yet counted seen)`, hid && r.show && r.show.i === 3 && JSON.stringify(r.seen) === '[2]', JSON.stringify({ hid, f, r }));
+    t.ok(`${tag}: the walk to the road down passes behind the rise (he is hidden a while) and ends in the painting (not yet counted seen)`, hid && r.show && r.show.i === 3 && JSON.stringify(r.seen) === '[2,3]', JSON.stringify({ hid, f, r }));
     await g.frames(40); await g.tap(w / 2, h / 2); await g.frames(2);
-    t.ok(`${tag}: a tap ends the painting early: the painting now counts as seen, and A MEMORY RETURNS (v0.16)`, (await sc(g)) === 'journey' && (await P(g, () => J.mems().note?.key)) === 'down' && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,4]', '');
+    t.ok(`${tag}: a tap ends the painting early: the painting now counts as seen, and A MEMORY RETURNS (v0.16)`, (await sc(g)) === 'journey' && (await P(g, () => J.mems().note?.key)) === 'down' && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,3,4]', '');
     await g.tap(w / 2, h / 2); await g.frames(2);
     t.ok(`${tag}: a second tap ends the notice and night 4 begins`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 4, '');
     t.eq(`${tag}: the road walked: no console errors`, g.errors(), []);
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     await g.close();
-    // 5: after a reload the paintings seen stay seen; walking back to the forest shows nothing; the pass's still waits
+    // 5: after a reload the paintings seen stay seen; walking back to the forest shows nothing; so does the pass (v0.16.1: its painting was seen when the walk was skipped)
     g = await t.boot({ slug: 'ronin', w, h, raw: stored }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
     r = await R(g);
-    t.ok(`${tag}: after a reload: saved as version 10 (v0.16), the paintings of the forest and the road down seen, he stands at night 4`, stored.__v === 10 && JSON.stringify(r.seen) === '[2,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
+    t.ok(`${tag}: after a reload: saved as version 10 (v0.16), the paintings of the forest, the pass and the road down seen, he stands at night 4`, stored.__v === 10 && JSON.stringify(r.seen) === '[2,3,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
     await drag(g, w * 0.3, h * 0.25, w * 0.6, 16, 10); await g.frames(30); // the forest into view
     [x, y] = await moon(g, 1); await g.tap(x, y);
     const back = await g.until(() => window.__engine.sceneName === 'play', 600);
-    t.ok(`${tag}: walking back to the forest, its painting is not shown again; night 2 begins on arrival`, back && (await P(g, () => S.night.id)) === 2 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,4]', '');
+    t.ok(`${tag}: walking back to the forest, its painting is not shown again; night 2 begins on arrival`, back && (await P(g, () => S.night.id)) === 2 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,3,4]', '');
     await g.ev(() => window.__engine.setScene('journey')); await g.frames(30);
     [x, y] = await moon(g, 2); await g.tap(x, y);
-    await g.until(() => !window.__engine.game.scenes.journey.road().walk, 600);
-    t.ok(`${tag}: the pass, first reached now, still shows its painting once`, (await R(g)).show?.i === 2, '');
+    t.ok(`${tag}: the pass, its painting already seen, begins its night on arrival with no painting`, await g.until(() => window.__engine.sceneName === 'play', 600) && (await P(g, () => S.night.id)) === 3 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,3,4]', '');
     t.eq(`${tag}: after the reload: no console errors`, g.errors(), []);
     await g.close();
 
@@ -155,6 +159,34 @@ export default async function (t) {
     await g.tap(gate[0], gate[1] - 20); await g.frames(5);
     t.ok(`${tag}: a tap at the city gate (not yet) starts nothing`, (await sc(g)) === 'journey' && !(await R(g)).walk, '');
     t.eq(`${tag}: the stops: no console errors`, g.errors(), []);
+    await g.close();
+  }
+
+  // v0.16.1 (prd-v0.16.1.md, 1): a night entered from the road shows its unseen painting first: walked, skipped, or already standing there
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    const tag = `${w}x${h}`, seenOf = (g) => P(g, () => E.save.get('roadSeen'));
+    const SAVE = (last, roadSeen) => ({ __v: 10, data: { lessonDone: true, dawnSeen: true, last, roadSeen, nights: { 1: { best: 5, seals: { fire: 'sword' } } } } });
+    // skipped walk, from a fresh road: the forest's painting shows, is earned, then the night
+    let g = await open(t, w, h, SAVE(1, []));
+    let [x, y] = await moon(g, 1); await g.tap(x, y); await g.frames(20); await g.tap(w / 2, h * 0.2); await g.frames(2);
+    let r = await R(g);
+    t.ok(`${tag}: a skipped first walk to the forest: the painting shows, the walk is over, no night yet, not yet counted seen`, (await sc(g)) === 'journey' && !r.walk && r.show && r.show.i === 1 && r.last === 2 && JSON.stringify(r.seen) === '[]', JSON.stringify(r));
+    await g.frames(30); await g.tap(w / 2, h * 0.2); await g.frames(2);
+    t.ok(`${tag}: a tap ends that painting: it is earned (the forest's memory returns)`, (await sc(g)) === 'journey' && (await P(g, () => J.mems().note?.key)) === 'forest' && JSON.stringify(await seenOf(g)) === '[2]', '');
+    await g.tap(w / 2, h * 0.2); await g.frames(2);
+    t.ok(`${tag}: and then the night begins`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 2, '');
+    t.eq(`${tag}: the skipped walk: no console errors`, g.errors(), []);
+    await g.close();
+    // already standing at an unseen stop: a tap on its moon shows the painting, then the night (left alone, all of it)
+    g = await open(t, w, h, SAVE(3, []));
+    [x, y] = await moon(g, 2); await g.tap(x, y); await g.frames(3); r = await R(g);
+    t.ok(`${tag}: standing at the pass with its painting unseen, a tap on its moon shows the painting, not the night`, (await sc(g)) === 'journey' && r.show && r.show.i === 2 && !r.walk && JSON.stringify(r.seen) === '[]', JSON.stringify(r));
+    t.ok(`${tag}: left alone, the painting runs out: earned, its notice, then the night`, await g.until(() => window.__engine.sceneName === 'play', 900) && (await P(g, () => S.night.id)) === 3 && JSON.stringify(await seenOf(g)) === '[3]', '');
+    await g.close();
+    // seen: straight into the night
+    g = await open(t, w, h, SAVE(3, [3]));
+    [x, y] = await moon(g, 2); await g.tap(x, y); await g.frames(2);
+    t.ok(`${tag}: standing at the pass with its painting seen, a tap on its moon begins the night at once`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 3, '');
     await g.close();
   }
 

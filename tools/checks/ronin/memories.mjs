@@ -127,12 +127,43 @@ export default async function (t) {
   await g.stroke(v.a.x, v.a.y, [[0, 0, 0], [4, v.b.x - v.a.x, v.b.y - v.a.y], [7, v.b.x - v.a.x, v.b.y - v.a.y]]);
   t.ok('the crest\'s moment comes', await g.until(() => { const S = window.__engine.game.scenes.play.state; return !!S.crest && S.crest.t >= 0; }, 600));
   t.ok('as it ends, A MEMORY RETURNS for the crest, at the top, while the fight\'s grace lasts', await g.until(() => !!window.__engine.game.scenes.play.state.memNote, 600) && JSON.stringify(await P(g, () => [geo.story().note.key, geo.story().note.where, S.crestDone, S.inv > 1])) === '["crest","top",true,true]');
+  t.ok('a moment that finished leaves no notice owed (only the glow)', JSON.stringify(await P(g, () => E.save.get('memGlow'))) === '["crest"]', '');
   await g.tapRect(await P(g, () => geo.pauseRect(E))); await g.frames(2); await g.tapRect((await P(g, () => geo.pauseRows(E)))[2]); await g.frames(10);
   m = await M(g);
   t.ok('back on the road: the crest\'s scroll at stop 4 is earned and glows once', (await sc(g)) === 'journey' && m.list.find((q) => q.key === 'crest').got && m.list.find((q) => q.key === 'crest').glow != null, JSON.stringify(m));
   [x, y] = await at(g, scr(3, 1)); await g.tap(x, y); await g.frames(2);
   t.ok('its painting not yet shipped, the crest plays its line alone', (await M(g)).play?.L.join() === 'line');
   t.eq('the crest: no console errors', g.errors(), []);
+  await g.close();
+
+  // 2b (v0.16.1): the crest's memory is owed from the moment its moment begins: an app killed in those seconds shows the notice, once, with the glow
+  g = await open(t, { save: { lessonDone: true, last: 4, roadSeen: [4] } }); await title(g);
+  [x, y] = await at(g, moon(3)); await g.tap(x, y);
+  await g.until(() => window.__engine.sceneName === 'play', 900); await g.frames(2);
+  await P(g, () => { S.line = null; S.waves = []; S.pending = []; S.wtimer = 1e9; return 1; });
+  const kit = await import('./_kit.mjs');
+  const id2 = await kit.put(g, { kit: 'slash', dx: 120 }); await g.frames(40);
+  const hd2 = await P(g, () => geo.handW(S.fighters.find((f) => f.id === arg)), id2);
+  const v2 = await P(g, () => ({ a: geo.toScreen(arg[0] - 30, arg[1] - 40), b: geo.toScreen(arg[0] + 30, arg[1] + 40) }), hd2);
+  await g.stroke(v2.a.x, v2.a.y, [[0, 0, 0], [4, v2.b.x - v2.a.x, v2.b.y - v2.a.y], [7, v2.b.x - v2.a.x, v2.b.y - v2.a.y]]);
+  t.ok('the crest\'s moment begins', await g.until(() => { const S = window.__engine.game.scenes.play.state; return !!S.crest && S.crest.t >= 0.3; }, 600));
+  const killed = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
+  t.ok('mid-moment the save already owes the crest its glow and its notice', killed.data.crestSeen === true && killed.data.memGlow.includes('crest') && killed.data.memGlow.length === 2, JSON.stringify(killed.data));
+  await g.close();
+  g = await open(t, { raw: killed }); await title(g); await g.frames(10);
+  m = await M(g);
+  t.ok('the road after the kill: the crest\'s notice shows above stop 4, with the scroll earned', m.note && m.note.key === 'crest' && m.list.find((q) => q.key === 'crest').got && (await sc(g)) === 'journey', JSON.stringify(m));
+  await g.frames(400); m = await M(g);
+  t.ok('the notice ends on its own and the road is as it was (no night)', !m.note && (await sc(g)) === 'journey' && JSON.stringify(m.owed) === '[]', JSON.stringify(m));
+  const kept = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
+  await g.close();
+  g = await open(t, { raw: kept }); await title(g); await g.frames(30);
+  t.ok('after a reload the notice does not come again', !(await M(g)).note && JSON.stringify((await M(g)).owed) === '[]', JSON.stringify(await M(g)));
+  // a save written with the notice still owed (crest seen, glow owed): the same
+  await g.close();
+  g = await open(t, { save: { lessonDone: true, last: 4, roadSeen: [4], crestSeen: true, memGlow: ['crest', 'note:crest'] } }); await title(g); await g.frames(10);
+  t.ok('a save with the crest seen and its notice owed: the notice shows once above stop 4', (await M(g)).note?.key === 'crest', JSON.stringify(await M(g)));
+  t.eq('the owed crest notice: no console errors', g.errors(), []);
   await g.close();
 
   // 4: saves from before (version 8 and 9) with the first dawn and two road paintings seen: those three earned, nothing replayed, the title "3 of 6"
