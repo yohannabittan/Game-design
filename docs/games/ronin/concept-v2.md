@@ -512,3 +512,7 @@ Order of the push without art: the story (building), the small fixes (built; its
 ### 2026-12-07 00:45 UTC: v38 live (memories); the art key comes tomorrow
 
 v38 (memories earned, kept on the road, rewatchable) is live, landed on a clean suite with a verifier run after. The designer, on the stopped art: "I will give you a new art key tomorrow." Waiting on it: Art Pack 42 (the crest panel, night 4's place, six mark options) and 42b (the memory scroll, two states), both briefed and ready to reopen; then v0.17 (night 4 on the road down), the marks, and the painted pieces swapped in for their stopgaps (`PAST_SOON`, `SCROLL_SOON`).
+
+### 2026-12-07 01:00 UTC: memories verified; one real gap
+
+The verifier of v0.16 found nothing broken in normal play (426 hit checks at three sizes; replays, old saves, blocked images). One gap worth fixing at once: skipping the first walk to a stop strands that stop's memory (it can then only be earned by walking there again from elsewhere, and nothing says so). `prd-v0.16.1.md`: the painting shows whenever the night is entered with it unseen; and the crest's notice is owed from the moment's start.
