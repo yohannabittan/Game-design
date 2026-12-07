@@ -20,11 +20,14 @@ One file, `games/ronin/src/game.js` (about 5,000 lines). Line numbers move with 
 | Painted figures and loading | `ART`, `artLoad`, `artSettled`, `RP` (the ronin's poses), `NP`/`FP` (the fighters'), `KAT`, `BRUSH`, `ronGeom` |
 | Dawn | `drawEnd`, `S.dawn` (`D`), `T.ending` (`crane` is the view's rise), `T.dawn`, the stamp: `seal`, `sealSized`, `sealIcon` (fallback), `T.card` |
 | The first dawn's scene | `S.dawn.sc` (`SC`), `scDraw`, `scRonin`, `scCandle`, `scCandleLight`, `scSmoke`, `scArc`, `scGeo`, `scCutAge`, `T.scene`; the panels: `PAST` (image, hold, caption), `PAST_SOON`, `panelShow`, `scCaption`, `PANELS` |
+| Memories | `MEMS` (the six, their panels, where kept), `memPlay*` (a replay over the road), `memScrolls`, `T.mem`, `SCROLL_SOON` (painted scrolls not yet shipped), `snd.memo`; a memory is earned where its first showing is marked seen: `dawnSeen` in `scEnd`, `roadSeen` in `journey.go`, `crestSeen` in `crestBegin`, `dawn4Seen` in `p4Step` |
+| The story across the nights | `STORY` (the lines and captions), the crest: `crestBegin`, `crestSeen`, `dropW` (a fallen man's sword on night 4); night 4's dawn panels: `p4Step`; they run only when a night is entered the player's way (`setScene('play', { story: true })`) |
+| The dawn's words and count lines | `endWords` |
 | The journey (the road) | the `journey` scene, `T.road` (stops, legs, drag), `roadDraw`, `jMoonDraw`, `jSealsDraw`, `jSeals`, `sealCard`; the rooftops are the fallback only |
 | The first lesson | `lessonStep`, `lessonGo`, `lessonSay`, `LW` (its words), `T.lesson` |
 | The title and pause | the `menu` scene; `T.pause`, the engine's `onPause` |
 | Sound | `snd` (`ring`, `stamp`, `throw`, `tink`, `ping`); at dawn the main bus is quiet, so a dawn sound must be solo (`snd.quiet`) |
-| The save | `E.save`, `saveVersion`, `migrate`; fields: `nights` (seals, bests), `last`, `lessonDone`, `dawnSeen`, `roadSeen`, `bestBT` |
+| The save | `E.save`, `saveVersion`, `migrate`; fields: `nights` (seals, bests), `last`, `lessonDone`, `dawnSeen`, `roadSeen`, `linesSeen`, `crestSeen`, `dawn4Seen`, `memGlow`, `bestBT`; older checks pin the version in `journey`, `night`, `road`, `story`, `ways`, `verify-balance` |
 | What the checks read | `geo` (the play scene's hooks: `spawn`, `act`, `calls`, `shots`, `toScreen`, `scene`, `place`, `art`, `herm`) |
 
 ## Checks
