@@ -270,7 +270,12 @@ const TUNING = {
   // lines (stage y), in the fight at the top (stage y). play: a memory watched again: the dark [in, out], how dark, the first panel this long
   // after the dark begins. title: the count under RONIN (stage y, capitals)
   mem: { at: [74, -80], gap: 48, hit: 48, len: 26, shake: 0.4, glow: 1.8, note: [0.4, 1.5, 0.45], cap: [11, 9], road: 156, dawn: 270, top: 70,
-    play: { dark: [0.45, 0.5], veil: 0.88, lead: 0.3 }, title: { y: 108, cap: 13 } },
+    play: { dark: [0.45, 0.5], veil: 0.88, lead: 0.3 }, title: { y: 108, cap: 13 },
+    // v0.21, the tellings: while a memory replays, a seal for each telling open, in a row at the screen's foot (screen px): drawn this big, each
+    // a square touch target this wide, this far apart, this far above the safe foot; one not playing this faint. dots: under an earned scroll on
+    // the road, one for each telling beyond the plain (road units): their radius, apart, how far below the scroll's middle, red and pale.
+    // note: "ANOTHER TELLING OPENS" at dawn waits this long after the count lines (and the seal's line, if it has one)
+    tell: { size: 26, hit: 44, gap: 54, foot: 4, dim: 0.42, dots: { r: 2.2, gap: 7, below: 20, col: ['#c0392b', '#f1dfcb'] }, note: 0.4 } },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -430,13 +435,37 @@ const PAST_SOON = ['past-crest']; // a panel still being painted is named here s
 // whose first-arrival painting it is. The scroll's two paintings (Art Pack 42b) are not asked for while named in SCROLL_SOON; until they come
 // the scrolls are drawn in code.
 const MEMS = [
-  { key: 'twenty', name: 'TWENTY YEARS AGO', stop: 0, got: () => !!EN.save.get('dawnSeen', false) },
-  { key: 'forest', name: 'THE FOREST', stop: 1, road: 1 },
-  { key: 'pass', name: 'THE PASS', stop: 2, road: 2 },
-  { key: 'down', name: 'THE ROAD DOWN', stop: 3, road: 3 },
-  { key: 'crest', name: 'THE CREST', stop: 3, got: () => !!EN.save.get('crestSeen', false) },
-  { key: 'students', name: 'HIS STUDENTS', stop: 3, got: () => !!EN.save.get('dawn4Seen', false) },
+  { key: 'twenty', name: 'TWENTY YEARS AGO', stop: 0, got: () => !!EN.save.get('dawnSeen', false), tell: { blood: 2, mercy: 1 } },
+  { key: 'forest', name: 'THE FOREST', stop: 1, road: 1, tell: { blood: 2, mercy: 2 } },
+  { key: 'pass', name: 'THE PASS', stop: 2, road: 2, tell: { blood: 3, mercy: 3 } },
+  { key: 'down', name: 'THE ROAD DOWN', stop: 3, road: 3, tell: { blood: 4, mercy: 4 } },
+  { key: 'crest', name: 'THE CREST', stop: 3, got: () => !!EN.save.get('crestSeen', false), tell: { blood: 4, mercy: 4 } },
+  { key: 'students', name: 'HIS STUDENTS', stop: 3, got: () => !!EN.save.get('dawn4Seen', false), tell: { blood: 4, mercy: 4 } },
 ];
+// v0.21: each memory told two more ways (drafts, the designer's to change): [blood, mercy] for each panel's caption, by its painting (PAST's,
+// STORY's); the road's three and the crest by their memory, as their paintings show elsewhere with other words. A panel not here has no caption
+// in either. Today's words (PAST, STORY, the road's stops) are the plain telling. tell (in MEMS): the night whose blood (or fire) seal opens the
+// blood telling, and whose light (or void) opens the mercy telling (night 1's number only rises: Twenty years ago's blood is night 2's).
+const TELL = {
+  'past-master': ['THEY BOWED. YOU HAD EARNED IT IN BLOOD.', 'THEY BOWED TO THE SWORD, NOT TO YOU.'],
+  'past-war': ['WAR ASKED, AND YOU ANSWERED.', 'WAR TOOK WHAT IT WANTED.'],
+  'past-assault': ['NONE STOOD BEFORE YOU.', 'YOU WENT FIRST, SO FEWER WOULD FALL.'],
+  'flashback-1': ['AN OLD MAN BEGGED.', 'A FATHER, ASKING AS FATHERS DO.'],
+  'past-notices': ['A WITNESS. A LOOSE END.', 'A CHILD, SEEING WHAT MEN ARE.'],
+  'past-fallen': ['ONE DEATH, WHERE YOU WERE OWED TWO.', 'ENOUGH HAD DIED.'],
+  'past-insignia': ["EVERYTHING, FOR A STRANGER'S CHILD.", 'A NAME IS LIGHTER THAN A LIFE.'],
+  'past-wilderness': ['NO ONE FOLLOWED. NOT YET.', 'THE ROAD ASKED NOTHING OF YOU.'],
+  'past-road-3': ['YOU HID.', 'THE WATER ASKED NOTHING EITHER.'],
+  'past-road-4': ['THE SWORD WAITED. IT KNEW.', 'YOU GAVE THE SWORD ITS REST, AND TOOK YOURS.'],
+  forest: ['YOU RAN THIS WAY ONCE.', 'THESE TREES LET YOU PASS ONCE.'],
+  pass: ['THE COLD NEVER LEFT YOU.', 'THE WIND CARRIED NOTHING OF YOU BACK.'],
+  down: ['EVERY ROAD LEADS BACK TO THEM.', 'THE SAME ROAD, AND A DIFFERENT MAN.'],
+  crest: ['YOUR OWN HOUSE. YOUR OWN BLADES.', 'THEY ARE YOURS. THEY ALWAYS WERE.'],
+  'past-students': ['THEY WERE RIGHT TO WANT IT FINISHED.', 'THEY WERE YOUNG, AND AFRAID OF WHAT MERCY COSTS.'],
+  'past-disarm': ['YOU SHAMED THEM BEFORE THE ENEMY.', 'YOU TOOK ONLY WHAT COULD BE GIVEN BACK.'],
+  'past-punished': ['THEY BLED FOR YOUR CONSCIENCE.', 'THE DEBT IS YOURS, NOT THEIRS.'],
+  'past-vow': ['YOU TAUGHT THEM THIS.', 'THEY COME AS STUDENTS STILL.'],
+};
 const SCROLL = ['memory-scroll', 'memory-scroll-tied'], SCROLL_SOON = ['memory-scroll', 'memory-scroll-tied'];
 // The ninja. cx, cy: the middle of his painted mass (where he stands); by: his lowest sole; top: his highest pixel; hip: his sash; kn, ka: the
 // fist that holds the kunai (in the run, the forward fist, at the same point in both paintings) and the kunai's angle; knot: the head-wrap's knot; eye: his eye slit.
@@ -1764,6 +1793,7 @@ function step(dtR) {
   for (let i = 0; i < 3; i++) if (S.heartPop[i] > 0) S.heartPop[i] += dtR;
   if (S.heldAt >= 0 && now - S.heldAt > T.tap.hold) closeHeld();
   if (S.memNote && (S.memNote.where !== 'dawn' || (S.dawn && S.dawn.t >= S.dawn.textAt)) && !memNoteTick(S.memNote, dtR)) S.memNote = null; // v0.16: at dawn it waits for the count lines
+  tellNoteStep(); // v0.21
   if (S.dawn) { dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it
   if (S.hs > 0) { S.hs -= dtR; updRonin(dtR, true); return; }
   if (S.lesson && lessonStep()) return; // v0.7: the lesson's controller; true when it has handed over to night 1
@@ -3136,6 +3166,7 @@ function endBegin() {
   const had = sealsGot()[way]; // a deeper seal of a way takes its place; a shallower never replaces a deeper
   if (sl && (!had || Math.abs(SEAL_LV[sl]) >= Math.abs(SEAL_LV[had]))) nightStore(NT.id, { seals: Object.assign({}, sealsGot(), { [way]: sl }) });
   giftBegin(D, had); // v0.18
+  tellBegin(D, had); // v0.21
   if (lost) fallBegin(D);
   else if (scCan()) scBegin(D); // v0.12 B: night 1's dawn begins with the scene
   else if (p4Can()) D.p4 = p4Cues(); // v0.15: night 4's first dawn waits, after the sheathe, for what was held back
@@ -5251,7 +5282,7 @@ function scrollDraw(c, x, y, open, a = 1, lit = 0, rot = 0) {
 }
 function memNoteDraw(ctx, E, x, y, s, N) { // the notice, its middle at screen (x, y), s px to a unit: the scroll, open and lit; the words wiped in beside it
   const d = T.mem.note, u = N.t, end = d[0] + d[1] + d[2]; if (u <= 0 || u >= end) return;
-  const A = inkWord('memo', 'A MEMORY RETURNS'), B = inkWord('memn', N.m.name, ['#cfa892', '#f1dfcb']), sl = T.mem.len, gap = 9, w = Math.max(A.w, B.w), tw = sl + gap + w, x0 = -tw / 2 + sl + gap;
+  const A = inkWord('memo', N.head || 'A MEMORY RETURNS'), B = inkWord('memn', N.m.name, ['#cfa892', '#f1dfcb']), sl = T.mem.len, gap = 9, w = Math.max(A.w, B.w), tw = sl + gap + w, x0 = -tw / 2 + sl + gap;
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha = sstep(0, d[0] * 0.6, u) * (1 - sstep(d[0] + d[1], end, u));
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, tw * 0.62); g.addColorStop(0, 'rgba(8,6,8,0.62)'); g.addColorStop(0.7, 'rgba(8,6,8,0.4)'); g.addColorStop(1, 'rgba(8,6,8,0)');
   ctx.save(); ctx.scale(1, 0.3); ctx.fillStyle = g; ctx.fillRect(-tw * 0.62, -tw * 0.62, tw * 1.24, tw * 1.24); ctx.restore();
@@ -5268,18 +5299,51 @@ function memNotePlay(ctx, E, v) { // in the fight: at the top; at dawn: under th
 }
 // a memory watched again: what of it can be shown (the panels whose paintings came; the crest's line alone while its painting is not shipped),
 // each [in, hold, out] as it first showed
-function memPanels(m) {
+function memPanels(m, tell = 'plain') {
   const ok = (f) => !!(ART.past[f] && ART.past[f].ok), out = [], pd = (i, hold, o) => [i, hold - i, o];
+  const say = (k, plain) => (tell === 'plain' ? plain : (TELL[k] || [null, null])[tell === 'blood' ? 0 : 1]); // v0.21
   if (m.key === 'twenty') {
-    const F = T.scene.full.panel; for (const [f, hold, cap] of PAST) if (ok(f)) out.push({ f, d: pd(F[0], hold, F[1]), cap: T.scene.captions ? cap : null });
+    const F = T.scene.full.panel; for (const [f, hold, cap] of PAST) if (ok(f)) out.push({ f, d: pd(F[0], hold, F[1]), cap: T.scene.captions ? say(f, cap) : null });
     if (ok(FACE.join('|'))) out.push({ face: true, d: faceDur() });
-  } else if (m.road != null) { const P = RS()[m.road].past; if (P && ok(P[0])) out.push({ f: P[0], d: T.road.show, cap: P[1] }); }
-  else if (m.key === 'crest') out.push(ok(STORY.crestArt) ? { f: STORY.crestArt, d: T.story.crest.d, cap: STORY.crest } : { line: STORY.crest, d: T.story.crest.d });
-  else { const Dn = T.story.dawn; for (const [f, hold, cap] of STORY.past[4]) if (ok(f)) out.push({ f, d: pd(Dn.panel[0], hold, Dn.panel[1]), cap }); }
+  } else if (m.road != null) { const P = RS()[m.road].past; if (P && ok(P[0])) out.push({ f: P[0], d: T.road.show, cap: say(m.key, P[1]) }); }
+  else if (m.key === 'crest') out.push(ok(STORY.crestArt) ? { f: STORY.crestArt, d: T.story.crest.d, cap: say('crest', STORY.crest) } : { line: say('crest', STORY.crest), d: T.story.crest.d });
+  else { const Dn = T.story.dawn; for (const [f, hold, cap] of STORY.past[4]) if (ok(f)) out.push({ f, d: pd(Dn.panel[0], hold, Dn.panel[1]), cap: say(f, cap) }); }
   return out;
 }
+// v0.21: which tellings of a memory are open, from the seals held on its night: plain always; blood with blood or fire held there; mercy with
+// light or void (a deeper seal of a way holds the shallower's place, as the powers read it)
+const TELL_WAY = { blood: ['fire', -2], mercy: ['void', 2] };
+const tellOpen = (m, k, seals = nightSave(m.tell[k]).seals) => { const [w, d] = TELL_WAY[k], l = SEAL_LV[seals[w]]; return l != null && (d < 0 ? l <= d : l >= d); };
+const tellsOf = (m) => ['plain', ...['blood', 'mercy'].filter((k) => tellOpen(m, k))];
+const TELL_SEAL = { plain: 'earth', blood: 'blood', mercy: 'light' };
+function tellBegin(D, had) { // at the dawn a seal first opens a telling of an earned memory: the notices wait their turn after the seal's own business
+  if (!D.seal || !D.way) return;
+  D.tells = [];
+  for (const k of ['blood', 'mercy']) {
+    if (TELL_WAY[k][0] !== D.way || !tellOpen({ tell: { [k]: NT.id } }, k, { [D.way]: D.seal }) || (had && tellOpen({ tell: { [k]: NT.id } }, k, { [D.way]: had }))) continue;
+    for (const m of MEMS) if (m.tell[k] === NT.id && memGot(m)) D.tells.push({ m, k });
+  }
+  if (!D.tells.length) return;
+  const at = Math.max(D.textAt, D.gift ? D.giftAt + T.power.line.at[1] : 0) + T.mem.tell.note, n = T.mem.note; // "tap to go again" waits for them all
+  D.readyAt = Math.max(D.readyAt, at + D.tells.length * (n[0] + n[1] + n[2]) + 0.2); S.overAt = now + D.readyAt - T.over.wait;
+}
+function tellNoteStep() { // the next waiting notice, once the count lines (and a power's line) are in and no other notice is showing
+  const D = S.dawn; if (!D || !D.tells || !D.tells.length || S.memNote) return;
+  if (D.t < Math.max(D.textAt, D.gift ? D.giftAt + T.power.line.at[1] : 0) + T.mem.tell.note) return;
+  const q = D.tells.shift(); S.memNote = { m: q.m, t: 0, where: 'dawn', head: 'ANOTHER TELLING OPENS', tell: q.k };
+}
+// the row of a replay's tellings: each one's touch target (screen px), centred at the screen's foot
+const tellRects = (E, n) => { const C = T.mem.tell, y = E.h - E.safe.bottom - C.foot - C.hit; return Array.from({ length: n }, (_, i) => ({ x: E.w / 2 + (i - (n - 1) / 2) * C.gap - C.hit / 2, y, w: C.hit, h: C.hit })); };
+function tellsDraw(ctx, E, M, a) {
+  if (M.tells.length < 2) return;
+  const C = T.mem.tell; cx = ctx;
+  tellRects(E, M.tells.length).forEach((r, i) => { const k = M.tells[i], on = k === M.tell, x = r.x + r.w / 2, y = r.y + r.h / 2;
+    ctx.save(); ctx.globalAlpha = a * (on ? 1 : C.dim);
+    if (on) { ctx.strokeStyle = 'rgba(251,238,221,0.7)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, C.size * 0.78, 0, 7); ctx.stroke(); }
+    seal(TELL_SEAL[k], x, y, C.size, 1, i); ctx.restore(); });
+}
 const memKey = (M, i) => (M.L[i].face ? 'face' : 'm' + i);
-function memPlayBegin(m) { const L = memPanels(m); return L.length ? { m, L, i: 0, u: -T.mem.play.lead, t: 0, gone: [], end: null } : null; }
+function memPlayBegin(m, tell = 'plain') { const L = memPanels(m, tell); return L.length ? { m, L, i: 0, u: -T.mem.play.lead, t: 0, gone: [], end: null, tell, tells: tellsOf(m) } : null; }
 function memNext(M) { // the panel showing fades from where it stands; the next begins
   if (M.i >= M.L.length) return;
   const p = M.L[M.i]; M.gone.push({ p, k: memKey(M, M.i), u: clamp(M.u, 0, p.d[0] + p.d[1]), a: 1 }); M.i++; M.u = 0;
@@ -5307,6 +5371,7 @@ function memPlayDraw(ctx, E, v, M) {
     const p = M.L[M.i]; one(p, memKey(M, M.i), M.u, 1);
     const q = M.L[M.i + 1], u = M.u - p.d[0] - p.d[1]; if (q && q.f && u > -T.scene.panel.prep) panelShow(ctx, E, v, memKey(M, M.i + 1), q.f, u, q.d); // made just before it is shown
   }
+  tellsDraw(ctx, E, M, va / Pl.veil); // v0.21
 }
 // on the road (its units): where a memory's scroll lies at its stop, its touch target (screen px), how it glows once
 const memSpot = (m) => { const [x, y] = RS()[m.stop].at, M = T.mem; return [x + M.at[0] + memsAt(m.stop).indexOf(m) * M.gap, y + M.at[1]]; };
@@ -5322,6 +5387,8 @@ function memScrolls(J) { // each stop's scrolls, on a dark ground as the seals a
     if (gl > 0) { cx.strokeStyle = `rgba(251,238,221,${0.85 * gl})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y, rd + 2 + 5 * gl, 0, 7); cx.stroke(); } // the glow: a pale ring breathing out once
     const sh = F.s != null ? 0.3 * Math.sin(F.s * 38) * (1 - F.s / T.mem.shake) : 0;
     scrollDraw(cx, x, y, got, got ? 1 : 0.75, gl, sh);
+    const ex = got ? tellsOf(m).slice(1) : [], Dt = T.mem.tell.dots; // v0.21: a dot for each telling beyond the plain
+    ex.forEach((k, j) => { cx.fillStyle = Dt.col[k === 'blood' ? 0 : 1]; disc(x + (j - (ex.length - 1) / 2) * Dt.gap, y + Dt.below, Dt.r); });
   }
 }
 const journey = {
@@ -5414,7 +5481,12 @@ const journey = {
   onTap(p, E) {
     if (this.t < T.over.menuGrace) return;
     if (p === this.shut || this.card) { this.shut = null; return; } // v0.11: the touch that closed the seven seals does nothing else
-    if (this.mem) { if (E.hit(jBack(E), p)) { memPlayEnd(this.mem); this.mem = null; } else memNext(this.mem); return; } // v0.16: back leaves the memory at once; any other tap moves it on
+    if (this.mem) { // v0.16: back leaves the memory at once; any other tap moves it on (v0.21: a telling's seal starts it again in that telling)
+      if (E.hit(jBack(E), p)) { memPlayEnd(this.mem); this.mem = null; return; }
+      const M = this.mem, i = M.tells.length > 1 ? tellRects(E, M.tells.length).findIndex((r) => E.hit(r, p)) : -1;
+      if (i < 0) memNext(M); else if (M.tells[i] !== M.tell) { memPlayEnd(M); this.mem = memPlayBegin(M.m, M.tells[i]); }
+      return;
+    }
     const drop = () => { this.walk = null; this.show = null; this.note = null; delete PANELS.road; }; // v0.14: the buttons win over a walk and a painting: he stays where he started
     if (!p.jMoved && E.hit(jBack(E), p)) { drop(); E.setScene('menu'); return; }
     if (!p.jMoved && E.hit(jLesson(E), p)) { drop(); E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
@@ -5443,7 +5515,8 @@ const journey = {
   road() { const W = this.walk; return { on: roadOn(), bad: ART.road.bad, off: this.off, vel: this.vel, drag: !!(this.drag && this.drag.moved), max: roadMax(EN), last: this.last, walk: W ? { from: W.from, to: W.to, t: W.t, wait: !!W.wait, dur: W.dur, at: roadAt(W, W.t), past: W.past && W.past[0] } : null, show: this.show ? { i: this.show.i, t: this.show.t } : null, seen: roadSeen(), tiles: ROAD.tiles.length }; },
   // v0.16: each memory (earned, glowing, shaking), the one being watched again, the notice, the glows still owed
   mems() { const M = this.mem; return { list: MEMS.map((m) => ({ key: m.key, stop: m.stop, got: memGot(m), glow: (this.fx[m.key] || {}).g ?? null, shake: (this.fx[m.key] || {}).s ?? null })), owed: memOwed(), scroll: ART.scroll.ok,
-    play: M ? { key: M.m.key, i: M.i, n: M.L.length, t: M.t, end: M.end, L: M.L.map((p) => p.f || (p.face ? 'face' : 'line')), panels: Object.keys(PANELS) } : null, note: this.note ? { key: this.note.m.key, t: this.note.t } : null }; },
+    play: M ? { key: M.m.key, i: M.i, n: M.L.length, t: M.t, end: M.end, L: M.L.map((p) => p.f || (p.face ? 'face' : 'line')), panels: Object.keys(PANELS), tell: M.tell, tells: M.tells, caps: M.L.map((p) => p.cap || p.line || null), seals: M.tells.length > 1 ? tellRects(EN, M.tells.length) : [] } : null, note: this.note ? { key: this.note.m.key, t: this.note.t } : null,
+    tells: Object.fromEntries(MEMS.map((m) => [m.key, memGot(m) ? tellsOf(m) : []])) }; }, // v0.21
 };
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin (v0.12 B: the title shows no number; the best bullet time is still saved)
   enter(E) { EN = E; artLoad(); S = newRun(); updRonin(0); },
@@ -5515,7 +5588,7 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
   scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), PAST_SOON, scGeo, scOn: () => scOn(),
   // v0.15: the story as it stands: the night's line, the crest's moment, night 4's dawn panels, the weapons at rest; and the words
   story: () => { if (!S) return null; const D = S.dawn, P4 = D && D.p4; return { story: !!S.story, line: S.line ? { t: S.line.t, held: S.line.held, str: S.line.str } : null, crest: S.crest ? { t: S.crest.t, art: !!S.crest.art, cut: S.crest.cutAt != null } : null, crestDone: !!S.crestDone, ts: S.ts, inv: S.inv,
-    note: S.memNote ? { key: S.memNote.m.key, t: S.memNote.t, where: S.memNote.where } : null, // v0.16
+    note: S.memNote ? { key: S.memNote.m.key, t: S.memNote.t, where: S.memNote.where, tell: S.memNote.tell || null } : null, tells: S.dawn && S.dawn.tells ? S.dawn.tells.map((q) => q.m.key + ':' + q.k) : [], // v0.16; v0.21
     p4: P4 ? { t: P4.t, on: P4.on, done: P4.done, Q: P4.Q.map((q) => q.f), caps: P4.Q.map((q) => q.cap), panels: Object.keys(PANELS) } : null, wpn: S.parts.filter((p) => p.k === 'wpn').map((p) => ({ w: p.w, stuck: p.stuck, crest: !!p.crest, fell: !!p.fell, rot: p.rot })) }; }, STORY,
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
 });
