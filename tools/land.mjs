@@ -68,6 +68,8 @@ function run(cmd, args, opt = {}) {
 const git = (...a) => run('git', a);
 const lastLine = (s) => s.trim().split('\n').filter(Boolean).pop() || '';
 const tail = (s, n = 40) => s.trim().split('\n').slice(-n).join('\n');
+// a failed step's FAIL lines, which the tail alone would lose
+const fails = (s) => { const f = s.split('\n').filter((l) => /^\s*FAIL\b/.test(l)); return f.length ? `${f.slice(0, 30).join('\n')}${f.length > 30 ? `\n... and ${f.length - 30} more FAIL lines` : ''}\n----\n` : ''; };
 
 let stepNo = 0;
 const step = (label, detail = '') => console.log(`${String(++stepNo).padStart(2)}. ${DRY ? '[dry] ' : ''}${label}${detail ? ': ' + detail : ''}`);
@@ -187,7 +189,7 @@ if (o.revert) {
     step(label, `${cmd} ${args.join(' ')}`);
     if (DRY) return;
     const r = run(cmd, args, { timeout: 25 * 60 * 1000 });
-    if (r.code !== 0) { console.error(tail(r.out)); die(`${label} failed (exit ${r.code}); nothing was committed or pushed. The revert is in your working tree: fix it, or undo with git reset --hard HEAD`); }
+    if (r.code !== 0) { console.error(fails(r.out) + tail(r.out)); die(`${label} failed (exit ${r.code}); nothing was committed or pushed. The revert is in your working tree: fix it, or undo with git reset --hard HEAD`); }
     console.log(`      ${lastLine(r.out) || 'ok'}`);
   };
   if (exists(idx)) { quiet('code index', 'node', ['tools/codemap.mjs', slug]); ours.add(idx); }
@@ -341,7 +343,7 @@ const quiet = (label, cmd, args, ok) => {
   step(label, `${cmd} ${args.join(' ')}`);
   if (DRY) return;
   const r = run(cmd, args, { timeout: 25 * 60 * 1000 });
-  if (r.code !== 0) { console.error(tail(r.out)); die(`${label} failed (exit ${r.code}); nothing was committed or pushed`); }
+  if (r.code !== 0) { console.error(fails(r.out) + tail(r.out)); die(`${label} failed (exit ${r.code}); nothing was committed or pushed`); }
   console.log(`      ${lastLine(r.out) || 'ok'}`);
 };
 if (exists(indexPath)) { quiet('code index', 'node', ['tools/codemap.mjs', slug]); touch(indexPath); }
