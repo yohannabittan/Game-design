@@ -44,7 +44,8 @@ export default async function (t) {
     t.ok(`${tag}: arrived at the forest the first time: its painting is shown, not yet counted seen (v0.14: that waits for the night)`, (await sc(g)) === 'journey' && r.show && r.show.i === 1 && JSON.stringify(r.seen) === '[]', JSON.stringify(r));
     await g.frames(60);
     t.ok(`${tag}: the painting is on the screen (the panel is made)`, await P(g, () => J.road().show !== null), '');
-    t.ok(`${tag}: after about three seconds night 2 begins on its own, and now the painting counts as seen`, await g.until(() => window.__engine.sceneName === 'play', 200) && (await P(g, () => S.night.id)) === 2 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2]', '');
+    t.ok(`${tag}: after about three seconds the painting is over: A MEMORY RETURNS for the forest, and now the painting counts as seen (v0.16)`, await g.until(() => !!window.__engine.game.scenes.journey.mems().note, 200) && (await P(g, () => J.mems().note.key)) === 'forest' && (await sc(g)) === 'journey' && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2]', '');
+    t.ok(`${tag}: about two seconds later night 2 begins on its own`, await g.until(() => window.__engine.sceneName === 'play', 180) && (await P(g, () => S.night.id)) === 2, '');
     // 6: lost, back to the journey from the dawn: at night 2's stop, in view about a third across
     await endNight(g, false);
     r = await R(g);
@@ -72,14 +73,16 @@ export default async function (t) {
     r = await R(g);
     t.ok(`${tag}: the walk to the road down passes behind the rise (he is hidden a while) and ends in the painting (not yet counted seen)`, hid && r.show && r.show.i === 3 && JSON.stringify(r.seen) === '[2]', JSON.stringify({ hid, f, r }));
     await g.frames(40); await g.tap(w / 2, h / 2); await g.frames(2);
-    t.ok(`${tag}: a tap ends the painting early and night 4 begins; the painting now counts as seen`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 4 && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,4]', '');
+    t.ok(`${tag}: a tap ends the painting early: the painting now counts as seen, and A MEMORY RETURNS (v0.16)`, (await sc(g)) === 'journey' && (await P(g, () => J.mems().note?.key)) === 'down' && JSON.stringify(await P(g, () => E.save.get('roadSeen'))) === '[2,4]', '');
+    await g.tap(w / 2, h / 2); await g.frames(2);
+    t.ok(`${tag}: a second tap ends the notice and night 4 begins`, (await sc(g)) === 'play' && (await P(g, () => S.night.id)) === 4, '');
     t.eq(`${tag}: the road walked: no console errors`, g.errors(), []);
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     await g.close();
     // 5: after a reload the paintings seen stay seen; walking back to the forest shows nothing; the pass's still waits
     g = await t.boot({ slug: 'ronin', w, h, raw: stored }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
     r = await R(g);
-    t.ok(`${tag}: after a reload: saved as version 9 (v0.15), the paintings of the forest and the road down seen, he stands at night 4`, stored.__v === 9 && JSON.stringify(r.seen) === '[2,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
+    t.ok(`${tag}: after a reload: saved as version 10 (v0.16), the paintings of the forest and the road down seen, he stands at night 4`, stored.__v === 10 && JSON.stringify(r.seen) === '[2,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
     await drag(g, w * 0.3, h * 0.25, w * 0.6, 16, 10); await g.frames(30); // the forest into view
     [x, y] = await moon(g, 1); await g.tap(x, y);
     const back = await g.until(() => window.__engine.sceneName === 'play', 600);

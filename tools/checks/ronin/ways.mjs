@@ -70,7 +70,7 @@ export default async function (t) {
     const seals = await g.ev(() => window.__engine.save.get('nights', {})[4].seals); // v0.6: per night
     t.eq('the seals fill the night\'s three places across plays: earth, wind, sword', seals, { earth: 'earth', void: 'wind', fire: 'sword' });
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
-    t.ok('the save is version 9 (v0.10; v0.12 B: 7, the dawn scene seen; v0.13: 8, the road; v0.15: 9, the story seen)', stored.__v === 9, JSON.stringify(stored.__v));
+    t.ok('the save is version 9 (v0.10; v0.12 B: 7, the dawn scene seen; v0.13: 8, the road; v0.15: 9, the story seen; v0.16: 10, the scrolls\' glows)', stored.__v === 10, JSON.stringify(stored.__v));
     const g2 = await boot({ slug: 'ronin', w: 844, h: 390, raw: stored });
     t.eq('the seals survive a reload', await g2.ev(() => window.__engine.save.get('nights', {})[4].seals), { earth: 'earth', void: 'wind', fire: 'sword' });
     t.eq('no console errors after the reload', g2.errors(), []);
