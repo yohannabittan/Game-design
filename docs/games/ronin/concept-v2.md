@@ -534,3 +534,10 @@ Seven builds live since 23:00 UTC: v36 (small fixes), v37 (the story across the 
 ### 2026-12-07 15:05 UTC: a second push: unlockables
 
 The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what's more that you can work on for me now with this 50 minutes, frontloading the credit usage, unlockables?" Three builds started at once on Opus, none needing art: `prd-v0.19.md` (the two marks: untouched, bloodless), `prd-v0.20.md` (the wild looks unlocked by the deep seals), `prd-v0.21.md` (each memory told three ways: plain, blood, mercy; the words drafted by the orchestrator). The image key still answers 401 ("Missing bearer authentication in header"): the saved value lacks the word Bearer.
+
+### 2026-12-07 18:40 UTC: the second push, landed
+
+- Live as `ronin-v42` (the tellings) and `ronin-v43` (the marks, the wild looks, the title as his home, landed together). Four Opus builders in parallel worktrees, each inside 20 minutes; all four passed their own checks first time. A verifier follows the landing (the save went to version 11 and the title is the first screen).
+- Sent to the designer as stills and GIFs: the tellings, the marks, the wild looks, the title; and a throwaway sketch of the storm night's weather (A quiet rain, B driving rain with gusts, C the same with far lightning), waiting for their pick.
+- Unjudged, for the designer's play: whether the looks are wild enough (the builder doubled them once; `TUNING.wild` holds the dials); the marks are small at 36 and the sword's knot hardly shows on a small phone until they are painted; red characters on the title's ochre scrolls are faint at 667 wide; he stands ready on the title, not at rest.
+- The landings: two died for memory before the runner was changed to share one browser (retro inbox).

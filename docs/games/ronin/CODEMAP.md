@@ -10,7 +10,8 @@ One file, `games/ronin/src/game.js` (about 5,000 lines). Line numbers move with 
 | Kills and their kinds | `killFighter`, `rewardKill`, `cutKind`, `markKind` (the brush), `haloKill` |
 | Sending a man home | `disarm`, `goHome`, `cutPole`, `cutShot` (a kunai cut from the air) |
 | The night's number | `balMove` (what each act moves it by; the parry's cap), `award`, `callout`, `actInk`, `WORD`, `CAP`, `T.balance.acts` |
-| His look by level | `flav`, the `look` copies (`lookPose`), `T.balance.white`, `eyes`, `trail` |
+| His look by level | `flav`, the `look` copies (`lookPose`), `T.balance.white`, `eyes`, `trail`; `S.lv` is the eased look value (half a second a level), and `blood()`/`mercy()` read it |
+| The wild looks (v0.20) | `wild(k)` (on when the seal is held and the number is at its level), `TUNING.wild` (`on: 0` turns them all off), `geo.wild()`; every draw is gated on `wild() > 0` |
 | Men: arriving, attacking | `spawn`, `updFighter`, `atkOf`, `rangeOf`, `hid` (not yet touchable), `climbAt`, `climbDy`, `ndy`, `fdy`, `nKunai`, `handW` |
 | Thrown kunai, the storm | `S.shots`, `windPath`, `drawShots` |
 | Bullet time | `S.pk` (marks), `T.bt`, the marks' drawing in the play render |
@@ -26,10 +27,20 @@ One file, `games/ronin/src/game.js` (about 5,000 lines). Line numbers move with 
 | The powers (v0.18) | `TUNING.power`, `POWER_OF`, `POWER_LINE` (the dawn lines), `powerOn`, `powerStep`, `powerKill`, `powerDisarm`, `waveMan`, `ringDraw`, `waveDraw`, `heartsFlyDraw`, `giftBegin`/`giftDraw` (the dawn line), `powerMark` (the card's glint); seals held: `SEAL_LV`, `levelNow` (capped by `S.deep`); bullet time's kills pass through `releaseFall` then `award`; `disarm(e, ..., true)` sends a man home with no score or move; `S.pw` is set in `newRun`, so a check sets the save before the play scene starts; checks: `powers.mjs` |
 | The journey (the road) | the `journey` scene, `T.road` (stops, legs, drag), `roadDraw`, `jMoonDraw`, `jSealsDraw`, `jSeals`, `sealCard`; the rooftops are the fallback only |
 | The first lesson | `lessonStep`, `lessonGo`, `lessonSay`, `LW` (its words), `T.lesson` |
-| The title and pause | the `menu` scene; `T.pause`, the engine's `onPause` |
+| The title and pause | the `menu` scene: it draws whatever night `NT` holds, and `menu.render` switches to night 1 while it draws (his home), then back; the scrolls: `TUNING.title`, `bestSeal`, `scrollMake`, `titleScrolls`, `cordAt`; `T.pause`, the engine's `onPause` |
+| The marks (v0.19) | `MARKS`, `MARK_LINE`, `marksGot`, `marksBegin`/`marksDraw` (the dawn), `jMarksDraw` (the road), `sealCard` (the card's two rows), `S.struck`, `T.mark`, `MARK_SOON` (painted marks not yet shipped) |
+| A memory's tellings (v0.21) | `TELL_WAY`, `tellOpen`, `tellBegin`, `tellNoteStep` (ANOTHER TELLING OPENS, the memory notice on the left of the dawn), `T.mem.tell` |
 | Sound | `snd` (`ring`, `stamp`, `throw`, `tink`, `ping`); at dawn the main bus is quiet, so a dawn sound must be solo (`snd.quiet`) |
 | The save | `E.save`, `saveVersion`, `migrate`; fields: `nights` (seals, bests), `last`, `lessonDone`, `dawnSeen`, `roadSeen`, `linesSeen`, `crestSeen`, `dawn4Seen`, `memGlow`, `bestBT`; older checks pin the version in `journey`, `night`, `road`, `story`, `ways`, `verify-balance` |
 | What the checks read | `geo` (the play scene's hooks: `spawn`, `act`, `calls`, `shots`, `toScreen`, `scene`, `place`, `art`, `herm`) |
+
+## Traps
+
+- A new field kept per night must be carried by `nightSave`, or `nightStore` drops it silently.
+- The dawn's `D.boxes` is read by position in `powers.mjs`; anything new drawn at dawn keeps boxes of its own (`D.markBoxes`).
+- Hooks added to `endBegin` and `drawEnd` sit on adjacent lines: two builds in flight will meet there at landing (keep both).
+- The save version is pinned in `journey`, `memories`, `night`, `road`, `story`, `tellings`, `verify-balance` and `ways`.
+- A check that boots many games should close each (`g.close()`) when its part is done; the run's last line names files that hold more than six open.
 
 ## Checks
 
