@@ -508,3 +508,7 @@ Order of the push without art: the story (building), the small fixes (built; its
 - Ronin has a hand-kept `CODEMAP.md` and a generated `INDEX.md`.
 - The memories build (v0.16) is running. The powers build (v0.18) starts now on the orchestrator's defaults, the designer not having answered.
 - Art is still stopped (the image key).
+
+### 2026-12-07 00:45 UTC: v38 live (memories); the art key comes tomorrow
+
+v38 (memories earned, kept on the road, rewatchable) is live, landed on a clean suite with a verifier run after. The designer, on the stopped art: "I will give you a new art key tomorrow." Waiting on it: Art Pack 42 (the crest panel, night 4's place, six mark options) and 42b (the memory scroll, two states), both briefed and ready to reopen; then v0.17 (night 4 on the road down), the marks, and the painted pieces swapped in for their stopgaps (`PAST_SOON`, `SCROLL_SOON`).
