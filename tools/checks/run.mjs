@@ -13,7 +13,7 @@ import { boot } from './exact.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const jobsAt = args.indexOf('--jobs');
-const JOBS = jobsAt >= 0 ? +args[jobsAt + 1] : 4;
+const JOBS = jobsAt >= 0 ? +args[jobsAt + 1] : 3; // 3, not 4: at 4 the Ronin suite (2,500 checks) fails at random on this machine (2026-12-07)
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const [slug, ...names] = args.filter((a, i) => !a.startsWith('--') && !(jobsAt >= 0 && i === jobsAt + 1));
 if (!slug) { console.error('usage: node tools/checks/run.mjs <slug> [file ...] [--accept] [--jobs N]'); process.exit(2); }

@@ -526,3 +526,7 @@ The verifier of v0.16 found nothing broken in normal play (426 hit checks at thr
 ### 2026-12-07 02:15 UTC: powers verified; a heart in flight did not save him
 
 The verifier of v0.18 found nothing broken and one unfair case: with one heart left, a blow in the second while a taken heart is flying kills him; and a heart earned in a night's last second is lost. `prd-v0.18.1.md`: the heart counts the moment it is given. Also checked there: the wave at the painted places (the verifier only tried the rooftop), and void's dawn line off the roofline. Its automatic player never filled the ring in natural play, so whether the wave is too strong is still the designer's to feel.
+
+### 2026-12-07 03:20 UTC: the push, as it stands
+
+Seven builds live since 23:00 UTC: v36 (small fixes), v37 (the story across the four nights), v38 (memories), v39 (no memory stranded), v40 (the first powers), v41 (a heart taken is his at once). Each verified by an independent agent, three of them after landing; the verifiers' findings became v39 and v41. Waiting on the designer: the art key (the crest panel, night 4's place, the marks, the painted scroll), their play of the powers (is the wave too strong; is the ring seen), and the levels' numbers now that every CUT counts.
