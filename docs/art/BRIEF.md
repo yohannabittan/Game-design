@@ -1105,6 +1105,8 @@ Nothing may imitate a known artwork, show, film or game. No writing.
 - **Bloodless** (no one fell all night): three options, for example a sword bound in its scabbard with a knotted cord; a closed fan; a white plum blossom.
 Pale ink for both (they belong to no side), on green and cut out, about 512 px, medium. Each must read at 20 px beside a 28 px seal.
 
+**Added 2026-12-08 (the pack reopened; the key works again):** the game has shown both marks since `ronin-v43`, drawn in code as stopgaps: see `docs/games/ronin/frames-v19/marks.jpg`. Untouched is one level brush stroke that runs dry at its tail; bloodless is a sheathed sword, tip up and to the right, bound with a red cord whose knot hangs. Make the first option of each the painted version of exactly that (the designer has seen and played with these forms), and the other two the alternatives above. The marks are drawn at 36 px at dawn and 20 px on the road.
+
 **Sheet `docs/art/candidates/ronin/sheet-42.png`:** the crest panel beside `past-insignia`; the road place composited at game size over the game's red sky and moon with `ronin-ready.png` at the centre and ninjas at the left, the right and in front of the dark masses (as Pack 41's sheet did), then large; the six mark options large, and each at 20 px beside the seal `seal-sword.png` at 28 px on the night ground. Say plainly where a fighter would be hard to see in the place, and measure the handoff's points (ground line, clear span, dropping points, climbing edge) **by code from the layers' transparency, not by eye**: the last handoff's measurements were up to 50 px off. **Handoff `docs/art/HANDOFF-ronin-pack42.md`.**
 
 Nothing may imitate a known artwork, a real crest, a known symbol, or any show's, film's or game's design. No writing.
