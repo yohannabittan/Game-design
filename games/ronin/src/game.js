@@ -116,7 +116,7 @@ const TUNING = {
     rush: 430, reach: 14 }, // rush: the lunge of one who saw you exposed; reach: how far past his attack's range a blow still lands
   // step: each mark after the first scores this much more than the one before; noBlood: everyone on the roof disarmed and nobody cut (at least allMin)
   bt: { speed: 0.2, secs: 5, ramp: 0.35, body: 20, paint: 9, bruteBody: 6, kunai: 4, steel: 3, minStroke: 30, replay: 0.24, replayMany: 0.15, allBeat: 0.3, step: 20, noBlood: 300, allMin: 3, // allBeat: the pause once everyone is disarmed
-    lit: { col: '#46f0ff', w: 1.5, under: 4, dark: 'rgba(6,8,18,0.8)', fill: 0.06 } }, // v0.25: what would end it, lit: a cold bright line on a dark one (blades along their length, plates round their edge)
+    lit: { col: '#46f0ff', w: 1.5, edge: 1.2, dark: 'rgba(6,8,18,0.75)', under: 3.2, fill: 0.13 } }, // v0.25.1: what would end it, lit at its true size: each edge's whole capsule (the faint band, a thin bright rim on a dark one) and a bright line down each blade and club
   tap: { px: 14, secs: 0.4, hold: 0.3 }, // hold: a cancelled touch is kept this long, then closed without a cut, a miss or a tap
   hitstop: { kill: 0.07, parry: 0.05, clank: 0.1, hurt: 0.1, kunai: 0.05, disarm: 0.06, clang: 0.07 },
   // the paintings (v0.3): ronin, ninja: stage units per painting pixel (150 and 110 units tall); kunai: grip to tip; blade: the katana from the
@@ -1000,12 +1000,13 @@ function throwKunai(b) {
   const P = pose(b), Q = NP[npose(b)], h = painted(b) ? nW(b, Q, Q.kn) : toW(b, P.kn ? P.kn.p : P.fh), dx = RX - h[0], dy = GY - 58 - h[1], L = Math.hypot(dx, dy) || 1;
   b.thrown = 1; S.shots.push({ by: b, x: h[0], y: h[1], vx: dx / L * T.move.kunai, vy: dy / L * T.move.kunai, s: b.s, age: 0, path: windPath(h, [RX, GY - 58]) }); snd.throw();
 }
+function resolved(k) { const b = k.by; if (b && b.thrown && !b.marked && !b.disarmed && !S.lesson) leave(b); } // v0.25.1: his one throw is over this frame: he is no target in the hurt's hit-stop either
 function updShots(dt) {
   for (const k of S.shots) {
     if (k.held) continue; // v0.10.1: the lesson holds his first throw in the air
     if (k.path) shotOnPath(k, dt); else { k.x += k.vx * dt; k.y += k.vy * dt; } k.age += dt;
-    if (!k.dead && Math.abs(k.x - RX) < 15 && k.y > GY - 120 && k.y < GY - 4) { k.dead = true; hurt(k.s); }
-    if (k.x < -W || k.x > 2 * W) k.dead = true;
+    if (!k.dead && Math.abs(k.x - RX) < 15 && k.y > GY - 120 && k.y < GY - 4) { k.dead = true; hurt(k.s); resolved(k); }
+    if (k.x < -W || k.x > 2 * W) { k.dead = true; resolved(k); }
   }
   S.shots = S.shots.filter((k) => !k.dead);
 }
@@ -1490,8 +1491,10 @@ function fizzle() { // bullet time ran out with nobody cut: a little focus is ke
   for (const e of S.fighters) if (e.peak && !e.dead) e.peak = e.marked = false;
   S.focus = T.focus.fizzleKeep; snd.fizzle(); snd.quiet(0); S.pk.ph = 'fall'; S.pk.t = 0; S.pk.fizzle = true;
 }
+function quietEnd() { S.down = false; S.trail = []; S.pk = null; S.ts = 1; snd.quiet(0); }
 function stepBT(dt) {
   const pk = S.pk, R = T.bt.ramp; pk.t += dt;
+  if ((pk.ph === 'in' || pk.ph === 'draw') && !pk.marks.length && !S.fighters.some((e) => e.peak && !e.dead)) { quietEnd(); return; } // v0.25.1: nobody left in it: it ends with the shuriken as it was
   if (pk.ph === 'in') { S.ts = lerp(1, T.bt.speed, ease(pk.t / R)); if (pk.t >= R) { pk.ph = 'draw'; pk.t = R; } }
   else if (pk.ph === 'draw') {
     S.ts = T.bt.speed;
@@ -1511,18 +1514,26 @@ function stepBT(dt) {
   }
   else if (pk.ph === 'fall') { S.ts = pk.t < 0.45 ? 0.16 : lerp(0.16, 1, ease((pk.t - 0.45) / 0.8)); if (pk.t > 1.5) { S.pk = null; S.ts = 1; if (S.endAfterBT) finish(); } }
 }
-function steelLit(a) { // v0.25: everything that would end bullet time (weaponCaps, no more and no less) carries a steady bright line: four draws however many men
-  const L = T.bt.lit, bl = new Path2D(), pl = new Path2D(); let any = false;
-  for (const e of S.fighters) for (const c of weaponCaps(e)) {
-    const [x1, y1, x2, y2] = c.s; any = true;
-    if (c.id) { const t = Math.atan2(y2 - y1, x2 - x1), h = Math.PI / 2; pl.moveTo(x2 + c.r * Math.cos(t - h), y2 + c.r * Math.sin(t - h)); pl.arc(x2, y2, c.r, t - h, t + h); pl.arc(x1, y1, c.r, t + h, t + 3 * h); pl.closePath(); } // a plate: round its edge
-    else { bl.moveTo(x1, y1); bl.lineTo(x2, y2); } // a blade or club: along it
+function steelLit(a) { // v0.25.1: everything that would end bullet time (weaponCaps, no more and no less), at the size it ends it: the faint band is each cap's whole capsule, its rim is the outline of that band (no line inside a blade where two caps meet), and a bright line runs down each blade and club (four draws however many men)
+  const L = T.bt.lit, cp = new Path2D(), rm = new Path2D(), bl = new Path2D(), PI = Math.PI; let any = false;
+  for (const e of S.fighters) {
+    const cs = weaponCaps(e); if (!cs.length) continue; any = true;
+    for (const c of cs) {
+      const [x1, y1, x2, y2] = c.s, t = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(t) * c.r, ny = Math.cos(t) * c.r, r = c.r;
+      cp.moveTo(x2 + nx, y2 + ny); cp.arc(x2, y2, r, t + PI / 2, t - PI / 2, true); cp.arc(x1, y1, r, t - PI / 2, t + PI / 2, true); cp.closePath(); // the capsule firstCap tests: a blade's width, a hilt's disc, a plate's edge
+      rm.moveTo(x1 + nx, y1 + ny); rm.lineTo(x2 + nx, y2 + ny); rm.moveTo(x1 - nx, y1 - ny); rm.lineTo(x2 - nx, y2 - ny);
+      for (const [px, py, fwd] of [[x1, y1, false], [x2, y2, true]]) { // an end: a free one is rounded; a joint with a narrower cap is the whole disc (the hilt); a joint of equal width is no line at all
+        const nb = cs.filter((o) => o !== c && ((o.s[0] === px && o.s[1] === py) || (o.s[2] === px && o.s[3] === py)));
+        if (!nb.length) { if (fwd) { rm.moveTo(px + nx, py + ny); rm.arc(px, py, r, t + PI / 2, t - PI / 2, true); } else { rm.moveTo(px - nx, py - ny); rm.arc(px, py, r, t - PI / 2, t + PI / 2, true); } }
+        else if (nb.some((o) => o.r < r - 0.3)) { rm.moveTo(px + r, py); rm.arc(px, py, r, 0, 2 * PI); }
+      }
+      if (!c.id) { bl.moveTo(x1, y1); bl.lineTo(x2, y2); } // a blade or club also gets its centre line
+    }
   }
   if (!any) return;
-  cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.globalAlpha = a;
-  cx.fillStyle = L.col; cx.globalAlpha = a * L.fill; cx.fill(pl); cx.globalAlpha = a;
-  cx.strokeStyle = L.dark; cx.lineWidth = L.under; cx.stroke(bl); cx.stroke(pl);
-  cx.strokeStyle = L.col; cx.lineWidth = L.w; cx.stroke(bl); cx.stroke(pl);
+  cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.globalAlpha = a * L.fill; cx.fillStyle = L.col; cx.fill(cp); cx.globalAlpha = a;
+  cx.strokeStyle = L.dark; cx.lineWidth = L.under; cx.stroke(rm);
+  cx.strokeStyle = L.col; cx.lineWidth = L.edge; cx.stroke(rm); cx.lineWidth = L.w; cx.stroke(bl);
   cx.restore();
 }
 function bladeStop(ax, ay, bx, by) { const caps = []; for (const e of S.fighters) for (const c of weaponCaps(e)) caps.push(c); return firstCap(caps, ax, ay, bx, by); }
@@ -3074,7 +3085,7 @@ function drawScene(ctx, E, v) {
         const B = chestW(e), Hd = headW(e), rb = 10 * Math.min(1.35, e.sc / K), rh = headR(e) + 2, on = (w, t) => (pick === w ? 1 + 0.6 * (1 - clamp((now - t) / 0.2, 0, 1)) : 1);
         const mk = (p, r, col, w, t) => { const al = dim(w); if (al <= 0) return; const sc = on(w, t); cx.save(); cx.globalAlpha = al; cx.shadowColor = col === SUMI ? 'rgba(251,238,221,0.95)' : 'rgba(10,7,9,0.9)'; cx.shadowBlur = 4 * DS; cx.strokeStyle = col; cx.lineWidth = pick === w ? 2.8 : 1.6; cx.beginPath(); cx.arc(p[0], p[1], r * sc, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = col; cx.globalAlpha = al * (pick === w ? 0.45 : 0.18); cx.fill(); cx.restore(); };
         if (inkNight()) mk(B, rb, SUMI, 'body', m ? m.t : 0); // v0.12: the brush marks his hand and his body, never his head
-        else { mk(B, rb, '#ff4c4c', 'body', m ? m.t : 0); if (!(figArmed(e) && (e.pl.helm || e.pl.mask))) mk(Hd, rh, '#b8121e', 'head', m ? m.ht : 0); } // a helmet or mask still on: steel, not a mark
+        else { if (pick === 'body' || !plateCaps(e).some((c) => c.id === 'chest')) mk(B, rb, '#ff4c4c', 'body', m ? m.t : 0); if (!(figArmed(e) && (e.pl.helm || e.pl.mask))) mk(Hd, rh, '#b8121e', 'head', m ? m.ht : 0); } // a helmet or mask still on: steel, not a mark
       }
       if (!h) continue;
       if (dis) { const k = clamp((now - m.t) / 0.14, 0, 1), r = T.hand.r + 18 * (1 - ease(k)); cx.save(); cx.strokeStyle = 'rgba(255,246,236,0.96)'; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.stroke(); if (k < 1) { cx.fillStyle = `rgba(255,246,236,${0.35 * (1 - k)})`; cx.fill(); } cx.restore(); }
@@ -5263,6 +5274,7 @@ const play = {
     if (k !== ' ' && k !== 'Spacebar') return;
     if (this.space) return; this.space = true;
     if (portrait(E) || S.pause || S.card || S.over || S.down || crestHeld() || (S.line && S.line.held)) return;
+    if (S.pk) { if (S.pk.ph === 'draw' && S.pk.marks.length) execute(); return; } // in bullet time Space does what a tap does there: sheathe, once something is marked
     tryTrigger(RX, GY - 52);
   },
   menuRect(E) { return dawnRects(E).journey; }, // the checks' name for the dawn's journey button

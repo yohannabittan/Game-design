@@ -4,7 +4,7 @@
 //   node tools/checks/run.mjs arena <name> ...    only those files (strike, yard, ...)
 //   node tools/checks/run.mjs arena replays --accept    store the replays' new hashes (a build meant to change play)
 // Exits 1 on any failure. A check file exports `default async function (t)`; see tools/checks/README.md.
-import { readdirSync } from 'node:fs';
+import { readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -20,8 +20,8 @@ const [slug, ...names] = args.filter((a, i) => !a.startsWith('--') && !(jobsAt >
 if (!slug) { console.error('usage: node tools/checks/run.mjs <slug> [file ...] [--accept] [--jobs N]'); process.exit(2); }
 const dir = join(HERE, slug);
 const all = readdirSync(dir).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).map((f) => f.slice(0, -4)).sort();
-const files = names.length ? names : all;
-for (const n of files) if (!all.includes(n)) { console.error(`no check file ${slug}/${n}.mjs (have: ${all.join(', ')})`); process.exit(2); }
+const files = names.length ? names : all; // a name with a leading _ is skipped by the suite but runs when named
+for (const n of files) if (!all.includes(n) && !(n.startsWith('_') && existsSync(join(dir, n + '.mjs')))) { console.error(`no check file ${slug}/${n}.mjs (have: ${all.join(', ')})`); process.exit(2); }
 
 const show = (v) => { const s = JSON.stringify(v); return s === undefined ? String(v) : s.length > 160 ? s.slice(0, 157) + '...' : s; };
 
