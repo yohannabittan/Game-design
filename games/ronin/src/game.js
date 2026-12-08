@@ -3209,6 +3209,14 @@ const WAYS = ['fire', 'earth', 'void']; // each night's three places for seals
 const SEAL_LV = { fire: -3, blood: -2, sword: -1, earth: 0, wind: 1, light: 2, void: 3 };
 const LV_TOP = { '-3': 'samurai', '-2': 'samurai', '-1': 'red', 0: 'ronin', 1: 'saint', 2: 'saint', 3: 'saint' };
 const wayLine = (seal) => (seal ? `the way of ${seal}` : 'the night took you'); // v0.10.1: one line at dawn, named by the seal
+// v0.23: a fallen night's dawn shows his death poem in place of the way's line (and the count line): three lines, by night id
+const POEMS = {
+  1: ['Twenty years of ink', 'and the last stroke is my own.', 'The moon keeps the page.'],
+  2: ['Rain in the bamboo.', 'It was falling before me.', 'It is falling still.'],
+  3: ['Snow on the high pass.', 'My footprints fill behind me.', 'No one walks this way.'],
+  4: ['The road went on down.', 'I went as far as tonight.', 'Lanterns, one by one.'],
+};
+const POEM = { size: 24, lead: 1.5, fade: 0.6, gap: 1.1, pad: 14 }; // the longest line sets the size, up to size; lines arrive gap apart, each fading over fade
 const SHEATHE_CLICK = 1.18; // where sheathe() brings the hilt home
 const glyphOf = (N = NT) => (GLYPH_OK[N.glyph] ? GLYPHS[N.glyph] : GLYPH_CIRCLE); // v0.6: a character not yet checked brushes the circle
 const quickOf = (N = NT) => Math.min(1, Math.pow(4 / glyphOf(N).length, T.ending.quick));
@@ -3234,6 +3242,7 @@ function endBegin() {
   const C = G[top], ch = top === 'samurai' ? C.drops + C.spread : top === 'saint' ? C.dark + (n - 1) * C.stagger * qk + C.per : top === 'ronin' ? C.still : top === 'red' ? C.fade : C.grey;
   D.nameAt = D.changeAt + ch; D.textAt = D.nameAt + G.name;
   D.sealAt = ways.map((_, i) => D.textAt + G.text + i * G.seal); D.readyAt = D.textAt + G.text + ways.length * G.seal + 0.2;
+  if (lost && POEMS[NT.id]) { D.poem = POEMS[NT.id]; D.readyAt = Math.max(D.readyAt, D.textAt + (D.poem.length - 1) * POEM.gap + POEM.fade + 0.2); } // v0.23: the buttons wait for the last line
   S.overAt = now + D.readyAt - T.over.wait; // "tap to go again" and the menu button wait for the ending
   const had = sealsGot()[way]; // a deeper seal of a way takes its place; a shallower never replaces a deeper
   if (sl && (!had || Math.abs(SEAL_LV[sl]) >= Math.abs(SEAL_LV[had]))) nightStore(NT.id, { seals: Object.assign({}, sealsGot(), { [way]: sl }) });
@@ -4183,10 +4192,14 @@ function endWords(ctx, E, v, D) { // beside the character: the way, then the sea
   };
   const words = (al, bl) => {
     const boxes = []; cx.save();
-    const sl = D.lost ? null : D.seal; D.said = [wayLine(sl)];
-    if (sl) say(D.said[0], lx, y + 16, 'italic bold 22px Georgia,serif', SEAL_COL[sl][3], al, boxes); // the seal's way, in its colour; no score
+    const sl = D.lost ? null : D.seal; D.said = D.poem || [wayLine(sl)];
+    if (D.poem) { // v0.23: his poem, the longest line as large as the room left of the moon allows; no count line
+      cx.font = `italic bold ${POEM.size}px Georgia,serif`;
+      const room = M.x - M.r - hud.l - 2 * POEM.pad, wmax = Math.max(...D.poem.map((l) => cx.measureText(l).width)), sz = Math.max(15, Math.min(POEM.size, Math.floor(POEM.size * room / wmax))), lh = sz * POEM.lead;
+      D.poem.forEach((l, i) => say(l, lx, y + 30 + (i - 1) * lh, `italic bold ${sz}px Georgia,serif`, PAPER, sstep(D.textAt + i * POEM.gap, D.textAt + i * POEM.gap + POEM.fade, D.t), boxes));
+    } else if (sl) say(D.said[0], lx, y + 16, 'italic bold 22px Georgia,serif', SEAL_COL[sl][3], al, boxes); // the seal's way, in its colour; no score
     else say(D.said[0], lx, y + 16, 'bold 15px system-ui,sans-serif', PAPER, al, boxes);
-    say(`${inkNight() ? 'marked' : 'fell'} ${D.cas} · went home ${D.dis}`, lx, y + 50, 'bold 12px system-ui,sans-serif', PAPER, 0.8 * bl, boxes);
+    if (!D.poem) say(`${inkNight() ? 'marked' : 'fell'} ${D.cas} · went home ${D.dis}`, lx, y + 50, 'bold 12px system-ui,sans-serif', PAPER, 0.8 * bl, boxes);
     cx.globalAlpha = 1;
     D.ways.forEach((w, i) => { const sy = y - 14 + i * 46, u = sstep(D.sealAt[i], D.sealAt[i] + 0.14, D.t), R = T.card.dawn / 2; seal(w, rx, sy, T.card.dawn, u, i); boxes.push([rx - R - 4, sy - R - 4, rx + R + 4, sy + R + 4]);
       if (u > 0) { const col = SEAL_COL[w][3], I = inkWord('seal', w.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); cx.globalAlpha = u; cx.shadowColor = 'rgba(8,6,8,0.9)'; cx.shadowBlur = 4 * DS; const ny = sy + T.card.dawnName; cx.drawImage(I.c, rx - I.W / 2, ny - I.H / 2, I.W, I.H); cx.shadowBlur = 0; cx.globalAlpha = 1; boxes.push([rx - I.w / 2, ny - I.cap / 2, rx + I.w / 2, ny + I.cap / 2]); } }); // v0.11: its name under it (v0.12 B: the seal drawn larger, a painting)
@@ -4194,7 +4207,7 @@ function endWords(ctx, E, v, D) { // beside the character: the way, then the sea
   };
   let boxes;
   if (D.t >= D.readyAt) { // all pressed: drawn once
-    const c = layerFor('words', E, v, `${NT.id}|${D.top}|${D.seal}|${D.cas}|${D.dis}|${D.ways}`, () => { CANV.wordBoxes = words(1, 1); });
+    const c = layerFor('words', E, v, `${NT.id}|${D.top}|${D.seal}|${D.cas}|${D.dis}|${D.ways}|${D.poem ? 1 : 0}`, () => { CANV.wordBoxes = words(1, 1); });
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore(); boxes = CANV.wordBoxes.slice();
   } else boxes = words(a, b);
   D.boxes = boxes;
@@ -5843,7 +5856,7 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
   NIGHTS, GLYPHS, GLYPH_OK, glyphOf, brushBuild, brushDraw, inkTone: () => INK_TONES.ronin, nightOpen, nightSave, nightDim, shadeAt, lanternLit, gustAt, windPts, nightT,
   pickNight: (id) => { if (id != null) NT = nightOf(id); return NT.id; },
   // v0.10, for the checks: the balance and his look; lookTest: per painting and copy, the pixels the copy covers that his painting does not
-  wayName: (sl) => wayLine(sl), said: () => S.dawn && S.dawn.said, levelOf: (b, id) => levelOf(b, nightOf(id)), act: (kind, id) => award(kind, RX, 200, 1, 0, S.fighters.find((e) => e.id === id) || null),
+  endMoon: (c) => endMoon(c), wayName: (sl) => wayLine(sl), said: () => S.dawn && S.dawn.said, levelOf: (b, id) => levelOf(b, nightOf(id)), act: (kind, id) => award(kind, RX, 200, 1, 0, S.fighters.find((e) => e.id === id) || null),
   balance: () => ({ bal: balNow(), lv: S.lv, level: levelNow(), shown: S.lvShown, deep: S.deep, name: S.lvName && LV_NAME[S.lvName.lv], nameTop: LVD.top, broke: S.lvBreak && LV_NAME[S.lvBreak.lv], sash: sashCol(), moon: moonPale() }),
   calls: () => S.calls.map((c) => ({ kind: c.kind, str: c.str, ticks: c.ticks, ink: !c.tone ? 'own' : c.tone === ACT_INK.void ? 'void' : c.tone === ACT_INK.fire ? 'fire' : 'none' })),
   lookTest: (d) => { const out = {}; for (const f of Object.keys(LOOKF).length ? Object.keys(LOOKF) : [...Object.values(RP), ...Object.values(FP), ...Object.values(SCP)].map((P) => P.file)) { const A = ART.im[f]; if (!A) continue; lookPose(f);
