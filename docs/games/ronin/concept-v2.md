@@ -669,3 +669,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - `prd-v0.27.md`: no lock; a power belongs to the level on the night and needs no seal; BLOOD restores all his hearts once a night; LIGHT circles every weapon hand from then to the night's end (the circle is the hand, half again as wide); at FIRE a stroke to a hand fells; at VOID a stroke to a body sends home; neither can be left; bullet time as it is; the looks follow the level; thresholds per side from the measurement. The wave, its ring and the hearts given back one by one go.
 - Asked of the designer: "reachable on the first night" read as "nothing locked"; night 1 itself is the brush night, whose number cannot fall, so it has no red side. Whether night 1 should have one is theirs to say.
 
+### 2026-12-08 18:20 UTC: the wares, first reaction
+
+- The designer, on Pack 48: "yes red ladder is wild enough at the top / for white go for more crystalline icy, they dont all need to look so much like katanas / you should also make more earth katanas / but apart from that this is good progress, a good start".
+- Decided: the red ladder (swords, marks, head pieces) as painted. The white ladder is ice and crystal, its shapes free of the katana (still one long piece held at his hip). The earth ladder gets three more katanas, and stays katanas. Orchestrator's reading: white's head pieces go cold too (the fox the designer liked stays, larger and dark-edged); earth's marks are ink, as on the first night. Art Pack 49.
+- Night 1's red side: asked, not answered; it stays white-only (the brush night) until the designer says otherwise.
