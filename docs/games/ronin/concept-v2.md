@@ -586,3 +586,8 @@ The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what'
 - The v47 verifier (a fresh Opus): nothing blocks. Every night ends; no thrower throws twice or sticks; nights 1 and 2 send 51 and 62 throwers and every level is still reachable on both (disarming each before he throws reaches VOID; cutting kunai alone stops at WIND, as the parry's rule has it; killing each reaches FIRE on night 2). Three small findings (`prd-v0.25.1.md`): the lit line is narrower than the steel that ends bullet time; a thrower can be cut for six frames after his kunai lands; bullet time with nobody left in it runs out and fizzles.
 - For the designer's eye, not yet decided: a slow butchery's later cuts land where he stood, after his pieces have fallen; armour lit as outlines looks like a diagram; whether FIRE and VOID should stay behind three nights' seals; the levels' numbers now that fewer men stand at once.
 
+### 2026-12-08 12:50 UTC: v49 live; the designer wants to talk
+
+- `ronin-v49` is live (what is lit is exactly what ends bullet time; a thrower no target once his kunai lands; empty bullet time ends; no chest mark over a whole plate; Space sheathes).
+- The designer: "we should talk about the sword smith. And we should talk about the powers also". A conversation, not yet a decision; the orchestrator laid out what is built (`RULES.md` section 9) and its questions.
+

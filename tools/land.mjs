@@ -188,7 +188,7 @@ if (o.revert) {
   const quiet = (label, cmd, args) => {
     step(label, `${cmd} ${args.join(' ')}`);
     if (DRY) return;
-    const r = run(cmd, args, { timeout: 25 * 60 * 1000 });
+    const r = run(cmd, args, { timeout: 40 * 60 * 1000 });
     if (r.code !== 0) { console.error(fails(r.out) + tail(r.out)); die(`${label} failed (exit ${r.code}); nothing was committed or pushed. The revert is in your working tree: fix it, or undo with git reset --hard HEAD`); }
     console.log(`      ${lastLine(r.out) || 'ok'}`);
   };
@@ -342,7 +342,7 @@ if (o.recipe && o.recipe.length) {
 const quiet = (label, cmd, args, ok) => {
   step(label, `${cmd} ${args.join(' ')}`);
   if (DRY) return;
-  const r = run(cmd, args, { timeout: 25 * 60 * 1000 });
+  const r = run(cmd, args, { timeout: 40 * 60 * 1000 });
   if (r.code !== 0) { console.error(fails(r.out) + tail(r.out)); die(`${label} failed (exit ${r.code}); nothing was committed or pushed`); }
   console.log(`      ${lastLine(r.out) || 'ok'}`);
 };

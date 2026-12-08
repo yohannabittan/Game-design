@@ -40,6 +40,8 @@ One file, `games/ronin/src/game.js` (about 5,900 lines). Line numbers move with 
 - The dawn's `D.boxes` is read by position in `powers.mjs`; anything new drawn at dawn keeps boxes of its own (`D.markBoxes`).
 - Hooks added to `endBegin` and `drawEnd` sit on adjacent lines: two builds in flight will meet there at landing (keep both).
 - The save version is pinned in `journey`, `memories`, `night`, `road`, `story`, `tellings`, `verify-balance` and `ways`.
+- A check that pins a man's state to `adv` must stand him outside his `rangeOf`: inside it the game starts his wind-up on the next frame and draws that, while the check's queries still see him walking (the v47 verifier's "walking halberdier").
+- Pause ends a touch (`pauseNow` calls `closeHeld`), as a lift does.
 - A check that boots many games should close each (`g.close()`) when its part is done; the run's last line names files that hold more than six open.
 
 ## Checks
