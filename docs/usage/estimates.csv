@@ -200,4 +200,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin sketch: the smith as a screen,sketch,claude-sonnet-5-5,30,yes,,,a still of the forge with four ladders; what each rung asks for shown as dim seals; him wearing the choice; the secret ladder hidden and shown
 2026-12-08,Ronin v0.28: the past at the reader's pace,build,claude-opus-5-5,60,yes,,46,panels wait for a tap (or 7 s); the scroll replays the whole scene with the sword; the father's death captioned
 2026-12-08,Ronin v54 verifier: the past at the reader's pace,verify,claude-opus-5-5,35,yes,,,the first dawn by real taps at every pace; the scroll replay leaves the save alone; night 4 panels; pause and backgrounding during a waiting panel
-2026-12-09,Ronin v0.28.1: a dawn not lost to a tapping thumb,build,claude-opus-5-5,40,,,,the lock begins again after the scene; again waits for every notice; a landed skip is not skipped again
+2026-12-08,Ronin v0.28.1: a dawn not lost to a tapping thumb,build,claude-opus-5-5,40,,,,the lock begins again after the scene; again waits for every notice; a landed skip is not skipped again
