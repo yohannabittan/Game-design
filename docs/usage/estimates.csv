@@ -194,3 +194,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin art Pack 47: the smith: forge; four swords; a hat test,art,claude-sonnet-5-5,30,yes,,,the forge as a place; four swords; one pose bare-headed and four head pieces; sheet and handoff
 2026-12-08,Ronin balance table: what each way of playing can reach on nights 1 to 4,review,claude-sonnet-5-5,30,yes,,,the measuring player over four nights after one-throw and the climbers; a table and proposed thresholds
 2026-12-08,Ronin art Pack 48: the smith's wares as ladders,art,claude-sonnet-5-5,30,,,,nine swords with the mark each leaves; twelve head pieces; red and white ladders wilder as they rise; a sheet
+2026-12-08,Ronin v0.27: the levels are the powers,build,claude-opus-5-5,90,,,,no lock; blood restores all hearts once; light circles the hand for the night; at fire no disarm; at void no cut; thresholds per side; looks follow the level
