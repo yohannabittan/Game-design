@@ -375,5 +375,21 @@
         "road-C.png"
       ]
     }
+  },
+  "pack42": {
+    "pack": "42",
+    "note": "two marks beside the seal: untouched A-C, bloodless A-C (A of each is the painted version of the stopgap)",
+    "assets": {
+      "mark-untouched": [
+        "mark-untouched-A.png",
+        "mark-untouched-B.png",
+        "mark-untouched-C.png"
+      ],
+      "mark-bloodless": [
+        "mark-bloodless-A.png",
+        "mark-bloodless-B.png",
+        "mark-bloodless-C.png"
+      ]
+    }
   }
 }
