@@ -697,3 +697,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer: "1 seppuku we can change the line to explicitly say he promised his life in exchange for his sons life / 2 no red side for night 1 is normal that's when he was a painter before he picked up the sword / 3 show me the options again please for the layout".
 - Decided: the father's death is said in words, plainly (`prd-v0.28.md` item 4, changed; no repaint). Night 1 has no red side, for good: he is a painter until the first dawn. The smith's layouts sent again, one picture each.
 
+### 2026-12-08 23:20 UTC: the smith's layout
+
+- The designer, on the smith's sketches (`sketches/smith-sheet.png`): "I think one ladder at a time". Decided: layout b: one ladder shown at a time, its pieces large, the ladders chosen by their marks at the top; the secret ladder's mark is absent until the first secret.
+- Orchestrator's proposal for what a rung asks, put to the designer (a deeper seal counts as a shallower one; a rung opens both its sword and its head piece): earth 2, 3, 4: an earth seal on two, three, four nights; red 1: SWORD on one night; red 2: BLOOD on two; red 3: FIRE on one; red 4: FIRE on three (every night that has a red side); white the same with WIND, LIGHT, VOID.
+
