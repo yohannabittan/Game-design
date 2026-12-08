@@ -674,3 +674,11 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer, on Pack 48: "yes red ladder is wild enough at the top / for white go for more crystalline icy, they dont all need to look so much like katanas / you should also make more earth katanas / but apart from that this is good progress, a good start".
 - Decided: the red ladder (swords, marks, head pieces) as painted. The white ladder is ice and crystal, its shapes free of the katana (still one long piece held at his hip). The earth ladder gets three more katanas, and stays katanas. Orchestrator's reading: white's head pieces go cold too (the fox the designer liked stays, larger and dark-edged); earth's marks are ink, as on the first night. Art Pack 49.
 - Night 1's red side: asked, not answered; it stays white-only (the brush night) until the designer says otherwise.
+
+### 2026-12-08 22:30 UTC: played with a newcomer; the seppuku; the memories; music
+
+- The designer, after playing v53 with a first-time player (`playtests/2026-12-08-v53-phone-two-players.md`): "I just played some more with my fiancée and I was able to get untouched in level 1 and also yin yang but not void yet / [she] had some good pointers / The seppuku is not explicit in the images so we should explain that a bit more / We should talk about what's in the different memories / It's good to see that for someone totally new not even doing the lesson can get earth on level 1 / One thing I'm thinking would be cool is if we make a prompt for suno and make some music for the game one per stage background music / Let me know what I have to pick".
+- The father's death: two options put to the designer (a caption on the silent panel `past-death`; or that panel repainted with the short blade in his own hands). Not changed until they pick.
+- The memories as they stand, for the talk: TWENTY YEARS AGO is thirteen panels (the whole past); THE FOREST, THE PASS and THE ROAD DOWN are one painting of his walk each, with one line; THE CREST is one panel; HIS STUDENTS four. Each has a blood and a mercy telling: other words on the same pictures.
+- Music: prompts in `music-prompts.md` (the title and road, the four nights, the two dawns). The engine cannot play a file today; wiring is an ADR and a small build once a track exists.
+
