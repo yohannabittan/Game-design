@@ -161,8 +161,8 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-03,Ronin v0.14.3: every CUT counts; no edge of the painting at dawn,build,claude-sonnet-5-5,40,yes,,44,the CUT's cap at the first level removed; painted layers never end on screen at dawn
 2026-12-06,Ronin v0.15: the story across the four nights,build,claude-opus-5-5,120,yes,,52,a line before each night; the crest on night 4 and its moment; night 4's dawn panels; the hat's shadow and panel edges; save 9
 2026-12-06,Ronin v0.15.1: small things that were left,build,claude-sonnet-5-5,40,yes,,41,the pass climber seen; the road's unreached places and unearned seals readable; his walking figure
-2026-12-06,Ronin art Pack 42: the road down; the crest; two marks,art,claude-sonnet-5-5,45,,,,past-crest panel; night 4's place in three layers; six mark options for a pick
-2026-12-06,Ronin art Pack 42b: a scroll for a memory,art,claude-sonnet-5-5,15,,,,the scroll tied and open; a small sheet
+2026-12-06,Ronin art Pack 42: the road down; the crest; two marks,art,claude-sonnet-5-5,45,yes,,,past-crest panel; night 4's place in three layers; six mark options for a pick
+2026-12-06,Ronin art Pack 42b: a scroll for a memory,art,claude-sonnet-5-5,15,yes,,,the scroll tied and open; a small sheet
 2026-12-06,Ronin v0.16: memories earned and kept,build,claude-opus-5-5,100,yes,,31,a notice when one is earned; scrolls at each stop; rewatch from the road; the title's count
 2026-12-06,Ronin v0.17: night 4 on the road down,build,claude-opus-5-5,90,,,,night 4 at its painted place; arrivals; rims; the crest there; rooftop as fallback
 2026-12-06,Ronin v0.18: the first powers,build,claude-opus-5-5,120,yes,,73,blood: a heart from the butchered; light: the wave; fire and void stronger; unlocked by the seal held; automatic
@@ -181,3 +181,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin v0.24.1: butchery only when meant; and when meant slowly,build,claude-opus-5-5,45,yes,,51,a later leg must come back to where he was cut; a leg that struck a living man cuts no fallen one; 1.2 s within a touch
 2026-12-08,Ronin v47 verifier: one throw; the key; what is lit ends it,verify,claude-opus-5-5,40,yes,,,fresh checks from prd-v0.25 acceptance; real touches and keys; throwers on every night; lit edges against what really clangs
 2026-12-08,Ronin v0.25.1: what is lit is exactly what ends it,build,claude-sonnet-5-5,40,yes,,36,the lit band at the steel's true width; a thrower no target in the hit-stop; empty bullet time ends; no chest mark over a whole plate; Space sheathes
+2026-12-08,Ronin v0.16.2: the crest's panel and the painted scrolls wired,build,claude-sonnet-5-5,30,,,,past-crest out of PAST_SOON; memory-scroll and memory-scroll-tied out of SCROLL_SOON; assets converted
