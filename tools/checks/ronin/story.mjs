@@ -99,7 +99,7 @@ export default async function (t) {
   await P(g, () => { const e = S.fighters.find((f) => f.id === arg); e.wt = 0.65; e.st = 0.6; return 1; }, sw1); // his blow a few hundredths from landing
   const lives0 = await P(g, () => S.lives), clock0 = await P(g, () => S.clock);
   t.ok('his sword comes to rest standing in the roof, bearing the crest, and the moment begins', !!moment && moment.wpn.some((p) => p.w === 'katana' && p.stuck && p.crest && !p.fell && Math.abs(p.rot - Math.PI / 2) < 0.6), JSON.stringify(moment));
-  t.ok('without its painting (not yet shipped) the moment is the line alone', moment && moment.crest.art === false);
+  t.ok('v0.22: its painting (past-crest) is shipped and loaded, so the moment shows the panel with the line', moment && moment.crest.art === true);
   for (let i = 0; i < 30; i++) { await g.frames(1); s = await st(g); minTs = Math.min(minTs, s.ts); }
   const held = await P(g, () => ({ x: S.fighters.map((f) => [f.x, f.st]), shots: S.shots.map((k) => [k.x, k.y]) }));
   await g.frames(60);

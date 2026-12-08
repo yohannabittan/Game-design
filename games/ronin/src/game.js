@@ -443,10 +443,8 @@ const STORY = {
     ['past-vow', 2.8, 'THEY SWORE TO KILL THEIR MASTER.'],
   ] },
 };
-const PAST_SOON = ['past-crest']; // a panel still being painted is named here so it is not asked for (a missing file is a console error)
 // v0.16: the memories, each a run of panels kept at a stop on the road (its index) and earned by what the save already holds. road: the stop
-// whose first-arrival painting it is. The scroll's two paintings (Art Pack 42b) are not asked for while named in SCROLL_SOON; until they come
-// the scrolls are drawn in code.
+// whose first-arrival painting it is. The scroll's two paintings (Art Pack 42b); the code-drawn scrolls are the fallback.
 const MEMS = [
   { key: 'twenty', name: 'TWENTY YEARS AGO', stop: 0, got: () => !!EN.save.get('dawnSeen', false), tell: { blood: 2, mercy: 1 } },
   { key: 'forest', name: 'THE FOREST', stop: 1, road: 1, tell: { blood: 2, mercy: 2 } },
@@ -481,7 +479,7 @@ const TELL = {
   'past-punished': ['THEY BLED FOR YOUR CONSCIENCE.', 'THE DEBT IS YOURS, NOT THEIRS.'],
   'past-vow': ['YOU TAUGHT THEM THIS.', 'THEY COME AS STUDENTS STILL.'],
 };
-const SCROLL = ['memory-scroll', 'memory-scroll-tied'], SCROLL_SOON = ['memory-scroll', 'memory-scroll-tied'];
+const SCROLL = ['memory-scroll', 'memory-scroll-tied'];
 const MARKS = ['untouched', 'bloodless'], MARK_SOON = ['mark-untouched', 'mark-bloodless']; // v0.19: the marks' paintings (Art Pack 42), not asked for while named here; until then drawn in code
 // The ninja. cx, cy: the middle of his painted mass (where he stands); by: his lowest sole; top: his highest pixel; hip: his sash; kn, ka: the
 // fist that holds the kunai (in the run, the forward fist, at the same point in both paintings) and the kunai's angle; knot: the head-wrap's knot; eye: his eye slit.
@@ -515,8 +513,8 @@ const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
   const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
-  for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt].filter((p) => !PAST_SOON.includes(p)).concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
-  if (SCROLL.some((f) => SCROLL_SOON.includes(f))) ART.scroll.bad = true; else sets.scroll = SCROLL; // v0.16: both or neither
+  for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
+  sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
   if (MARKS.some((k) => MARK_SOON.includes(`mark-${k}`))) ART.mark.bad = true; else sets.mark = MARKS.map((k) => `mark-${k}`); // v0.19: both or neither
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
@@ -5944,7 +5942,7 @@ Object.assign(play.geo, { // v0.18, for the checks and the stills: the powers as
 Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
   pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => journey.sealsRect(i, EN), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
   // v0.12 B: night 1's dawn scene as it stands (null when there is none), and where it puts him, the cleft and the flame
-  scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), PAST_SOON, scGeo, scOn: () => scOn(),
+  scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), scGeo, scOn: () => scOn(),
   // v0.15: the story as it stands: the night's line, the crest's moment, night 4's dawn panels, the weapons at rest; and the words
   story: () => { if (!S) return null; const D = S.dawn, P4 = D && D.p4; return { story: !!S.story, line: S.line ? { t: S.line.t, held: S.line.held, str: S.line.str } : null, crest: S.crest ? { t: S.crest.t, art: !!S.crest.art, cut: S.crest.cutAt != null } : null, crestDone: !!S.crestDone, ts: S.ts, inv: S.inv,
     note: S.memNote ? { key: S.memNote.m.key, t: S.memNote.t, where: S.memNote.where, tell: S.memNote.tell || null } : null, tells: S.dawn && S.dawn.tells ? S.dawn.tells.map((q) => q.m.key + ':' + q.k) : [], // v0.16; v0.21

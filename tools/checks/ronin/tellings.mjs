@@ -82,7 +82,7 @@ export default async function (t) {
     t.ok(`${tag}: his students in mercy`, JSON.stringify((await M(g)).play?.caps) === '["THEY WERE YOUNG, AND AFRAID OF WHAT MERCY COSTS.","YOU TOOK ONLY WHAT COULD BE GIVEN BACK.","THE DEBT IS YOURS, NOT THEIRS.","THEY COME AS STUDENTS STILL."]', JSON.stringify((await M(g)).play));
     await g.tap(41, 34); await g.frames(2);
     [x, y] = await at(g, scr(3, 1)); await g.tap(x, y); await g.frames(2); m = await M(g); await g.tap(...mid(m.play.seals[1])); await g.frames(2);
-    t.ok(`${tag}: the crest in mercy (its line alone while its painting is not shipped)`, JSON.stringify((await M(g)).play?.caps) === '["THEY ARE YOURS. THEY ALWAYS WERE."]', JSON.stringify((await M(g)).play));
+    t.ok(`${tag}: the crest in mercy (past-crest, with its mercy caption)`, JSON.stringify((await M(g)).play?.caps) === '["THEY ARE YOURS. THEY ALWAYS WERE."]', JSON.stringify((await M(g)).play));
     await g.tap(41, 34); await g.frames(2);
     t.eq(`${tag}: no console errors`, g.errors(), []);
     await g.close();

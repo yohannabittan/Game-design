@@ -132,7 +132,7 @@ export default async function (t) {
   m = await M(g);
   t.ok('back on the road: the crest\'s scroll at stop 4 is earned and glows once', (await sc(g)) === 'journey' && m.list.find((q) => q.key === 'crest').got && m.list.find((q) => q.key === 'crest').glow != null, JSON.stringify(m));
   [x, y] = await at(g, scr(3, 1)); await g.tap(x, y); await g.frames(2);
-  t.ok('its painting not yet shipped, the crest plays its line alone', (await M(g)).play?.L.join() === 'line');
+  t.ok('v0.22: with its painting shipped, the crest replays past-crest', (await M(g)).play?.L.join() === 'past-crest');
   t.eq('the crest: no console errors', g.errors(), []);
   await g.close();
 
@@ -187,5 +187,17 @@ export default async function (t) {
   [x, y] = await at(g, scr(1, 0)); await g.tap(x, y); await g.frames(2);
   t.ok('blocked: the forest\'s scroll, earned, with nothing to show, does nothing', !(await M(g)).play && (await sc(g)) === 'journey' && !(await R(g)).walk);
   t.ok('blocked: no console error but the blocked paintings', g.errors().every((e) => BLK.some((b) => e.includes(b))), JSON.stringify(g.errors()));
+  await g.close();
+
+  // 6 (v0.22): the painted scrolls are used; blocked, the code-drawn ones stay and a tap still plays an earned memory
+  g = await open(t, { save: { lessonDone: true, last: 4, roadSeen: [1, 2, 3, 4], dawnSeen: true } }); await title(g);
+  t.ok('v0.22: both scroll paintings loaded and used (ART.scroll.ok)', (await M(g)).scroll === true, JSON.stringify((await M(g)).scroll));
+  t.eq('v0.22: the road lists six scrolls, earned and tied alike', (await M(g)).list.length, 6);
+  t.eq('v0.22: no console errors with the paintings', g.errors(), []);
+  await g.close();
+  g = await open(t, { save: { lessonDone: true, last: 4, roadSeen: [1, 2, 3, 4], dawnSeen: true }, block: ['memory-scroll', 'memory-scroll-tied'] }); await title(g);
+  [x, y] = await at(g, scr(0, 0)); await g.tap(x, y); await g.frames(2);
+  t.ok('v0.22: with both scroll paintings blocked the code-drawn scrolls stay, and an earned scroll still plays', (await M(g)).scroll === false && !!(await M(g)).play && (await M(g)).play.key === 'twenty', JSON.stringify(await M(g)));
+  t.ok('v0.22: blocked: no console error but the blocked scrolls', g.errors().every((e) => e.includes('memory-scroll')), JSON.stringify(g.errors()));
   await g.close();
 }

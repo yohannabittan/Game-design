@@ -70,8 +70,8 @@ export default async function (t) {
   t.ok('v0.12.3: the blade is drawn and through within 0.12 s of the last frame of the regard (one frame), and the flame is cut on that same frame, not a frame before or after', blinkOk(trace), JSON.stringify(trace.slice(0, 12)));
   const BK = await P(g, () => ({ jump: T.scene.flame.jump, flash: T.scene.flash, hold: T.scene.full.sheathe, shortHold: T.scene.short.sheathe - T.scene.short.draw, blink: T.scene.blink }));
   t.ok('v0.12.3: the arc is gone within 0.1 s, the severed top has leapt 5 aside and 9 up at once, the follow-through is held half a second (0.5 in full, 0.5 short)', BK.flash <= 0.1 && BK.jump[0] === 5 && BK.jump[1] === 9 && BK.hold === 0.5 && BK.shortHold === 0.5 && BK.blink === undefined, JSON.stringify(BK));
-  const cues = await P(g, () => geo.scene().cues), lay = await P(g, () => ({ past: geo.PAST, soon: geo.PAST_SOON }));
-  const shipped = lay.past.filter((f) => !lay.soon.includes(f));
+  const cues = await P(g, () => geo.scene().cues), lay = await P(g, () => ({ past: geo.PAST }));
+  const shipped = lay.past;
   t.ok('it shows him kneeling, regarding the sword, the cut, the sheathe; every shipped panel of the past in the list\'s order, and the face', ['kneel', 'regard', 'down', 'sheathe'].every((p) => seen.has(p)) && JSON.stringify(cues.panels.map((p) => p.f)) === JSON.stringify(shipped) && shipped.every((_, i) => panels.has('p' + i)) && panels.has('face'), JSON.stringify({ seen: [...seen], panels: [...panels], cues: cues.panels }));
   t.ok('the scene runs its laid-out length, all thirteen panels, about 48 seconds (45 to 52)', Math.abs(dur - cues.end) < 0.2 && cues.panels.length === shipped.length && shipped.length === 13 && dur >= 45 && dur <= 52, JSON.stringify({ dur, end: cues.end }));
   t.ok('once watched in full it is saved', (await g.ev(() => window.__engine.save.get('dawnSeen', false))) === true);
