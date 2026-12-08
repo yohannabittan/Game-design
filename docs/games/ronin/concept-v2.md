@@ -692,3 +692,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer: "Yeah so the starting story is great but then a single panel is too small a reward and an addition to the narration / Also I think the mercy and blood telling should have more panels about mercy and blood from the past / But I like the idea of retelling the same panels also / So I'm not sure".
 - The orchestrator's proposal (`MEMORIES-PLAN-2026-12-08.md`, a draft to react to; nothing briefed or built): a telling retells the same panels and adds one or two only it has (blood: what he did; mercy: what he spared); no memory stays a single picture (the road's three and the crest grow to three panels each). A first slice of eight panels fits the art budget beside the smith; the whole does not.
 
+### 2026-12-08 23:10 UTC: three answers
+
+- The designer: "1 seppuku we can change the line to explicitly say he promised his life in exchange for his sons life / 2 no red side for night 1 is normal that's when he was a painter before he picked up the sword / 3 show me the options again please for the layout".
+- Decided: the father's death is said in words, plainly (`prd-v0.28.md` item 4, changed; no repaint). Night 1 has no red side, for good: he is a painter until the first dawn. The smith's layouts sent again, one picture each.
+
