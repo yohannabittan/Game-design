@@ -407,5 +407,20 @@
         "mark43-bloodless-C.png"
       ]
     }
+  },
+  "pack47": {
+    "pack": "47",
+    "note": "the smith: the forge place, four sheathed swords (a hat test follows)",
+    "assets": {
+      "forge": [
+        "forge.png"
+      ],
+      "sword": [
+        "sword-a.png",
+        "sword-b.png",
+        "sword-c.png",
+        "sword-d.png"
+      ]
+    }
   }
 }
