@@ -23,8 +23,8 @@ async function at(g, p) {
 }
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const ALL = { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], crestSeen: true, dawn4Seen: true, last: 2 };
-const PLAIN = ['TWENTY YEARS AGO. THE FIRST SWORD OF A GREAT HOUSE.', 'THEN WAR.', 'YOU CARRIED IT TO THEIR GATES.', "A FATHER OFFERED HIS LIFE FOR HIS SON'S.", 'THE BOY WAS WATCHING.', null, 'HE KEPT HIS WORD.', 'YOU KEPT YOURS. IT COST YOU YOUR NAME.', 'YOU WALKED UNTIL THE ROADS ENDED.', null, null, 'WHERE THE WATER FALLS, YOU STOPPED.', 'AND LAID THE SWORD TO REST.', null];
-const BLOOD = ['THEY BOWED. YOU HAD EARNED IT IN BLOOD.', 'WAR ASKED, AND YOU ANSWERED.', 'NONE STOOD BEFORE YOU.', 'AN OLD MAN BEGGED.', 'A WITNESS. A LOOSE END.', null, 'ONE DEATH, WHERE YOU WERE OWED TWO.', "EVERYTHING, FOR A STRANGER'S CHILD.", 'NO ONE FOLLOWED. NOT YET.', null, null, 'YOU HID.', 'THE SWORD WAITED. IT KNEW.', null];
+const PLAIN = ['TWENTY YEARS AGO. THE FIRST SWORD OF A GREAT HOUSE.', 'THEN WAR.', 'YOU CARRIED IT TO THEIR GATES.', "A FATHER PROMISED HIS LIFE IN EXCHANGE FOR HIS SON'S.", 'THE BOY WAS WATCHING.', 'HE TOOK IT HIMSELF, BY HIS OWN HAND.', 'HE KEPT HIS WORD.', 'YOU KEPT YOURS. IT COST YOU YOUR NAME.', 'YOU WALKED UNTIL THE ROADS ENDED.', null, null, 'WHERE THE WATER FALLS, YOU STOPPED.', 'AND LAID THE SWORD TO REST.', null];
+const BLOOD = ['THEY BOWED. YOU HAD EARNED IT IN BLOOD.', 'WAR ASKED, AND YOU ANSWERED.', 'NONE STOOD BEFORE YOU.', 'AN OLD MAN BEGGED.', 'A WITNESS. A LOOSE END.', 'HE SPARED YOU THE WORK.', 'ONE DEATH, WHERE YOU WERE OWED TWO.', "EVERYTHING, FOR A STRANGER'S CHILD.", 'NO ONE FOLLOWED. NOT YET.', null, null, 'YOU HID.', 'THE SWORD WAITED. IT KNEW.', null];
 
 export default async function (t) {
   // 2: no blood or light anywhere (sword, earth, wind held): as today
@@ -63,7 +63,7 @@ export default async function (t) {
     m = await M(g);
     t.ok(`${tag}: a tap on blood starts it again from its first panel in the blood words`, m.play && m.play.tell === 'blood' && m.play.i === 0 && JSON.stringify(m.play.caps) === JSON.stringify(BLOOD), JSON.stringify(m.play));
     await g.frames(200); await g.tap(...mid(S2[1])); await g.frames(3);
-    t.ok(`${tag}: a tap on the seal already lit does nothing`, (await M(g)).play?.tell === 'blood' && (await M(g)).play?.i === 1, JSON.stringify((await M(g)).play));
+    t.ok(`${tag}: a tap on the seal already lit does nothing (v0.28: the first panel still waits for its reader)`, (await M(g)).play?.tell === 'blood' && (await M(g)).play?.i === 0, JSON.stringify((await M(g)).play));
     // sloppy thumb: a tap at a seal's edge
     await g.tap(S2[0].x + 4, S2[0].y + S2[0].h - 4); await g.frames(3);
     t.ok(`${tag}: a tap at earth's edge starts it again in the plain words`, (await M(g)).play?.tell === 'plain' && (await M(g)).play?.i === 0);

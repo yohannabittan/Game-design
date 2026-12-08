@@ -155,8 +155,8 @@ export default async function (t) {
     await g.frames(4);
   }
   s = await st(g);
-  t.ok('the four panels, in order, with their captions; every touch did nothing', !left && taps >= 9 && JSON.stringify(s.p4.Q) === JSON.stringify(PANELS4) && ['q0', 'q1', 'q2', 'q3'].every((k) => seenP.has(k)) && s.p4.caps[0] === 'YOUR STUDENTS WANTED THE BOY DEAD.', JSON.stringify({ left, taps, p4: s.p4, seen: [...seenP] }));
-  t.ok('they last about twelve seconds (11 to 14)', dur >= 11 && dur <= 14, String(dur));
+  t.ok('the four panels, in order, with their captions; a touch only turned a waiting panel (v0.28), nothing left the dawn', !left && taps >= 9 && JSON.stringify(s.p4.Q) === JSON.stringify(PANELS4) && ['q0', 'q1', 'q2', 'q3'].every((k) => seenP.has(k)) && s.p4.caps[0] === 'YOUR STUDENTS WANTED THE BOY DEAD.', JSON.stringify({ left, taps, p4: s.p4, seen: [...seenP] }));
+  t.ok('their own clock runs about eight seconds (v0.28: it stops while a panel waits, and the taps turned them; 7 to 9)', dur >= 7 && dur <= 9, String(dur));
   t.ok('once watched it is saved', (await P(g, () => E.save.get('dawn4Seen'))) === true);
   await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.t >= S.dawn.readyAt + 0.5; }, 900);
   const end = await P(g, () => ({ seal: S.dawn.seal, said: S.dawn.said }));

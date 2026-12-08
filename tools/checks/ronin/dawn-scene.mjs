@@ -1,6 +1,6 @@
 // v0.12 B (prd-v0.12 section 8, revised): night 1's dawn, watched. The first clear of night 1 on a fresh save plays the whole scene (kneel at
 // the cleft, the words, every shipped panel of the past in order, the face, the sword drawn from the rock, the regard, the draw, the sheathe),
-// touches do nothing, it lasts about 45 s; then the character and the seal; the second clear
+// a touch turns a waiting panel and nothing else (v0.28), its own clock lasts about 37 s; then the character and the seal; the second clear
 // plays the short form and a tap skips it. An old save (version 6) keeps everything and has not seen it. With the present's paintings blocked
 // there is no scene and the dawn is as before; with a panel and the face blocked they are left out and the rest plays. A hidden page mid-scene does not pause it, and it goes on when
 // shown. Again and journey work after it; night 2 straight after is the sword night. The ring plays once, clear of the bell and the seal's stamp.
@@ -65,7 +65,7 @@ export default async function (t) {
     last = s;
   }
   s = await sc(g);
-  t.ok('the whole scene plays through, every touch doing nothing (no pause, no card, no new night)', !!s && s.done && !s.short && taps >= 6 && !buttons && !hidden, JSON.stringify({ s, taps, buttons }));
+  t.ok('the whole scene plays through, a touch at most turning a waiting panel (v0.28; no pause, no card, no new night)', !!s && s.done && !s.short && taps >= 6 && !buttons && !hidden, JSON.stringify({ s, taps, buttons }));
   t.ok('v0.12.3: in the follow-through the blade is clear of the candle (its wax 6 units or more, its flame 15 or more) and the flame stood on the blade\'s way: 0.9 to 1 of the blade out, 0.2 radians before the end of the sweep or more', clearOk(bladeFull), JSON.stringify(bladeFull));
   t.ok('v0.12.3: the blade is drawn and through within 0.12 s of the last frame of the regard (one frame), and the flame is cut on that same frame, not a frame before or after', blinkOk(trace), JSON.stringify(trace.slice(0, 12)));
   const BK = await P(g, () => ({ jump: T.scene.flame.jump, flash: T.scene.flash, hold: T.scene.full.sheathe, shortHold: T.scene.short.sheathe - T.scene.short.draw, blink: T.scene.blink }));
@@ -73,7 +73,7 @@ export default async function (t) {
   const cues = await P(g, () => geo.scene().cues), lay = await P(g, () => ({ past: geo.PAST }));
   const shipped = lay.past;
   t.ok('it shows him kneeling, regarding the sword, the cut, the sheathe; every shipped panel of the past in the list\'s order, and the face', ['kneel', 'regard', 'down', 'sheathe'].every((p) => seen.has(p)) && JSON.stringify(cues.panels.map((p) => p.f)) === JSON.stringify(shipped) && shipped.every((_, i) => panels.has('p' + i)) && panels.has('face'), JSON.stringify({ seen: [...seen], panels: [...panels], cues: cues.panels }));
-  t.ok('the scene runs its laid-out length, all thirteen panels, about 48 seconds (45 to 52)', Math.abs(dur - cues.end) < 0.2 && cues.panels.length === shipped.length && shipped.length === 13 && dur >= 45 && dur <= 52, JSON.stringify({ dur, end: cues.end }));
+  t.ok('the scene runs its laid-out length, all thirteen panels, about 37 seconds of its own clock (v0.28: it stops while a panel waits; 35 to 40)', Math.abs(dur - cues.end) < 0.2 && cues.panels.length === shipped.length && shipped.length === 13 && dur >= 35 && dur <= 40, JSON.stringify({ dur, end: cues.end }));
   t.ok('once watched in full it is saved', (await g.ev(() => window.__engine.save.get('dawnSeen', false))) === true);
   await g.until(() => { const P = window.__engine.game.scenes.play; return P.state.over && P.state.dawn && P.state.dawn.t >= P.state.dawn.readyAt + 0.5; }, 900);
   const end = await P(g, () => ({ seal: S.dawn.seal, ways: S.dawn.ways, said: S.dawn.said, kat: geo.kat(), sealR: geo.sealRect(E), s: E.game.TUNING.card.dawn, v: P.view.s }));
@@ -127,7 +127,7 @@ export default async function (t) {
   await g.ev(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); }); // shown: frames come again (the harness's stand-in service worker cannot take the page's own 'visible' event)
   await g.frames(30);
   const p1 = await P(g, () => ({ pause: !!S.pause, sc: geo.scene(), btn: geo.pauseRect(E) }));
-  t.ok('the page hidden mid-scene: no pause, the scene where it was; shown, it goes on', !p0.pause && !p1.pause && Math.abs(p0.sc.t - t0) < 0.02 && p1.sc.t > t0 + 0.4 && !p1.sc.done, JSON.stringify({ t0, p0, p1: p1.sc }));
+  t.ok('the page hidden mid-scene: no pause, the scene where it was; shown, it goes on', !p0.pause && !p1.pause && Math.abs(p0.sc.t - t0) < 0.02 && (p1.sc.t > t0 + 0.4 || (p0.sc.wait && p1.sc.wait && p1.sc.wait.u > p0.sc.wait.u + 0.4)) && !p1.sc.done, JSON.stringify({ t0, p0, p1: p1.sc }));
   const btn = p1.btn; await g.tap(btn.x + btn.w / 2, btn.y + btn.h / 2); await g.frames(2);
   t.ok('the pause button is not there during the scene (a touch where it sits pauses nothing)', !(await P(g, () => !!S.pause)));
   for (let i = 0; i < 2000 && (await P(g, () => geo.scOn())); i++) await g.frames(10);
@@ -165,7 +165,7 @@ export default async function (t) {
     g = await open(t, { w, h });
     await clear1(g);
     const c = await P(g, () => { const Pn = T.scene.panel, C = T.scene.caption, v = P.view, foot = Pn.y + Pn.h / 2, y = foot + C.below, bot = (E.h - v.oy) / v.s; return { foot, top: y - C.cap * 0.65, bot: y + C.cap * 0.65, screen: bot, caps: geo.scene().cues.panels.filter((p) => p.cap).length, words: geo.scene().cues.words }; });
-    t.ok(`${w}x${h}: a caption sits under the panel's foot and inside the screen`, c.top > c.foot && c.bot < c.screen && c.caps === 10 && c.words == null, JSON.stringify(c));
+    t.ok(`${w}x${h}: a caption sits under the panel's foot and inside the screen`, c.top > c.foot && c.bot < c.screen && c.caps === 11 && c.words == null, JSON.stringify(c));
     await g.close();
   }
   g = await open(t);

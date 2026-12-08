@@ -31,7 +31,7 @@ async function struck(g) { // a placed man's real blow lands: one heart lost
 }
 async function dawn(g) { // the clock runs out; the dawn plays to its end
   await P(g, () => { S.fighters = S.fighters.filter((e) => e.dead || e.disarmed); S.shots = []; S.clock = 0.02; return 1; });
-  await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.dawn.t >= S.dawn.readyAt + 0.5; }, 3500);
+  await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.dawn.t >= S.dawn.readyAt + 0.5; }, 7500); // v0.28: night 1's first dawn waits on each panel, about 90 s untouched
   return P(g, () => ({ ...geo.dawnMarks(), lost: S.dawn.lost, lives: S.lives, kills: S.kills, home: S.disarms, saved: (E.save.get('nights', {})[S.night.id] || {}).marks || null, boxes: [...S.dawn.boxes, ...(S.dawn.markBoxes || [])] }));
 }
 const overlap = (b) => { for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) { const [a, c] = [b[i], b[j]]; if (a[0] < c[2] - 1 && c[0] < a[2] - 1 && a[1] < c[3] - 1 && c[1] < a[3] - 1) return [a, c]; } return null; };

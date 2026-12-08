@@ -151,7 +151,7 @@ export default async function (t) {
   {
     const e = await t.boot({ slug: 'ronin', raw: { __v: 6, data: { lessonDone: true } } });
     await e.ev(() => { window.__engine.game.scenes.play.geo.pickNight(1); window.__engine.setScene('play'); }); await e.frames(2);
-    const wait = () => e.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 3500); // v0.12 B: night 1's dawn scene comes first
+    const wait = () => e.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 7500); // v0.12 B: night 1's dawn scene comes first (v0.28: each panel waits about 7 s untouched)
     const st = () => P(e, () => ({ bal: S.bal, over: !!S.over, lv: S.dawn && S.dawn.lv, seal: S.dawn && S.dawn.seal, saved: E.save.get('nights', {})[1], scene: E.sceneName, shown: S.lvShown }));
     await P(e, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = []; S.bal = 30; S.clock = 0.01; return 1; });
     t.ok('end to end: it dawns', await wait(), '');

@@ -44,8 +44,8 @@ export default async function (t) {
   await g.ev(() => { const E = window.__engine, P = E.game.scenes.play; P.geo.pickNight(1); E.setScene('play'); const S = P.state; S.waves = []; S.pending = []; S.kneel = null; });
   await g.frames(20); await P(g, () => { S.fighters = []; S.clock = 0.01; return 1; });
   t.ok('night 1 cleared: its first dawn plays the whole scene', await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.sc && !S.dawn.sc.short; }, 600));
-  let note = null;
-  for (let i = 0; i < 4000 && !note; i += 30) { await g.frames(30); const s = await P(g, () => ({ ...geo.story(), text: S.dawn.t >= S.dawn.textAt })); if (s.note && s.note.t > 0) note = { ...s.note, text: s.text }; }
+  let note = null; // v0.28: untouched, each panel of the past waits about 7 s, so the wait for the notice is longer
+  for (let i = 0; i < 8000 && !note; i += 30) { await g.frames(30); const s = await P(g, () => ({ ...geo.story(), text: S.dawn.t >= S.dawn.textAt })); if (s.note && s.note.t > 0) note = { ...s.note, text: s.text }; }
   t.ok('when the scene is over, A MEMORY RETURNS for Twenty years ago, at dawn, once the count lines are in', note && note.key === 'twenty' && note.where === 'dawn' && note.text, JSON.stringify(note));
   await g.frames(150);
   t.ok('the notice is gone after about two seconds', !(await P(g, () => geo.story())).note);

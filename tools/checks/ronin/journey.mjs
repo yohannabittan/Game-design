@@ -30,7 +30,7 @@ export default async function (t) {
       await P(g, () => { S.inv = 1e9; return 1; }); await g.frames(240); // four seconds of the night itself
       const top = await P(g, () => S.night.samurai);
       await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = arg; S.clock = 0.02; return 1; }, top);
-      const ok = await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.t >= S.dawn.readyAt; }, 3500); // v0.12 B: night 1's dawn scene comes first
+      const ok = await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.t >= S.dawn.readyAt; }, 7500); // v0.12 B: night 1's dawn scene comes first (v0.28: each panel waits about 7 s untouched)
       const D = await P(g, () => ({ n: S.dawn.n, strokes: S.dawn.strokes, top: S.dawn.top, line: E.ledger.entries.filter((e) => e.k === 'result').at(-1).d }));
       t.ok(`${w}x${h}: night ${n} plays to its ending, its own character whole (${COUNT[n]} strokes), the ronin's change (v0.10: nobody dealt with, the balance at 0)`, ok && D.n === COUNT[n] && D.strokes === COUNT[n] && D.top === 'ronin', JSON.stringify(D));
       t.eq(`${w}x${h}: night ${n}'s export line names it`, D.line.night, n);

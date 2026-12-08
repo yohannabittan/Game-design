@@ -73,7 +73,7 @@ export default async function (t) {
     {
       const g = await t.boot({ slug: 'ronin', w, h, raw: { __v: 11, data: { lessonDone: true, dawnSeen: false, roadSeen: [], untouchedSeen: false, bloodlessSeen: false, nights: {} } } });
       await night(g, 1, 45);
-      const s = await watch(g, 'n1first', 6000);
+      const s = await watch(g, 'n1first', 9000); // v0.28: the scene waits about 7 s on each panel, untouched
       t.eq(`${w}x${h} night 1 first dawn: light's power and untouched with its line`, [s.gift, s.marks, s.fresh], ['light', ['untouched'], ['untouched']]);
       t.ok(`${w}x${h} night 1 first dawn: A MEMORY RETURNS for TWENTY YEARS AGO is shown, and no telling notice (the memory was not yet held)`, s.notes.some((n) => n.endsWith('|twenty|') ) && !s.notes.some((n) => n.startsWith('ANOTHER')), JSON.stringify(s.notes));
       t.ok(`${w}x${h} night 1 first dawn: "again" waits until the memory's notice has shown`, s.readyAtT != null && !s.noteAtReady, JSON.stringify(s));

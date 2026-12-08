@@ -8,7 +8,7 @@ const shot = async (g, name) => { if (SHOTS) await g.page.screenshot({ path: `${
 const roof = async (g, i, dx = 0, dy = 0) => { const [x, y] = await moonAt(g, i), s = g.h / 402; return [x + dx * s, y + dy * s, s]; };
 const ready = async (g) => { await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400); };
 const lift = (g) => g.ev(() => { window.__engine.channel = 'release'; });
-const end = async (g, score, kills = 3) => { await g.ev(([sc, k]) => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = sc; S.kills = k; S.clock = 0.02; }, [score, kills]); await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && !(S.dawn && S.dawn.sc && !S.dawn.sc.done); }, 3500); await g.frames(120); }; // v0.12 B: night 1's dawn scene plays first
+const end = async (g, score, kills = 3) => { await g.ev(([sc, k]) => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.shots = []; S.score = sc; S.kills = k; S.clock = 0.02; }, [score, kills]); await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && !(S.dawn && S.dawn.sc && !S.dawn.sc.done); }, 7500); await g.frames(120); }; // v0.12 B: night 1's dawn scene plays first (v0.28: each panel waits about 7 s untouched)
 
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {

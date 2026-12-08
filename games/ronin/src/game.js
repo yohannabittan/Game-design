@@ -256,6 +256,12 @@ const TUNING = {
     // YEARS AGO alone before the first panel. caption: its capitals (stage units), how far under the panel's foot, how long after the panel
     // begins, how long its brushing takes
     captions: true, caption: { cap: 12, below: 16, delay: 0.45, in: 0.6 },
+    // v0.28, a panel of the past waits for its reader (night 1's first dawn, night 4's, a memory watched again): one with a caption stays until a
+    // tap, and a tap counts only once its caption has brushed in and this lock more (s); untouched, it turns by itself once it has shown long (s,
+    // from its start); walk: the hold of a panel with no caption, told in a run (the walk), which turns by itself; mark: the quiet sign that a
+    // touch turns it, in the lower right corner, once a panel has waited at (s): its radius, how far in from the corner (screen px), its
+    // breath (s), its strength
+    read: { lock: 0.5, long: 7, walk: 1.6, mark: { at: 2, r: 6, inset: 30, breath: 2.4, a: 0.55 } },
     // cleft: the crack in the rock (stage x at its foot, height, width); reach: his kneeling hand this far short of it; grip: where his fist
     // holds the wrapped sword (its painting's pixel), pullBy: how far he draws it back; stand: where he stands, from where he knelt;
     // palm: the sword's point that lies on his palms (its painting's pixel), lift: above them
@@ -291,12 +297,13 @@ const TUNING = {
   // each a square touch target this wide, drawn this long; a tied one shakes this long; an earned one glows once over glow s. note: "A MEMORY
   // RETURNS" [in, hold, out]; its capitals and the name's; where it sits: on the road this far above the stop's ground, at dawn under the count
   // lines (stage y), in the fight at the top (stage y). play: a memory watched again: the dark [in, out], how dark, the first panel this long
-  // after the dark begins. title: the count under RONIN (stage y, capitals)
+  // after the dark begins, out: v0.28, the dark closing on Twenty years ago's present part when it ends or a tap ends it. title: the count
+  // under RONIN (stage y, capitals)
   mem: { at: [74, -80], gap: 48, hit: 48, len: 26, shake: 0.4, glow: 1.8, note: [0.4, 1.5, 0.45], cap: [11, 9], road: 156, dawn: 270, top: 70,
     // v0.21.1: a tap on a tied scroll writes one line by it, saying where it waits: its capitals' size, in / held / out (s), the room kept round it
     // and round everything else on the road (road units), the smallest it may be drawn (a share of its size), the ground under it
     tied: { cap: 8, wrap: 28, show: [0.3, 2.4, 0.4], pad: 4, min: 0.7, ground: 0.55 },
-    play: { dark: [0.45, 0.5], veil: 0.88, lead: 0.3 }, title: { y: 108, cap: 13 },
+    play: { dark: [0.45, 0.5], veil: 0.88, lead: 0.3, out: 0.6 }, title: { y: 108, cap: 13 },
     // v0.21, the tellings: while a memory replays, a seal for each telling open, in a row at the screen's foot (screen px): drawn this big, each
     // a square touch target this wide, this far apart, this far above the safe foot; one not playing this faint. dots: under an earned scroll on
     // the road, one for each telling beyond the plain (road units): their radius, apart, how far below the scroll's middle, red and pale.
@@ -431,31 +438,32 @@ const FP = {
 // there is no scene); PAST: the past, in the order it is told (each loads on its own, and one that will not load is left out); FACE: the bridge.
 const SCP = { regard: { file: 'ronin-regard', fx: 509, by: 985, palm: [790, 322], a: 0, es: 1, hip: [470, 480], back: [394, 495], still: 1, bare: 1, hat: [[470, 100, 160, 70, 10]] } };
 const SCN = ['katana-wrapped', 'katana-sheathed', 'ronin-regard'], FACE = ['face-young', 'face-old'];
-const PAST = [ // the past as it is told: [painting, seconds it holds before the next begins, its caption (the designer's to change) or null]
-  ['past-master', 2.6, 'TWENTY YEARS AGO. THE FIRST SWORD OF A GREAT HOUSE.'],
-  ['past-war', 2.6, 'THEN WAR.'],
-  ['past-assault', 2.6, 'YOU CARRIED IT TO THEIR GATES.'],
-  ['flashback-1', 2.6, "A FATHER OFFERED HIS LIFE FOR HIS SON'S."],
-  ['past-notices', 2.6, 'THE BOY WAS WATCHING.'],
-  ['past-death', 2.6, null],
-  ['past-fallen', 2.6, 'HE KEPT HIS WORD.'],
-  ['past-insignia', 2.6, 'YOU KEPT YOURS. IT COST YOU YOUR NAME.'],
-  ['past-wilderness', 1.6, 'YOU WALKED UNTIL THE ROADS ENDED.'], // these three as one walk
-  ['past-road-1', 1.6, null],
-  ['past-road-2', 1.6, null],
-  ['past-road-3', 2.6, 'WHERE THE WATER FALLS, YOU STOPPED.'],
-  ['past-road-4', 2.6, 'AND LAID THE SWORD TO REST.'],
+const PAST = [ // the past as it is told: [painting, its caption (the designer's to change) or null]; v0.28: one with a caption waits for its
+  // reader, one without turns by itself (T.scene.read)
+  ['past-master', 'TWENTY YEARS AGO. THE FIRST SWORD OF A GREAT HOUSE.'],
+  ['past-war', 'THEN WAR.'],
+  ['past-assault', 'YOU CARRIED IT TO THEIR GATES.'],
+  ['flashback-1', "A FATHER PROMISED HIS LIFE IN EXCHANGE FOR HIS SON'S."],
+  ['past-notices', 'THE BOY WAS WATCHING.'],
+  ['past-death', 'HE TOOK IT HIMSELF, BY HIS OWN HAND.'],
+  ['past-fallen', 'HE KEPT HIS WORD.'],
+  ['past-insignia', 'YOU KEPT YOURS. IT COST YOU YOUR NAME.'],
+  ['past-wilderness', 'YOU WALKED UNTIL THE ROADS ENDED.'], // the walk: this one waits, the two after it turn by themselves
+  ['past-road-1', null],
+  ['past-road-2', null],
+  ['past-road-3', 'WHERE THE WATER FALLS, YOU STOPPED.'],
+  ['past-road-4', 'AND LAID THE SWORD TO REST.'],
 ];
 // v0.15: the story's words, all here (drafts, the designer's to change): the line before each night; the crest's line and its painting; night
-// 4's dawn, what was held back ([painting, seconds it holds, caption], as PAST)
+// 4's dawn, what was held back ([painting, caption], as PAST)
 const STORY = {
   lines: { 1: 'AFTER ALL THESE YEARS, THEY HAVE FOUND YOU.', 2: 'THE BOY WOULD BE A MAN BY NOW.', 3: 'SOMETHING IN THAT CUT FEELS FAMILIAR.', 4: 'THE ROAD GOES DOWN INTO THE WORLD.' },
   crest: 'YOU KNOW THIS CREST.', crestArt: 'past-crest',
   past: { 4: [
-    ['past-students', 2.8, 'YOUR STUDENTS WANTED THE BOY DEAD.'],
-    ['past-disarm', 2.8, 'YOU TOOK THEIR SWORDS, AND NOT ONE LIFE.'],
-    ['past-punished', 2.8, 'FOR YOUR MERCY, THEY PAID.'],
-    ['past-vow', 2.8, 'THEY SWORE TO KILL THEIR MASTER.'],
+    ['past-students', 'YOUR STUDENTS WANTED THE BOY DEAD.'],
+    ['past-disarm', 'YOU TOOK THEIR SWORDS, AND NOT ONE LIFE.'],
+    ['past-punished', 'FOR YOUR MERCY, THEY PAID.'],
+    ['past-vow', 'THEY SWORE TO KILL THEIR MASTER.'],
   ] },
 };
 // v0.16: the memories, each a run of panels kept at a stop on the road (its index) and earned by what the save already holds. road: the stop
@@ -480,6 +488,7 @@ const TELL = {
   'past-assault': ['NONE STOOD BEFORE YOU.', 'YOU WENT FIRST, SO FEWER WOULD FALL.'],
   'flashback-1': ['AN OLD MAN BEGGED.', 'A FATHER, ASKING AS FATHERS DO.'],
   'past-notices': ['A WITNESS. A LOOSE END.', 'A CHILD, SEEING WHAT MEN ARE.'],
+  'past-death': ['HE SPARED YOU THE WORK.', 'HE CHOSE HIS DEATH, SO THE BOY MIGHT LIVE.'],
   'past-fallen': ['ONE DEATH, WHERE YOU WERE OWED TWO.', 'ENOUGH HAD DIED.'],
   'past-insignia': ["EVERYTHING, FOR A STRANGER'S CHILD.", 'A NAME IS LIGHTER THAN A LIFE.'],
   'past-wilderness': ['NO ONE FOLLOWED. NOT YET.', 'THE ROAD ASKED NOTHING OF YOU.'],
@@ -3434,9 +3443,10 @@ function dawnStep(dt) {
 function endTap(p, E) { // until the ending is ready nothing goes again; after the lock (a lost night's is longer) a tap, not a stroke, finishes it at once
   const D = S.dawn; if (!D || now - S.overAt > T.over.wait) return false;
   const held = E.time - p.startT, lock = D.lost ? T.dawn.lost.lock : T.dawn.lock; // a real tap: short, still, and down only after the lock
-  if (D.p4 && !D.p4.done) return true; // v0.15: night 4's held-back panels are watched; a touch does nothing
-  if (scOn()) { // v0.12 B: the first time a touch does nothing; after it, a tap begun in the scene skips it
-    if (D.sc.short && p.startT >= D.sc.e0 && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) scEnd(D);
+  if (D.p4 && !D.p4.done) { if (D.p4.on) readTap(D.p4, p, E); return true; } // v0.15: night 4's held-back panels are watched; v0.28: a tap turns a waiting one
+  if (scOn()) { // v0.12 B: the first time a touch does nothing but turn a waiting panel (v0.28); after it, a tap begun in the scene skips it
+    if (!D.sc.short) readTap(D.sc, p, E);
+    else if (D.sc.short && p.startT >= D.sc.e0 && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) scEnd(D);
     return true;
   }
   if (D.t - held >= lock && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) { D.skip = true; D.t = Math.max(D.t, D.readyAt); S.hs = 0; S.overAt = now - T.over.wait + 0.3; }
@@ -3549,6 +3559,29 @@ function drawEnd(ctx, E, v) {
 // flame and the sheathe, and a tap skips them. Nothing is asked of the player. Without the present's paintings, or the place's, the dawn is as
 // it was; a panel or the face that will not load is left out.
 // =====================================================================================================================================
+// v0.28 (prd-v0.28): a panel of the past waits for its reader. Its place in the told run (hold) ends where a tap may first turn it: its
+// caption brushed in and the lock more; there the clock stops (R.w: the panel, how long it has waited, the engine's time it began) until a
+// tap begun after that, or until it has shown T.scene.read.long. A panel with no caption runs on the walk's hold and does not wait.
+const readPoint = () => { const C = T.scene.caption; return C.delay + C.in + T.scene.read.lock; };
+const pastHold = (cap) => (cap ? readPoint() : T.scene.read.walk);
+function readOn(R, Q, t0, dt) { // the clock after dt: it stops on a waiting panel's point and stays there while it waits
+  if (R.w) { R.w.u += dt; if (readPoint() + R.w.u >= T.scene.read.long) R.w = null; return t0; }
+  const t = t0 + dt, p = Q.find((q) => q.wait && t0 < q.at + q.hold && t >= q.at + q.hold);
+  if (!p) return t;
+  R.w = { p, u: 0, e0: EN.time }; return p.at + p.hold;
+}
+function readTap(R, p, E) { // a tap (short, still) begun once the panel waits turns it; one begun before (in the lock) does nothing
+  if (!R.w || p.startT < R.w.e0 || p.cancelled || E.time - p.startT >= T.tap.secs || Math.hypot(p.x - p.startX, p.y - p.startY) >= T.tap.px) return false;
+  R.w = null; return true;
+}
+const markRect = (E) => { const M = T.scene.read.mark, x = E.w - E.safe.right - M.inset, y = E.h - E.safe.bottom - M.inset, r = M.r * 2.2; return { x: x - r, y: y - r, w: 2 * r, h: 2 * r }; }; // screen px, its widest breath
+function markDraw(ctx, E, u) { // u: seconds it has shown. A pale dot, a fingertip's touch, and a thin ring breathing out from it
+  const M = T.scene.read.mark, a = M.a * sstep(0, 0.6, u); if (a <= 0.005) return;
+  const x = E.w - E.safe.right - M.inset, y = E.h - E.safe.bottom - M.inset, b = (u % M.breath) / M.breath;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fbeedd'; ctx.beginPath(); ctx.arc(x, y, M.r * (0.42 + 0.06 * Math.sin(b * Math.PI * 2)), 0, 7); ctx.fill();
+  ctx.globalAlpha = a * (1 - b); ctx.strokeStyle = '#fbeedd'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, M.r * (0.8 + 1.4 * ease(b)), 0, 7); ctx.stroke(); ctx.restore();
+}
+const readMark = (ctx, E, R) => { if (R.w && R.w.u >= T.scene.read.mark.at) markDraw(ctx, E, R.w.u - T.scene.read.mark.at); };
 const scCan = () => NT.id === 1 && !S.lesson && ART.scene.ok && ART.herm.ok && ART.ron.ok && ART.fall.ok && ART.kat.ok;
 const scOn = () => !!(S && S.dawn && S.dawn.sc && !S.dawn.sc.done);
 const swordOut = () => !!(S && S.dawn && S.dawn.sc && S.dawn.sc.kat); // from the draw on, he has the katana
@@ -3562,7 +3595,7 @@ function scCues() { // the first time's beats laid end to end, in seconds from t
   const F = T.scene.full, Q = { fade: F.fade, panels: [] }, sum = (a) => a.reduce((x, y) => x + y, 0); let t = F.fade[2];
   Q.dim = [t + F.dim[0], t + F.dim[0] + F.dim[1]]; t = Q.dim[1];
   if (!T.scene.captions) { Q.words = t; t += sum(F.words) + F.gap; }
-  for (const [f, hold, cap] of PAST) if (ART.past[f] && ART.past[f].ok) { Q.panels.push({ f, at: t, hold, cap: T.scene.captions ? cap : null }); t += hold; }
+  for (const [f, cap] of PAST) if (ART.past[f] && ART.past[f].ok) { const hold = pastHold(cap); Q.panels.push({ f, at: t, hold, cap: T.scene.captions ? cap : null, wait: !!cap }); t += hold; }
   if (Q.panels.length) t += F.panel[1] + F.gap;
   if (ART.past[FACE.join('|')].ok) { Q.face = t; t += sum(F.face); }
   Q.up = [t, t + F.up]; t += F.up;
@@ -3578,7 +3611,7 @@ function scBegin(D) {
   S.overAt = now + 1e6; snd.quiet(0, true); // the dawn's buttons wait for the scene; the fight's sounds drop away
 }
 function scStep(D, dt) {
-  const SC = D.sc, C = T.scene, Q = SC.Q, t0 = SC.t, t = (SC.t += dt), at = (x) => x != null && t0 < x && t >= x;
+  const SC = D.sc, C = T.scene, Q = SC.Q, t0 = SC.t, t = (SC.t = SC.short ? t0 + dt : readOn(SC, Q.panels, t0, dt)), at = (x) => x != null && t0 < x && t >= x; // v0.28: a panel waits
   if (!SC.short && at(C.bell)) { snd.bell(); buzz(40); }
   if (at(Q.draw)) { snd.ring(); buzz(18); SC.kat = true; }
   if (at(Q.sheathe + SHEATHE_CLICK / C.sheRate)) { snd.sheath(); buzz(12); }
@@ -3590,7 +3623,7 @@ function scStep(D, dt) {
 function scEnd(D) { // the dawn goes on from its camera rising, with him standing sheathed where the scene left him
   const SC = D.sc; if (SC.done) return;
   SC.done = true; SC.kat = true; for (const k in PANELS) delete PANELS[k];
-  if (!SC.short) { EN.save.set('dawnSeen', true); S.memNote = memEarn('twenty', 'dawn'); } // v0.16: a memory returns
+  if (!SC.short && !SC.again) { EN.save.set('dawnSeen', true); S.memNote = memEarn('twenty', 'dawn'); } // v0.16: a memory returns (v0.28: not when watched again)
   D.t = T.dawn.cam[0]; scHold();
   S.overAt = now + D.readyAt - D.t - T.over.wait;
 }
@@ -3746,6 +3779,7 @@ function scDraw(ctx, E, v, D) {
   if (Q.words != null) scWords(ctx, E, v, t - Q.words);
   if (Q.panels) Q.panels.forEach((p, i) => { const d = [C.full.panel[0], p.hold - C.full.panel[0], C.full.panel[1]]; panelShow(ctx, E, v, 'p' + i, p.f, t - p.at, d); if (p.cap) scCaption(ctx, E, v, p.cap, t - p.at, d); });
   if (Q.face != null) scFace(ctx, E, v, t - Q.face);
+  readMark(ctx, E, SC);
 }
 
 // ---------- a panel of the past, "brushed in" (v0.12 B; the next build's panels use it as it is): any image, revealed by a few broad strokes
@@ -3924,12 +3958,12 @@ const p4On = () => !!(S && S.dawn && S.dawn.p4 && S.dawn.p4.on);
 const p4Can = () => NT.id === 4 && S.story && !EN.save.get('dawn4Seen', false) && STORY.past[4].some((p) => ART.past[p[0]] && ART.past[p[0]].ok);
 function p4Cues() { // the panels that loaded, in order, from the dark's closing
   const Dn = T.story.dawn, Q = []; let t = Dn.dark[0];
-  for (const [f, hold, cap] of STORY.past[4]) if (ART.past[f] && ART.past[f].ok) { Q.push({ f, at: t, hold, cap }); t += hold; }
+  for (const [f, cap] of STORY.past[4]) if (ART.past[f] && ART.past[f].ok) { const hold = pastHold(cap); Q.push({ f, at: t, hold, cap, wait: !!cap }); t += hold; }
   return { t: 0, on: false, done: false, Q, end: t + Dn.panel[1] + Dn.dark[1] };
 }
 function p4Step(D, dt) { // the dawn's clock and its buttons wait; once watched it is saved and the dawn goes on
   const P4 = D.p4; if (!P4.on) { P4.on = true; S.overAt = now + 1e6; }
-  P4.t += dt; if (P4.t < P4.end) return;
+  P4.t = readOn(P4, P4.Q, P4.t, dt); if (P4.t < P4.end) return; // v0.28: a panel waits
   P4.done = true; P4.on = false; P4.Q.forEach((_, i) => delete PANELS['q' + i]);
   EN.save.set('dawn4Seen', true); S.memNote = memEarn('students', 'dawn'); S.overAt = now + D.readyAt - D.t - T.over.wait;
 }
@@ -3937,6 +3971,7 @@ function p4Draw(ctx, E, v, D) {
   const P4 = D.p4, Dn = T.story.dawn, t = P4.t, a = Dn.veil * sstep(0, Dn.dark[0], t) * (1 - sstep(P4.end - Dn.dark[1], P4.end, t));
   if (a > 0.003) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(5,3,6,${a})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); }
   P4.Q.forEach((p, i) => { const d = [Dn.panel[0], p.hold - Dn.panel[0], Dn.panel[1]]; panelShow(ctx, E, v, 'q' + i, p.f, t - p.at, d); if (p.cap) scCaption(ctx, E, v, p.cap, t - p.at, d); });
+  readMark(ctx, E, P4);
 }
 
 // ---------- B4: the brush. The night's character, brushed on the moon in code. Each stroke is a smoothed path resampled every stage unit, with a
@@ -5635,14 +5670,14 @@ function memNotePlay(ctx, E, v) { // in the fight: at the top; at dawn: under th
 // a memory watched again: what of it can be shown (the panels whose paintings came; the crest's line alone while its painting is not shipped),
 // each [in, hold, out] as it first showed
 function memPanels(m, tell = 'plain') {
-  const ok = (f) => !!(ART.past[f] && ART.past[f].ok), out = [], pd = (i, hold, o) => [i, hold - i, o];
+  const ok = (f) => !!(ART.past[f] && ART.past[f].ok), out = [], pd = (i, cap, o) => [i, (cap ? T.scene.read.long : T.scene.read.walk) - i, o]; // v0.28: a captioned panel holds until a tap or the long hold
   const say = (k, plain) => (tell === 'plain' ? plain : (TELL[k] || [null, null])[tell === 'blood' ? 0 : 1]); // v0.21
   if (m.key === 'twenty') {
-    const F = T.scene.full.panel; for (const [f, hold, cap] of PAST) if (ok(f)) out.push({ f, d: pd(F[0], hold, F[1]), cap: T.scene.captions ? say(f, cap) : null });
+    const F = T.scene.full.panel; for (const [f, cap] of PAST) if (ok(f)) { const c = say(f, cap); out.push({ f, d: pd(F[0], c, F[1]), cap: T.scene.captions ? c : null, wait: !!c }); }
     if (ok(FACE.join('|'))) out.push({ face: true, d: faceDur() });
   } else if (m.road != null) { const P = RS()[m.road].past; if (P && ok(P[0])) out.push({ f: P[0], d: T.road.show, cap: say(m.key, P[1]) }); }
   else if (m.key === 'crest') out.push(ok(STORY.crestArt) ? { f: STORY.crestArt, d: T.story.crest.d, cap: say('crest', STORY.crest) } : { line: say('crest', STORY.crest), d: T.story.crest.d });
-  else { const Dn = T.story.dawn; for (const [f, hold, cap] of STORY.past[4]) if (ok(f)) out.push({ f, d: pd(Dn.panel[0], hold, Dn.panel[1]), cap: say(f, cap) }); }
+  else { const Dn = T.story.dawn; for (const [f, cap] of STORY.past[4]) if (ok(f)) { const c = say(f, cap); out.push({ f, d: pd(Dn.panel[0], c, Dn.panel[1]), cap: c, wait: !!c }); } }
   return out;
 }
 // v0.21: which tellings of a memory are open, from the seals held on its night: plain always; blood with blood or fire held there; mercy with
@@ -5688,12 +5723,33 @@ function memPlayStep(M, dt) { // false once it is over
   for (const g of M.gone) g.a -= dt / Math.max(0.05, g.p.d[2]);
   M.gone = M.gone.filter((g) => { if (g.a > 0) return true; delete PANELS[g.k]; return false; });
   if (M.i < M.L.length && M.u >= M.L[M.i].d[0] + M.L[M.i].d[1]) memNext(M);
-  if (M.i >= M.L.length && !M.gone.length && M.end == null) M.end = M.t;
+  if (M.pr) presentStep(M, dt);
+  else if (M.i >= M.L.length && !M.gone.length && M.end == null) { if (M.m.key === 'twenty' && !M.prDone && presentCan()) presentBegin(M); else M.end = M.t; }
   return !(M.end != null && M.t >= M.end + T.mem.play.dark[1]);
 }
-function memPlayEnd(M) { for (let i = 0; i < M.L.length; i++) delete PANELS[memKey(M, i)]; }
+function memPlayEnd(M) { for (let i = 0; i < M.L.length; i++) delete PANELS[memKey(M, i)]; M.pr = null; }
+// v0.28: Twenty years ago watched again goes on past the face into the present, as the first dawn played it: back at the cleft, the wrapped
+// sword drawn from the rock and unwrapped, the look, the cut through the flame, the sheathe. It plays on night 1's place with a run of its own,
+// swapped in only while it steps and draws (the road keeps none of it); it saves nothing; a tap ends it (the dark closes, then the road).
+const presentCan = () => ART.scene.ok && ART.herm.ok && ART.ron.ok && ART.fall.ok && ART.kat.ok;
+function presentIn(M, fn) { const kS = S, kN = NT; S = M.pr.S; NT = NIGHTS[0]; try { return fn(); } finally { S = kS; NT = kN; } }
+function presentBegin(M) {
+  const kS = S, kN = NT; NT = NIGHTS[0];
+  try {
+    newRun(); updRonin(0);
+    const Q = scCues(), SC = { t: Q.up[0], short: false, again: true, Q, done: false, kat: false, e0: EN.time, g: scGeo(), from: null, rags: null };
+    S.dawn = { t: 0, sc: SC }; S.over = true; scPose(SC);
+    M.pr = { S, SC, out: null };
+  } finally { S = kS; NT = kN; }
+}
+function presentStep(M, dt) {
+  const P = M.pr;
+  if (P.out == null) { presentIn(M, () => scStep(S.dawn, dt)); if (P.SC.done) P.out = 0; return; }
+  if ((P.out += dt) >= T.mem.play.out) { M.pr = null; M.prDone = true; M.end = M.t; }
+}
+const presentCut = (M) => { if (M.pr && M.pr.out == null) M.pr.out = 0; };
 function memPlayDraw(ctx, E, v, M) {
-  const Pl = T.mem.play, va = Pl.veil * sstep(0, Pl.dark[0], M.t) * (M.end != null ? 1 - sstep(M.end, M.end + Pl.dark[1], M.t) : 1);
+  const Pl = T.mem.play, va = (M.prDone ? 1 : Pl.veil) * (M.prDone ? 1 : sstep(0, Pl.dark[0], M.t)) * (M.end != null ? 1 - sstep(M.end, M.end + Pl.dark[1], M.t) : 1);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(5,3,6,${va})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
   DS = v.s * E.dpr;
   const one = (p, k, u, a) => {
@@ -5705,8 +5761,15 @@ function memPlayDraw(ctx, E, v, M) {
   if (M.i < M.L.length) {
     const p = M.L[M.i]; one(p, memKey(M, M.i), M.u, 1);
     const q = M.L[M.i + 1], u = M.u - p.d[0] - p.d[1]; if (q && q.f && u > -T.scene.panel.prep) panelShow(ctx, E, v, memKey(M, M.i + 1), q.f, u, q.d); // made just before it is shown
+    const w = p.wait ? M.u - readPoint() - T.scene.read.mark.at : -1; if (w >= 0) markDraw(ctx, E, w); // v0.28: the same quiet mark as the first telling's
   }
-  tellsDraw(ctx, E, M, va / Pl.veil); // v0.21
+  if (M.pr) { // v0.28: the present, over it all; when it is over or cut, the dark closes on it
+    presentIn(M, () => scDraw(ctx, E, v, S.dawn));
+    const a = M.pr.out == null ? 0 : ease(clamp(M.pr.out / Pl.out, 0, 1));
+    if (a > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(5,3,6,${a})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); }
+    return;
+  }
+  if (!M.prDone) tellsDraw(ctx, E, M, va / Pl.veil); // v0.21
 }
 // on the road (its units): where a memory's scroll lies at its stop, its touch target (screen px), how it glows once
 const memSpot = (m) => { const [x, y] = RS()[m.stop].at, M = T.mem; return [x + M.at[0] + memsAt(m.stop).indexOf(m) * M.gap, y + M.at[1]]; };
@@ -5859,7 +5922,8 @@ const journey = {
     if (p === this.shut || this.card) { this.shut = null; return; } // v0.11: the touch that closed the seven seals does nothing else
     if (this.mem) { // v0.16: back leaves the memory at once; any other tap moves it on (v0.21: a telling's seal starts it again in that telling)
       if (E.hit(jBack(E), p)) { memPlayEnd(this.mem); this.mem = null; return; }
-      const M = this.mem, i = M.tells.length > 1 ? tellRects(E, M.tells.length).findIndex((r) => E.hit(r, p)) : -1;
+      const M = this.mem; if (M.pr || M.prDone) { presentCut(M); return; } // v0.28: in the present a tap ends it
+      const i = M.tells.length > 1 ? tellRects(E, M.tells.length).findIndex((r) => E.hit(r, p)) : -1;
       if (i < 0) memNext(M); else if (M.tells[i] !== M.tell) { memPlayEnd(M); this.mem = memPlayBegin(M.m, M.tells[i]); }
       return;
     }
@@ -5891,7 +5955,7 @@ const journey = {
   road() { const W = this.walk; return { on: roadOn(), bad: ART.road.bad, off: this.off, vel: this.vel, drag: !!(this.drag && this.drag.moved), max: roadMax(EN), last: this.last, walk: W ? { from: W.from, to: W.to, t: W.t, wait: !!W.wait, dur: W.dur, at: roadAt(W, W.t), past: W.past && W.past[0] } : null, show: this.show ? { i: this.show.i, t: this.show.t } : null, seen: roadSeen(), tiles: ROAD.tiles.length }; },
   // v0.16: each memory (earned, glowing, shaking), the one being watched again, the notice, the glows still owed
   mems() { const M = this.mem; return { list: MEMS.map((m) => ({ key: m.key, stop: m.stop, got: memGot(m), glow: (this.fx[m.key] || {}).g ?? null, shake: (this.fx[m.key] || {}).s ?? null })), owed: memOwed(), scroll: ART.scroll.ok,
-    play: M ? { key: M.m.key, i: M.i, n: M.L.length, t: M.t, end: M.end, L: M.L.map((p) => p.f || (p.face ? 'face' : 'line')), panels: Object.keys(PANELS), tell: M.tell, tells: M.tells, caps: M.L.map((p) => p.cap || p.line || null), seals: M.tells.length > 1 ? tellRects(EN, M.tells.length) : [] } : null, note: this.note ? { key: this.note.m.key, t: this.note.t } : null, tied: this.tied ? { key: this.tied.m.key, text: TIED[this.tied.m.key], t: this.tied.t, x: this.tied.x, y: this.tied.y, w: this.tied.w, h: this.tied.h, kk: this.tied.kk, clear: this.tied.clear } : null,
+    play: M ? { key: M.m.key, i: M.i, n: M.L.length, t: M.t, end: M.end, u: M.u, wait: M.i < M.L.length && !!M.L[M.i].wait, pr: M.pr ? { t: M.pr.SC.t, Q: { up: M.pr.SC.Q.up, draw: M.pr.SC.Q.draw, sheathe: M.pr.SC.Q.sheathe, end: M.pr.SC.Q.end }, done: M.pr.SC.done, out: M.pr.out, kat: M.pr.SC.kat, pose: M.pr.S.rn.g && M.pr.S.rn.g.p, cutAge: scCutAge(M.pr.SC) } : null, prDone: !!M.prDone, L: M.L.map((p) => p.f || (p.face ? 'face' : 'line')), panels: Object.keys(PANELS), tell: M.tell, tells: M.tells, caps: M.L.map((p) => p.cap || p.line || null), seals: M.tells.length > 1 ? tellRects(EN, M.tells.length) : [] } : null, note: this.note ? { key: this.note.m.key, t: this.note.t } : null, tied: this.tied ? { key: this.tied.m.key, text: TIED[this.tied.m.key], t: this.tied.t, x: this.tied.x, y: this.tied.y, w: this.tied.w, h: this.tied.h, kk: this.tied.kk, clear: this.tied.clear } : null,
     tells: Object.fromEntries(MEMS.map((m) => [m.key, memGot(m) ? tellsOf(m) : []])) }; }, // v0.21
 };
 // =====================================================================================================================================
@@ -6036,11 +6100,11 @@ Object.assign(play.geo, { // v0.18, for the checks and the stills: the powers as
 Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and its choices, the dawn's buttons and seal, the journey's seals, a seal drawn alone
   pauseRect, pauseRows, dawnRects, sealRect: (E) => sealRect(E, play.view), jSeals: (i) => journey.sealsRect(i, EN), paused: () => !!(S && S.pause), card: () => !!(S && S.card), jCard: () => journey.card,
   // v0.12 B: night 1's dawn scene as it stands (null when there is none), and where it puts him, the cleft and the flame
-  scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q } : null; }, PAST: PAST.map((p) => p[0]), scGeo, scOn: () => scOn(),
+  scene: () => { const SC = S && S.dawn && S.dawn.sc; return SC ? { t: SC.t, short: SC.short, done: SC.done, kat: SC.kat, dark: scDark(SC), cutAge: scCutAge(SC), pose: S.rn.g && S.rn.g.p, face: S.rn.face, panels: Object.keys(PANELS), dawnT: S.dawn.t, cues: SC.Q, wait: SC.w ? { f: SC.w.p.f, u: SC.w.u, mark: SC.w.u >= T.scene.read.mark.at } : null } : null; }, PAST: PAST.map((p) => p[0]), markRect: (E) => markRect(E), readPoint: () => readPoint(), scGeo, scOn: () => scOn(),
   // v0.15: the story as it stands: the night's line, the crest's moment, night 4's dawn panels, the weapons at rest; and the words
   story: () => { if (!S) return null; const D = S.dawn, P4 = D && D.p4; return { story: !!S.story, line: S.line ? { t: S.line.t, held: S.line.held, str: S.line.str } : null, crest: S.crest ? { t: S.crest.t, art: !!S.crest.art, cut: S.crest.cutAt != null } : null, crestDone: !!S.crestDone, ts: S.ts, inv: S.inv,
     note: S.memNote ? { key: S.memNote.m.key, t: S.memNote.t, where: S.memNote.where, tell: S.memNote.tell || null } : null, tells: S.dawn && S.dawn.tells ? S.dawn.tells.map((q) => q.m.key + ':' + q.k) : [], // v0.16; v0.21
-    p4: P4 ? { t: P4.t, on: P4.on, done: P4.done, Q: P4.Q.map((q) => q.f), caps: P4.Q.map((q) => q.cap), panels: Object.keys(PANELS) } : null, wpn: S.parts.filter((p) => p.k === 'wpn').map((p) => ({ w: p.w, stuck: p.stuck, crest: !!p.crest, fell: !!p.fell, rot: p.rot })) }; }, STORY,
+    p4: P4 ? { t: P4.t, on: P4.on, done: P4.done, Q: P4.Q.map((q) => q.f), caps: P4.Q.map((q) => q.cap), panels: Object.keys(PANELS), end: P4.end, wait: P4.w ? { f: P4.w.p.f, u: P4.w.u, mark: P4.w.u >= T.scene.read.mark.at } : null } : null, wpn: S.parts.filter((p) => p.k === 'wpn').map((p) => ({ w: p.w, stuck: p.stuck, crest: !!p.crest, fell: !!p.fell, rot: p.rot })) }; }, STORY,
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
 });
 export const game = {
