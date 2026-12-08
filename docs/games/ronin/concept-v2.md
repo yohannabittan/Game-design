@@ -549,3 +549,8 @@ The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what'
 - The finding: nothing on the road says how a tied scroll is earned. `prd-v0.21.1.md`: a tap on a tied scroll writes one line saying where it waits. How a memory is earned is left alone.
 - The art key still answers 401 ("Missing bearer authentication in header") at 08:05 UTC.
 
+### 2026-12-08 09:20 UTC: death poems for the fallen night; what the models cost
+
+- The designer: "insetad of the night took you i think we should contemplate having some haikus about death". Read as: when he falls, the dawn's one line ("the night took you") gives way to a short death poem, three brushed lines, his own (first person, the one place the words are his and not said to him). Originals only: no existing poem or translation is used. Drafts offered in chat, one or two for each place; a throwaway still shows how three lines sit on the fallen frame before anything is built.
+- The designer asked what the strongest model costs against the usual. From the ledger: the builds have been on Opus 5.5 throughout (yesterday's four: 9 to 19 minutes and US$2.60 to US$4.24 API-equivalent each); this conversation has been on Fable 5.2 since 2026-11-14, about US$0.25 a call against US$0.18 on Opus, and on 2026-12-07 it cost more (US$68) than the day's thirteen agents together (US$42). The ledger had no price for Fable 5.2 and counted it as nothing; it now takes 5.1's price, which the session's own cost figure agrees with.
+
