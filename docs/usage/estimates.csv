@@ -197,3 +197,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin v0.27: the levels are the powers,build,claude-opus-5-5,90,yes,,73,no lock; blood restores all hearts once; light circles the hand for the night; at fire no disarm; at void no cut; thresholds per side; looks follow the level
 2026-12-08,Ronin art Pack 49: white as ice; more earth katanas,art,claude-sonnet-5-5,25,yes,,,three ice swords and their marks; four cold head pieces; three earth katanas and ink marks; a sheet
 2026-12-08,Ronin v53 verifier: the levels are the powers,verify,claude-opus-5-5,45,,,,fresh checks from prd-v0.27 acceptance; real strokes; every way the number could rise at fire or fall at void; the circle as the hand; blood once; the first run
+2026-12-08,Ronin sketch: the smith as a screen,sketch,claude-sonnet-5-5,30,,,,a still of the forge with four ladders; what each rung asks for shown as dim seals; him wearing the choice; the secret ladder hidden and shown
