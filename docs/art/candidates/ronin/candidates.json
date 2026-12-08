@@ -1,472 +1,496 @@
 {
-  "pack": "35",
+ "pack": "35",
+ "assets": {
+  "ronin-style-painterly": [
+   "ronin-style-painterly.png"
+  ],
+  "ronin-style-cartoon": [
+   "ronin-style-cartoon.png"
+  ],
+  "ronin-style-graphic": [
+   "ronin-style-graphic.png"
+  ],
+  "ronin-style-anime": [
+   "ronin-style-anime.png"
+  ],
+  "ronin-cast-painterly": [
+   "ronin-cast-painterly.png"
+  ]
+ },
+ "pack36": {
+  "pack": "36",
   "assets": {
-    "ronin-style-painterly": [
-      "ronin-style-painterly.png"
-    ],
-    "ronin-style-cartoon": [
-      "ronin-style-cartoon.png"
-    ],
-    "ronin-style-graphic": [
-      "ronin-style-graphic.png"
-    ],
-    "ronin-style-anime": [
-      "ronin-style-anime.png"
-    ],
-    "ronin-cast-painterly": [
-      "ronin-cast-painterly.png"
-    ]
-  },
-  "pack36": {
-    "pack": "36",
-    "assets": {
-      "ronin-ready": [
-        "ronin-ready-A.png"
-      ]
-    }
-  },
-  "pack36b": {
-    "pack": "36b",
-    "note": "ninja pilot (step 1b); the eight ronin finals are in docs/art/final/ronin/",
-    "assets": {
-      "ninja-body": [
-        "ninja-body-A.png",
-        "ninja-body-B.png"
-      ],
-      "ninja-kunai": [
-        "ninja-kunai.png"
-      ],
-      "ninja-limbs": [
-        "ninja-limbs.png"
-      ]
-    }
-  },
-  "pack36c": {
-    "pack": "36c",
-    "note": "the ninja as whole painted poses (step 3); body painted on green and keyed in code, see handoff",
-    "assets": {
-      "ninja-run-1": [
-        "ninja-run-1.png"
-      ],
-      "ninja-run-2": [
-        "ninja-run-2.png"
-      ],
-      "ninja-tell": [
-        "ninja-tell.png"
-      ],
-      "ninja-strike": [
-        "ninja-strike.png"
-      ]
-    }
-  },
-  "pack36d": {
-    "pack": "36d",
-    "note": "step 4: new run-2 and reel; finals are in docs/art/final/ronin/",
-    "assets": {
-      "ninja-run-2": [
-        "ninja-run-2.png"
-      ],
-      "ninja-reel": [
-        "ninja-reel.png"
-      ]
-    }
-  },
-  "pack36e": {
-    "pack": "36e",
-    "note": "step 5: the painted shuriken (focus meter); sheet-36e.png",
-    "assets": {
-      "shuriken": [
-        "shuriken-A.png",
-        "shuriken-B.png",
-        "shuriken-C.png"
-      ]
-    }
-  },
-  "pack36f": {
-    "pack": "36f",
-    "note": "step 6: three painted katanas; the new run pair is in docs/art/final/ronin (old pair kept as ninja-run-N-pump.png); sheet-36f.png",
-    "assets": {
-      "katana": [
-        "katana-A.png",
-        "katana-B.png",
-        "katana-C.png"
-      ],
-      "ninja-run-1": [
-        "ninja-run-1.png"
-      ],
-      "ninja-run-2": [
-        "ninja-run-2.png"
-      ]
-    }
-  },
-  "pack37": {
-    "pack": "37",
-    "note": "step 1: guard-pose designs for the five other fighters, two options each; transparent 1024x1024, facing right, green-ground cut-outs",
-    "assets": {
-      "swordsman-guard": [
-        "swordsman-guard-A.png",
-        "swordsman-guard-B.png"
-      ],
-      "spearman-guard": [
-        "spearman-guard-A.png",
-        "spearman-guard-B.png"
-      ],
-      "brute-guard": [
-        "brute-guard-A.png",
-        "brute-guard-B.png"
-      ],
-      "armoured-guard": [
-        "armoured-guard-A.png",
-        "armoured-guard-B.png"
-      ],
-      "heavy-guard": [
-        "heavy-guard-A.png",
-        "heavy-guard-B.png"
-      ]
-    }
-  },
-  "pack38": {
-    "pack": "38",
-    "note": "the hermitage (three places) and the brush (three options), step 1 designs; places are 1536x1024 cut-outs of the scenery alone (no sky, no moon); brushes 1536x512 like katana.png; see HANDOFF-ronin-pack38.md",
-    "assets": {
-      "hermitage": [
-        "hermitage-A.png",
-        "hermitage-B.png",
-        "hermitage-C.png"
-      ],
-      "brush": [
-        "brush-A.png",
-        "brush-B.png",
-        "brush-C.png"
-      ]
-    }
-  },
-  "pack39": {
-    "pack": "39",
-    "note": "the seven seals, three directions (A crests, B pressed stamps, C brushed); 1024x1024 cut-outs; sword/blood/fire = the way of blood levels 1-3, earth alone, wind/light/void = the way of mercy levels 1-3; see HANDOFF-ronin-pack39.md",
-    "assets": {
-      "seal-sword": [
-        "seal-sword-A.png",
-        "seal-sword-B.png",
-        "seal-sword-C.png"
-      ],
-      "seal-blood": [
-        "seal-blood-A.png",
-        "seal-blood-B.png",
-        "seal-blood-C.png"
-      ],
-      "seal-fire": [
-        "seal-fire-A.png",
-        "seal-fire-B.png",
-        "seal-fire-C.png"
-      ],
-      "seal-earth": [
-        "seal-earth-A.png",
-        "seal-earth-B.png",
-        "seal-earth-C.png"
-      ],
-      "seal-wind": [
-        "seal-wind-A.png",
-        "seal-wind-B.png",
-        "seal-wind-C.png"
-      ],
-      "seal-light": [
-        "seal-light-A.png",
-        "seal-light-B.png",
-        "seal-light-C.png"
-      ],
-      "seal-void": [
-        "seal-void-A.png",
-        "seal-void-B.png",
-        "seal-void-C.png"
-      ]
-    }
-  },
-  "pack38c": {
-    "pack": "38c",
-    "note": "step 3: a painted moon, three options, 1024x1024 pale cut-outs for the game to tint; see HANDOFF-ronin-pack38.md",
-    "assets": {
-      "moon": [
-        "moon-A.png",
-        "moon-B.png",
-        "moon-C.png"
-      ]
-    }
-  },
-  "pack39b": {
-    "pack": "39b",
-    "note": "step 1b: radial geometry in a ring, painted, three variants (R1 austere, R2 rich bronze-mirror, R3 wild brushed); see HANDOFF-ronin-pack39.md and sheet-39b.png",
-    "assets": {
-      "wind": [
-        "seal-wind-R1.png",
-        "seal-wind-R2.png",
-        "seal-wind-R3.png"
-      ],
-      "light": [
-        "seal-light-R1.png",
-        "seal-light-R2.png",
-        "seal-light-R3.png"
-      ],
-      "void": [
-        "seal-void-R1.png",
-        "seal-void-R2.png",
-        "seal-void-R3.png"
-      ],
-      "sword": [
-        "seal-sword-R1.png",
-        "seal-sword-R2.png",
-        "seal-sword-R3.png"
-      ],
-      "blood": [
-        "seal-blood-R1.png",
-        "seal-blood-R2.png",
-        "seal-blood-R3.png"
-      ],
-      "fire": [
-        "seal-fire-R1.png",
-        "seal-fire-R2.png",
-        "seal-fire-R3.png"
-      ],
-      "earth": [
-        "seal-earth-R1.png",
-        "seal-earth-R2.png",
-        "seal-earth-R3.png"
-      ]
-    }
-  },
-  "pack38d": {
-    "pack": "38d",
-    "note": "step 4b: the five students' model sheet (past-five-sheet.png, 1536x1024); the three repainted panels keep their step 4 versions as -v1; the four road panels and the repainted three are in docs/art/final/ronin; sheet-38e.png",
-    "assets": {
-      "past-five-sheet": [
-        "past-five-sheet.png"
-      ],
-      "past-disarm": [
-        "past-disarm-v1.png"
-      ],
-      "past-punished": [
-        "past-punished-v1.png"
-      ],
-      "past-vow": [
-        "past-vow-v1.png"
-      ]
-    }
-  },
-  "pack39c": {
-    "pack": "39c",
-    "note": "step 1c: R1 austere and R3 wild brushed repainted: light a true yin-yang, void the emptiest, fire a six-pointed star; sword, blood, earth, wind kept from 1b (copied as -R1b / -R3b); the -alt files are alternates (void with a hairline square, fire as a plain star); see HANDOFF-ronin-pack39.md and sheet-39c.png",
-    "assets": {
-      "sword": [
-        "seal-sword-R1b.png",
-        "seal-sword-R3b.png"
-      ],
-      "blood": [
-        "seal-blood-R1b.png",
-        "seal-blood-R3b.png"
-      ],
-      "fire": [
-        "seal-fire-R1b.png",
-        "seal-fire-R3b.png",
-        "seal-fire-R1b-alt.png",
-        "seal-fire-R3b-alt.png"
-      ],
-      "earth": [
-        "seal-earth-R1b.png",
-        "seal-earth-R3b.png"
-      ],
-      "wind": [
-        "seal-wind-R1b.png",
-        "seal-wind-R3b.png"
-      ],
-      "light": [
-        "seal-light-R1b.png",
-        "seal-light-R3b.png"
-      ],
-      "void": [
-        "seal-void-R1b.png",
-        "seal-void-R3b.png",
-        "seal-void-R1b-alt.png",
-        "seal-void-R3b-alt.png"
-      ]
-    }
-  },
-  "pack39d": {
-    "pack": "39d",
-    "note": "step 1d: R3 brushed only. blood repainted as five claws (alt: six), fire as a wheel of ten horns (alts: twelve; eight fan blades), void in three takes (a radiant, b last trace, c gold); sword, earth, wind, light kept from R3b (copied as -R3c); see HANDOFF-ronin-pack39.md and sheet-39d.png",
-    "assets": {
-      "sword": [
-        "seal-sword-R3c.png"
-      ],
-      "blood": [
-        "seal-blood-R3c.png",
-        "seal-blood-R3c-alt.png"
-      ],
-      "fire": [
-        "seal-fire-R3c.png",
-        "seal-fire-R3c-alt.png",
-        "seal-fire-R3c-alt2.png"
-      ],
-      "earth": [
-        "seal-earth-R3c.png"
-      ],
-      "wind": [
-        "seal-wind-R3c.png"
-      ],
-      "light": [
-        "seal-light-R3c.png"
-      ],
-      "void": [
-        "seal-void-R3c-a.png",
-        "seal-void-R3c-b.png",
-        "seal-void-R3c-c.png"
-      ]
-    }
-  },
-  "pack38g": {
-    "pack": "38g",
-    "note": "step 5, his paintings about the hermitage; sheet-38g.png; pieces cut out on transparency, awaiting the designer's pick of arrangement A, B or C",
-    "assets": {
-      "scroll-falls": [
-        "paint-scroll-falls.png"
-      ],
-      "scroll-mountain": [
-        "paint-scroll-mountain.png"
-      ],
-      "scroll-pine-heron": [
-        "paint-scroll-pine-heron.png"
-      ],
-      "scroll-circle": [
-        "paint-scroll-circle.png"
-      ],
-      "scroll-back": [
-        "paint-scroll-back.png"
-      ],
-      "drying-line": [
-        "paint-line.png"
-      ],
-      "ground-stack": [
-        "paint-stack.png"
-      ],
-      "ground-inkstone": [
-        "paint-inkstone.png"
-      ],
-      "ground-bowl": [
-        "paint-bowl.png"
-      ],
-      "ground-brushpot": [
-        "paint-brushpot.png"
-      ],
-      "scroll-rack": [
-        "paint-rack.png"
-      ]
-    }
-  },
-  "pack40": {
-    "pack": "40",
-    "note": "the road, step 1 designs: A one screen, B long scroll (three pieces joined: road-B-strip.png), C winding road",
-    "assets": {
-      "road-A": [
-        "road-A.png"
-      ],
-      "road-B": [
-        "road-B-strip.png"
-      ],
-      "road-C": [
-        "road-C.png"
-      ]
-    }
-  },
-  "pack42": {
-    "pack": "42",
-    "note": "two marks beside the seal: untouched A-C, bloodless A-C (A of each is the painted version of the stopgap)",
-    "assets": {
-      "mark-untouched": [
-        "mark-untouched-A.png",
-        "mark-untouched-B.png",
-        "mark-untouched-C.png"
-      ],
-      "mark-bloodless": [
-        "mark-bloodless-A.png",
-        "mark-bloodless-B.png",
-        "mark-bloodless-C.png"
-      ]
-    }
-  },
-  "pack43": {
-    "pack": "43",
-    "note": "the two marks again: untouched A two commas, B full disc, C disc with a dark dot; bloodless A four petals, B six narrow petals, C seven petals one fallen (files mark43-*; Pack 42's mark-* kept)",
-    "assets": {
-      "mark43-untouched": [
-        "mark43-untouched-A.png",
-        "mark43-untouched-B.png",
-        "mark43-untouched-C.png"
-      ],
-      "mark43-bloodless": [
-        "mark43-bloodless-A.png",
-        "mark43-bloodless-B.png",
-        "mark43-bloodless-C.png"
-      ]
-    }
-  },
-  "pack47": {
-    "pack": "47",
-    "note": "the smith: the forge place, four sheathed swords (a-d), and a hat test: ronin-ready bare-headed with four head pieces (all registered to the 1024 canvas of ronin-ready)",
-    "assets": {
-      "forge": [
-        "forge.png"
-      ],
-      "sword": [
-        "sword-a.png",
-        "sword-b.png",
-        "sword-c.png",
-        "sword-d.png"
-      ],
-      "ronin-ready-bare": [
-        "ronin-ready-bare.png"
-      ],
-      "head": [
-        "head-a-straw.png",
-        "head-b-travel.png",
-        "head-c-fox.png",
-        "head-d-lacquer.png"
-      ]
-    }
-  },
-  "pack48": {
-    "pack": "48",
-    "note": "the smith's wares as ladders: eight new swords (sheathed above, drawn below) with the black katana as the ninth, cut-mark samples, and eleven head pieces (head48-<id>.png is the registered painting's top 640 rows; -worn is him wearing it on the 1024 canvas of ronin-ready)",
-    "assets": {
-      "sword48": [
-        "sword48-w1.png",
-        "sword48-w2.png",
-        "sword48-w3.png",
-        "sword48-w4.png",
-        "sword48-r1.png",
-        "sword48-r2.png",
-        "sword48-r3.png",
-        "sword48-r4.png"
-      ],
-      "mark48": [
-        "mark48-white.png",
-        "mark48-red.png"
-      ],
-      "head48-earth": [
-        "head48-e2-worn.png",
-        "head48-e3-worn.png",
-        "head48-e4-worn.png"
-      ],
-      "head48-red": [
-        "head48-r2-worn.png",
-        "head48-r3-worn.png",
-        "head48-r4-worn.png",
-        "head48-r5-worn.png"
-      ],
-      "head48-white": [
-        "head48-w2-worn.png",
-        "head48-w3-worn.png",
-        "head48-w4-worn.png",
-        "head48-w5-worn.png"
-      ]
-    }
+   "ronin-ready": [
+    "ronin-ready-A.png"
+   ]
   }
+ },
+ "pack36b": {
+  "pack": "36b",
+  "note": "ninja pilot (step 1b); the eight ronin finals are in docs/art/final/ronin/",
+  "assets": {
+   "ninja-body": [
+    "ninja-body-A.png",
+    "ninja-body-B.png"
+   ],
+   "ninja-kunai": [
+    "ninja-kunai.png"
+   ],
+   "ninja-limbs": [
+    "ninja-limbs.png"
+   ]
+  }
+ },
+ "pack36c": {
+  "pack": "36c",
+  "note": "the ninja as whole painted poses (step 3); body painted on green and keyed in code, see handoff",
+  "assets": {
+   "ninja-run-1": [
+    "ninja-run-1.png"
+   ],
+   "ninja-run-2": [
+    "ninja-run-2.png"
+   ],
+   "ninja-tell": [
+    "ninja-tell.png"
+   ],
+   "ninja-strike": [
+    "ninja-strike.png"
+   ]
+  }
+ },
+ "pack36d": {
+  "pack": "36d",
+  "note": "step 4: new run-2 and reel; finals are in docs/art/final/ronin/",
+  "assets": {
+   "ninja-run-2": [
+    "ninja-run-2.png"
+   ],
+   "ninja-reel": [
+    "ninja-reel.png"
+   ]
+  }
+ },
+ "pack36e": {
+  "pack": "36e",
+  "note": "step 5: the painted shuriken (focus meter); sheet-36e.png",
+  "assets": {
+   "shuriken": [
+    "shuriken-A.png",
+    "shuriken-B.png",
+    "shuriken-C.png"
+   ]
+  }
+ },
+ "pack36f": {
+  "pack": "36f",
+  "note": "step 6: three painted katanas; the new run pair is in docs/art/final/ronin (old pair kept as ninja-run-N-pump.png); sheet-36f.png",
+  "assets": {
+   "katana": [
+    "katana-A.png",
+    "katana-B.png",
+    "katana-C.png"
+   ],
+   "ninja-run-1": [
+    "ninja-run-1.png"
+   ],
+   "ninja-run-2": [
+    "ninja-run-2.png"
+   ]
+  }
+ },
+ "pack37": {
+  "pack": "37",
+  "note": "step 1: guard-pose designs for the five other fighters, two options each; transparent 1024x1024, facing right, green-ground cut-outs",
+  "assets": {
+   "swordsman-guard": [
+    "swordsman-guard-A.png",
+    "swordsman-guard-B.png"
+   ],
+   "spearman-guard": [
+    "spearman-guard-A.png",
+    "spearman-guard-B.png"
+   ],
+   "brute-guard": [
+    "brute-guard-A.png",
+    "brute-guard-B.png"
+   ],
+   "armoured-guard": [
+    "armoured-guard-A.png",
+    "armoured-guard-B.png"
+   ],
+   "heavy-guard": [
+    "heavy-guard-A.png",
+    "heavy-guard-B.png"
+   ]
+  }
+ },
+ "pack38": {
+  "pack": "38",
+  "note": "the hermitage (three places) and the brush (three options), step 1 designs; places are 1536x1024 cut-outs of the scenery alone (no sky, no moon); brushes 1536x512 like katana.png; see HANDOFF-ronin-pack38.md",
+  "assets": {
+   "hermitage": [
+    "hermitage-A.png",
+    "hermitage-B.png",
+    "hermitage-C.png"
+   ],
+   "brush": [
+    "brush-A.png",
+    "brush-B.png",
+    "brush-C.png"
+   ]
+  }
+ },
+ "pack39": {
+  "pack": "39",
+  "note": "the seven seals, three directions (A crests, B pressed stamps, C brushed); 1024x1024 cut-outs; sword/blood/fire = the way of blood levels 1-3, earth alone, wind/light/void = the way of mercy levels 1-3; see HANDOFF-ronin-pack39.md",
+  "assets": {
+   "seal-sword": [
+    "seal-sword-A.png",
+    "seal-sword-B.png",
+    "seal-sword-C.png"
+   ],
+   "seal-blood": [
+    "seal-blood-A.png",
+    "seal-blood-B.png",
+    "seal-blood-C.png"
+   ],
+   "seal-fire": [
+    "seal-fire-A.png",
+    "seal-fire-B.png",
+    "seal-fire-C.png"
+   ],
+   "seal-earth": [
+    "seal-earth-A.png",
+    "seal-earth-B.png",
+    "seal-earth-C.png"
+   ],
+   "seal-wind": [
+    "seal-wind-A.png",
+    "seal-wind-B.png",
+    "seal-wind-C.png"
+   ],
+   "seal-light": [
+    "seal-light-A.png",
+    "seal-light-B.png",
+    "seal-light-C.png"
+   ],
+   "seal-void": [
+    "seal-void-A.png",
+    "seal-void-B.png",
+    "seal-void-C.png"
+   ]
+  }
+ },
+ "pack38c": {
+  "pack": "38c",
+  "note": "step 3: a painted moon, three options, 1024x1024 pale cut-outs for the game to tint; see HANDOFF-ronin-pack38.md",
+  "assets": {
+   "moon": [
+    "moon-A.png",
+    "moon-B.png",
+    "moon-C.png"
+   ]
+  }
+ },
+ "pack39b": {
+  "pack": "39b",
+  "note": "step 1b: radial geometry in a ring, painted, three variants (R1 austere, R2 rich bronze-mirror, R3 wild brushed); see HANDOFF-ronin-pack39.md and sheet-39b.png",
+  "assets": {
+   "wind": [
+    "seal-wind-R1.png",
+    "seal-wind-R2.png",
+    "seal-wind-R3.png"
+   ],
+   "light": [
+    "seal-light-R1.png",
+    "seal-light-R2.png",
+    "seal-light-R3.png"
+   ],
+   "void": [
+    "seal-void-R1.png",
+    "seal-void-R2.png",
+    "seal-void-R3.png"
+   ],
+   "sword": [
+    "seal-sword-R1.png",
+    "seal-sword-R2.png",
+    "seal-sword-R3.png"
+   ],
+   "blood": [
+    "seal-blood-R1.png",
+    "seal-blood-R2.png",
+    "seal-blood-R3.png"
+   ],
+   "fire": [
+    "seal-fire-R1.png",
+    "seal-fire-R2.png",
+    "seal-fire-R3.png"
+   ],
+   "earth": [
+    "seal-earth-R1.png",
+    "seal-earth-R2.png",
+    "seal-earth-R3.png"
+   ]
+  }
+ },
+ "pack38d": {
+  "pack": "38d",
+  "note": "step 4b: the five students' model sheet (past-five-sheet.png, 1536x1024); the three repainted panels keep their step 4 versions as -v1; the four road panels and the repainted three are in docs/art/final/ronin; sheet-38e.png",
+  "assets": {
+   "past-five-sheet": [
+    "past-five-sheet.png"
+   ],
+   "past-disarm": [
+    "past-disarm-v1.png"
+   ],
+   "past-punished": [
+    "past-punished-v1.png"
+   ],
+   "past-vow": [
+    "past-vow-v1.png"
+   ]
+  }
+ },
+ "pack39c": {
+  "pack": "39c",
+  "note": "step 1c: R1 austere and R3 wild brushed repainted: light a true yin-yang, void the emptiest, fire a six-pointed star; sword, blood, earth, wind kept from 1b (copied as -R1b / -R3b); the -alt files are alternates (void with a hairline square, fire as a plain star); see HANDOFF-ronin-pack39.md and sheet-39c.png",
+  "assets": {
+   "sword": [
+    "seal-sword-R1b.png",
+    "seal-sword-R3b.png"
+   ],
+   "blood": [
+    "seal-blood-R1b.png",
+    "seal-blood-R3b.png"
+   ],
+   "fire": [
+    "seal-fire-R1b.png",
+    "seal-fire-R3b.png",
+    "seal-fire-R1b-alt.png",
+    "seal-fire-R3b-alt.png"
+   ],
+   "earth": [
+    "seal-earth-R1b.png",
+    "seal-earth-R3b.png"
+   ],
+   "wind": [
+    "seal-wind-R1b.png",
+    "seal-wind-R3b.png"
+   ],
+   "light": [
+    "seal-light-R1b.png",
+    "seal-light-R3b.png"
+   ],
+   "void": [
+    "seal-void-R1b.png",
+    "seal-void-R3b.png",
+    "seal-void-R1b-alt.png",
+    "seal-void-R3b-alt.png"
+   ]
+  }
+ },
+ "pack39d": {
+  "pack": "39d",
+  "note": "step 1d: R3 brushed only. blood repainted as five claws (alt: six), fire as a wheel of ten horns (alts: twelve; eight fan blades), void in three takes (a radiant, b last trace, c gold); sword, earth, wind, light kept from R3b (copied as -R3c); see HANDOFF-ronin-pack39.md and sheet-39d.png",
+  "assets": {
+   "sword": [
+    "seal-sword-R3c.png"
+   ],
+   "blood": [
+    "seal-blood-R3c.png",
+    "seal-blood-R3c-alt.png"
+   ],
+   "fire": [
+    "seal-fire-R3c.png",
+    "seal-fire-R3c-alt.png",
+    "seal-fire-R3c-alt2.png"
+   ],
+   "earth": [
+    "seal-earth-R3c.png"
+   ],
+   "wind": [
+    "seal-wind-R3c.png"
+   ],
+   "light": [
+    "seal-light-R3c.png"
+   ],
+   "void": [
+    "seal-void-R3c-a.png",
+    "seal-void-R3c-b.png",
+    "seal-void-R3c-c.png"
+   ]
+  }
+ },
+ "pack38g": {
+  "pack": "38g",
+  "note": "step 5, his paintings about the hermitage; sheet-38g.png; pieces cut out on transparency, awaiting the designer's pick of arrangement A, B or C",
+  "assets": {
+   "scroll-falls": [
+    "paint-scroll-falls.png"
+   ],
+   "scroll-mountain": [
+    "paint-scroll-mountain.png"
+   ],
+   "scroll-pine-heron": [
+    "paint-scroll-pine-heron.png"
+   ],
+   "scroll-circle": [
+    "paint-scroll-circle.png"
+   ],
+   "scroll-back": [
+    "paint-scroll-back.png"
+   ],
+   "drying-line": [
+    "paint-line.png"
+   ],
+   "ground-stack": [
+    "paint-stack.png"
+   ],
+   "ground-inkstone": [
+    "paint-inkstone.png"
+   ],
+   "ground-bowl": [
+    "paint-bowl.png"
+   ],
+   "ground-brushpot": [
+    "paint-brushpot.png"
+   ],
+   "scroll-rack": [
+    "paint-rack.png"
+   ]
+  }
+ },
+ "pack40": {
+  "pack": "40",
+  "note": "the road, step 1 designs: A one screen, B long scroll (three pieces joined: road-B-strip.png), C winding road",
+  "assets": {
+   "road-A": [
+    "road-A.png"
+   ],
+   "road-B": [
+    "road-B-strip.png"
+   ],
+   "road-C": [
+    "road-C.png"
+   ]
+  }
+ },
+ "pack42": {
+  "pack": "42",
+  "note": "two marks beside the seal: untouched A-C, bloodless A-C (A of each is the painted version of the stopgap)",
+  "assets": {
+   "mark-untouched": [
+    "mark-untouched-A.png",
+    "mark-untouched-B.png",
+    "mark-untouched-C.png"
+   ],
+   "mark-bloodless": [
+    "mark-bloodless-A.png",
+    "mark-bloodless-B.png",
+    "mark-bloodless-C.png"
+   ]
+  }
+ },
+ "pack43": {
+  "pack": "43",
+  "note": "the two marks again: untouched A two commas, B full disc, C disc with a dark dot; bloodless A four petals, B six narrow petals, C seven petals one fallen (files mark43-*; Pack 42's mark-* kept)",
+  "assets": {
+   "mark43-untouched": [
+    "mark43-untouched-A.png",
+    "mark43-untouched-B.png",
+    "mark43-untouched-C.png"
+   ],
+   "mark43-bloodless": [
+    "mark43-bloodless-A.png",
+    "mark43-bloodless-B.png",
+    "mark43-bloodless-C.png"
+   ]
+  }
+ },
+ "pack47": {
+  "pack": "47",
+  "note": "the smith: the forge place, four sheathed swords (a-d), and a hat test: ronin-ready bare-headed with four head pieces (all registered to the 1024 canvas of ronin-ready)",
+  "assets": {
+   "forge": [
+    "forge.png"
+   ],
+   "sword": [
+    "sword-a.png",
+    "sword-b.png",
+    "sword-c.png",
+    "sword-d.png"
+   ],
+   "ronin-ready-bare": [
+    "ronin-ready-bare.png"
+   ],
+   "head": [
+    "head-a-straw.png",
+    "head-b-travel.png",
+    "head-c-fox.png",
+    "head-d-lacquer.png"
+   ]
+  }
+ },
+ "pack48": {
+  "pack": "48",
+  "note": "the smith's wares as ladders: eight new swords (sheathed above, drawn below) with the black katana as the ninth, cut-mark samples, and eleven head pieces (head48-<id>.png is the registered painting's top 640 rows; -worn is him wearing it on the 1024 canvas of ronin-ready)",
+  "assets": {
+   "sword48": [
+    "sword48-w1.png",
+    "sword48-w2.png",
+    "sword48-w3.png",
+    "sword48-w4.png",
+    "sword48-r1.png",
+    "sword48-r2.png",
+    "sword48-r3.png",
+    "sword48-r4.png"
+   ],
+   "mark48": [
+    "mark48-white.png",
+    "mark48-red.png"
+   ],
+   "head48-earth": [
+    "head48-e2-worn.png",
+    "head48-e3-worn.png",
+    "head48-e4-worn.png"
+   ],
+   "head48-red": [
+    "head48-r2-worn.png",
+    "head48-r3-worn.png",
+    "head48-r4-worn.png",
+    "head48-r5-worn.png"
+   ],
+   "head48-white": [
+    "head48-w2-worn.png",
+    "head48-w3-worn.png",
+    "head48-w4-worn.png",
+    "head48-w5-worn.png"
+   ]
+  }
+ },
+ "pack49": {
+  "pack": "49",
+  "note": "white ladder as ice (w2-w4 swords, marks, w2-w5 head pieces), three earth katanas e2-e4 with ink marks; files as Pack 48 with 49 (mark49-* came back with four rows each)",
+  "assets": {
+   "sword49": [
+    "sword49-w2.png",
+    "sword49-w3.png",
+    "sword49-w4.png",
+    "sword49-e2.png",
+    "sword49-e3.png",
+    "sword49-e4.png"
+   ],
+   "mark49": [
+    "mark49-white.png",
+    "mark49-earth.png"
+   ],
+   "head49-white": [
+    "head49-w2-worn.png",
+    "head49-w3-worn.png",
+    "head49-w4-worn.png",
+    "head49-w5-worn.png"
+   ]
+  }
+ }
 }
