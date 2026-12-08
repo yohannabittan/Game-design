@@ -627,3 +627,7 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer, on Pack 45's five options for UNTOUCHED: "how about. the moon is illuminated from behind". Art Pack 46 tried four (a soft corona, an eclipse rim, shafts, light on the land), each alone and with the wreath; the sheet is with the designer. The orchestrator's read: light on the land is the one that is unmistakably "lit from behind" on the road itself, with the eclipse rim's bright line to carry it at small size; in these composites the wreath lost its white and must stay on top of the light.
 - For the retro: each of the three landing stops was an older check the builder had not been told to run. The suite is too long to hand to builders (22 minutes), so a builder's named list is the orchestrator's guess; a cheap "which check files mention the thing I changed" lookup would catch most of these before landing.
 
+### 2026-12-08 15:55 UTC: light on the land
+
+- The designer, on Pack 46: "i like light on land but the wreath is showingup not well its overlapped". Decided: UNTOUCHED lights the night's moon from behind and the light falls on the land; BLOODLESS wreathes it; the wreath always sits on top in its full white. `prd-v0.26.md` (the secrets): hidden until earned, decorating the stop on the road, and arriving on the dawn's own moon when earned. The small stamps of v0.19 and the card's two rows go.
+

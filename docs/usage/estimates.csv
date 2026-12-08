@@ -189,3 +189,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin art Pack 45: UNTOUCHED's decoration to go with the wreath,art,claude-sonnet-5-5,20,yes,,,five options alone and with the wreath on a road stop; a sheet
 2026-12-08,Ronin art Pack 46: UNTOUCHED as a moon lit from behind,art,claude-sonnet-5-5,15,yes,,,four ways of lighting the stop's moon from behind; alone and with the wreath; a sheet
 2026-12-08,Ronin v51 verifier: the road down; who comes from above; pause on a tap,verify,claude-opus-5-5,40,,,,every night ends; every man whole on screen from first frame; a slash never pauses; nights 2 and 3 after the change
+2026-12-08,Ronin v0.26: the secrets,build,claude-opus-5-5,60,,,,UNTOUCHED lights the stop's moon from behind onto the land; BLOODLESS wreathes it; hidden until earned; the dawn's moon takes them
