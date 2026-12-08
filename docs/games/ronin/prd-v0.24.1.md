@@ -26,3 +26,9 @@ Only the further cuts on a falling body. Nothing about living men, steel, kunai,
 - The pause in the middle of a slow butchery; losing the last heart mid-butchery; the night ending mid-butchery (the dawn comes and the number is right).
 - `butcher`, `kills`, `verify-kills`, `balance`, `verify-balance`, `powers`, `journey`, `lesson`, `cuts` pass; replay hashes unchanged, or the report says why one moved; `RULES.md` sections 3, 4.4 and 18 changed to the new truth (`node tools/codemap.mjs ronin --check` passes); `npm run smoke` exits 0 (the landing runs the whole suite).
 - A GIF, `docs/games/ronin/frames-v24/butcher-slow.gif`: a slow wide scribble that butchers, then a W through three men that fells each once.
+
+## As built (2026-12-08, accepted by the orchestrator)
+
+- `kill.near` 26; `kill.windowSame` 1.5 s, not 1.2: at 1.2 the slow wide scribbles on a swordsman or a brute still missed (the finger needs about 1.25 to 1.4 s to go out and come back).
+- One number beyond this PRD: `kill.turnStraight` 0.8. A leg whose ends are closer together than 0.8 of its path's length is a curve, and its end is no turn; without it a spiral of one and a half loops butchered. v0.24 said "a curve never butchers", so this is within its intent.
+- Left for the designer's eye: a slow butchery's second and third cuts land where he stood after his pieces have fallen out of sight. Holding his pieces while the touch that cut him is still down would fix the look; it is a feel change and was not made.
