@@ -560,3 +560,10 @@ The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what'
 - The designer, with an export from a desktop session on v43: "it was good, i think there may be a bug with butchering or you need to explain to me better how to trigger buthcering." Not a judging bug: butchery needs three separate touches inside 0.45 s each, and a scribble with the finger down is one stroke. `prd-v0.24.md` makes the scribble count; `playtests/2026-12-08-v43-desktop.md`.
 - The designer: "is there a way to help with the rewarming that you can think of ?" Answered in chat: the lever is a smaller conversation (compact before stepping away, or a fresh session from the handoff file), coming back with one message, and changing model only at the start of a block.
 
+### 2026-12-08 09:45 UTC: a sword smith; four things from the desk
+
+- The designer: "and when we talked about unlockables you only made the memories unlockable right or other things as well". Answered in chat: what each seal, mark and story beat opens today (tellings, looks, powers, marks, memories, the title's scrolls).
+- The designer: "i think we need a sword smith". Not yet a decision: the orchestrator reads it as a place where what has been earned is put on the blade (looks and powers are worn automatically today, with no choosing), and asked what they picture before sketching.
+- The designer: "issues im having, kunai throwers on the first night keep throwing if they hit, they should only get one even if they hit they should then run away otherwise it snwoballs and gets overwhelming"; "als oon computer there should be a way to trigger bullet time like with spacebar or something"; "Also in bullet time we should be able to see where the blades are to not hit them, and i just got in a situation where i couldnt disarm kunai throwers because they had thrown". `prd-v0.25.md`, to be built after the butchery step lands (both are in the fight).
+- `ronin-v44` (the tied scroll's line) is live.
+
