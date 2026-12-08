@@ -102,10 +102,10 @@ for (const g of groups) {
 const out = md.join('\n') + '\n', dest = join(ROOT, 'docs', 'games', slug, 'INDEX.md');
 // Names the recipes give in backticks must still exist: declared, a TUNING block, or a word in the game's source, its
 // sw.js, the check helpers or tools/drive.mjs. Paths, commands and anything with a space are not names and are skipped.
-function deadRecipeNames() {
-  const rec = join(ROOT, 'docs', 'games', slug, 'RECIPES.md');
+function deadNames(doc) { // doc: RECIPES.md (where to touch) or RULES.md (the rules as built)
+  const rec = join(ROOT, 'docs', 'games', slug, doc);
   if (!existsSync(rec)) return [];
-  const extra = [join(ROOT, 'games', slug, 'sw.js'), join(ROOT, 'tools', 'checks', `${slug}.mjs`), join(ROOT, 'tools', 'drive.mjs')].filter(existsSync).map((f) => readFileSync(f, 'utf8'));
+  const extra = [join(ROOT, 'games', slug, 'sw.js'), join(ROOT, 'games', slug, 'src', 'engine.js'), join(ROOT, 'tools', 'checks', `${slug}.mjs`), join(ROOT, 'tools', 'drive.mjs')].filter(existsSync).map((f) => readFileSync(f, 'utf8'));
   const text = files.map((f) => f.lines.join('\n')).concat(extra).join('\n');
   const dead = new Set();
   for (const m of readFileSync(rec, 'utf8').matchAll(/`([^`\n]+)`/g)) {
@@ -116,12 +116,14 @@ function deadRecipeNames() {
   }
   return [...dead];
 }
+const deadRecipeNames = () => deadNames('RECIPES.md'), deadRuleNames = () => deadNames('RULES.md');
 if (flag === '--check') {
-  const fresh = existsSync(dest) && readFileSync(dest, 'utf8') === out, dead = deadRecipeNames();
+  const fresh = existsSync(dest) && readFileSync(dest, 'utf8') === out, dead = deadRecipeNames(), deadR = deadRuleNames();
   if (!fresh) console.log(`STALE ${slug}: INDEX.md is out of date; run node tools/codemap.mjs ${slug}`);
   if (dead.length) console.log(`STALE ${slug}: RECIPES.md names code that no longer exists: ${dead.join(', ')}`);
-  if (fresh && !dead.length) console.log(`ok   ${slug}: INDEX.md is up to date, and every name in RECIPES.md exists`);
-  process.exit(fresh && !dead.length ? 0 : 1);
+  if (deadR.length) console.log(`STALE ${slug}: RULES.md names code that no longer exists: ${deadR.join(', ')}`);
+  if (fresh && !dead.length && !deadR.length) console.log(`ok   ${slug}: INDEX.md is up to date, and every name in RECIPES.md and RULES.md exists`);
+  process.exit(fresh && !dead.length && !deadR.length ? 0 : 1);
 }
 writeFileSync(dest, out);
 console.log(`wrote ${relative(ROOT, dest)}: ${groups.length} sections, ${decls.length} declarations, ${tuning.length} TUNING blocks, ${Math.round(out.length / 1024)} KB`);

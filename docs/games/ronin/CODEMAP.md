@@ -1,6 +1,6 @@
 # Ronin: where things are
 
-One file, `games/ronin/src/game.js` (about 5,000 lines). Line numbers move with every build: find a name with `node tools/codemap.mjs ronin --where <word>`, and see `INDEX.md` (generated) for every declaration. This page says which names to ask for. It is kept by hand from builders' "what I had to hunt for"; if a name here is gone, say so in your report.
+One file, `games/ronin/src/game.js` (about 5,900 lines). Line numbers move with every build: find a name with `node tools/codemap.mjs ronin --where <word>`, and see `INDEX.md` (generated) for every declaration. This page says which names to ask for. It is kept by hand from builders' "what I had to hunt for"; if a name here is gone, say so in your report.
 
 | To change | Ask for |
 | --- | --- |

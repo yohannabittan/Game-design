@@ -15,7 +15,7 @@ Numbers are named by their `TUNING` path (in `games/arena/src/tuning.js`). Funct
 ## 2. A run, start to end
 
 1. **Story.** A fresh save opens on Old Brutus's five animated cards (`STORY`, `story`; timings in `story`), with a Skip plaque. It can be replayed from the menu.
-2. **Menu** (`menu`): Play (or "Resume: arena, bout N" when a run is saved), New run, The Ludus (a gold dot when fame buys something, `ludusBuys`), Story, Sound, Training, and the two walls (champions carved in stone, the fallen in chalk). Under the walls, a small plaque shows the build number ("v74 · NEW", from the top entry of `notes.js`); tapping it opens the "What's new" card (`menu.drawCard`): the last five builds, newest first, each a few things to try, turned by the arrows or a swipe, closed by Close or a tap outside. There is no unread memory in the save.
+2. **Menu** (`menu`): Play (or "Resume: arena, bout N" when a run is saved), New run, The Ludus (a gold dot when fame buys something), Story, Sound, Training, and the two walls (champions carved in stone, the fallen in chalk). Under the walls, a small plaque shows the build number ("v74 · NEW", from the top entry of `notes.js`); tapping it opens the "What's new" card (`menu.drawCard`): the last five builds, newest first, each a few things to try, turned by the arrows or a swipe, closed by Close or a tap outside. There is no unread memory in the save.
 3. **Arena picker** (`pickArena`): the arenas opened so far, plus the next one shut with its champion's silhouette. A veteran from the Wall of Champions may be picked instead of a roll, only in an open arena above the one they cleared (`vetArenas`, `vetMe`).
 4. **The roll** (`roll`): six wheels, one at a time: size, Strength, Speed, Stamina, origin, reason (`ME_WHEEL`, `rollMe`). Each stat wheel's odds are a named tier tilted by size and by the stat before it (`me.statTiers`, `me.tilt`, `me.chain`, `statTier`). The run's one token (`token`: 1) can Respin one body wheel here (`respinMe`) or Reroll a draft later.
 5. **The purse** (`drawPurse`, "THE ARMOURER'S TENT"): 45 gold in every arena (`purse.gold`) buys a weapon, plates by the slot, a sidearm, a second blade and knives (`purseCost`). Gold left over carries into the run.
@@ -160,7 +160,7 @@ While the Trickster or Showman is shut, the scribe and the baker start with `STA
 
 **Knives** (`knives`): `knives.price` 8 each, at most `knives.max` 6, bought in the purse, the tent and the stall (`knifeRow`, `knifeBuy`), kept for the run. In a gap: `knives.dmg` 12 (`knifeGap`); on bare skin `knives.skin` 4 with a puncture mark, no bleed, by the bare-hit cards (Haemorrhage: NO BITE; Sharp Edge adds) (`knifeSkin`); on plate (PLATE, a dull knock) or in the air: nothing; flight `knives.speed` H/s.
 
-**The bow's arrows** (`arrowLands`): a gap takes `bow.gap` (2) x a gladius jab's gap hit (`plainGap`) x the draw's power; bare skin `bow.skin` (1) and a stagger; plate nothing. Raising it makes him rush in (x `bow.rush`) and a beast strike within `bow.pounce` s.
+**The bow's arrows** (`arrowLands`): a gap takes `bow.gap` (2) x a gladius jab's gap hit (`plainGap`) x the draw's power; bare skin `bow.skin` (1) and a stagger; plate nothing. Raising it makes him rush in and a beast strike within `bow.pounce` s.
 
 ## 6. Foes
 
