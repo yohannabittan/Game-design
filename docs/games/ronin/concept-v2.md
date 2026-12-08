@@ -708,3 +708,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - Decided: Packs 48 and 49 stand as candidates (go with them). The ladders grow longer than four rungs. Earth takes other kinds of sword (wood, bamboo, an older age, stone). White begins with the bamboo practice sword (a sword that cannot cut) and goes on past ice to moonstone and light. The secret ladder's pieces may break the game's own manner.
 - Orchestrator's reading of "more unlockables": longer ladders, and a test of a third kind of thing to wear (something on his back: it changes his outline, which is what reads at his size, and leaves his robe's colour to the wild looks). Art Pack 50. The requirements table put to the designer on 2026-12-08 23:20 is to be redone for the longer ladders.
 
+### 2026-12-09 00:00 UTC: the order
+
+- The designer asked "How can I access tge smith when it's live" and "When do you plan to build the next levels". The orchestrator's answer: the smith in two steps (swords first, head pieces after him repainted bare-headed); then the duel as a touchable sketch; then night 5, the gate; and that four new places cost more art than is left (about US$14 against US$12.55, with the smith's finals and the memory panels wanting the same money).
+- The designer: "I agree this is good maybe you can do these in parallel to the smith". Decided: `prd-v0.29.md` (the smith, swords) and the duel's sketch go at once. The way in for now is a word button on the road (the orchestrator had said "the forge stands as a place on the road": that needs new art and comes with the finals).
+
