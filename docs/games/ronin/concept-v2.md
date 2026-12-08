@@ -654,3 +654,7 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer: "I think we also need to show whats needed and there should probably be different ladderes yeah like the earth ladder the white ladder and red ladder". Decided: three ladders at the smith (earth, white, red), and a piece not yet earned shows what it needs.
 - Orchestrator's proposal for how, to go in the smith's PRD: no numbers or words; under a piece not yet earned, the seals it asks for are drawn as small seal pictures, dim until held (two dim blood seals under the third red sword: hold a blood seal or deeper on two nights). A rung asks for more seals, then deeper ones, as it rises. Pieces opened by a secret show nothing until earned, as the secrets themselves do.
 
+### 2026-12-08 17:25 UTC: a fourth ladder, hidden
+
+- The designer: "the secret ladder should be revealed only once you have achieved your first bloodless or untouched". Decided: four ladders at the smith. Earth, white and red are there from the start and show what each rung needs. The secret ladder is not there at all (no empty rack, no dim shapes) until the first UNTOUCHED or BLOODLESS is earned on any night; from then it stands with the others, and its rungs show what they need in the secrets' own pictures (the lit moon for UNTOUCHED, the wreath's flower for BLOODLESS). Its pieces are not yet designed: an art pack after Pack 48's pick.
+
