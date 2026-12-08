@@ -133,8 +133,9 @@ export default async function (t) {
       await g.until(() => { const pk = window.__engine.game.scenes.play.state.pk; return pk && pk.ph === 'draw'; }, 120);
       await g.down(200, 200, 3); await g.frames(1); await g.move(230, 230, 3); await g.frames(20);
       const left = () => P(g, () => ({ rem: geo.btLeft(), ph: S.pk && S.pk.ph, t: S.pk && S.pk.t, lim: S.pk && S.pk.limit, down: S.down }));
-      const a = await left();
-      const r = await E(g, () => geo.pauseRect(E)); await g.down(r.x + r.w / 2, r.y + r.h / 2, 4); await g.frames(1); await g.up(r.x + r.w / 2, r.y + r.h / 2, 4);
+      // v0.17: the button pauses on a tap (the lift), so the seconds are read once the second thumb is down and before it lifts
+      const r = await E(g, () => geo.pauseRect(E)); await g.down(r.x + r.w / 2, r.y + r.h / 2, 4); await g.frames(1);
+      const a = await left(); await g.up(r.x + r.w / 2, r.y + r.h / 2, 4);
       const b = await left(); await g.frames(240); const c2 = await left();
       t.ok('paused in bullet time, four seconds: the seconds left (ring and bar) are exactly where they were', a.ph === 'draw' && a.rem > 0.2 && a.rem < 1 && b.rem === a.rem && c2.rem === a.rem && b.t === a.t && c2.t === a.t, JSON.stringify({ a, b, c2 }));
       await g.up(260, 240, 3);

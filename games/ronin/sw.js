@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v50';
+const CACHE_VERSION = 'ronin-v51';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -52,6 +52,9 @@ const ASSETS = [
   './assets/pass-back.webp',
   './assets/pass-mid.webp',
   './assets/pass-ground.webp',
+  './assets/road-back.webp', // v0.17: night 4's road down, three layers
+  './assets/road-mid.webp',
+  './assets/road-ground.webp',
   './assets/brush.webp', // v0.12: his brush on night 1, and its tassel
   './assets/brush-tassel.webp',
   './assets/katana-wrapped.webp', // v0.12 B: night 1's dawn: the sword taken from the rock, and the past in panels

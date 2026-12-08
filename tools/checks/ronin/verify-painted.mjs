@@ -43,11 +43,14 @@ export default async function (t) {
     await g.ev((c) => { window.__engine.game.TUNING.paint.cloth = c; }, cloth);
     for (let i = 0; i < 160; i++) {
       await g.frames(12);
-      const tg = await g.ev(() => { const P = window.__engine.game.scenes.play, S = P.state; if (S.over) return null; if (S.focus >= 1 && !S.pk) return { tap: true }; let b = null; for (const e of S.fighters) if (!e.dead && !P.geo.hid(e) && (!b || Math.abs(e.x - 437) < Math.abs(b.x - 437))) b = e; return b ? { x: b.x, y: b.y - 50 } : { idle: 1 }; });
+      // the nearest man on the ground and on the screen: on the road the perches stand so high that a stroke at a man up there, or one still
+      // off the screen's edge, began on the pause button and paused the night (v0.17); he is cut once he has dropped
+      const tg = await g.ev(() => { const P = window.__engine.game.scenes.play, S = P.state; if (S.over) return null; if (S.focus >= 1 && !S.pk) return { tap: true }; let b = null; for (const e of S.fighters) if (!e.dead && !P.geo.hid(e) && !['walkh', 'run', 'cr'].includes(e.state) && Math.abs(e.x - 437) < 400 && (!b || Math.abs(e.x - 437) < Math.abs(b.x - 437))) b = e; return b ? { x: b.x, y: b.y - 50 } : { idle: 1 }; });
       if (!tg) break;
       if (tg.tap) { const c = await scr(g, [437, 120]); await g.tap(c.x, c.y); continue; }
       if (tg.idle) continue;
       const a = await scr(g, [tg.x - 40, tg.y - 10]), b = await scr(g, [tg.x + 40, tg.y + 10]);
+      if (await g.ev((a) => { const E = window.__engine; return E.hit(E.game.scenes.play.geo.pauseRect(E), a); }, a)) continue;
       await g.stroke(a.x, a.y, [[0, 0, 0], [3, b.x - a.x, b.y - a.y]]);
     }
     return g.ev(() => { const S = window.__engine.game.scenes.play.state; return JSON.stringify({ score: S.score, kills: S.kills, lives: S.lives, bt: S.btDone, parries: S.parries, clock: S.clock.toFixed(3), f: S.fighters.map((e) => [e.kit, e.state, Math.round(e.x * 100), Math.round(e.y * 100)]) }); });

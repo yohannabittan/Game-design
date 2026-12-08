@@ -18,6 +18,8 @@ const POSES = {
   climbLow: "e.state = 'climb'; e.st = 0.35 * T.move.climb",
   climbTop: "e.state = 'climb'; e.st = 0.9 * T.move.climb",
   high: "e.state = 'walkh'; e.y = e.gy = P.state.__py; e.tx = e.x",
+  // on the road down, standing where he crouches before the drop: the pine's bough (from the left), the guard post's eave (from the right)
+  perch: "const pp = T.place.down.perch[e.s < 0 ? 0 : 1]; e.state = 'walkh'; e.x = e.tx = pp[0]; e.y = e.gy = pp[1]",
   leap: "e.state = 'leap'; e.st = 0.15; e.y = (P.state.__py + e.gy) / 2; e.vx = 0; e.vy = 0; e.land = e.x",
   cracked: "e.state = 'adv'; e.ph = 1.2; e.x0 = e.x; delete e.pl.chest; delete e.pl.padF; e.cracked = true",
 };
@@ -29,24 +31,32 @@ export default async function (t) {
     for (const kit of ['armor', 'heavy']) for (const s of [1, -1]) for (const [pn, src] of Object.entries(POSES)) {
       await g.ev(() => { const S = window.__engine.game.scenes.play.state; S.fighters = []; S.parts = []; S.shots = []; S.rn.exp = 0; S.inv = 99; S.hs = 0; S.wtimer = 1e9; });
       await g.frames(1);
-      await g.ev(() => { const c = window.__engine.ctx.canvas; window.__bg = window.__engine.ctx.getImageData(0, 0, c.width, c.height).data.slice(); });
       await g.ev(([kit, s, src]) => { const P = window.__engine.game.scenes.play, T = window.__engine.game.TUNING, e = P.geo.spawn({ kit, s }); e.x = 437 + s * 190; e.speed = 0; e.gt = 99; e.marked = true; (0, eval)(`(e, T, P) => { ${src}; }`)(e, T, P); }, [kit, s, src]);
       await g.frames(1);
       const r = await g.ev(() => {
         const E = window.__engine, P = E.game.scenes.play, S = P.state, G = P.geo, c = E.ctx.canvas, d = c.width / E.w, e = S.fighters[0], C = E.game.TUNING.cut, slack = 1.5 * 2 / (d * P.view.s);
-        const fg = E.ctx.getImageData(0, 0, c.width, c.height).data, bg = window.__bg, vis = [], all = [];
+        // drawn: the same instant rendered with him and without him, so nothing but he differs. Up on the road's perches a black man stands against
+        // its near-black sky at the screen's top, seen by his rim: inside it his ink differs from the sky by 7 to 30 (sum of RGB); in the open by 40 or more
+        P.render(E.ctx, E); const fg = E.ctx.getImageData(0, 0, c.width, c.height).data; S.fighters = []; P.render(E.ctx, E); const bg = E.ctx.getImageData(0, 0, c.width, c.height).data; S.fighters = [e]; P.render(E.ctx, E);
+        const vis = [], all = [];
         for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) {
-          const i = (y * c.width + x) * 4; if (Math.abs(fg[i] - bg[i]) + Math.abs(fg[i + 1] - bg[i + 1]) + Math.abs(fg[i + 2] - bg[i + 2]) <= 30) continue;
+          const i = (y * c.width + x) * 4; if (Math.abs(fg[i] - bg[i]) + Math.abs(fg[i + 1] - bg[i + 1]) + Math.abs(fg[i + 2] - bg[i + 2]) <= 6) continue;
           const q = G.toStage({ x: x / d, y: y / d }); all.push([q.x, q.y]); if (G.paintTest(e, [q.x, q.y], [q.x, q.y]).sd <= 0) vis.push([q.x, q.y]);
         }
         let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of all) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
         x0 -= 40; x1 += 40; y0 -= 40; y1 += 40;
         const segD = (q, ax, ay, dx, dy, L2) => { const u = Math.max(0, Math.min(1, ((q[0] - ax) * dx + (q[1] - ay) * dy) / L2)); return Math.hypot(q[0] - ax - dx * u, q[1] - ay - dy * u); };
         let sd = 777; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        // a thumb's stroke lies on the screen: each is clipped to it (on the road's perches a tall man reaches above its top, where nothing is drawn or can be touched)
+        const tl = G.toStage({ x: 0, y: 0 }), br = G.toStage({ x: E.w, y: E.h });
+        const clip = (ax, ay, bx, by) => { let u0 = 0, u1 = 1; const dx = bx - ax, dy = by - ay;
+          for (const [p, q] of [[-dx, ax - tl.x], [dx, br.x - ax], [-dy, ay - tl.y], [dy, br.y - ay]]) { if (!p) { if (q < 0) return null; continue; } const r = q / p; if (p < 0) u0 = Math.max(u0, r); else u1 = Math.min(u1, r); }
+          return u1 - u0 > 0.05 ? [ax + dx * u0, ay + dy * u0, ax + dx * u1, ay + dy * u1] : null; };
         const tally = {}, holes = [], air = [], plAir = [];
         for (let i = 0; i < 260; i++) {
-          const cx_ = x0 + rnd() * (x1 - x0), cy_ = y0 + rnd() * (y1 - y0), a = rnd() * Math.PI, ax = cx_ - Math.cos(a) * 60, ay = cy_ - Math.sin(a) * 60, bx = cx_ + Math.cos(a) * 60, by = cy_ + Math.sin(a) * 60;
-          const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy; let n = 0, near = 1e9;
+          const cx_ = x0 + rnd() * (x1 - x0), cy_ = y0 + rnd() * (y1 - y0), a = rnd() * Math.PI, sg = clip(cx_ - Math.cos(a) * 60, cy_ - Math.sin(a) * 60, cx_ + Math.cos(a) * 60, cy_ + Math.sin(a) * 60);
+          if (!sg) { tally.off = (tally.off || 0) + 1; continue; }
+          const [ax, ay, bx, by] = sg, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy; let n = 0, near = 1e9;
           for (const q of vis) if (segD(q, ax, ay, dx, dy, L2) < 1.5) n++;
           for (const q of all) near = Math.min(near, segD(q, ax, ay, dx, dy, L2));
           S.strokeId = 2e6 + i; const tt = G.firstTouch(e, ax, ay, bx, by, false); let k = 'none', best = 9; for (const q of ['plate', 'steel', 'hand', 'body']) if (tt[q] && tt[q].u < best) { best = tt[q].u; k = q; }

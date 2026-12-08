@@ -15,9 +15,11 @@ export default async function (t) {
   let id0 = await P(g, () => S.strokeId);
   await g.stroke(r.x - 60, r.y + 20, [[0, 0, 0], [6, 120, 0]]); await g.frames(2);
   t.ok('a stroke passing over the button does not pause', !(await paused()), '');
-  // begins on the button, leaves: pauses, no stroke, no resume by lifting elsewhere
+  // begins on the button, leaves: a stroke, not a pause
   await g.down(...mid(r), 5); await g.frames(1); await g.move(r.x - 80, r.y + 40, 5); await g.frames(1); await g.up(r.x - 80, r.y + 40, 5); await g.frames(2);
-  t.ok('a stroke begun on the button pauses and its lift elsewhere does not resume or choose', await paused(), '');
+  t.ok('a stroke begun on the button does not pause (v0.17: the button pauses on a tap, so a slash begun there is a slash)', !(await paused()), '');
+  await g.tap(...mid(r)); await g.frames(2);
+  t.ok('a tap on the button pauses', await paused(), '');
   const a = await snap(g); await g.frames(120); t.ok('still frozen', a === (await snap(g)), '');
   // pause twice: tap where the button was while paused
   await g.tap(...mid(r)); await g.frames(2);

@@ -3,7 +3,7 @@
 // waiting to drop crouches on the bough or ledge; a kunai from either side cut from the air by a stroke begun after it left the hand;
 // a man before a dark mass is rimmed in the drawn frame; the pass's four lanterns stand on its posts, go out on time and the dark hides and
 // shows men as on the rooftop; each night fought by a scripted player reaches dawn with cuts, heads, three-stroke kills, disarms and parries;
-// a frame's place work is a few small draws; with a place's images blocked its night is the rooftop and plays; nights 1 and 4 as they were,
+// a frame's place work is a few small draws; with a place's images blocked its night is the rooftop and plays; night 1 as it was and night 4 on the road (v0.17),
 // and a version-7 save loads unchanged.
 import { put, cut, into } from './_kit.mjs';
 
@@ -34,11 +34,11 @@ const differs = (g, box) => g.ev((b) => {
 }, box);
 
 export default async function (t) {
-  // 1. the places: the forest on night 2 and the pass on night 3, at both sizes; the hermitage on night 1; night 4 the rooftop
+  // 1. the places: the forest on night 2 and the pass on night 3, at both sizes; the hermitage on night 1; night 4 the road down (v0.17, roaddown.mjs)
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await open(t, { w, h }); const on = [];
     for (const n of [1, 2, 3, 4]) { await night(g, n); await g.frames(6); on.push([(await geo(g, () => geo.herm())).on, (await geo(g, () => geo.place())).on]); }
-    t.eq(`${w}x${h}: night 1 at the hermitage, night 2 in the forest, night 3 on the pass, night 4 on the rooftop`, JSON.stringify(on), JSON.stringify([[true, null], [false, 'forest'], [false, 'pass'], [false, null]]));
+    t.eq(`${w}x${h}: night 1 at the hermitage, night 2 in the forest, night 3 on the pass, night 4 on the road down (v0.17)`, JSON.stringify(on), JSON.stringify([[true, null], [false, 'forest'], [false, 'pass'], [false, 'down']]));
     t.eq(`${w}x${h}: the places: no console errors`, g.errors(), []);
     await g.close();
   }
@@ -191,14 +191,14 @@ export default async function (t) {
     await g.close();
   }
 
-  // 6. nights 1 and 4 as they were; a version-7 save loads unchanged
+  // 6. night 1 as it was, night 4 on the road down with no lanterns (v0.17; its rooftop fallback is checked in roaddown.mjs); a version-7 save loads unchanged
   {
     const V7 = { __v: 7, data: { lessonDone: true, dawnSeen: true, last: 3, nights: { 1: { best: 1200, seals: { fire: 'sword', void: 'wind' } }, 2: { best: 300, seals: { earth: 'earth' } }, 3: { best: 0, seals: {} } } } };
     const g = await open(t, { n: 0, raw: V7 });
     const sv = await geo(g, () => [geo.nightSave(1).best, geo.nightSave(1).seals.void, geo.nightSave(2).seals.earth, E.save.get('last')]);
     await night(g, 4); const n4 = await geo(g, () => ({ herm: geo.herm().on, place: geo.place().on, lanterns: geo.place().lanterns.length }));
     await night(g, 1); const n1 = await geo(g, () => ({ herm: geo.herm().on, place: geo.place().on, lanterns: geo.place().lanterns.length }));
-    t.ok('nights 1 and 4 as they were (the hermitage with no lanterns; the rooftop with its two); a version-7 save keeps its nights and seals', n1.herm && !n1.place && n1.lanterns === 0 && !n4.herm && !n4.place && n4.lanterns === 2 && JSON.stringify(sv) === '[1200,"wind","earth",3]', JSON.stringify({ n1, n4, sv }));
+    t.ok('night 1 as it was (the hermitage, no lanterns), night 4 on the road down (v0.17: no lanterns; the rooftop and its two are the fallback); a version-7 save keeps its nights and seals', n1.herm && !n1.place && n1.lanterns === 0 && !n4.herm && n4.place === 'down' && n4.lanterns === 0 && JSON.stringify(sv) === '[1200,"wind","earth",3]', JSON.stringify({ n1, n4, sv }));
     await g.close();
   }
 }

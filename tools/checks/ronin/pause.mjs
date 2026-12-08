@@ -1,5 +1,5 @@
-// v0.11 B (prd-v0.11.md, B. Acceptance 1 to 4): the pause button top right, in the safe area and clear of the HUD; a touch on it pauses and is
-// never a stroke or the bullet-time tap; paused, nothing moves (in the fight and in bullet time) and resume carries on with no jump; a stroke in
+// v0.11 B (prd-v0.11.md, B. Acceptance 1 to 4): the pause button top right, in the safe area and clear of the HUD; a tap on it pauses and is
+// never a cut or the bullet-time tap (v0.17.1: on the lift; a touch begun on it that moves away is a stroke, and cuts); paused, nothing moves (in the fight and in bullet time) and resume carries on with no jump; a stroke in
 // hand ends cleanly; "again" and "journey" write nothing; the page hidden pauses. The dawn and the journey: seals.mjs.
 import { boot, put } from './_kit.mjs';
 
@@ -33,8 +33,8 @@ export default async function (t) {
     await P(g, () => { S.focus = 1; return 1; });
     const id0 = await P(g, () => S.strokeId);
     await tapR(g, L.r); await g.frames(1);
-    const a = await P(g, () => ({ paused: geo.paused(), id: S.strokeId, pk: !!S.pk, down: S.down }));
-    t.ok(`${w}x${h}: a touch on it pauses; it is not a stroke and not the bullet-time tap`, a.paused && a.id === id0 && !a.pk && !a.down, JSON.stringify(a));
+    const a = await P(g, () => ({ paused: geo.paused(), id: S.strokeId, pk: !!S.pk, down: S.down, kills: S.kills, trail: S.trail.length }));
+    t.ok(`${w}x${h}: a tap on it pauses (on the lift); it cuts nothing and is not the bullet-time tap`, a.paused && a.id <= id0 + 1 && !a.pk && !a.down && a.kills === 0, JSON.stringify(a));
     // 2: ten seconds paused, then resume: nothing moved, and no jump
     const s0 = await still(g); await g.frames(w === 844 ? 600 : 180); const s1 = await still(g);
     t.ok(`${w}x${h}: ten seconds paused: the clock, every fighter and every kunai are where they were`, s0 === s1 && JSON.parse(s0).f.length > 0, s0.slice(0, 200));
@@ -44,7 +44,7 @@ export default async function (t) {
     t.ok(`${w}x${h}: resume carries on, one frame later (no jump in time)`, !n1.p && Math.abs(n1.now - n0 - 1 / 60) < 1e-9, JSON.stringify({ n0, n1 }));
     await g.close();
   }
-  // a stroke in hand when the pause is touched with another thumb: the stroke ends there, its lift does nothing; after resume strokes work
+  // a stroke in hand when another thumb taps the pause: the stroke ends there, its lift does nothing; after resume strokes work
   {
     const g = await night(t, 844, 390, false);
     const r = await P(g, () => geo.pauseRect(E));
@@ -53,7 +53,7 @@ export default async function (t) {
     await g.down(...mid(r), 4); await g.frames(2); await g.up(...mid(r), 4); await g.frames(1);
     await g.move(360, 220, 3); await g.frames(1); await g.up(360, 220, 3); await g.frames(5);
     const a = await P(g, () => ({ p: geo.paused(), down: S.down, pk: !!S.pk, pid: S.pid }));
-    t.ok('a stroke in hand ends when the pause is touched; moving and lifting that thumb while paused does nothing', a.p && !a.down && !a.pk && a.pid == null, JSON.stringify(a));
+    t.ok('a stroke in hand ends when another thumb taps the pause; moving and lifting that thumb while paused does nothing', a.p && !a.down && !a.pk && a.pid == null, JSON.stringify(a));
     await g.tap(20, 380); await g.frames(3);
     t.ok('a touch beside the three choices leaves it paused', await P(g, () => geo.paused()), '');
     await tapR(g, (await P(g, () => geo.pauseRows(E)))[0]); await g.frames(2);
@@ -66,6 +66,27 @@ export default async function (t) {
     t.ok('paused in bullet time: ten seconds and nothing moved, bullet time\'s own clock included', inBT && b0 === b1 && JSON.parse(b0).pk, b0.slice(0, 160));
     await tapR(g, (await P(g, () => geo.pauseRows(E)))[0]); await g.frames(1);
     t.ok('resumed, bullet time carries on', await P(g, () => !!S.pk && !geo.paused()), '');
+    await g.close();
+  }
+  // v0.17.1: a touch that goes down on the button does not pause; a stroke begun there that moves away is a stroke like any other and cuts
+  // what it crosses; a touch held on it past the tap's time and lifted there does nothing; a tap on it with the shuriken full is not bullet time
+  for (const [w, h] of [[844, 390], [667, 375]]) {
+    const g = await night(t, w, h, false);
+    const r = await P(g, () => geo.pauseRect(E)), m = mid(r);
+    const id = await put(g, { kit: 'slash', dx: 300 });
+    const to = await P(g, () => { const e = S.fighters.find((f) => f.id === arg); return geo.toScreen(e.x, e.y - 60); }, id);
+    await g.down(m[0], m[1], 5); await g.frames(3);
+    const d = await P(g, () => ({ p: geo.paused(), down: S.down }));
+    for (let i = 1; i <= 8; i++) { await g.move(m[0] + (to.x - m[0]) * i / 6, m[1] + (to.y - m[1]) * i / 6, 5); await g.frames(1); }
+    await g.up(m[0] + (to.x - m[0]) * 8 / 6, m[1] + (to.y - m[1]) * 8 / 6, 5); await g.frames(3);
+    const a = await P(g, () => ({ p: geo.paused(), kills: S.kills, dead: !!S.fighters.find((f) => f.id === arg)?.dead || !S.fighters.some((f) => f.id === arg) }), id);
+    t.ok(`${w}x${h}: a touch going down on the pause button does not pause; a stroke begun there that moves away cuts the man it crosses, and nothing pauses`, !d.p && d.down && !a.p && a.kills === 1, JSON.stringify({ d, a }));
+    await g.down(m[0], m[1], 6); await g.frames(40); await g.up(m[0], m[1], 6); await g.frames(2);
+    t.ok(`${w}x${h}: a touch held still on the button past a tap's time and lifted there does not pause`, !(await P(g, () => geo.paused())), '');
+    await P(g, () => { S.focus = 1; S.fighters = []; return 1; }); await put(g, { kit: 'slash', dx: 200 });
+    await tapR(g, r); await g.frames(2);
+    const b = await P(g, () => ({ p: geo.paused(), pk: !!S.pk, focus: S.focus }));
+    t.ok(`${w}x${h}: a tap on it with the shuriken full pauses, and bullet time does not start`, b.p && !b.pk && b.focus === 1, JSON.stringify(b));
     await g.close();
   }
   // 3: again and journey write nothing; 4: the page hidden pauses

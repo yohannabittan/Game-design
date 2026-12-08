@@ -215,6 +215,16 @@ const TUNING = {
       leaves: { n: 9, size: 3.2, y: [40, 300], drift: 14, gust: 230, a: 0.85 } },
     pass: { perch: [[108, 146], [778, 146]], rim: { col: '#d6e4f0', L: [200, 245], R: [715, 750], a: 0.9, w: 1.3, lit: 2.2 },
       posts: [[270, 278], [378, 289], [487, 282], [605, 288]], order: [0, 2, 5, 1], snow: { n: 34, y: [-60, 330], fall: 16, drift: -22, size: 1.8, a: 0.75, dark: 0.6 } },
+    // v0.17, night 4 on the road down (Art Pack 42): perch: the pine's bough over the rock, the guard post's eave (v0.17.1: where the painting's
+    // top edge is, measured from the layers: the handoff's numbers were 25 too high), each at its lowest flat stretch; rim: up: a man off the road
+    // (feet this far above it, on the bough or eave, or dropping) is rimmed wherever he is; lights: the far village's lit windows (stage x, y,
+    // w, h, measured from the back layer, where no nearer layer covers them), cut out of the kept picture and laid each frame: flick, how much
+    // they waver; glow: a small warm halo [radius, strength]; at a fall they go out one after another, as the rooftop's lanterns did; at a won
+    // dawn they fade with its light (to this share)
+    down: { perch: [[264, 124], [762, 125]], rim: { col: '#f6cfba', L: [150, 190], R: [690, 730], up: 20, a: 0.9, w: 1.3, lit: 2.4 },
+      lights: [[637.9, 249.2, 5.7, 4], [290.8, 249.8, 5.7, 3.4], [489.9, 250.9, 4.6, 4], [408, 261.7, 5.7, 5.1], [141.7, 265.2, 6.8, 5.1], [583.2, 267.4, 6.8, 5.1],
+        [651.5, 267.4, 8, 5.7], [694.8, 267.4, 8, 5.7], [274.8, 270.8, 6.8, 5.1], [511.5, 274.8, 5.7, 5.1], [177, 286.8, 10.2, 6.3], [315.8, 290.2, 6.8, 5.7]],
+      flick: 0.2, glow: [6, 0.4], dawn: 0.35 },
   },
   // v0.12, the brush (night 1): kneel: his kneeling hand (that painting's pixel), the brush's point he holds there (its end) and its angle (degrees, facing right); paper and stone:
   // stage units before his hand [from, to]; rise: seconds he takes to stand; tassel: its spring and damping, how far his hand's speed swings it
@@ -501,10 +511,11 @@ const KAT = { file: 'katana', guard: [442, 254], tip: [1459, 213],
 const BRUSH = { file: 'brush', grip: [360, 256], tip: [1498, 258], knot: [88, 288], tas: 'brush-tassel', piv: [56, 0] };
 const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], w: 1536, h: 707, paint: ['paint-scroll-falls', 'paint-scroll-mountain', 'paint-scroll-circle', 'paint-scroll-pine-heron', 'paint-scroll-back', 'paint-line'] }; // paint: v0.14.2, his paintings; if they fail the place is as it was
 // v0.14: nights 2 and 3's places (Art Pack 41), each three layers on the hermitage's canvas, back to front
-const PLC = { 2: { key: 'forest', files: ['forest-back', 'forest-mid', 'forest-ground'] }, 3: { key: 'pass', files: ['pass-back', 'pass-mid', 'pass-ground'] } };
+const PLC = { 2: { key: 'forest', files: ['forest-back', 'forest-mid', 'forest-ground'] }, 3: { key: 'pass', files: ['pass-back', 'pass-mid', 'pass-ground'] },
+  4: { key: 'down', files: ['road-back', 'road-mid', 'road-ground'] } }; // v0.17: night 4 on the road down (Art Pack 42)
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -512,7 +523,7 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
   for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
   sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
   if (MARKS.some((k) => MARK_SOON.includes(`mark-${k}`))) ART.mark.bad = true; else sets.mark = MARKS.map((k) => `mark-${k}`); // v0.19: both or neither
@@ -527,7 +538,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -622,17 +633,19 @@ const painted = (e) => e.kit === 'throw' && ART.nin.ok;
 function npose(e) {
   const st = e.state;
   if (e.lower) return 'run-1'; // v0.5: backing away from the fallen ronin
+  if (perched(e)) return 'run-1'; // v0.17.1: up on a place's bough, ledge or eave he waits in his low lunge (his wind-up stands too tall for the screen there)
   if (st === 'climb' || st === 'tell' || st === 'cr' || st === 'recover') return 'tell';
   if (st === 'strike' || st === 'leap') return 'strike';
   if (st === 'knock' || st === 'stagger' || st === 'reel') return 'reel';
   return Math.sin(e.ph) > 0 ? 'run-1' : 'run-2';
 }
 const nsc = (e) => T.paint.ninja * e.sc / K;
+const perched = (e) => e.state === 'cr' && !!placeOn();
 // v0.15.1: on a place a climber is drawn only as low as his top still shows T.paint.tip above the edge (his blade, his hands, then his head),
 // where the roof's start is under it; whether he can be cut (hid) goes by the roof's own depth (old), so he is as untouchable as before
 const climbDy = (e, c, k, H, old) => c.off * (old || !placeOn() ? k : Math.min(k, (H + 4 - T.paint.tip) / 74)) + c.up;
 const ndy = (e, old) => { // a climber is drawn this far below his feet
-  if (e.state !== 'climb') { const p = npose(e); return p === 'run-1' ? -T.paint.runLift * e.sc / K : p === 'run-2' ? T.paint.runSink * e.sc / K : 0; }
+  if (e.state !== 'climb') { const p = npose(e); return p === 'run-1' ? (perched(e) ? 0 : -T.paint.runLift * e.sc / K) : p === 'run-2' ? T.paint.runSink * e.sc / K : 0; }
   const P = NP[npose(e)]; return climbDy(e, climbAt(e), e.sc * T.paint.climbK, (P.by - P.top) * nsc(e), old);
 };
 const npiv = (e, P) => [e.x, e.y + ndy(e) + (P.cy - P.by) * nsc(e)];
@@ -2066,8 +2079,8 @@ function drawWorld() {
 function drawFore() { // the roofs, far and near, and the one he stands on (v0.4 B: the ending draws them under its own sky)
   const iv = IV, L = VL - 10, Wd = VR - VL + 20, B = BTL; let g;
   if (hermOn()) { hermPlace(); return; } // v0.12: night 1 is his hermitage
-  if (placeOn()) { placeLay(); return; } // v0.14: nights 2 and 3 in the forest and on the pass
-  const pl = NT.place; // v0.6: each night's rooftop; night 4's ('way') is the roof as it has always been
+  if (placeOn()) { placeLay(); return; } // v0.14: nights 2 and 3 in the forest and on the pass; v0.17: night 4 on the road down
+  const pl = NT.place; // v0.6: each night's rooftop, now only where its place's paintings fail; night 4's ('way') is the roof as it has always been
   if (pl === 'moon') { cx.save(); cx.translate(640, GY - 26); cx.scale(0.5, 0.5); pagoda(0, 0); cx.restore(); } // the pagoda far off, still to climb to
   if (pl === 'wind') { roofs(lc('#4a0a15', B.roofF, iv), GY - 2, 6, 18, 3); roofs(lc('#2c0610', B.roofB, iv), GY, 3, 10, 9); } // higher up: the town drops away
   else { roofs(lc('#5a0c18', B.roofF, iv), GY - 2, 22, 54, 3); roofs(lc('#2c0610', B.roofB, iv), GY, 10, 30, 9); }
@@ -3467,6 +3480,10 @@ function drawEnd(ctx, E, v) {
   if (NT.place === 'wind' && !placeOn()) for (const [x, f, k] of BANNERS) banner(x, f, k, 0); // v0.6: the night's banners, hanging in the still air
   const LS = placeLanterns(); // v0.6: the night's lanterns, as many as are still lit, going out one after the other in a fall
   LS.forEach(([x, y], i) => { const u = lerp(L.lanterns[0], L.lanterns[1], LS.length > 1 ? i / (LS.length - 1) : 0); lantern(x, y, lanternLit(i) * (F ? 1 - sstep(u, u + L.lanternOut, D.t) : 1)); });
+  if (placeOn() && placeOn().key === 'down') { // v0.17: the village's lights below: at a fall they go out one after another in the lanterns' beat, at a won dawn they pale with its light
+    const nL = T.place.down.lights.length;
+    villageLights((i) => { const u = lerp(L.lanterns[0], L.lanterns[1], ((i * 7) % nL) / (nL - 1)); return F ? villageFlick(i) * (1 - sstep(u, u + L.lanternOut, D.t)) : 1 - (1 - T.place.down.dawn) * lt; });
+  }
   for (const d of S.decals) blot(d);
   const rx = F ? F.x : RX + S.rn.x + S.rstep, o = S.rn.o, ra = F && !ART.fall.ok ? 1 - sstep(L.fall, L.fall + L.fade, D.t) : 1;
   cx.fillStyle = `rgba(5,5,12,${0.42 * ra})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill();
@@ -4528,13 +4545,17 @@ function hermRims() {
 // (under the far layer: the forest's pale trunks cross it as faint stripes, the pass's far ranges haze its foot), then the place's three
 // layers, kept in the world's cached picture. A frame adds only what moves: in the forest three far trunks cut out of the kept picture and
 // swaying out of step, a few leaves riding the storm's gusts, the stone lantern's glow, the storm's streaks; on the pass the night's
-// lanterns on its posts and the snow. The men come from the place at the rooftop's distances; a man before a dark mass is rimmed. Should a
+// lanterns on its posts and the snow. v0.17 (prd-v0.17.md): night 4 on the road down (Art Pack 42), the same way: a frame adds only the
+// far village's lit windows (cut out of the kept picture), which go out when he falls. The men come from the place at the rooftop's distances; a man before a dark mass is rimmed. Should a
 // place's layers fail, that night is the rooftop it was. Same men, same rules, same seals.
 // =====================================================================================================================================
 const placeOn = () => { const P = PLC[NT.id]; return P && ART[P.key].ok ? P : null; };
 function placeArrive(b, it, vl, vr) { // the roof's drop: out along a bough or ledge, a crouch, the drop; the roof's beam: a run out along the
   // far side's bough or ledge and a drop to where the beam would have put him (the side he fights from, as close); walk and climb are the roof's
+  // v0.17.1: only the thrower waits up there; the other five, too tall for the screen above a perch in any pose, come up over the front
+  // edge instead, on the side the drop would have put him
   const Pp = T.place[placeOn().key], beam = it.arr === 'beam', s = it.s, j = it.j, side = beam ? -s : s, [px, py] = Pp.perch[side < 0 ? 0 : 1];
+  if (b.kit !== 'throw') { b.state = 'climb'; b.s = side; b.f = -side; b.x = RX + side * (120 + j * 230); return; }
   b.x = side < 0 ? vl - 40 : vr + 40; b.y = b.gy = py; b.tx = px; b.state = beam ? 'run' : 'walkh';
   b.land = beam ? RX - s * (80 + j * 70) : RX + s * (100 + j * 130);
 }
@@ -4546,13 +4567,37 @@ function placeCanvas(P, blood) {
   const cut = Sw ? Sw.strips.map(([a, b]) => [Math.round(a * d), Math.round(b * d) - Math.round(a * d), Math.round(Sw.rows * d)]) : [];
   if (!C.night) {
     const c = Object.assign(document.createElement('canvas'), { width: Math.round(HERM.w * d), height: Math.round(HERM.h * d) }), x = c.getContext('2d');
-    P.files.forEach((f, i) => { x.drawImage(ART.im[f].im, 0, 0, c.width, c.height); if (!i) for (const [X, w, h] of cut) x.clearRect(X, 0, w, h); }); // the swaying trunks are laid each frame
+    P.files.forEach((f, i) => { x.drawImage(ART.im[f].im, 0, 0, c.width, c.height); if (!i) for (const [X, w, h] of cut) x.clearRect(X, 0, w, h); if (!i && T.place[P.key].lights) C.win = villageCut(c, x, d); }); // the swaying trunks are laid each frame
     C.night = c;
     C.strips = cut.map(([X, w, h]) => { const q = Object.assign(document.createElement('canvas'), { width: w, height: h }); q.getContext('2d').drawImage(ART.im[P.files[0]].im, X / d, 0, w / d, h / d, 0, 0, w, h); return { c: q, b: tinted(q), x: X * T.herm.k / d, w: w * T.herm.k / d, h: h * T.herm.k / d }; });
   }
   if (blood && !C.blood) C.blood = tinted(C.night);
   return blood ? C.blood : C.night;
 }
+function villageCut(c, x, d) { // v0.17: each lit window lifted out of the back layer (its amber pixels only) and its wall laid over it from beside it
+  const q = d / T.herm.k;
+  return T.place.down.lights.map(([sx, sy, sw, sh]) => {
+    const X = Math.floor(sx * q), Y = Math.floor(sy * q), w = Math.max(1, Math.ceil((sx + sw) * q) - X), h = Math.max(1, Math.ceil((sy + sh) * q) - Y);
+    const o = Object.assign(document.createElement('canvas'), { width: w, height: h }), y = o.getContext('2d'); y.drawImage(c, X, Y, w, h, 0, 0, w, h);
+    const im = y.getImageData(0, 0, w, h), p = im.data;
+    for (let i = 0; i < p.length; i += 4) if (!(p[i] > 170 && p[i] - p[i + 2] > 45 && p[i + 3] > 160)) p[i + 3] = 0;
+    y.putImageData(im, 0, 0);
+    x.clearRect(X, Y, w, h); x.drawImage(c, X + w + 1, Y, w, h, X, Y, w, h);
+    return { c: o, x: X / q, y: Y / q, w: w / q, h: h / q };
+  });
+}
+function villageLights(lit) { // the far village's windows, lit as much as lit(i) says, a little warm glow about each; returns the draws made
+  const C = PCV.down, Lt = T.place.down, [gr, ga] = Lt.glow, dim = 1 - 0.65 * IV; let n = 0;
+  if (!C || !C.win) return 0;
+  hermSprites(); cx.save();
+  C.win.forEach((w, i) => {
+    const a = lit(i) * dim; if (a <= 0.01) return;
+    cx.globalAlpha = a; cx.drawImage(w.c, w.x, w.y, w.w, w.h); n++;
+    cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ga * a; cx.drawImage(HFX.glow, w.x + w.w / 2 - gr, w.y + w.h / 2 - gr, 2 * gr, 2 * gr); cx.globalCompositeOperation = 'source-over'; n++;
+  });
+  cx.restore(); return n;
+}
+const villageFlick = (i) => 1 - T.place.down.flick * (0.5 + 0.5 * Math.sin(now * (1.3 + 0.37 * (i % 5)) + i * 2.1) * Math.sin(now * (0.7 + 0.21 * (i % 3)) + i)); // a lamp behind paper, wavering
 function swayStrips(g, lift) { // the forest's far trunks, swaying a little, out of step, leaning with the gust (lift: at dawn, how far the view has risen, and they stand upright); returns the draws made
   const P = placeOn(), Sw = T.place.forest.sway, C = PCV.forest, y0 = hermY0(), top = VT - 10 - (lift || 0); let n = 0;
   if (!P || !C || !C.strips) return 0;
@@ -4596,6 +4641,8 @@ function placeFx() {
     cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a * fl * dim; cx.drawImage(HFX.glow, x - r, y - r, 2 * r, 2 * r); cx.globalAlpha = 0.8 * a * fl * dim; cx.drawImage(HFX.glow, x - 6, y - 6, 12, 12); n += 2;
     cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
     windStreaks(g); // the storm's air, as on the roof
+  } else if (P.key === 'down') {
+    n += villageLights(villageFlick); // v0.17: the village's lights far below; nothing else moves
   } else {
     placeLanterns().forEach(([x, y], i) => { lantern(x, y, lanternLit(i)); n++; }); // the night's lanterns on the posts and cairns, behind the men
     const Sn = Pp.snow;
@@ -4611,7 +4658,7 @@ function placeFx() {
 }
 // a man before a dark mass of the place: rimmed on the light's side and round both flanks of it, wider toward the light (the moon; in the
 // forest, near the stone lantern, it)
-function placeZone(e) { const R = T.place[placeOn().key].rim; return Math.max(1 - sstep(R.L[0], R.L[1], e.x), sstep(R.R[0], R.R[1], e.x)); }
+function placeZone(e) { const R = T.place[placeOn().key].rim; return R.up && e.gy < GY - R.up ? 1 : Math.max(1 - sstep(R.L[0], R.L[1], e.x), sstep(R.R[0], R.R[1], e.x)); } // v0.17: up: off the road, before the bough or the eave
 const climbClip = (e, f) => { if (e.state !== 'climb') { f(); return; } cx.save(); cx.beginPath(); cx.rect(e.x - 300, VT - 400, 600, climbAt(e).clipB - VT + 400); cx.clip(); f(); cx.restore(); }; // a climber's rim only above the edge
 function placeRim(e, sil) {
   const R = T.place[placeOn().key].rim, my = midY(e); let lx = MCX, ly = MCY, col = R.col;
@@ -5282,7 +5329,8 @@ const play = {
     if (portrait(E)) return;
     if (S.card) { this.cardId = p.id; return; } // v0.11: a touch closes the seven seals, and does nothing else
     if (S.pause) { this.pickId = p.id; return; } // v0.11: a choice is made where the touch lifts
-    if (canPause(E) && E.hit(pauseRect(E), p)) { this.pauseNow(); return; } // v0.11: never a stroke, never the bullet-time tap
+    this.pauseId = canPause(E) && E.hit(pauseRect(E), p) ? p.id : null; this.pauseT = now; // v0.17.1: the pause answers a tap (on the lift); a touch that moves on from it is a stroke
+    if (this.pauseId != null && ((S.down && S.heldAt < 0) || crestHeld() || (S.line && S.line.held) || S.over)) return; // a second thumb, or no stroke to be had: only its tap counts
     if (crestHeld()) { crestCut(); return; } // v0.15: a touch only ends the crest's moment (after its lock), and only ends the night's line
     if (S.line && S.line.held) { lineCut(); return; }
     if (S.over) { // the dawn: only its two buttons and its seal answer
@@ -5294,6 +5342,7 @@ const play = {
     S.pid = p.id; const q = toStage(this.view, p); strokeDown(q.x, q.y);
   },
   onPointerMove(p) {
+    if (p.id === this.pauseId && Math.hypot(p.x - p.startX, p.y - p.startY) >= T.tap.px) this.pauseId = null;
     if (S.pause || S.card || !S.down || p.id !== S.pid) return;
     const q = toStage(this.view, p); thumbMove(q.x, q.y, Math.hypot(p.x - p.startX, p.y - p.startY));
   },
@@ -5305,6 +5354,12 @@ const play = {
       const r = pauseRows(E).find(on); if (!r) return;
       if (r.k === 'resume') { S.pause = null; snd.hold(false); } else if (r.k === 'again') E.setScene('play', { story: S.story }); else E.setScene('journey'); // leaving writes nothing: no result, seal or best
       return;
+    }
+    if (p.id === this.pauseId) { // a tap on the pause button: lifted on it, short and still, having cut nothing; it is neither a stroke nor the bullet-time tap
+      this.pauseId = null;
+      const mine = S.down && p.id === S.pid;
+      if (on(pauseRect(E)) && canPause(E) && (!mine || (S.maxPx < T.tap.px && !S.strokeHit)) && now - this.pauseT < T.tap.secs) { this.pauseNow(); return; }
+      if (!mine) return;
     }
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.lesson && S.lesson.skipId === p.id) { S.lesson.skipId = null; if (!p.cancelled && E.hit(lessonSkip(E), p)) lessonEnd(); return; } // v0.7
@@ -5321,9 +5376,9 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, down: ART.down, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
     herm: () => ({ on: hermOn(), ink: inkNight(), fx: HFX.n, kneel: S.kneel ? kneelA() : 1, open: T.herm.open }), // v0.12
-    place: () => { const P = placeOn(); return { on: P ? P.key : null, fx: PFX.n, lanterns: placeLanterns(), order: lanternOrder(), zone: (x) => (P ? placeZone({ x }) : 0) }; }, // v0.14
+    place: () => { const P = placeOn(); return { on: P ? P.key : null, fx: PFX.n, lanterns: placeLanterns(), order: lanternOrder(), zone: (x) => (P ? placeZone({ x }) : 0), zoneOf: (e) => (P ? placeZone(e) : 0), lights: PCV.down && PCV.down.win ? PCV.down.win.length : 0 }; }, // v0.14; v0.17: zoneOf a man, the road's windows
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
     bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, weaponCaps, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
