@@ -179,3 +179,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin v0.25: one throw; a key for bullet time; blades shown in bullet time,build,claude-opus-5-5,60,yes,,53,a thrower leaves after one throw; space starts bullet time; steel lit in bullet time
 2026-12-08,Ronin v46 verifier: butchery by one hand,verify,claude-opus-5-5,40,yes,,,fresh checks from prd-v0.24 acceptance; real scribbles; nothing else about a stroke changed
 2026-12-08,Ronin v0.24.1: butchery only when meant; and when meant slowly,build,claude-opus-5-5,45,,,,a later leg must come back to where he was cut; a leg that struck a living man cuts no fallen one; 1.2 s within a touch
+2026-12-08,Ronin v47 verifier: one throw; the key; what is lit ends it,verify,claude-opus-5-5,40,,,,fresh checks from prd-v0.25 acceptance; real touches and keys; throwers on every night; lit edges against what really clangs
