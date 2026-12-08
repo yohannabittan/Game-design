@@ -1157,6 +1157,19 @@ Try each BLOODLESS arrangement with the flower you think reads best at that size
 
 **Sheet `docs/art/candidates/ronin/sheet-45.png`:** the five options by two states (alone; with the wreath), at game size and 3x; all ten again at 667x375 (2x nearest); then the road in place with three stops (a plain one, an UNTOUCHED one, one with both) for your best two options. Say plainly which read at phone size, which fight the wreath, and which crowd the night's name below the moon or the scrolls beside it. No handoff file; a short last message. Nothing may imitate a known artwork, a real crest or a known symbol. No writing.
 
+### Pack 46: Ronin, UNTOUCHED as a moon lit from behind (added 2026-12-08; under US$0.80; variations for the designer's pick, stop after the sheet)
+
+**For:** the designer, on Pack 45's five options for UNTOUCHED's decoration: "how about. the moon is illuminated from behind". BLOODLESS is settled as the wreath of small four-petal flowers round the stop's moon (Pack 44, arrangement 4). UNTOUCHED (a night won without losing a heart) is now to be **light from behind the stop's moon**: nothing added on or around the moon as an object, only the moon itself made to stand in front of a light. It must read at game size and at 667x375 (the moon about 49 px), sit well with the wreath when a night holds both (the two together the grandest stop on the road), look lesser than the wreath but clearly earned, and not be taken for a seal (above all not the VOID seal, a ring with short rays all round it, nor a plain glow that only looks like a bigger moon).
+
+**Four variations, each alone and with the wreath, on the same crop of the road as Packs 44 and 45:**
+1. **A soft corona:** a wide, even bloom of pale light spilling out from behind the disc, brightest at the rim and fading over about a moon's width; the moon's own face slightly dimmed so it reads as in front of the light.
+2. **An eclipse rim:** a thin, very bright line of light hugging the whole rim (as round a moon crossing the sun), with a narrower bloom beyond it; the face a touch darker, the character still clear.
+3. **Shafts:** a few broad, soft beams fanning up and outward from behind the top half only (three to five, uneven, like light through mist), no beams below; never short spikes all round.
+4. **Light on the land:** the corona of 1, and in addition the light falling on what is behind and beside the stop: the nearest ridges and the path picked out a little, as if the moon were a lantern set in the valley.
+Paint only what compositing cannot do well (the shafts, perhaps the bloom's texture in the same brushed manner as the road painting); the rest is light composited over the crop.
+
+**Sheet `docs/art/candidates/ronin/sheet-46.png`:** the four variations by two states (alone; with the wreath) at game size and 3x; all eight again at 667x375 (2x nearest); then the road in place with three stops (a plain one, an UNTOUCHED one, one with both) for your best two. Say plainly which still read as "lit from behind" at phone size and which only look like a bigger or brighter moon, and whether the night's name and the scrolls beside the moon stay clear. No handoff file; a short last message. Nothing may imitate a known artwork, a real crest or a known symbol. No writing.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
