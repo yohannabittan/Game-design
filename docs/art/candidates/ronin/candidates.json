@@ -492,5 +492,42 @@
     "head49-w5-worn.png"
    ]
   }
+ },
+ "pack50": {
+  "pack": "50",
+  "note": "earth other kinds e5-e8, white w0/w5/w6, secret swords s1-s4 with marks, head pieces w6h w7h s1h-s4h, back pieces b1-b3; candidates only",
+  "assets": {
+   "sword50": [
+    "sword50-e5.png",
+    "sword50-e6.png",
+    "sword50-e7.png",
+    "sword50-e8.png",
+    "sword50-w0.png",
+    "sword50-w5.png",
+    "sword50-w6.png",
+    "sword50-s1.png",
+    "sword50-s2.png",
+    "sword50-s3.png",
+    "sword50-s4.png"
+   ],
+   "mark50": [
+    "mark50-earth.png",
+    "mark50-white.png",
+    "mark50-secret.png"
+   ],
+   "head50": [
+    "head50-w6h-worn.png",
+    "head50-w7h-worn.png",
+    "head50-s1h-worn.png",
+    "head50-s2h-worn.png",
+    "head50-s3h-worn.png",
+    "head50-s4h-worn.png"
+   ],
+   "back50": [
+    "back50-b1.png",
+    "back50-b2.png",
+    "back50-b3.png"
+   ]
+  }
  }
 }
