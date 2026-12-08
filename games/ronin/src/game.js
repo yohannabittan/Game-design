@@ -278,6 +278,9 @@ const TUNING = {
   // lines (stage y), in the fight at the top (stage y). play: a memory watched again: the dark [in, out], how dark, the first panel this long
   // after the dark begins. title: the count under RONIN (stage y, capitals)
   mem: { at: [74, -80], gap: 48, hit: 48, len: 26, shake: 0.4, glow: 1.8, note: [0.4, 1.5, 0.45], cap: [11, 9], road: 156, dawn: 270, top: 70,
+    // v0.21.1: a tap on a tied scroll writes one line by it, saying where it waits: its capitals' size, in / held / out (s), the room kept round it
+    // and round everything else on the road (road units), the smallest it may be drawn (a share of its size), the ground under it
+    tied: { cap: 8, wrap: 28, show: [0.3, 2.4, 0.4], pad: 4, min: 0.7, ground: 0.55 },
     play: { dark: [0.45, 0.5], veil: 0.88, lead: 0.3 }, title: { y: 108, cap: 13 },
     // v0.21, the tellings: while a memory replays, a seal for each telling open, in a row at the screen's foot (screen px): drawn this big, each
     // a square touch target this wide, this far apart, this far above the safe foot; one not playing this faint. dots: under an earned scroll on
@@ -450,6 +453,8 @@ const MEMS = [
   { key: 'crest', name: 'THE CREST', stop: 3, got: () => !!EN.save.get('crestSeen', false), tell: { blood: 4, mercy: 4 } },
   { key: 'students', name: 'HIS STUDENTS', stop: 3, got: () => !!EN.save.get('dawn4Seen', false), tell: { blood: 4, mercy: 4 } },
 ];
+// v0.21.1: where a tied scroll's memory waits, said by the line a tap on it writes (drafts, the designer's to change)
+const TIED = { twenty: 'IT RETURNS AT THE FIRST DAWN, WATCHED TO ITS END.', forest: 'IT WAITS ON THE WALK TO THE FOREST.', pass: 'IT WAITS ON THE WALK TO THE PASS.', down: 'IT WAITS ON THE WALK DOWN.', crest: 'IT WAITS ON A FALLEN SWORD, ON THE FOURTH NIGHT.', students: 'IT RETURNS AT THE FOURTH DAWN.' };
 // v0.21: each memory told two more ways (drafts, the designer's to change): [blood, mercy] for each panel's caption, by its painting (PAST's,
 // STORY's); the road's three and the crest by their memory, as their paintings show elsewhere with other words. A panel not here has no caption
 // in either. Today's words (PAST, STORY, the road's stops) are the plain telling. tell (in MEMS): the night whose blood (or fire) seal opens the
@@ -5408,7 +5413,7 @@ function roadPast(ctx, E, v, i, u) { // the painting of the place from his walk 
 // and lit once earned, tied and dim before; an earned one glows once the next time the road is shown; a tap on it plays the memory again over
 // the road (a tap moves on, back leaves), a tap on a tied one only shakes it.
 // =====================================================================================================================================
-Object.assign(CAP, { memo: T.mem.cap[0], memn: T.mem.cap[1], memc: T.mem.title.cap });
+Object.assign(CAP, { memo: T.mem.cap[0], memn: T.mem.cap[1], memc: T.mem.title.cap, tied: T.mem.tied.cap });
 const memGot = (m) => (m.road != null ? roadSeen().includes(m.road + 1) : m.got());
 const memsAt = (i) => MEMS.filter((m) => m.stop === i);
 const CREST_NOTE = 'note:crest'; // v0.16.1: in the owed list (no save change): the crest's moment began and did not show its notice
@@ -5539,6 +5544,43 @@ function memPlayDraw(ctx, E, v, M) {
 const memSpot = (m) => { const [x, y] = RS()[m.stop].at, M = T.mem; return [x + M.at[0] + memsAt(m.stop).indexOf(m) * M.gap, y + M.at[1]]; };
 const memRect = (m, E, off) => { const k = roadK(E), [x, y] = memSpot(m), r = T.mem.hit / 2; return { x: (x - r - off) * k, y: (y - r) * k, w: 2 * r * k, h: 2 * r * k }; };
 const memGlow = (t) => (t == null ? 0 : Math.sin(Math.PI * clamp(t / T.mem.glow, 0, 1)));
+const TIED_TONE = ['#cfa892', '#f1dfcb'];
+const tiedLines = (key) => { const t = TIED[key], n = t.length, cut = t.split(' ').reduce((b, _, i, a) => { const at = a.slice(0, i + 1).join(' ').length; return n > T.mem.tied.wrap && i < a.length - 1 && Math.abs(at - n / 2) < Math.abs(b - n / 2) ? at : b; }, 0); return (cut ? [t.slice(0, cut), t.slice(cut + 1)] : [t]).map((q) => inkWord('tied', q, TIED_TONE)); }; // a long line is brushed in two, broken near its middle
+// v0.21.1: where the line by a tied scroll sits (road units): the nearest place to it, whole size first, that clears every moon, name, seal, mark,
+// scroll, the ronin and the two buttons; failing all, the one that covers least
+function tiedPlace(m, E, off) {
+  const M = T.mem, Td = M.tied, R = T.road, k = roadK(E), vw = E.w / k, L = tiedLines(m.key), I = { w: Math.max(...L.map((q) => q.w)), cap: L[0].cap * (1 + 1.5 * (L.length - 1)) }, [sx, sy] = memSpot(m), p = Td.pad, rd = M.len * 0.66 + 2;
+  const O = [], box = (x0, y0, x1, y1) => O.push([x0 - p / 2, y0 - p / 2, x1 + p / 2, y1 + p / 2]);
+  NIGHTS.forEach((N, i) => { const [x, y] = RS()[i].at; box(x - 33, y - R.moon - 33, x + 33, y - R.moon + 33);
+    if (!nightOpen(N.id)) return;
+    box(x - 26, y - R.word - 8, x + 26, y - R.word + 8); const n = markPlaces(N.id).length;
+    box(x + R.seals[0] + T.card.jgap * -0.5 - 3, y + R.seals[1] - 17, x + jMarkX() + (n - 1) * T.mark.rgap + T.mark.road * 0.6 + 2, y + R.seals[1] + 17); });
+  for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at, my = Math.max(y - R.moon, 37); box(x - 33, my - 33, x + 33, my + 33); }
+  MEMS.forEach((q) => { const [x, y] = memSpot(q); box(x - rd, y - rd - 4, x + rd, y + rd + (memGot(q) ? 24 : 4)); });
+  { const [x, y] = RS()[journey.li()].at; box(x - 18, y - 50, x + 18, y + 4); }
+  for (const b of [jBack(E), jLesson(E)]) box(off + b.x / k, b.y / k, off + (b.x + b.w) / k, (b.y + b.h) / k);
+  const lo = off + E.safe.left / k + 4, hi = off + vw - E.safe.right / k - 4, top = E.safe.top / k + 4, bot = E.h / k - E.safe.bottom / k - 4;
+  const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  let best = null;
+  for (const kk of [1, (1 + Td.min) / 2, Td.min]) {
+    const w = I.w * kk + 8, h = I.cap * kk + 8, C = [];
+    for (const dy of [0, 1, 2, 3, 4, 5]) for (const [al, ay] of [[0, -1], [0, 1], [1, 0], [-1, 0], [0.5, -1], [0.5, 1], [-0.5, -1], [-0.5, 1]]) { // beside it, then above and below it, aligned to it or off to one side
+      const x = al === 1 ? sx + rd + 3 + w / 2 : al === -1 ? sx - rd - 3 - w / 2 : sx + al * w, y = ay ? sy + ay * (rd + 3 + h / 2 + dy * 7) : sy + (dy - 2.5) * 7; C.push([x, y]); }
+    for (const [x, y] of C) { const r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2], out = r[0] < lo || r[2] > hi || r[1] < top || r[3] > bot ? 1e6 : 0, a = out + O.reduce((q, o) => q + over(r, o), 0) + 0.01 * Math.hypot(x - sx, y - sy);
+      if (!best || a < best.a - 1e-6) best = { a, x, y, kk, w, h }; }
+    if (best && best.a < 1) break;
+  }
+  return { x: best.x, y: best.y, kk: best.kk, w: best.w, h: best.h, clear: best.a < 1 };
+}
+function tiedDraw(J) { // the line, in the road's units, brushed in by the scroll
+  const Td = T.mem.tied, F = J.tied, u = F.t, d = Td.show, end = d[0] + d[1] + d[2]; if (u <= 0 || u >= end) return;
+  const L = tiedLines(F.m.key), kk = F.kk, a = sstep(0, d[0] * 0.6, u) * (1 - sstep(d[0] + d[1], end, u));
+  cx.save(); cx.globalAlpha = a;
+  cx.save(); cx.translate(F.x, F.y); cx.scale(1, 0.4); const g = cx.createRadialGradient(0, 0, 0, 0, 0, F.w * 0.62); g.addColorStop(0, `rgba(8,6,8,${Td.ground})`); g.addColorStop(0.7, `rgba(8,6,8,${Td.ground * 0.65})`); g.addColorStop(1, 'rgba(8,6,8,0)'); cx.fillStyle = g; cx.fillRect(-F.w * 0.62, -F.w * 0.62, F.w * 1.24, F.w * 1.24); cx.restore();
+  const W = Math.max(...L.map((q) => q.W)) * kk;
+  cx.beginPath(); cx.rect(F.x - W / 2, F.y - F.h, W * ease(u / d[0]), 2 * F.h); cx.clip(); cx.shadowColor = 'rgba(10,7,9,0.95)'; cx.shadowBlur = 3 * DS;
+  L.forEach((I, j) => cx.drawImage(I.c, F.x - I.W * kk / 2, F.y + (j - (L.length - 1) / 2) * I.cap * 1.5 * kk - I.H * kk / 2, I.W * kk, I.H * kk)); cx.restore();
+}
 function memScrolls(J) { // each stop's scrolls, on a dark ground as the seals are, so they hold on the painting
   for (const m of MEMS) {
     const [x, y] = memSpot(m), got = memGot(m), F = J.fx[m.key] || {}, N = J.note && J.note.m === m ? J.note : null, rd = T.mem.len * 0.66;
@@ -5552,10 +5594,11 @@ function memScrolls(J) { // each stop's scrolls, on a dark ground as the seals a
     const ex = got ? tellsOf(m).slice(1) : [], Dt = T.mem.tell.dots; // v0.21: a dot for each telling beyond the plain
     ex.forEach((k, j) => { cx.fillStyle = Dt.col[k === 'blood' ? 0 : 1]; disc(x + (j - (ex.length - 1) / 2) * Dt.gap, y + Dt.below, Dt.r); });
   }
+  if (J.tied) tiedDraw(J); // v0.21.1
 }
 const journey = {
   last: 1,
-  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; },
+  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; this.tied = null; },
   exit() { if (this.mem) memPlayEnd(this.mem); this.mem = null; },
   li() { return Math.max(0, NIGHTS.findIndex((N) => N.id === this.last)); },
   rest(E) { return clamp(RS()[this.li()].at[0] - E.w / roadK(E) * T.road.rest, 0, roadMax(E)); }, // his stop in view, about a third of the way across
@@ -5577,6 +5620,7 @@ const journey = {
     else if (!this.drag && this.vel) { this.off += this.vel * dt; this.vel *= Math.exp(-R.glide * dt); if (Math.abs(this.vel) < 5) this.vel = 0; }
     if (this.off < 0 || this.off > mx) { this.off = clamp(this.off, 0, mx); this.vel = 0; } // firm ends
     if (this.mem && !memPlayStep(this.mem, dt)) { memPlayEnd(this.mem); this.mem = null; } // v0.16: a memory watched again, then the road as it was
+    if (this.tied && (this.tied.t += dt) >= T.mem.tied.show[0] + T.mem.tied.show[1] + T.mem.tied.show[2]) this.tied = null; // v0.21.1
     for (const k in this.fx) { const F = this.fx[k]; if (F.g != null && (F.g += dt) > T.mem.glow) delete F.g; if (F.s != null && (F.s += dt) > T.mem.shake) delete F.s; }
     if (!W && !this.show && !this.note && !this.mem && !this.drag && memOwed().includes(CREST_NOTE)) { // v0.16.1: the crest's moment began and was cut short: its notice, above stop 4, with its glow
       E.save.set('memGlow', memOwed().filter((k) => k !== CREST_NOTE && k !== 'crest')); this.note = { ...memEarn('crest', 'road'), i: MEMS.find((q) => q.key === 'crest').stop, stay: true }; }
@@ -5630,7 +5674,7 @@ const journey = {
   },
   onPointerMove(p, E) { // the road follows the finger once it has moved further than a tap may
     const D = this.drag; if (!D || D.id !== p.id) return;
-    if (!D.moved) { if (Math.hypot(p.x - p.startX, p.y - p.startY) <= T.road.slop) return; D.moved = p.jMoved = true; D.x = p.startX; D.off = this.off; }
+    if (!D.moved) { if (Math.hypot(p.x - p.startX, p.y - p.startY) <= T.road.slop) return; D.moved = p.jMoved = true; this.tied = null; D.x = p.startX; D.off = this.off; }
     this.off = clamp(D.off - (p.x - D.x) / roadK(E), 0, roadMax(E)); D.hist.push([this.t, this.off]); if (D.hist.length > 12) D.hist.shift();
   },
   onPointerUp(p) {
@@ -5642,6 +5686,7 @@ const journey = {
   },
   onTap(p, E) {
     if (this.t < T.over.menuGrace) return;
+    this.tied = null; // v0.21.1: a tap anywhere clears the line; a tap on a tied scroll writes its own below
     if (p === this.shut || this.card) { this.shut = null; return; } // v0.11: the touch that closed the seven seals does nothing else
     if (this.mem) { // v0.16: back leaves the memory at once; any other tap moves it on (v0.21: a telling's seal starts it again in that telling)
       if (E.hit(jBack(E), p)) { memPlayEnd(this.mem); this.mem = null; return; }
@@ -5664,7 +5709,7 @@ const journey = {
       for (let i = 0; i < NIGHTS.length; i++) if (E.hit(jRect(i, v), p) && nightOpen(NIGHTS[i].id)) { this.go(E, i); return; }
       return;
     }
-    for (const m of MEMS) if (E.hit(memRect(m, E, this.off), p)) { if (!memGot(m)) this.fx[m.key] = { ...this.fx[m.key], s: 0 }; else this.mem = memPlayBegin(m); return; } // v0.16: a scroll, before the seals and the stop
+    for (const m of MEMS) if (E.hit(memRect(m, E, this.off), p)) { if (!memGot(m)) { this.fx[m.key] = { ...this.fx[m.key], s: 0 }; this.tied = { m, t: 0, ...tiedPlace(m, E, this.off) }; } else this.mem = memPlayBegin(m); return; } // v0.16: a scroll, before the seals and the stop
     for (let i = 0; i < NIGHTS.length; i++) if (nightOpen(NIGHTS[i].id) && E.hit(rSeals(i, E, this.off), p)) { this.card = NIGHTS[i].id; return; }
     for (let i = 0; i < NIGHTS.length; i++) if (E.hit(rStop(i, E, this.off), p) && nightOpen(NIGHTS[i].id)) { // he walks there first, unless he is there
       if (i === li) this.begin(E, i); else { snd.init(); this.walk = roadPath(li, i); const sx = (RS()[li].at[0] - this.off) * roadK(E); this.walk.wait = sx < T.road.edge || sx > E.w - T.road.edge; } // v0.14: never off screen
@@ -5677,7 +5722,7 @@ const journey = {
   road() { const W = this.walk; return { on: roadOn(), bad: ART.road.bad, off: this.off, vel: this.vel, drag: !!(this.drag && this.drag.moved), max: roadMax(EN), last: this.last, walk: W ? { from: W.from, to: W.to, t: W.t, wait: !!W.wait, dur: W.dur, at: roadAt(W, W.t), past: W.past && W.past[0] } : null, show: this.show ? { i: this.show.i, t: this.show.t } : null, seen: roadSeen(), tiles: ROAD.tiles.length }; },
   // v0.16: each memory (earned, glowing, shaking), the one being watched again, the notice, the glows still owed
   mems() { const M = this.mem; return { list: MEMS.map((m) => ({ key: m.key, stop: m.stop, got: memGot(m), glow: (this.fx[m.key] || {}).g ?? null, shake: (this.fx[m.key] || {}).s ?? null })), owed: memOwed(), scroll: ART.scroll.ok,
-    play: M ? { key: M.m.key, i: M.i, n: M.L.length, t: M.t, end: M.end, L: M.L.map((p) => p.f || (p.face ? 'face' : 'line')), panels: Object.keys(PANELS), tell: M.tell, tells: M.tells, caps: M.L.map((p) => p.cap || p.line || null), seals: M.tells.length > 1 ? tellRects(EN, M.tells.length) : [] } : null, note: this.note ? { key: this.note.m.key, t: this.note.t } : null,
+    play: M ? { key: M.m.key, i: M.i, n: M.L.length, t: M.t, end: M.end, L: M.L.map((p) => p.f || (p.face ? 'face' : 'line')), panels: Object.keys(PANELS), tell: M.tell, tells: M.tells, caps: M.L.map((p) => p.cap || p.line || null), seals: M.tells.length > 1 ? tellRects(EN, M.tells.length) : [] } : null, note: this.note ? { key: this.note.m.key, t: this.note.t } : null, tied: this.tied ? { key: this.tied.m.key, text: TIED[this.tied.m.key], t: this.tied.t, x: this.tied.x, y: this.tied.y, w: this.tied.w, h: this.tied.h, kk: this.tied.kk, clear: this.tied.clear } : null,
     tells: Object.fromEntries(MEMS.map((m) => [m.key, memGot(m) ? tellsOf(m) : []])) }; }, // v0.21
 };
 // =====================================================================================================================================
