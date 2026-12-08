@@ -649,3 +649,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - Decided: the forge as painted. Swords and head pieces are ladders: plain at the bottom (a black, a white, a red scabbard; rice hats), wilder and larger up the red side and the white side. Masks stay, larger than life; the half mask goes; more demon masks and full war masks. A sword also changes the line a cut draws. Because a stroke is judged by the finger's path and not the blade, a sword may be bigger than his katana without touching play.
 - Orchestrator's reading, to confirm: what opens a rung is how many seals he holds on that side (red seals for the red ladder, white for the white, any for the hats), and the secrets open the rarest. Art Pack 48: nine swords with the mark each leaves, twelve head pieces, as three ladders.
 
+### 2026-12-08 17:20 UTC: three ladders, and what each rung needs is shown
+
+- The designer: "I think we also need to show whats needed and there should probably be different ladderes yeah like the earth ladder the white ladder and red ladder". Decided: three ladders at the smith (earth, white, red), and a piece not yet earned shows what it needs.
+- Orchestrator's proposal for how, to go in the smith's PRD: no numbers or words; under a piece not yet earned, the seals it asks for are drawn as small seal pictures, dim until held (two dim blood seals under the third red sword: hold a blood seal or deeper on two nights). A rung asks for more seals, then deeper ones, as it rises. Pieces opened by a secret show nothing until earned, as the secrets themselves do.
+
