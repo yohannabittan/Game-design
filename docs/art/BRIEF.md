@@ -1127,6 +1127,23 @@ On flat green and cut out, about 512 px, the same scroll, size and angle in both
 
 **Sheet `docs/art/candidates/ronin/sheet-43.png`:** the six large; each at 20 px beside `seal-light.png` at 28 px (so a clash with the light seal would show) and at 36 px, on the night ground; and Pack 42's `untouched C` (the still drop) and `bloodless A` (the bound sword) beside them for comparison. Say plainly which read at 20 px and which do not. No handoff file; a short last message is enough. Nothing may imitate a known artwork, a real crest or a known symbol. No writing.
 
+### Pack 44: Ronin, the secrets as decorations on a night's stop (added 2026-12-08; under US$1.20; variations for the designer's eye, stop after the sheet)
+
+**For:** the designer, after Pack 43: "maybe untouched and bloodless are secrets and they unlock secret gear and when you have them you get like another kind of decoration on that level different from the seals", and "untouched is the second hardest and bloodless is the hardest im thinking they could decorate in a way on the level selector maybe we can try some art variations of that."
+
+The level selector is the painted road (`games/ronin/assets/road-scroll.webp`; see it in play in `docs/games/ronin/frames-v19/marks.jpg` and `docs/games/ronin/frames-v16/painted.jpg`). Each night is a stop: a pale moon disc about 62 px across at 844x390 with the night's character brushed on it in black, its name under it, three seals in a row below, a scroll beside it. Today a night's UNTOUCHED and BLOODLESS show as two small stamps after the seals. They are to become **secrets**: nothing shows until one is earned, and then **the stop itself is decorated**, in a way that cannot be taken for a seal. BLOODLESS is the hardest thing in the game to earn and should look the rarest; UNTOUCHED is the second hardest; a night holding both should be the grandest stop on the road.
+
+**Motifs: Pack 43's cut-outs** (`docs/art/candidates/ronin/`, sheet-43): for UNTOUCHED the two commas (A) and the full disc (B); for BLOODLESS the three geometric flowers (A four petals, B six narrow, C seven with one fallen). Reuse them; paint new pieces only where an arrangement needs one (a halo, a cord, a garland), in the same pale brushed ink, on green and cut out.
+
+**Four arrangements, each shown on one stop for: UNTOUCHED alone, BLOODLESS alone, both.** Composite at true game size on a crop of the road with a stop on it (take a clean crop from the frames above, or draw the moon disc and its character yourself over a crop of `road-scroll`: disc about 62 px, a black brushed character, the name beneath):
+1. **On the moon's rim.** UNTOUCHED: one thin unbroken pale halo just outside the moon. BLOODLESS: the flower set on the moon's lower-right rim, overlapping it, about a third of the moon's width.
+2. **Hanging from the stop.** A short cord from under the moon with the motif hanging as a charm: the commas for UNTOUCHED, the flower for BLOODLESS; both: two charms at different lengths.
+3. **In the moon.** UNTOUCHED: the moon whole and brighter, a soft pale glow round it and nothing added. BLOODLESS: pale petals of the flower scattered across the moon's face behind the character.
+4. **A garland.** BLOODLESS: a ring of small flowers or petals round the whole moon, like a wreath. UNTOUCHED: an arc of the two commas over the top of the moon, like a crown. Both: the wreath closed and crowned.
+Try each BLOODLESS arrangement with the flower you think reads best at that size, and say which flower that was.
+
+**Sheet `docs/art/candidates/ronin/sheet-44.png`:** a grid, four arrangements by three states, at game size (1x) and enlarged 3x, on the road's own colours; then one wide crop of the road with three stops (one undecorated, one UNTOUCHED, one with both) in your best arrangement, so it can be judged in place. Say plainly which arrangements still read at 667x375 (the moon about 49 px) and which turn to noise, and which could be mistaken for a seal, a scroll or the tellings' dots. No handoff file; a short last message. Nothing may imitate a known artwork, a real crest or a known symbol. No writing.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.

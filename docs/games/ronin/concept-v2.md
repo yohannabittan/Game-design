@@ -610,3 +610,10 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - Art Packs 42 and 42b came back in ten minutes (ledger US$98.11). `ronin-v50` wires the crest's painting and the painted scrolls; night 4 on the road down (v0.17) is built and lands as v51.
 - Waiting on the designer for the powers step: whether the men a moment sends home count toward the number, and whether the three-nights lock on FIRE and VOID stays.
 
+### 2026-12-08 14:40 UTC: the marks become secrets
+
+- The designer: "maybe untouched and bloodless are secrets and they unlock secret gear and when you have them you get like another kind of decoration on that level different from the seals". Then: "untouched is the second hardest and bloodless is the hardest im thinkign they could decorate in a way on the level selector maybe we can try some art variations of that".
+- Read as: nothing shows for a secret until it is earned (the road's faint places and the card's two rows from v0.19 go); once earned, the night's stop on the road is decorated in a way that is not a seal; the smith's secret gear appears only when earned. BLOODLESS the rarest, UNTOUCHED next, both together the grandest.
+- Art Pack 43's sheet (two commas, a full disc, a disc with a dot; three invented geometric flowers) went to the designer. Art Pack 44: four ways of decorating a stop, by three states, on the road itself, reusing Pack 43's motifs.
+- The v0.17 landing (night 4 on the road down) stopped twice: once on a one-line clash with v0.16.2 in `artLoad` (resolved), then on two older check files the builder had not run: `verify-p-second` (an armoured or heavy man up on a perch is struck where he is not drawn) and `verify-painted` (its auto-player's night on the road has no bullet time). A fix round is with a fresh builder. v50 stays live meanwhile.
+
