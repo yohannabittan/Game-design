@@ -50,23 +50,23 @@ export default async function (t) {
     t.ok(`${name}: a night 1 result is stored as an object`, st && typeof st === 'object' && !Array.isArray(st) && st[1] && st[1].best === 100, JSON.stringify(st));
   }
 
-  // seals earned on night 1 and 3 are per night and never downgraded
+  // seals earned on night 2 and 3 are per night and never downgraded (v0.27: night 1, the brush night, has no red side, so the sword is earned on night 2)
   const s = await t.boot({ slug: 'ronin' });
   const go = async (id) => { await s.ev((id) => { window.__engine.game.scenes.play.geo.pickNight(id); window.__engine.setScene('play'); }, id); await s.frames(3); };
-  await go(1); await endNight(s, 3100, 10);       // v0.10: the sword on night 1 (its first number, 10)
+  await go(2); await endNight(s, 3100, 15);       // the sword on night 2 (its first red number, 15)
   await go(3); await endNight(s, 100, 2);         // earth only on 3
   let r = await nights(s);
-  t.ok('night 1 has the sword seal, night 3 only the earth', JSON.stringify(r[1].seals) === '{"fire":"sword"}' && JSON.stringify(r[3].seals) === '{"earth":"earth"}' && !r[2], JSON.stringify(r));
+  t.ok('night 2 has the sword seal, night 3 only the earth', JSON.stringify(r[2].seals) === '{"fire":"sword"}' && JSON.stringify(r[3].seals) === '{"earth":"earth"}' && !r[1], JSON.stringify(r));
   const raw = await rawOf(s);
   const s2 = await t.boot({ slug: 'ronin', raw });
   r = await nights(s2);
-  t.ok('reload keeps both', r[1].seals.fire === 'sword' && r[3].seals.earth === 'earth' && r[1].best === 3100 && r[3].best === 100, JSON.stringify(r));
+  t.ok('reload keeps both', r[2].seals.fire === 'sword' && r[3].seals.earth === 'earth' && r[2].best === 3100 && r[3].best === 100, JSON.stringify(r));
   const go2 = async (id) => { await s2.ev((id) => { window.__engine.game.scenes.play.geo.pickNight(id); window.__engine.setScene('play'); }, id); await s2.frames(3); };
-  await go2(1); await endNight(s2, 50, 2);          // a worse night 1: nothing downgraded
+  await go2(2); await endNight(s2, 50, 2);          // a worse night 2: nothing downgraded
   r = await nights(s2);
-  t.ok('a worse night does not lower the best or the seals (it adds earth beside the sword)', r[1].best === 3100 && r[1].seals.fire === 'sword' && r[1].seals.earth === 'earth', JSON.stringify(r));
-  await go2(1);
+  t.ok('a worse night does not lower the best or the seals (it adds earth beside the sword)', r[2].best === 3100 && r[2].seals.fire === 'sword' && r[2].seals.earth === 'earth', JSON.stringify(r));
+  await go2(2);
   await s2.ev(() => { const S = window.__engine.game.scenes.play.state; S.waves = []; S.pending = []; S.fighters = []; S.lives = 1; S.kills = 4; S.score = 9000; }); await s2.ev(() => { window.__engine.game.scenes.play.state.lives = 0; }); await s2.frames(120);
   r = await nights(s2);
-  t.ok('a lost night 1 keeps the seals and best', r[1].best >= 3100 && r[1].seals.fire === 'sword' && r[1].seals.earth === 'earth', JSON.stringify(r));
+  t.ok('a lost night 2 keeps the seals and best', r[2].best >= 3100 && r[2].seals.fire === 'sword' && r[2].seals.earth === 'earth', JSON.stringify(r));
 }

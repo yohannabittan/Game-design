@@ -84,17 +84,17 @@ export default async function (t) {
     t.eq('no console errors', g.errors(), []);
     await g.close();
   }
-  // the blood power: a heart lost, then given back by a real butchery, three at the end: not untouched
+  // the blood power (v0.27: BLOOD reached by a real butchery from -32 on night 2, its 35): a heart lost, given back, three at the end: not untouched
   {
     const g = await t.boot({ slug: 'ronin' });
-    await night(g, 2, { 2: { seals: { fire: 'blood' } } }); await P(g, () => { S.bal = -50; return 1; }); await g.frames(70);
+    await night(g, 2, {}); await P(g, () => { S.bal = -32; return 1; }); await g.frames(70);
     const hl = await struck(g);
     const id = await put(g, { kit: 'throw', dx: 150, tell: 0.05 }), m = await P(g, () => geo.marks(S.fighters.find((e) => e.id === arg)).chest, id);
     const flick = (p, dir) => into(g, [p[0] - dir[0] * 70, p[1] - dir[1] * 70], p, 70, 3);
     await flick(m, [1, 0.15]); await g.frames(4); await flick([m[0], m[1] + 10], [0, 1]); await g.frames(4); await flick([m[0], m[1] + 20], [1, -0.4]); await g.frames(90);
     const back = await P(g, () => [S.lives, geo.power().given]);
     const d = await dawn(g);
-    t.ok('blood held: a heart lost, given back by a real butchery (three hearts at dawn): no untouched', hl[1] === 2 && back[0] === 3 && back[1] === 1 && d.lives === 3 && !d.marks.includes('untouched'), JSON.stringify({ hl, back, d }));
+    t.ok('a heart lost, given back when a real butchery reaches BLOOD (three hearts at dawn): no untouched', hl[1] === 2 && back[0] === 3 && back[1] === 1 && d.lives === 3 && !d.marks.includes('untouched'), JSON.stringify({ hl, back, d }));
     t.eq('no console errors', g.errors(), []);
     await g.close();
   }

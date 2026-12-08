@@ -42,10 +42,10 @@ export default async function (t) {
   // 4. a night of CUTs alone ends no deeper than the sword (night 1's first number); beheadings and butchery go on to blood and fire
   {
     const g = await duel(t, {});
-    const r = await P(g, () => { geo.pickNight(1); return 1; }); void r;
+    const r = await P(g, () => { geo.pickNight(2); return 1; }); void r; // v0.27: night 2 (night 1 has no red side now)
     await g.ev(() => window.__engine.setScene('play')); await g.frames(2);
-    const out = await P(g, () => { S.waves = []; S.pending = []; S.bal = 0; for (let i = 0; i < 40; i++) geo.act('cut', null); const cut = S.bal; for (let i = 0; i < 10; i++) geo.act('behead', null); const deep = S.bal; for (let i = 0; i < 8; i++) geo.act('butcher', null); return { cut, deep, deeper: S.bal, lv: geo.NIGHTS[0].lv, level: geo.balance().level }; });
-    t.ok('night 1 (v0.14.3): forty CUTs reach -40, past the first number; beheadings and butchery carry it on to fire', out.cut === -40 && out.deep < -out.lv[1] && out.deeper <= -out.lv[2], JSON.stringify(out));
+    const out = await P(g, () => { S.waves = []; S.pending = []; S.bal = 0; for (let i = 0; i < 40; i++) geo.act('cut', null); const cut = S.bal; for (let i = 0; i < 10; i++) geo.act('behead', null); const deep = S.bal; for (let i = 0; i < 8; i++) geo.act('butcher', null); return { cut, deep, deeper: S.bal, lv: geo.NIGHTS[1].lv.fire, level: geo.balance().level }; });
+    t.ok('night 2 (v0.14.3; v0.27: was night 1): forty CUTs reach -40, past the first number; beheadings and butchery carry it on to fire', out.cut === -40 && out.deep < -out.lv[1] && out.deeper <= -out.lv[2] && out.level === -3, JSON.stringify(out));
   }
 
   // 5. bullet time's three marks: on every kind of fighter in every pose the head mark is on his head (above his chest, inside his painting)

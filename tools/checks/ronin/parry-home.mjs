@@ -40,21 +40,21 @@ export default async function (t) {
     t.ok(`night ${id}, ${w}x${h}: he runs off the roof the way he came`, true, '');
     await g.close();
   }
-  // 2: parries alone stop at the wind (night 1: 10); the later ones grey with no tick; the hand carries it on to light and void
+  // 2: parries alone stop at the wind (night 1: 15, v0.27); the later ones grey with no tick; the hand carries it on to light and void
   {
     const g = await night(t, 1);
-    await P(g, () => { S.bal = 9; return 1; });
+    await P(g, () => { S.bal = 14; return 1; });
     const a = await put(g, { kit: 'throw', dx: 230 }), b = await put(g, { kit: 'throw', dx: -230 });
     const got = [];
     for (const m of [a, b]) { await winds(g, m); await cutKunai(g); got.push(await P(g, () => ({ c: geo.calls().at(-1), bal: S.bal, home: S.disarms }))); await g.frames(20); }
-    t.ok('at 9 a kunai cut from the air reaches the wind (10), pale with a tick; at the wind the next is PARRY grey, no tick, and still goes home', got[0].bal === 10 && got[0].c.ink === 'void' && got[0].c.ticks === 1 && got[1].bal === 10 && got[1].c.str === 'PARRY' && got[1].c.ink === 'none' && got[1].c.ticks === 0 && got[1].home === 2, JSON.stringify(got));
+    t.ok('at 14 a kunai cut from the air reaches the wind (15), pale with a tick; at the wind the next is PARRY grey, no tick, and still goes home', got[0].bal === 15 && got[0].c.ink === 'void' && got[0].c.ticks === 1 && got[1].bal === 15 && got[1].c.str === 'PARRY' && got[1].c.ink === 'none' && got[1].c.ticks === 0 && got[1].home === 2, JSON.stringify(got));
     const cs = await P(g, () => { S.bal = 0; S.calls = []; for (let i = 0; i < 30; i++) { const e = geo.spawn({ kit: 'slash', s: 1 }); e.x = 437 + 600; e.speed = 0; e.gt = 99; geo.act('parry', e.id); } return geo.calls(); });
     await g.frames(60);
     const p = { ...(await P(g, () => geo.balance())), calls: cs };
-    t.ok('thirty men parried end at the wind seal: ten pale ticks, then grey', p.bal === 10 && p.level === 1 && p.calls[9].ink === 'void' && p.calls[10].ink === 'none' && p.calls[29].ticks === 0, JSON.stringify({ bal: p.bal, level: p.level }));
-    await P(g, () => { for (let i = 0; i < 18; i++) geo.act('disarm', null); return 1; }); await g.frames(60);
+    t.ok('thirty men parried end at the wind seal: fifteen pale ticks, then grey', p.bal === 15 && p.level === 1 && p.calls[14].ink === 'void' && p.calls[15].ink === 'none' && p.calls[29].ticks === 0, JSON.stringify({ bal: p.bal, level: p.level }));
+    await P(g, () => { for (let i = 0; i < 33; i++) geo.act('disarm', null); return 1; }); await g.frames(60);
     const d = await P(g, () => geo.balance());
-    t.ok('the same night with men sent home goes on to light and void', d.bal === 46 && d.level === 3, JSON.stringify(d));
+    t.ok('the same night with men sent home goes on to light and void', d.bal === 81 && d.level === 3, JSON.stringify(d));
   }
   // 3: a kunai not cut: v0.25, he leaves, uncounted, and never throws again; a thrower disarmed before he throws goes home as before (DISARMED, +2)
   {

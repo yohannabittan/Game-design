@@ -43,18 +43,19 @@ export default async function (t) {
     const at = await P(g, () => ({ brush: S.dawn.brushAt, bell: T.dawn.bell }));
     t.ok('the dawn moment takes two to three and a half seconds before the brush', at.brush >= 2 && at.brush <= 3.5 && at.bell < 1, JSON.stringify(at));
   }
-  // v0.10: one seal a night, by the balance at dawn against night 4's numbers (20, 45, 80), as deep as the seals held open; a cleared night
+  // v0.10: one seal a night, by the balance at dawn against night 4's numbers (v0.27: red 20, 45, 80; white 30, 65, 105; nothing locked, so
+  // the seals held no longer cap it: changed to the new truth); a cleared night
   // brushed whole whatever the score; a lost night none, brushed as far as the night got (was: the ways stacked by the score and the share disarmed)
   for (const [what, o, ways, top, strokes] of [
     ['cleared with score 0, the balance at +4: earth, the whole character', { score: 0, kills: 4, bal: 4 }, ['earth'], 'ronin', 12],
-    ['+19, one short of 20: earth', { score: 10, dis: 10, bal: 19 }, ['earth'], 'ronin', 12],
-    ['+20: wind, the character white', { score: 0, dis: 10, bal: 20 }, ['wind'], 'saint', 12],
+    ['+29, one short of 30: earth', { score: 10, dis: 10, bal: 29 }, ['earth'], 'ronin', 12],
+    ['+30: wind, the character white', { score: 0, dis: 10, bal: 30 }, ['wind'], 'saint', 12],
     ['-19: earth', { kills: 10, bal: -19 }, ['earth'], 'ronin', 12],
-    ['-80 with only the first level open: sword, the character red', { kills: 40, bal: -80 }, ['sword'], 'red', 12],
-    ['-45 with blood open: blood, the samurai\'s change', { kills: 23, bal: -45, deep: 2 }, ['blood'], 'samurai', 12],
-    ['-80 with fire open: fire', { kills: 40, bal: -80, deep: 3 }, ['fire'], 'samurai', 12],
-    ['+45 with light open: light, the sword saint\'s change', { dis: 23, bal: 45, deep: 2 }, ['light'], 'saint', 12],
-    ['+80 with void open: void', { dis: 40, bal: 80, deep: 3 }, ['void'], 'saint', 12],
+    ['-30: sword, the character red', { kills: 30, bal: -30 }, ['sword'], 'red', 12],
+    ['-45: blood, the samurai\'s change', { kills: 23, bal: -45, deep: 2 }, ['blood'], 'samurai', 12],
+    ['-80: fire', { kills: 40, bal: -80, deep: 3 }, ['fire'], 'samurai', 12],
+    ['+65: light, the sword saint\'s change', { dis: 33, bal: 65 }, ['light'], 'saint', 12],
+    ['+105: void', { dis: 53, bal: 105 }, ['void'], 'saint', 12],
     ['the hearts lost at -30 at once: no seal, one stroke', { score: 9000, kills: 15, bal: -30, lost: true }, [], 'lost', 1],
     ['the hearts lost half way through the night: six and a half strokes', { score: 0, kills: 5, lost: true, clock: 30 }, [], 'lost', 6.5],
   ]) {
@@ -66,7 +67,7 @@ export default async function (t) {
   {
     const g = await duel(t, {});
     await night(g, { score: 100, kills: 0 }); await ready(g); await again(g); await g.frames(3); // v0.11: the dawn's "again"
-    await night(g, { score: 7500, dis: 12, bal: 24 }); await ready(g); await again(g); await g.frames(3);
+    await night(g, { score: 7500, dis: 17, bal: 34 }); await ready(g); await again(g); await g.frames(3); // v0.27: wind is 30 on night 4 (was 20)
     await night(g, { score: 10, kills: 12, bal: -24 });
     const seals = await g.ev(() => window.__engine.save.get('nights', {})[4].seals); // v0.6: per night
     t.eq('the seals fill the night\'s three places across plays: earth, wind, sword', seals, { earth: 'earth', void: 'wind', fire: 'sword' });
@@ -93,7 +94,7 @@ export default async function (t) {
   // the ending at both phone sizes: nothing overlaps the words, the seals or the menu button; all inside the screen
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await duel(t, { w, h });
-    await night(g, { score: 7501, kills: 0, dis: 71, bal: 142 }); await ready(g); await g.frames(2);
+    await night(g, { score: 7501, kills: 0, dis: 71, bal: 34 }); await ready(g); await g.frames(2); // v0.27: wind, as the cap made 142 before (now 142 is void, with its first-time line)
     const L = await P(g, () => { const E = window.__engine, r = P.menuRect(E), a = P.againRect(E), b = S.dawn.boxes.map((q) => { const a = geo.toScreen(q[0], q[1]), c = geo.toScreen(q[2], q[3]); return [a.x, a.y, c.x, c.y]; }); return { b, menu: [r.x, r.y, r.x + r.w, r.y + r.h], again: [a.x, a.y, a.x + a.w, a.y + a.h], w: E.w, h: E.h }; });
     const all = [...L.b, L.menu, L.again], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     const bad = []; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (hit(all[i], all[j])) bad.push([i, j]);

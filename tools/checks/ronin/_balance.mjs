@@ -1,8 +1,8 @@
 // Run by hand (not in the suite): BAL_NIGHTS=1,2 BAL_KINDS=a,b node tools/checks/run.mjs ronin _balance --jobs 1
 // Reviewer's measuring player (2026-12-08, ronin-v52): a bot that plays a whole night, nights 1 to 4, through real strokes (g.stroke), for six kinds of play,
-// with the ronin unhurtable (99 hearts; hearts lost are counted) and the depth lock lifted (as _verify-v47-number.mjs). It reads the game's own geometry
-// to AIM (firstTouch as a probe: which part a line would meet first); it never calls anything that judges, kills or scores. Powers (blood's hearts, the
-// light and void waves) are switched off in TUNING so the number is only what the player's strokes made it.
+// with the ronin unhurtable (99 hearts; hearts lost are counted) (v0.27: there is no depth lock now). It reads the game's own geometry
+// to AIM (firstTouch as a probe: which part a line would meet first); it never calls anything that judges, kills or scores. Powers (v0.27: the levels' own,
+// BLOOD's hearts, LIGHT's circles, FIRE and VOID's changes) are switched off (S.pw emptied each frame) so the number is only what the strokes made it.
 //   mercy:  a stroke into the hand before he strikes (a thrower: before he throws, or across his kunai once thrown)
 //   kill:   a stroke across the body (CUT: through the chest; head: through the head clear of the chest, BEHEADED; butch: one kill in four is a scribble)
 //   reach:  the share of men the bot gets to in time, by a seeded rule on arrival order; an unreached thrower throws and leaves, an unreached melee man
@@ -14,7 +14,7 @@ import { appendFileSync } from 'node:fs';
 import { noLesson } from './_kit.mjs';
 
 const OPEN = { 1: { seals: { fire: 'fire', void: 'void' } }, 2: { seals: { fire: 'blood', void: 'light' } }, 3: { seals: { fire: 'sword', void: 'wind' } } };
-const LV = { 1: [10, 25, 45], 2: [12, 30, 55], 3: [15, 35, 65], 4: [20, 45, 80] };
+const LV = { 1: { fire: [], void: [15, 40, 80] }, 2: { fire: [15, 35, 65], void: [20, 45, 85] }, 3: { fire: [15, 35, 70], void: [20, 50, 90] }, 4: { fire: [20, 45, 80], void: [30, 65, 105] } }; // v0.27: each side its own (prd-v0.27)
 const KINDS = {
   a: { name: 'mercy perfect', goal: 'mercy', reach: 1 },
   b: { name: 'mercy 60%', goal: 'mercy', reach: 0.6 },
@@ -40,7 +40,8 @@ const INSTALL = `(() => {
         if ((e.state === 'strike' || e.state === 'recover') && !e.thrown) i.struck = true;
       }
       for (const c of S.calls) { const r = B.calls.get(c); if (!r) { B.calls.set(c, c.kind); B.cnt[c.kind] = (B.cnt[c.kind] || 0) + 1; } else if (r !== c.kind) { B.cnt[r]--; B.cnt[c.kind] = (B.cnt[c.kind] || 0) + 1; B.calls.set(c, c.kind); } }
-      LVL.forEach((th) => { if (S.bal >= th && B.cross['+' + th] == null) B.cross['+' + th] = +t.toFixed(1); if (S.bal <= -th && B.cross['-' + th] == null) B.cross['-' + th] = +t.toFixed(1); });
+      if (S.pw) S.pw = null; // the powers off
+      LVL.void.forEach((th) => { if (S.bal >= th && B.cross['+' + th] == null) B.cross['+' + th] = +t.toFixed(1); }); LVL.fire.forEach((th) => { if (S.bal <= -th && B.cross['-' + th] == null) B.cross['-' + th] = +t.toFixed(1); });
       if (S.clock <= 0 && B.tOut == null) { B.tOut = +t.toFixed(1); B.balOut = S.bal; }
       const k5 = Math.floor(t / 5); if (k5 !== B.last5 && t >= 0) { B.last5 = k5; B.series.push(S.bal); }
       B.maxLive = Math.max(B.maxLive, S.fighters.filter((e) => !e.dead && !e.gone && !e.disarmed && !e.left && !e.marked).length);
@@ -48,7 +49,6 @@ const INSTALL = `(() => {
     requestAnimationFrame(hook);
   };
   requestAnimationFrame(hook);
-  T.power.wave.full = 1e9; T.power.heart.wait = 1e9;
 })()`;
 
 const AIM = `window.__aim = (cfg) => {

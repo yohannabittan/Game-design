@@ -218,16 +218,17 @@ export default async function (t) {
     await g.close();
   }
 
-  // blood held at blood: the one-touch butchery gives a heart, as three touches do
+  // v0.27: the one-touch butchery that takes the number into BLOOD gives the hearts back, as three touches would (was: blood held, a heart for
+  // a butchered man, as v0.18 had it)
   {
     const { g, m } = await one(t, { night: 2, save: undefined });
     await P(g, () => { window.__engine.save.set('nights', { 2: { seals: { fire: 'blood' } } }); geo.pickNight(2); window.__engine.setScene('play'); return 1; }); await g.frames(1);
-    await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = -50; S.lives = 2; return 1; }); await g.frames(70);
+    await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = -32; S.lives = 2; return 1; }); await g.frames(70);
     const id = await P(g, () => { const b = geo.spawn({ kit: 'throw', s: 1 }); b.x = T.stage.ronin + 150; b.speed = 0; b.gt = 99; b.held = true; b.state = 'tell'; b.wt = 100; b.st = 5; return b.id; });
     await g.frames(2); const m2 = await P(g, () => ({ chest: geo.marks(S.fighters.find((f) => f.id === arg)).chest }), id); void m;
     await scribble(g, m2, 3); const b = await state(g); await g.frames(90);
     const r = await P(g, () => ({ lives: S.lives, given: geo.power().given }));
-    t.ok('blood held at -50 with two hearts: the one-touch butchery gives the third, as today', b.calls.some((c) => c[0] === 'butcher') && r.lives === 3 && r.given === 1, JSON.stringify({ r, b }));
+    t.ok('at -32 on night 2 with two hearts: the one-touch butchery (-3) reaches BLOOD (-35) and gives the third', b.calls.some((c) => c[0] === 'butcher') && r.lives === 3 && r.given === 1, JSON.stringify({ r, b }));
     await g.close();
   }
 

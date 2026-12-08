@@ -146,7 +146,7 @@ export default async function (t) {
     const g = await boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 3, data: { best: 6120, bestBT: 4, seals: { ronin: true, samurai: true }, impact: false } } });
     const d = await g.ev(() => ({ ...window.__engine.save.data }));
     t.ok('a v0.5 save: its best and seals move to night 4, the rest kept', d.nights && d.nights[4].best === 6120 && d.nights[4].seals.fire === 'sword' && d.nights[4].seals.earth === 'earth' && d.best === undefined && d.seals === undefined && d.bestBT === 4 && d.impact === false, JSON.stringify(d));
-    await g.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.score = 4700; S.kills = 1; S.disarms = 9; S.bal = 12; S.clock = 0.02; }); // v0.10: wind on night 2 (its first number 12)
+    await g.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.score = 4700; S.kills = 1; S.disarms = 10; S.bal = 20; S.clock = 0.02; }); // v0.10: wind on night 2 (v0.27: its first white number 20, was 12)
     await g.until(() => !!window.__engine.game.scenes.play.state.dawn, 200);
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     await g.close();

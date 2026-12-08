@@ -69,7 +69,7 @@ export default async function (t) {
     const errs = g.errors(); await g.close();
     return { look, out, r, errs };
   };
-  for (const bal of [-60, 60]) {
+  for (const bal of [-70, 90]) { // v0.27: night 2's fire is 65 and void 85 now (were 55 and 55: this said -60 and 60)
     const a = await play(1, bal), b = await play(0, bal);
     const lk = bal < 0 ? a.look.fire : a.look.void;
     t.ok(`number ${bal}: the ${bal < 0 ? 'fire' : 'void'} look is fully on with the looks on, and off with them off`, lk === 1 && Object.values(b.look).every((v) => v === 0), JSON.stringify([a.look, b.look]));

@@ -66,10 +66,10 @@ export default async function (t) {
     await g.frames(5);
   }
 
-  // ---- the dawn: the seal a number earns, against each night's three numbers; locked on a fresh save, opened by seals held
+  // ---- the dawn: the seal a number earns, against each side's three numbers; v0.27: nothing locked (it was locked on a fresh save, opened by seals held)
   const g = await t.boot({ slug: 'ronin', raw: { __v: 6, data: { lessonDone: true } } });
   await g.ev(() => { window.__engine.setScene('play'); }); await g.frames(2);
-  const LVS = { 1: [10, 25, 45], 2: [12, 30, 55], 3: [15, 35, 65], 4: [20, 45, 80] };
+  const LVS = { 1: { fire: null, void: [15, 40, 80] }, 2: { fire: [15, 35, 65], void: [20, 45, 85] }, 3: { fire: [15, 35, 70], void: [20, 50, 90] }, 4: { fire: [20, 45, 80], void: [30, 65, 105] } }; // v0.27: each side its own
   const NAME = { '-3': 'fire', '-2': 'blood', '-1': 'sword', 0: 'earth', 1: 'wind', 2: 'light', 3: 'void' };
   const dawn = async (id, nts, bal, lose = false) => { // one night to its dawn with the number set; what it stamped on this night
     await P(g, () => { E.save.set('nights', arg.nts); geo.pickNight(arg.id); E.setScene('play'); return 1; }, { id, nts });
@@ -82,7 +82,7 @@ export default async function (t) {
   const FULL = { seals: { fire: 'fire', earth: 'earth', void: 'void' } }, OPENALL = { 1: FULL, 2: FULL, 3: FULL, 4: FULL };
   const stuck = [], wrong = [];
   for (const id of [1, 2, 3, 4]) {
-    for (const [i, n] of LVS[id].entries()) for (const sg of [1, -1]) for (const [dn, b] of [['one short', n - 1], ['exactly', n]]) {
+    for (const sg of [1, -1]) for (const [i, n] of (LVS[id][sg > 0 ? 'void' : 'fire'] || []).entries()) for (const [dn, b] of [['one short', n - 1], ['exactly', n]]) {
       const bal = sg * b, want = sg * (i + 1 - (dn === 'one short' ? 1 : 0));
       const r = await dawn(id, Object.fromEntries(Object.entries(OPENALL).filter(([k]) => +k !== id)), bal);
       if (r.stuck) { stuck.push(`${id}/${bal}`); continue; }
@@ -92,29 +92,25 @@ export default async function (t) {
   }
   t.eq('no dawn stuck over 4 nights x both sides x edges', stuck, []);
   t.eq('every level edge right, one short and exactly on, all four nights, both sides', wrong, []);
-  // fresh save: nothing beyond level 1 however far the number runs
+  // v0.27: a fresh save stamps the level the number reached, however deep (it was level 1 only); night 1 has no red side
   const fr = [];
-  for (const id of [1, 4]) for (const bal of [300, -300, 46, -46]) { const r = await dawn(id, {}, bal); const want = bal > 0 ? { void: 'wind' } : { fire: 'sword' }; if (r.stuck || r.lv !== Math.sign(bal) || JSON.stringify(r.stamped) !== JSON.stringify(want)) fr.push(`${id}/${bal}: ${JSON.stringify(r)}`); }
-  t.eq('a fresh save stamps level 1 only, however far the number runs', fr, []);
-  // one held seal of a way opens level 2; three open level 3; the other way does not count
+  for (const [id, bal, want] of [[1, 300, { void: 'void' }], [1, -300, { earth: 'earth' }], [1, 46, { void: 'light' }], [4, 300, { void: 'void' }], [4, -300, { fire: 'fire' }], [4, 46, { void: 'wind' }], [4, -46, { fire: 'blood' }]]) { const r = await dawn(id, {}, bal); if (r.stuck || JSON.stringify(r.stamped) !== JSON.stringify(want)) fr.push(`${id}/${bal}: ${JSON.stringify(r)}`); }
+  t.eq('a fresh save stamps the level reached, however deep (night 1: no red side)', fr, []);
+  // v0.27: seals held change nothing about the level (they opened levels 2 and 3 before)
   const held = (way, k) => { const o = {}; for (let n = 1; n <= k; n++) o[n] = { seals: { [way]: way === 'fire' ? 'sword' : 'wind' } }; return o; };
   const op = [];
-  for (const [way, sg] of [['void', 1], ['fire', -1]]) {
-    const other = way === 'void' ? 'fire' : 'void';
-    for (const [k, wantLv] of [[0, 1], [1, 2], [2, 2], [3, 3]]) { const r = await dawn(4, held(way, k), sg * 200); if (r.lv !== sg * wantLv) op.push(`${way} held ${k}: lv ${r.lv} want ${sg * wantLv}`); }
-    const r = await dawn(4, held(other, 3), sg * 200); if (r.lv !== sg) op.push(`${other}x3 held opens ${way}? lv ${r.lv}`);
-    const r2 = await dawn(4, { 1: { seals: { earth: 'earth' } }, 2: { seals: { earth: 'earth' } }, 3: { seals: { earth: 'earth' } } }, sg * 200); if (r2.lv !== sg) op.push(`earth x3 opens ${way}? lv ${r2.lv}`);
-  }
-  t.eq('one seal of a way opens its level 2, three open level 3; the other way and earth do not count', op, []);
+  for (const [way, sg] of [['void', 1], ['fire', -1]]) for (const nts of [held(way, 0), held(way, 1), held(way, 3), held(way === 'void' ? 'fire' : 'void', 3)]) { const r = await dawn(4, nts, sg * 200); if (r.lv !== sg * 3) op.push(`${way} ${JSON.stringify(nts)}: lv ${r.lv}`); }
+  t.eq('seals held, of either way or none: the level is the number\'s, the deepest at 200', op, []);
   // replace deeper, never shallower; earth in its own place; a lost night stamps nothing
   const rp = [];
-  let r = await dawn(1, { 1: { best: 5, seals: { fire: 'blood', earth: 'earth', void: 'light' } } }, -12); if (JSON.stringify(r.stamped) !== '{"fire":"blood","earth":"earth","void":"light"}') rp.push('sword replaced blood: ' + JSON.stringify(r.stamped));
-  r = await dawn(1, { 1: { seals: { fire: 'sword' } } }, -30); if (r.stamped.fire !== 'blood') rp.push('blood did not replace sword: ' + JSON.stringify(r.stamped));
-  r = await dawn(1, { 1: { seals: { void: 'wind' } } }, 30); if (r.stamped.void !== 'light') rp.push('light did not replace wind: ' + JSON.stringify(r.stamped));
-  r = await dawn(1, { 1: { seals: { void: 'wind' } } }, 0); if (r.stamped.void !== 'wind' || r.stamped.earth !== 'earth') rp.push('earth: ' + JSON.stringify(r.stamped));
-  r = await dawn(1, { 1: { seals: { fire: 'blood' } } }, -12); if (r.stamped.fire !== 'blood') rp.push('same seal again: ' + JSON.stringify(r.stamped));
-  r = await dawn(1, { 1: { seals: { fire: 'sword' } } }, 30, true); if (!r.lost || r.seal || JSON.stringify(r.stamped) !== '{"fire":"sword"}') rp.push('lost night stamped: ' + JSON.stringify(r));
-  r = await dawn(1, {}, 30, true); if (!r.lost || JSON.stringify(r.stamped) !== '{}') rp.push('lost night fresh stamped: ' + JSON.stringify(r));
+  // v0.27: on night 2 (night 1 has no red side now): sword -16, blood -36, wind +21, light +46
+  let r = await dawn(2, { 2: { best: 5, seals: { fire: 'blood', earth: 'earth', void: 'light' } } }, -16); if (JSON.stringify(r.stamped) !== '{"fire":"blood","earth":"earth","void":"light"}') rp.push('sword replaced blood: ' + JSON.stringify(r.stamped));
+  r = await dawn(2, { 2: { seals: { fire: 'sword' } } }, -36); if (r.stamped.fire !== 'blood') rp.push('blood did not replace sword: ' + JSON.stringify(r.stamped));
+  r = await dawn(2, { 2: { seals: { void: 'wind' } } }, 46); if (r.stamped.void !== 'light') rp.push('light did not replace wind: ' + JSON.stringify(r.stamped));
+  r = await dawn(2, { 2: { seals: { void: 'wind' } } }, 0); if (r.stamped.void !== 'wind' || r.stamped.earth !== 'earth') rp.push('earth: ' + JSON.stringify(r.stamped));
+  r = await dawn(2, { 2: { seals: { fire: 'blood' } } }, -16); if (r.stamped.fire !== 'blood') rp.push('same seal again: ' + JSON.stringify(r.stamped));
+  r = await dawn(2, { 2: { seals: { fire: 'sword' } } }, 30, true); if (!r.lost || r.seal || JSON.stringify(r.stamped) !== '{"fire":"sword"}') rp.push('lost night stamped: ' + JSON.stringify(r));
+  r = await dawn(2, {}, 30, true); if (!r.lost || JSON.stringify(r.stamped) !== '{}') rp.push('lost night fresh stamped: ' + JSON.stringify(r));
   t.eq('one seal a run: deeper replaces shallower, earth has its own place, a lost night stamps nothing', rp, []);
 
   // ---- the rules of the number, through the real award path
@@ -151,22 +147,22 @@ export default async function (t) {
     t.ok('bullet time: three men marked (one hand, two bodies), each counted once by the table', marks.length === 3 && res.calls.length === 3 && res.bal === res.calls.reduce((a, k) => a + tab[k], 0), JSON.stringify({ marks, res }));
   }
 
-  // ---- end to end: a fresh save's first void night, tap to go again: the number is back at 0 and level 2 of void is now open
+  // ---- end to end: a fresh save's first void night, tap to go again: the number is back at 0 (v0.27: nothing was locked to open)
   {
     const e = await t.boot({ slug: 'ronin', raw: { __v: 6, data: { lessonDone: true } } });
     await e.ev(() => { window.__engine.game.scenes.play.geo.pickNight(1); window.__engine.setScene('play'); }); await e.frames(2);
     const wait = () => e.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && S.dawn && S.now - S.overAt > window.__engine.game.TUNING.over.wait; }, 3500); // v0.12 B: night 1's dawn scene comes first
-    const st = () => P(e, () => ({ bal: S.bal, deep: S.deep, over: !!S.over, lv: S.dawn && S.dawn.lv, seal: S.dawn && S.dawn.seal, saved: E.save.get('nights', {})[1], scene: E.sceneName, shown: S.lvShown }));
+    const st = () => P(e, () => ({ bal: S.bal, over: !!S.over, lv: S.dawn && S.dawn.lv, seal: S.dawn && S.dawn.seal, saved: E.save.get('nights', {})[1], scene: E.sceneName, shown: S.lvShown }));
     await P(e, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = []; S.bal = 30; S.clock = 0.01; return 1; });
     t.ok('end to end: it dawns', await wait(), '');
     const a = await st();
-    t.ok('first void night on a fresh save: 30 on night 1 is wind (level 1), not light', a.lv === 1 && a.seal === 'wind' && JSON.stringify(a.saved.seals) === '{"void":"wind"}', JSON.stringify(a));
+    t.ok('first void night on a fresh save: 30 on night 1 is wind (level 1; light is 40)', a.lv === 1 && a.seal === 'wind' && JSON.stringify(a.saved.seals) === '{"void":"wind"}', JSON.stringify(a));
     await e.tap(422, 120); await e.frames(3); await again(e); await e.frames(3); // v0.11: the dawn's "again" button
     const b = await st();
-    t.ok('tap to go again: a new night, the number 0, void now opens level 2', b.scene === 'play' && !b.over && b.bal === 0 && b.deep.void === 2 && b.deep.fire === 1 && b.shown === 0, JSON.stringify(b));
-    await P(e, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = []; S.bal = 30; S.clock = 0.01; return 1; });
+    t.ok('tap to go again: a new night, the number 0, no level shown', b.scene === 'play' && !b.over && b.bal === 0 && b.shown === 0, JSON.stringify(b));
+    await P(e, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = []; S.bal = 45; S.clock = 0.01; return 1; });
     await wait(); const c = await st();
-    t.ok('the second night with 30: light replaces wind in void\'s place', c.lv === 2 && c.saved.seals.void === 'light', JSON.stringify(c));
+    t.ok('the second night with 45: light replaces wind in void\'s place', c.lv === 2 && c.saved.seals.void === 'light', JSON.stringify(c));
     t.eq('the stroke order of storm: twelve strokes', await P(e, () => geo.glyphOf(geo.NIGHTS[1]).length), 12);
   }
 }

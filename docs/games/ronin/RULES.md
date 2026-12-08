@@ -1,6 +1,6 @@
 # Ronin: the rules as built
 
-What the game **is today**, build `ronin-v52` (save version 11): four nights on the road from his hermitage, the brush night, the seven seals, powers and wild looks, two secret marks, six memories with three tellings each, and the tied scroll's line saying where a memory waits. The code is the authority: where a PRD, the changelog or `story.md` says something else, this file says what the code does, and section 19 lists the difference. A new PRD step is a change request against this file (`docs/process.md`, "Guard rails from the 2026-11-14 review").
+What the game **is today**, build `ronin-v53` (save version 11): four nights on the road from his hermitage, the brush night, the seven seals, powers and wild looks, two secret marks, six memories with three tellings each, and the tied scroll's line saying where a memory waits. The code is the authority: where a PRD, the changelog or `story.md` says something else, this file says what the code does, and section 19 lists the difference. A new PRD step is a change request against this file (`docs/process.md`, "Guard rails from the 2026-11-14 review").
 
 Numbers are named by their `TUNING` path (`T.` in the code, all in `games/ronin/src/game.js`) with the value in brackets. Functions and tables are named in backticks, never located by line; find them with `node tools/codemap.mjs ronin --where <name>`. Distances are stage units: the stage is 874 x 402 (`stage`), the ground line is at y 326, he stands at x 437, and a grown swordsman is about 145 units tall. Read from the code on 2026-12-08 by a reader who ran nothing; a rule marked "not verified" was read but not seen working.
 
@@ -9,7 +9,7 @@ Numbers are named by their `TUNING` path (`T.` in the code, all in `games/ronin/
 - A side-view, landscape, one-thumb sword game. He stands still in the middle of the screen; men come from both sides. The thumb's path *is* the cut: wherever the finger draws, he cuts, at any distance (his blade on screen follows the finger, but the judging uses the finger's path, not the blade's reach).
 - A night lasts 60 s of incense (`run.secs` 60, every night's `secs`). It is won when the incense has burnt out **and** the roof is clear (nobody standing, no kunai in the air); it is lost when his 3 hearts are gone. Men still standing when the incense dies keep fighting; nobody new comes.
 - Every act on a man moves one hidden number for the night: sending men home pushes it up toward VOID, cutting them down pushes it down toward FIRE. At dawn the level the number stands at gives that night's seal, one of seven.
-- Seals open deeper levels, powers, wild looks, and new tellings of the six memories.
+- Seals open new tellings of the six memories. The levels, their powers and the wild looks are open on any night (v0.27).
 - A session: title, the road, a stop (maybe a painting, a memory), a night, its dawn, then AGAIN or JOURNEY back to the road.
 
 ## 2. A session, start to end
@@ -142,7 +142,7 @@ Since v0.25 every thrower leaves after his one throw, so they no longer pile up.
 
 ## 6. His hearts, being hit, the fall
 
-- 3 hearts (`run.hearts`). A blow or kunai that reaches him takes one (`hurt`), breaks the chain, and makes him invulnerable for `run.inv` (1.0 s). No heart comes back except by the blood and fire powers (section 9).
+- 3 hearts (`run.hearts`). A blow or kunai that reaches him takes one (`hurt`), breaks the chain, and makes him invulnerable for `run.inv` (1.0 s). No heart comes back except when the night first reaches BLOOD (section 9), and then all of them.
 - He can be hurt in bullet time (the men move at a fifth speed). If his last heart goes in bullet time, what was marked is still replayed and scores, then the night ends (`lastHeartInBT`).
 - The last heart loses the night (`finish`). **The fall** (`fallBegin`, `T.dawn.lost`): a hit-stop of 0.25 s, his katana (on night 1, the brush) spins from his grip and stands in the roof 80 units behind him, he reels and kneels at 0.95 s, the men lower their weapons and back away 110 units and fade (1.05 to 2.3 s), he falls at 1.85 s, the incense stick snaps at 2.0 s, the lanterns go out (on the road, the village's lit windows, one after another, 2.3 to 2.83 s), the view rises (2.85 to 3.75 s), and the brush lays only as many strokes of the character as the share of the night he survived (`strokesFor`), in grey. The left side says "the night took you" and the count line. No seal, no marks; the best score is still kept.
 - **In flight (`ronin-v45`, described from `prd-v0.23.md`, not in this build):** on a lost night the line "the night took you" and the count line give way to that night's three-line death poem, each line fading in about 0.6 s, about 1.1 s apart; the buttons wait for the last line; a skip tap shows the whole poem.
@@ -157,6 +157,7 @@ Since v0.25 every thrower leaves after his one throw, so they no longer pile up.
 - **What ends it is lit (v0.25,** `steelLit`, `bt.lit`): for as long as bullet time draws, every edge in `weaponCaps` and nothing else is lit at the size it ends bullet time (v0.25.1: `steelLit`, `bt.lit`). Each edge is its whole capsule, the one a line is tested against: a faint cold-cyan band (`bt.lit.col` #46f0ff, `fill` 0.13) with a thin bright rim (`edge` 1.2) on a dark one (`under` 3.2), so a blade is as wide as it clangs (about 6 units a side), a katana's or nodachi's hilt is its true disc (about 10) and a plate is its true rounded edge; a bright centre line (`w` 1.5) runs down each blade and club. The rim is the outline of the whole: no line shows inside a blade where two of its pieces meet, only where a wider piece (the hilt) rises out of it. A line that stops short of every lit pixel never ends bullet time, and a line through one always does. Drawn over the marks, so a chest mark never hides a chest plate; fades in with the slowing (`bt.ramp`). Four draws a frame however many men (one fill, three strokes); v0.25 drew five, v0.24 two per edge. **No chest mark over a whole plate:** a man whose chest plate still stops a line (`plateCaps` has `chest`) shows no red "cut here" ring on his chest in bullet time, his plate is lit instead; the ring returns when the plate is cracked, or once his chest has been marked.
 - **Ending it early:** a tap, or Space, once something is marked sheathes now (`execute`); everyone in it marked disarmed ends it after `bt.allBeat` (0.3 s). **Nobody left in it (v0.25.1, `quietEnd`):** when the last man in it has left (a thrower whose kunai landed or missed, section 5.3) and nothing is marked, it ends at once, the shuriken as it was (no fizzle's loss); a kunai still in the air keeps its thrower in it, so it stays open (the kunai can be cut).
 - **The replay** (`execute`, `releaseFall`): he runs the player's own lines at full speed (`bt.replay` 0.24 s a line, `bt.replayMany` 0.15 s when more than two), sheathes (the click at 1.18 s), then everything resolves together: the disarmed drop their weapons and go home, the cut fall. The k-th mark (by when the replay reaches it) pays `2 x points + 20 (k-1)` (`bt.step`) x chain and moves the number as its act. Everyone in it disarmed, at least `bt.allMin` (3) of them: +`bt.noBlood` (300) points. The focus empties. The most marks in one bullet time is kept as `bestBT`.
+- **At FIRE and VOID** (v0.27, section 9): a hand's mark is read as a cut through his body at FIRE, a body's mark as sent home at VOID, as it is made (`markFighter`) and again as it resolves (`releaseFall`). At LIGHT the hand's mark is taken in the circle.
 - **Fizzle** (`fizzle`): time runs out, or steel is met, with nothing marked: the focus drops to `focus.fizzleKeep` (0.4).
 
 ## 8. The night's number
@@ -165,45 +166,49 @@ Since v0.25 every thrower leaves after his one throw, so they no longer pile up.
 
 | Act | Moves it by (`balance.acts`) |
 | --- | --- |
-| DISARMED (by stroke, pole, or a bullet-time mark) | +2 |
-| PARRY (blade in swing, or kunai from the air) | +1, the first of each man only, and only up to the night's first number (`balMove`) |
-| CUT | -1 |
+| DISARMED (by stroke, pole, or a bullet-time mark; at VOID also a body, a graze, a mark, section 9) | +2 |
+| PARRY (blade in swing, or kunai from the air) | +1, the first of each man only, and only up to the night's first white number (`balMove`); at FIRE 0 |
+| CUT (at FIRE also a hand or a pole, section 9) | -1 |
 | BEHEADED | -2 |
 | BUTCHERED | -3 in all |
 | MARKED (night 1) | 0 |
-| A thrower sent home after his kunai was cut; a man sent home by the light's wave | 0 |
+| A thrower sent home after his kunai was cut | 0 |
 
-**Levels** (`levelOf`): the number's distance from 0 against the night's three thresholds (`NIGHTS[].lv`), on its side: +1 WIND, +2 LIGHT, +3 VOID; -1 SWORD, -2 BLOOD, -3 FIRE; 0 EARTH (`LV_NAME`, `SEAL_LV`).
+From the moment FIRE is reached nothing raises the number, and from the moment VOID is reached nothing lowers it (`balMove` holds it there whatever the act; section 9 says how the acts themselves change).
 
-| Night | Thresholds |
-| --- | --- |
-| 1 | 10, 25, 45 |
-| 2 | 12, 30, 55 |
-| 3 | 15, 35, 65 |
-| 4 | 20, 45, 80 |
+**Levels** (`levelOf`, `sideLv`): the number's distance from 0 against its own side's three thresholds (`NIGHTS[].lv.fire` below 0, `NIGHTS[].lv.void` above; v0.27, before one set served both): +1 WIND, +2 LIGHT, +3 VOID; -1 SWORD, -2 BLOOD, -3 FIRE; 0 EARTH (`LV_NAME`, `SEAL_LV`). From `balance-2026-12-08.md`, the designer's starting numbers, to be tuned by play:
 
-**Depth is earned** (`deepOf`, `capLv`, `balance.open` [0, 1, 3]): a side's second level opens once **one** night holds a seal on that side (its fire place or its void place), its third once **three** nights do. Until then the level stops at the deepest open one whatever the number. Counted when the night starts.
+| Night | Red: SWORD / BLOOD / FIRE | White: WIND / LIGHT / VOID |
+| --- | --- | --- |
+| 1 | none (`fire: null`) | 15 / 40 / 80 |
+| 2 | 15 / 35 / 65 | 20 / 45 / 85 |
+| 3 | 15 / 35 / 70 | 20 / 50 / 90 |
+| 4 | 20 / 45 / 80 | 30 / 65 / 105 |
 
-On night 1 nothing moves the number down (MARKED is 0), so night 1 can only end at EARTH or on the void side.
+**Nothing is locked (v0.27):** every level of both sides can be reached on any night, on any save, from the first play. (Before v0.27 a side's second level opened once one night held that side's seal and its third once three did; that lock and its `balance.open` are gone.)
 
-**How it shows:** crossing a level brushes its name at the top centre in its colour (`levelCross`, `balance.name`: 0.25 s in, 1.1 s held, 0.6 s out); crossing 0 shatters the last name (`sideCheck`); his look changes by level (robe whitening toward void, bloodied toward fire, sash colour, the moon reddening), easing `balance.ease` (0.5 s) a level; and the ticks under each call-out.
+On night 1 nothing moves the number down (MARKED is 0) and there is no red side, so night 1 can only end at EARTH or on the void side.
 
-**At dawn** a won night's level (capped) is its seal (section 12).
+**How it shows:** crossing a level brushes its name at the top centre in its colour (`levelCross`, `balance.name`: 0.25 s in, 1.1 s held, 0.6 s out); crossing 0 shatters the last name (`sideCheck`); his look changes by level (robe whitening toward void, bloodied toward fire, sash colour, the moon reddening), easing `balance.ease` (0.5 s) a level, and is already part way toward the first level before it (`lookAim`, against that side's first number); and the ticks under each call-out.
+
+**At dawn** a won night's level is its seal (section 12).
 
 ## 9. Powers and the wild looks
 
-A power is **held** when any night holds a seal at least that deep on its side (`powerHeld`: a deeper seal holds the shallower's power), and is **on** while the night's level (capped) stands at that depth or deeper (`powerOn`). Nothing changes for a player holding none. A power waits out bullet time, the crest's moment, the lesson, a night's opening line and the dawn (`powerWait`).
+**A power belongs to a level, on the night (v0.27, prd-v0.27).** The first time on a night the number reaches BLOOD, LIGHT, FIRE or VOID (`powerCheck`, after every act that moves it: `award`, and a butchery's top-up), that level's power is his until dawn, whatever the number does after (`S.pw.at`, `powerOn`). No seal is needed and nothing in the save is read; the next night starts with none. Reaching a deeper level gives the shallower's too (VOID gives LIGHT; FIRE gives BLOOD). The lesson has none. What a power does is shown, never told: the level's name brushed as always (section 8), and its moment (`powerArrive`):
 
-| Power | Held by | On at | Does (`power`) |
+| Level | When | Does | Its moment |
 | --- | --- | --- | --- |
-| blood | a BLOOD or FIRE seal | BLOOD or deeper | a BUTCHERED man gives a heart back if he is short one, at most one every `heart.wait` (8 s). The heart counts at once; its dark red spark flies to the hearts over 0.95 s; a blow during the flight takes a heart as usual |
-| fire | a FIRE seal | FIRE | as blood, and a BEHEADED man too, at most one every 4 s (`heart.fireK` 0.5) |
-| light | a LIGHT or VOID seal | LIGHT or deeper | each disarm (by stroke, pole or bullet time) lights one of `wave.full` (5) steps of a ring at his feet; full, a wave of pale light runs along the ground (`wave.speed` 620 units/s) to the side with more men (equal: the side whose nearest man is nearer). Every armed man it reaches standing on the roof (not climbing, on the higher roof or in the air) drops his weapon and goes home, with no points, no number and no focus, unless the fingertip is within `wave.spare` (50) of his weapon hand. Never starts in the night's last `wave.last` (2 s) of incense, nor after it is out |
-| void | a VOID seal | VOID | as light, both sides at once |
+| BLOOD | once, as it is reached | every heart he has lost comes back at once; with none lost, nothing is added. Leaving the level and reaching it again gives nothing | a dark red spark per lost heart lifts off where the act was and flies to its place (`power.heart`: rise 0.3 s, fly 0.65 s, 0.12 s apart); the hearts count at once, the sparks are their picture (a blow while they fly takes a heart as usual, and the spark bound for that slot goes with it); with none lost the three hearts swell; a red edge to the screen |
+| LIGHT | from then to dawn | a circle on the weapon hand of every man who can be sent home, and **the circle is the hand**: radius `power.circle.r` 24 (today's hand target `hand.r` is 16), for strokes and bullet-time marks alike (`handR`, `paintTest`, `firstTouch`); a graze heading for it waits for it as for the hand, looked for as far beyond its edge as before (`handAhead`). It moves nothing by itself | a pale gold disc with a broken rim of three arcs turning slowly (`power.circle.spin`), a dark line under the gold, growing in from about twice its size over 0.45 s where it first shows (`circlesDraw`); a pale flash. Never on a thrower who has thrown, a man going home, a man in the air (leaping down or knocked back: `circled`), nor on anyone once FIRE is reached. Men who arrive later carry it |
+| FIRE | from then to dawn | he can no longer send a man home: a stroke that meets a hand or a pole fells the man (`fell`): a CUT through his body where it lies nearest the hand, -1, counted fallen, his blood as a cut's; a parry parries and knocks the man back and moves nothing; a thrower whose kunai is cut leaves (as one whose kunai landed: not sent home); the circles go. The level cannot be left | a strong red edge to the screen, a shake, the blood beat |
+| VOID | from then to dawn | he can no longer cut: a stroke that meets a body or a head, a graze, or (night 1) a mark sends the man home (`disarm`): DISARMED, +2, counted sent home, no blood; a thrower whose hand is empty drops nothing. A falling body cut before VOID cannot be butchered after (`butcherTest`). The level cannot be left | a pale flash |
 
-Heart gifts and the ring work only outside the lesson; the brush night can never reach blood or fire.
+**Every path by which a stroke becomes an act, at FIRE and VOID:** a direct stroke on a hand (`strokeTest`: FIRE fells) or a body (VOID sends home); a graze, settled by a lift, a turn or a pause (`haloKill`: VOID sends home); a graze waiting for the hand that reaches it (the hand: FIRE fells); a halberd's pole (`strokeTest`'s hand branch: FIRE fells instead of `cutPole`); one stroke through several men (each judged as above, in order); a parry that goes on to strike (the rest of the stroke judged as above); a kunai cut from the air (a parry: 0 at FIRE, and its thrower leaves, `settleHalos`); a butchery (VOID: none); bullet time's marks (`markFighter`: at FIRE a hand's mark is a cut through the body, at VOID a body's mark is a disarm; and `releaseFall` reads each mark again as it resolves, so a level reached by an earlier mark of the same replay rules the later ones).
 
-**Wild looks** (`wild`, `TUNING.wild`; `wild.on` 0 turns them off): with the same seal held, his look changes as the number's eased look reaches that level: blood (red dripping blade, red mist, red eye streaks), fire (burning blade, embers, glowing ground; never on night 1), light (gold halo, motes, a light edge), void (a turning ring behind him, a light outline, a long white trail). Looks only; they change no judging.
+**Wild looks** (`wild`, `TUNING.wild`; `wild.on` 0 turns them off): on any save (v0.27; before, a seal of that depth had to be held), his look changes as the number's eased look reaches that level: blood (red dripping blade, red mist, red eye streaks), fire (burning blade, embers, glowing ground; never on night 1), light (gold halo, motes, a light edge), void (a turning ring behind him, a light outline, a long white trail). They follow the number, not the powers: at BLOOD left behind the look eases out. Looks only; they change no judging.
+
+**The dawn's first-time lines** (`POWER_LINE`, `giftBegin`): THE BLADE DRINKS., THE LIGHT GOES BEFORE YOU., IT IS NEVER FULL., NOTHING STANDS AGAINST NOTHING., each at the first dawn that ever earns that seal (`powerHeld` reads the seals for this and for the card's glint only).
 
 ## 10. The nights
 
@@ -233,7 +238,7 @@ Only when the night is entered the player's way (from the road, from the lesson'
 
 1. **A won night:** the last ash falls (0.6 s), a bell (0.55 s), first light opens (0.65 to 2.1 s), he sheathes slowly (from 0.8 s), the fight's HUD fades, the view rises to the moon (1.9 to 2.9 s), the brush lays the night's whole character from 3.0 s; then the level's change to it (red for SWORD, blood drops for BLOOD and flames for FIRE, the stillness for EARTH, white with a saint's light for the void side); its name; then on the left "the way of <seal>" in the seal's colour and the count line "fell N · went home M" ("marked" on night 1); then the seal stamped on the right with its name.
 2. **The seal is saved** the moment the dawn begins, in that night's place for its side (fire: SWORD, BLOOD, FIRE; earth: EARTH; void: WIND, LIGHT, VOID), replacing a seal there only if at least as deep. A night has at most three seals, one per place.
-3. **The power's line:** the first dawn that gives a power, one line under the seal's name (`POWER_LINE`: blood THE BLADE DRINKS., light THE LIGHT GOES BEFORE YOU., fire IT IS NEVER FULL., void NOTHING STANDS AGAINST NOTHING.), 0.35 s after the seal, brushed over 0.9 s (`giftBegin`).
+3. **The power's line:** the first dawn that ever earns a seal of blood, light, fire or void (v0.27: the seal no longer gives a power; the line stays), one line under the seal's name (`POWER_LINE`: blood THE BLADE DRINKS., light THE LIGHT GOES BEFORE YOU., fire IT IS NEVER FULL., void NOTHING STANDS AGAINST NOTHING.), 0.35 s after the seal, brushed over 0.9 s (`giftBegin`).
 4. **The marks, the secrets** (`marksBegin`, `dawnSecrets`, `marksDraw`, `T.secret.dawn`; v0.26): the dawn's own moon takes each one earned. UNTOUCHED: light grows from behind the moon over 0.9 s from when the level's name begins (`lightDraw`: a colour-dodge glow, a pale bloom and a thin bright line round the rim, all outside the disc; the face is left as it is). BLOODLESS: sixteen painted flowers (`secret-flower`) open one after another round the rim, 0.09 s apart, each over 0.34 s, from when BLOODLESS is named. Both are on the moon, so behind the land and him. Each one's name (UNTOUCHED, BLOODLESS) appears beside the seal from 0.4 s after it, 0.32 s apart, where the v0.19 stamps were; no stamp is drawn. The first time ever each is earned, its line (`MARK_LINE`). With both: light first (with the level's name), then the names, then the flowers.
 5. **ANOTHER TELLING OPENS** (`tellBegin`): for each earned memory whose blood or mercy telling this seal opens for the first time, a notice on the left, 0.4 s after the count lines (and the power's line), one after another, each 2.35 s.
 6. **A MEMORY RETURNS** after night 1's full scene (TWENTY YEARS AGO) and night 4's panels (HIS STUDENTS), on the left under the count lines once they are in.
@@ -250,7 +255,7 @@ Only when the night is entered the player's way (from the road, from the lesson'
 - **The secrets on the road** (v0.26, `roadLights`, `lightDraw`, `wreathDraw`, `T.secret`): a night holding UNTOUCHED has its moon lit from behind: its patch of the road (out to `secret.reach` (4.6) moon radii) is lit once at the size drawn, a colour-dodge glow (`secret.dodge` 0.85) that brings up the painted ridges and path, a pale bloom (`secret.bloom` 0.5, gone by 2.4 radii) and a thin bright line just outside the moon's dark edge (`secret.rim`), all under the moon, its word, seals and scrolls; it breathes 7 % over 5.5 s (`secret.breath`). A night holding BLOODLESS has the painted wreath (`secret-wreath`, Art Pack 44) on its moon's rim, its ring at 1.07 moon radii, over a dark shadow, drawn with the moon so always above the light. Both: the wreathed moon, lit. A tap on a decorated moon does what a tap on any moon does; the tied scroll's line keeps clear of a wreath (`tiedPlace`). If the two paintings fail, both are drawn in code (`wreathBrushed`, `flowerBrushed`).
 - **Open nights** (`nightOpen`): in the release build, night 1, and any night whose previous night holds a seal, or which has a best or a seal itself. In the dev build every night is open.
 - **A tap on a stop:** he walks the road there (`road.walk` 100 units/s, at most `road.max` 5.5 s), the road following him; a tap anywhere skips the walk. A tap on his own stop begins at once. On arrival (walked, skipped or already there), if that stop's painting of his walk out has never been seen (forest, pass, road down), it is shown (`road.show`: 0.85 in, 1.6 held, 0.55 out) with its line; a tap ends it early; it then counts as seen and A MEMORY RETURNS above him; a tap ends that; then the night. BACK or LESSON during any of this drop it unseen.
-- **A tap on a stop's seals:** the card of the seven (`sealCard`): the ladder VOID, LIGHT, WIND, EARTH, SWORD, BLOOD, FIRE (`LADDER`), those held on that night in full ink, a glint beside each power held; nothing of the marks (v0.26). Any touch closes it.
+- **A tap on a stop's seals:** the card of the seven (`sealCard`): the ladder VOID, LIGHT, WIND, EARTH, SWORD, BLOOD, FIRE (`LADDER`), those held on that night in full ink, a glint beside a seal of blood, light, fire or void (v0.18's mark of a power; since v0.27 a seal holds nothing in a fight); nothing of the marks (v0.26). Any touch closes it.
 - **A tap on a scroll:** earned, it replays over the road (a tap moves to the next panel, BACK leaves; small seals at the foot pick a telling when more than one is open); tied, it shakes and one brushed line by it says where it waits (`TIED`).
 - **Buttons:** BACK (top left) to the title; LESSON (top right) to the lesson, always.
 
@@ -275,8 +280,8 @@ An earned scroll not on screen when earned glows once the next time the road sho
 
 `MARKS`, `marksBegin`, kept per night once earned (`nights.<id>.marks`). Since v0.26 they are secrets: nothing shows for either, on the road, the card or at dawn, until it is earned; then the stop's moon carries it (section 13) and the dawn's moon takes it (section 12).
 
-- **UNTOUCHED:** a won night in which no heart was lost at any moment (a heart the blood power gives back does not undo it). Every night, night 1 included.
-- **BLOODLESS:** a won night, not night 1, with nobody fallen and at least one man sent home. "Sent home" includes throwers sent home by a cut kunai and men sent home by the light's wave; it does not include a thrower who leaves after his kunai landed or missed (5.3).
+- **UNTOUCHED:** a won night in which no heart was lost at any moment (hearts BLOOD gives back do not undo it). Every night, night 1 included; it can still be earned at FIRE.
+- **BLOODLESS:** a won night, not night 1, with nobody fallen and at least one man sent home. "Sent home" includes throwers sent home by a cut kunai and men sent home at VOID by a stroke through the body; it does not include a thrower who leaves after his kunai landed or missed (5.3), nor one whose kunai was cut at FIRE. So it is earned at VOID if nobody fell before it, and never once FIRE is reached (FIRE needs men fallen).
 
 ## 16. The title, the lesson, pause, sound
 
@@ -307,14 +312,14 @@ The engine keeps `__muted`, `__ledger` and `__art` itself.
 
 **Migrations** (`migrate`): from below 2, everything dropped; below 3, `seals` {} and `impact` true added; below 4, the old single best and seals become night 4's; below 5, `lessonDone` set if anything was ever earned; below 6, the old ways' seals become the seven (ronin to EARTH, saint to WIND, samurai without saint to SWORD); below 7, `dawnSeen` false; below 8, `roadSeen` []; below 9, `linesSeen` [], `crestSeen` false, `dawn4Seen` false; below 10, `memGlow` []; below 11, `untouchedSeen` and `bloodlessSeen` false.
 
-**The export line** (`finish`, the ledger's `result`): `night`, `bal` (the number), `lv` (the capped level), `score`, `kills`, `disarms` (went home), `chain` (best chain), `bt` (most marks in one bullet time), `hearts` (left), `secs` (night seconds played), and the frame times (`perfResult`: `ms`, `p95`, `slow`, `most`, and on night 3 the dark's costs). Written for won and lost nights; not when the night is left by pause.
+**The export line** (`finish`, the ledger's `result`): `night`, `bal` (the number), `lv` (the level), `score`, `kills`, `disarms` (went home), `chain` (best chain), `bt` (most marks in one bullet time), `hearts` (left), `secs` (night seconds played), and the frame times (`perfResult`: `ms`, `p95`, `slow`, `most`, and on night 3 the dark's costs). Written for won and lost nights; not when the night is left by pause.
 
 ## 18. What the player is never told
 
 The game teaches the lesson's five gestures and shows ticks, level names, his look, "READY: tap", the count lines and the tied scrolls' lines. Nowhere does it say:
 
 1. That there is a number, what each act moves it by, or the thresholds; that the parry's +1 stops at the first level and counts once per man.
-2. That the second and third levels of a side are locked until one and three nights hold that side's seal; the level name simply stops appearing.
+2. That each side has its own thresholds, and night 1 none on the red side.
 3. That night 1's number can only rise (no SWORD, BLOOD or FIRE on night 1).
 4. What BEHEADED needs (through the head, clear of the chest), or how to butcher (three passes through one man: by scribbling back and forth over the place he was cut with the finger down, each pass within 1.5 s, or by three touches, each within 0.6 s; a leg that also strikes a living man does not count, and a loop is not a scribble); only the empty third tick after the second cut hints at it.
 5. That a thrower throws once and then leaves, and that he counts as sent home only if his kunai was cut from the air; that his empty hand cannot be disarmed while it flies.
@@ -325,9 +330,9 @@ The game teaches the lesson's five gestures and shows ticks, level names, his lo
 10. In bullet time: that touching steel ends it at once (the lit edges show where, not why), that a tap sheathes early, how three lines butcher, the order bonus, and the 300 for disarming three or more in one.
 11. That the waves are the same every play of a night.
 12. The score, the chain, the best: kept but never shown.
-13. Every power's trigger and numbers, the light's spare rule, and that the wave never comes in the last 2 s.
+13. That each power comes the first time a level is reached and stays to dawn; that BLOOD comes once a night; that the circle is half again the hand; that FIRE and VOID cannot be left. Each is shown (the hearts fly back, the circles arrive, a struck hand falls a man, a struck body walks away), never explained.
 14. How each memory is earned (only the tied line hints), that TWENTY YEARS AGO needs a **won** night 1 watched to its end, and which night's seal opens which telling.
-15. That the marks exist at all, until one is earned (v0.26: no faint place, no row on the card), and their rules (BLOODLESS counts cut-kunai throwers and the wave as sent home).
+15. That the marks exist at all, until one is earned (v0.26: no faint place, no row on the card), and their rules (BLOODLESS counts cut-kunai throwers and men sent home at VOID).
 16. That the night cannot end while men stand, even after the incense.
 17. That on the road the release build opens a night only after the one before holds a seal.
 18. That Space starts bullet time on a keyboard.
@@ -335,6 +340,9 @@ The game teaches the lesson's five gestures and shows ticks, level names, his lo
 ## 19. Known gaps, oddities, and where documents disagree with the code
 
 **Oddities in the code (left as they are):**
+- v0.27: the card's glint beside a deep seal (`powerMark`) still marks a seal "holding a power", which since v0.27 it no longer does; the dawn's first-time lines (`POWER_LINE`) stay by the PRD.
+- v0.27: LIGHT's circle stays on a walker through his small hops (it would flicker otherwise) and on a man on the higher roof; only a man leaping down or knocked back carries none, and while he does his hand is today's 16.
+- v0.27: at VOID the stroke that sends a man home through his body shows the disarm's flash at his hand, not where the blade met him.
 - In his wind-up the halberdier's curved blade behind him runs off the side of the screen at both sizes, on the road and on the rooftop (older than v0.17; `verify-v51-edge.mjs`'s four halberdier lines are known bugs).
 - `score.deflect` and the `deflect` call-out are never awarded; the `stagger` state for men is never entered; `focus.pole` and `score.chainTop` are not read anywhere.
 - The judging uses the finger's path, not the blade: a man at the far edge can be cut from the middle of the screen.

@@ -1,6 +1,6 @@
 // v0.10, the balance (prd-v0.10.md): what moves the night's number (up toward void: sent home +2, a parry +1 once a man; down toward fire: a
 // lesser cut -1 at any depth (v0.14.3), a neck cut or clean halving -2); the level against each night's three numbers; the
-// deeper levels opened by seals held; his look easing and turning; each act's call-out in its side's ink with its ticks, grey when it moves
+// deeper levels opened by seals held (v0.27: gone, every level open on any save, each side its own numbers); his look easing and turning; each act's call-out in its side's ink with its ticks, grey when it moves
 // nothing; a level's name brushed top centre, and the word breaking when the number crosses 0; the seal at dawn in its way's place (deeper
 // replaces shallower); a cleared night brushed whole; the robe's copies inside his outline; the lesson keeps none; a v5 save mapped; night 2
 // is storm.
@@ -34,8 +34,8 @@ export default async function (t) {
   {
     const g = await duel(t, {}); await noLesson(g);
     t.eq('the acts (v0.11; v0.12: MARKED nothing): sent home +2, parry +1, CUT -1, BEHEADED -2, BUTCHERED -3, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 });
-    t.eq('each night\'s three numbers', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [[10, 25, 45], [12, 30, 55], [15, 35, 65], [20, 45, 80]]);
-    await quiet(g, 1, OPEN);
+    t.eq('each night\'s three numbers, each side its own (v0.27; was one set for both)', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [{ fire: null, void: [15, 40, 80] }, { fire: [15, 35, 65], void: [20, 45, 85] }, { fire: [15, 35, 70], void: [20, 50, 90] }, { fire: [20, 45, 80], void: [30, 65, 105] }]);
+    await quiet(g, 2, OPEN); // v0.27: night 2 (night 1 has no red side now)
     const id = await put(g, { kit: 'slash', dx: 140 }), id2 = await put(g, { kit: 'slash', dx: -140 });
     await P(g, () => { geo.act('parry', arg[0]); geo.act('parry', arg[0]); geo.act('parry', arg[0]); return 1; }, [id, id2]);
     const p1 = await P(g, () => ({ bal: S.bal, calls: geo.calls() }));
@@ -44,30 +44,30 @@ export default async function (t) {
     t.eq('a second man parried moves it again', await P(g, () => S.bal), 2);
     await P(g, () => { S.bal = 0; S.calls = []; for (let i = 0; i < 16; i++) geo.act('cut', null); return 1; });
     const gz = await P(g, () => ({ bal: S.bal, calls: geo.calls() }));
-    t.ok('v0.14.3: sixteen CUTs on night 1 reach -16, past the sword\'s -10: every one CUT red with a tick', gz.bal === -16 && gz.calls.length === 16 && gz.calls.every((c) => c.str === 'CUT' && c.ink === 'fire' && c.ticks === 1), JSON.stringify({ bal: gz.bal, c: gz.calls.slice(8, 11) }));
+    t.ok('v0.14.3: sixteen CUTs on night 2 reach -16, past the sword\'s -15: every one CUT red with a tick', gz.bal === -16 && gz.calls.length === 16 && gz.calls.every((c) => c.str === 'CUT' && c.ink === 'fire' && c.ticks === 1), JSON.stringify({ bal: gz.bal, c: gz.calls.slice(8, 11) }));
     await g.frames(60); const lv1 = await P(g, () => geo.balance().level);
-    await P(g, () => { for (let i = 0; i < 18; i++) geo.act('behead', null); return 1; }); await g.frames(60);
+    await P(g, () => { for (let i = 0; i < 25; i++) geo.act('behead', null); return 1; }); await g.frames(60);
     const nk = await P(g, () => geo.balance());
-    t.ok('CUTs go on past the sword and beheadings carry it on to fire', lv1 === -1 && nk.bal === -52 && nk.level === -3, JSON.stringify({ lv1, nk }));
+    t.ok('CUTs go on past the sword and beheadings carry it on to fire', lv1 === -1 && nk.bal === -66 && nk.level === -3, JSON.stringify({ lv1, nk }));
     await P(g, () => { S.bal = -10; for (let i = 0; i < 5; i++) geo.act('cut', null); return 1; });
     t.eq('v0.14.3: below the first number a CUT still moves it, one step each', await P(g, () => S.bal), -15);
   }
   // 3: the level against each night's three numbers, exactly (one below a number is the level beneath)
   {
     const g = await duel(t, {});
-    const r = await P(g, () => geo.NIGHTS.map((N) => N.lv.flatMap((n) => [n - 1, n, -(n - 1), -n].map((b) => geo.levelOf(b, N.id)))));
-    t.eq('levels at each number and one below, both ways, on the four nights', r, [0, 1, 2, 3].map(() => [0, 1, 0, -1, 1, 2, -1, -2, 2, 3, -2, -3]));
+    const r = await P(g, () => geo.NIGHTS.map((N) => [...N.lv.void.flatMap((n) => [n - 1, n].map((b) => geo.levelOf(b, N.id))), ...(N.lv.fire || []).flatMap((n) => [-(n - 1), -n].map((b) => geo.levelOf(b, N.id)))]));
+    t.eq('levels at each number and one below, each side on its own numbers, on the four nights (night 1: no red side)', r, [[0, 1, 1, 2, 2, 3], ...[2, 3, 4].map(() => [0, 1, 1, 2, 2, 3, 0, -1, -1, -2, -2, -3])]);
   }
-  // 4: unlocking: a fresh save opens level 1 each way; one seal of a way held opens 2; three open 3
+  // 4: v0.27, nothing locked (v0.10 to v0.26 opened the deeper levels by seals held: changed to the new truth): fresh, one seal or three, every level opens
   {
     const g = await duel(t, {}); await noLesson(g);
     const at = async (nights, b) => { await quiet(g, 4, nights); await P(g, () => { S.bal = arg; return 1; }, b); await g.frames(110); return P(g, () => ({ level: geo.balance().level, lv: +S.lv.toFixed(2) })); };
     const one = { 2: { seals: { fire: 'sword' } } }, three = { 1: { seals: { fire: 'sword', void: 'wind' } }, 2: { seals: { fire: 'blood' } }, 3: { seals: { fire: 'sword' } } };
-    const r = [await at({}, -90), await at({}, 90), await at(one, -90), await at(one, 90), await at(three, -90), await at(three, 90)];
-    t.eq('fresh: 1 and 1; one fire seal: fire 2, void 1; three fire seals and one void: fire 3, void 2', r.map((q) => q.level), [-1, 1, -2, 1, -3, 2]);
-    t.ok('and his look stops at the level held', r.every((q) => Math.abs(q.lv - q.level) < 0.01), JSON.stringify(r));
+    const r = [await at({}, -90), await at({}, 110), await at(one, -90), await at(one, 110), await at(three, -90), await at(three, 110)];
+    t.eq('fresh, one fire seal, or three and a void: fire at -90 and void at +110 on night 4, all the same', r.map((q) => q.level), [-3, 3, -3, 3, -3, 3]);
+    t.ok('and his look arrives at the level', r.every((q) => Math.abs(q.lv - q.level) < 0.01), JSON.stringify(r));
     await quiet(g, 4, {}); await P(g, () => { S.bal = -90; S.fighters = []; S.clock = 0.01; return 1; }); await g.until(() => window.__engine.game.scenes.play.state.over, 100);
-    t.eq('a fresh save at -90 earns the sword seal and no deeper', await P(g, () => [S.dawn.seal, E.save.get('nights', {})[4].seals]), ['sword', { fire: 'sword' }]);
+    t.eq('a fresh save at -90 earns the fire seal', await P(g, () => [S.dawn.seal, E.save.get('nights', {})[4].seals]), ['fire', { fire: 'fire' }]);
   }
   // 5: his look eases, is under way before the first number, and a night that reaches blood and turns ends white with no red on him
   {

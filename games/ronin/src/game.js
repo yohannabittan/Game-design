@@ -53,23 +53,21 @@ const TUNING = {
   moon: { endTint: 0.45, disc: 0.992, keep: 6, depth: 1, seas: 0.07 },
   // v0.10, the balance: one number a night, up toward void, down toward fire. acts: what each act on a man moves it by (sent home +2; a parry +1,
   // once for each man; v0.11: CUT down -1, BEHEADED -2, BUTCHERED -3; a kunai cut from the air nothing); v0.14.3: every CUT counts, at any depth
-  // (a cap on it left the number no way back down after a mistaken disarm); v0.11.3: a parry no higher than it, only the hand carries it on up. open: the seals of a way held to open its second and third levels. lead: how far his look
+  // (a cap on it left the number no way back down after a mistaken disarm); v0.11.3: a parry no higher than it, only the hand carries it on up. lead: how far his look
   // has come toward the first step as the number reaches it; ease: seconds his look takes to move one step; white: how far the robe whitens at
   // each step (0 to 3); rim: the pale rim's strength at the third; inset: how far inside his outline the white keeps (painting pixels), so the
   // painted edge stays as an ink line; still: how much stiller the sash hangs at the third step of void; trail: the red trail's length behind
   // the blade (s); eyes: the eyes' glow at each step of fire; spray: how much more red (fire) or less (void) a cut sprays; name: the level's name
   // brushed top centre: in, hold, fade (s)
-  balance: { acts: { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 }, open: [0, 1, 3], lead: 0.45, ease: 0.5, white: [0, 0.42, 0.72, 0.95], rim: 0.6, inset: 9, still: 0.85, trail: 0.32, eyes: [0, 0.4, 0.75, 1], spray: 0.45, name: [0.25, 1.1, 0.6] },
-  // v0.18, the first powers (prd-v0.18): a seal of blood, fire, light or void held on any night opens its power on every night, acting while the
-  // night's number stands at that level or deeper. heart: a BUTCHERED man (fire: a BEHEADED one too) gives a heart back, at most one every `wait`
-  // seconds (fire: times fireK), never above the hearts he starts with; the dark red spark lifts off the body (rise, s; up, stage units), then flies
-  // to its place among the hearts (fly, s) on a path bowed up by arc; r: its size; pop: the heart's swell as it fills (s). wave: each disarm fills
-  // one of `full` steps of the ring at his feet (ring: its radii; a: its strength; ease: how fast it shows and hides, 1/s); full, pale light goes
-  // out along the roof (speed, units/s; h: its height; fade: it dies away over this once it has reached the edge) to the side with more men (void:
-  // both) and every armed man it reaches on the roof drops his weapon and goes home, unless the thumb is within spare of his weapon hand; it never
-  // starts in the last `last` seconds of a night. line: the dawn's line under the seal the first time a power is held: capitals, below the seal's
-  // name, the gap between its two lines (a long one is broken), [after the seal is pressed, brushing in] (s)
-  power: { heart: { wait: 8, fireK: 0.5, rise: 0.3, up: 26, fly: 0.65, arc: 70, r: 7, pop: 0.45 }, wave: { full: 5, ring: [46, 11], a: 0.7, ease: 4, speed: 620, h: 170, fade: 0.5, spare: 50, last: 2 },
+  balance: { acts: { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 }, lead: 0.45, ease: 0.5, white: [0, 0.42, 0.72, 0.95], rim: 0.6, inset: 9, still: 0.85, trail: 0.32, eyes: [0, 0.4, 0.75, 1], spray: 0.45, name: [0.25, 1.1, 0.6] },
+  // v0.27 (prd-v0.27), the levels are the powers, each from the first time the night's number reaches it, to the night's end. heart: BLOOD's
+  // hearts, all given back at once: each dark red spark lifts off where the act was (rise, s; up, stage units), then flies to its place
+  // among the hearts (fly, s) on a path bowed up by arc, each a stagger after the one before; r: its size; pop: the heart's swell as it fills
+  // (s). circle: LIGHT's circle on a weapon hand: r, its radius (the hand's target, T.hand.r, half again); grow: how long it takes to come
+  // (s); a: its strength; spin: its broken rim's turn (rad/s).
+  // line: the dawn's line under the seal the first time a seal is earned: capitals, below the seal's name, the gap between its two lines (a
+  // long one is broken), [after the seal is pressed, brushing in] (s)
+  power: { heart: { rise: 0.3, up: 26, fly: 0.65, arc: 70, r: 7, pop: 0.45, stagger: 0.12 }, circle: { r: 24, grow: 0.45, a: 0.85, spin: 0.6 },
     line: { cap: 12, below: 20, gap: 14, at: [0.35, 0.9] } },
   // v0.20, the wild looks (sizes in stage units; a: alphas; rise: how far a spark climbs); on: 0 switches them off (the checks' baseline)
   wild: { on: 1, blood: { coat: 0.75, drips: 3, mist: 0.85, eyeT: 0.3 }, fire: { tongues: 7, h: 24, body: 46, embers: 14, rise: 85, glow: 0.85 },
@@ -327,22 +325,23 @@ const ARRIVE = [[0.4, 'walk'], [0.62, 'climb'], [0.82, 'drop'], [1, 'beam']];
 // ---------- v0.6, the journey: four nights, each one entry. opening: its first waves, then pool ([kits], then [from wave, ...added]) and
 // sizes (how many at once, by wave; the last repeats; none: night 4's own rule, TUNING.waves); twist: the night's one rule ('wind': gusts bend
 // thrown kunai, TUNING.wind; 'shadow': the lanterns go out, TUNING.shadow); secs: its length; samurai: its score for the samurai's way and the
-// sword saint's, and the brush's strokes are spread evenly from 0 to it; glyph: its character's strokes (GLYPHS); place: its rooftop, drawn
+// sword saint's, and the brush's strokes are spread evenly from 0 to it; lv (v0.27): each side's three levels, by distance from 0 (fire: SWORD,
+// BLOOD, FIRE; void: WIND, LIGHT, VOID; null: no level on that side, night 1, where the brush lets nobody fall); glyph: its character's strokes (GLYPHS); place: its rooftop, drawn
 // in code. Night 4 is the mixed night the game has been until now: today's waves from today's seed, unchanged.
 const NIGHTS = [
-  { id: 1, ch: '月', word: 'moon', glyph: 'moon', place: 'moon', twist: null, secs: 60, lv: [10, 25, 45], samurai: 3000, seed: 101, pool: [['throw']],
+  { id: 1, ch: '月', word: 'moon', glyph: 'moon', place: 'moon', twist: null, secs: 60, lv: { fire: null, void: [15, 40, 80] }, samurai: 3000, seed: 101, pool: [['throw']],
     sizes: [1, 1, 2, 2, 3, 3, 3, 3, 4],
     opening: [[['throw', 1, 'walk', 0]], [['throw', -1, 'walk', 0]], [['throw', 1, 'walk', 0], ['throw', -1, 'climb', 0.8]], [['throw', -1, 'drop', 0], ['throw', 1, 'walk', 0.6]],
       [['throw', 1, 'beam', 0], ['throw', -1, 'walk', 0.4], ['throw', 1, 'climb', 1.0]]] },
-  { id: 2, ch: '嵐', word: 'storm', glyph: 'storm', place: 'wind', twist: 'wind', secs: 60, lv: [12, 30, 55], samurai: 4500, seed: 202, pool: [['throw', 'throw', 'throw']],
+  { id: 2, ch: '嵐', word: 'storm', glyph: 'storm', place: 'wind', twist: 'wind', secs: 60, lv: { fire: [15, 35, 65], void: [20, 45, 85] }, samurai: 4500, seed: 202, pool: [['throw', 'throw', 'throw']],
     sizes: [1, 1, 2, 2, 3, 3, 3, 4, 4, 5],
     opening: [[['throw', 1, 'walk', 0]], [['throw', -1, 'walk', 0]], [['throw', -1, 'walk', 0], ['throw', 1, 'walk', 0.5]], [['throw', 1, 'drop', 0], ['throw', -1, 'climb', 0.6]],
       [['throw', 1, 'walk', 0], ['throw', -1, 'beam', 0.4], ['throw', -1, 'walk', 0.9]]] },
-  { id: 3, ch: '影', word: 'shadow', glyph: 'shadow', place: 'shadow', twist: 'shadow', secs: 60, lv: [15, 35, 65], samurai: 6000, seed: 303, pool: [['throw', 'throw', 'slash', 'slash', 'throw']],
+  { id: 3, ch: '影', word: 'shadow', glyph: 'shadow', place: 'shadow', twist: 'shadow', secs: 60, lv: { fire: [15, 35, 70], void: [20, 50, 90] }, samurai: 6000, seed: 303, pool: [['throw', 'throw', 'slash', 'slash', 'throw']],
     sizes: [1, 1, 2, 2, 3, 3, 4, 4, 4, 5],
     opening: [[['throw', 1, 'walk', 0]], [['slash', -1, 'walk', 0]], [['throw', -1, 'walk', 0], ['slash', 1, 'walk', 0.6]], [['throw', 1, 'walk', 0], ['throw', -1, 'climb', 0.5]],
       [['slash', 1, 'walk', 0], ['throw', -1, 'drop', 0.4], ['throw', -1, 'walk', 1.0]]] },
-  { id: 4, ch: '道', word: 'the way', glyph: 'way', place: 'way', twist: null, secs: T.run.secs, lv: [20, 45, 80], samurai: T.ways.samurai, seed: T.run.seed, pool: POOL, opening: OPENING },
+  { id: 4, ch: '道', word: 'the way', glyph: 'way', place: 'way', twist: null, secs: T.run.secs, lv: { fire: [20, 45, 80], void: [30, 65, 105] }, samurai: T.ways.samurai, seed: T.run.seed, pool: POOL, opening: OPENING },
 ];
 let NT = NIGHTS[3]; // the night being played (the journey picks it; the checks' plain setScene('play') gets night 4, today's night)
 const nightOf = (id) => NIGHTS.find((n) => n.id === +id) || NIGHTS[3];
@@ -603,7 +602,7 @@ function newRun() {
     now: 0, fighters: [], shots: [], halves: [], parts: [], decals: [], floats: [], slashes: [], pending: [], cl: [], calls: [], disarms: 0, noBlood: -9,
     night: NT, waves: makeWaves(NT.seed, NT), wi: 0, wtimer: T.run.firstWave, idc: 0,
     score: 0, lives: T.run.hearts, chain: 0, bestChain: 0, focus: 0, clock: NT.secs, over: false, overAt: 0,
-    kills: 0, bal: 0, lv: 0, lvShown: 0, lvName: null, lvLast: null, lvBreak: null, side: 0, deep: EN ? { fire: deepOf('fire'), void: deepOf('void') } : { fire: 1, void: 1 }, parries: 0, kunaiCut: 0, btDone: 0, lastBT: 0, lastTotal: 0, newBest: false,
+    kills: 0, bal: 0, lv: 0, lvShown: 0, lvName: null, lvLast: null, lvBreak: null, side: 0, parries: 0, kunaiCut: 0, btDone: 0, lastBT: 0, lastTotal: 0, newBest: false,
     best: EN ? nightSave(NT.id).best : 0, bestBT: EN ? EN.save.get('bestBT', 0) : 0,
     shake: 0, flash: 0, redFlash: 0, hs: 0, inv: 0, hurtT: 0, heartPop: [0, 0, 0], rstep: 0, rlean: 0, ts: 1, pk: null,
     pf: newPerf(),
@@ -667,13 +666,13 @@ function nKunai(e) { // the kunai in his fist: grip, angle, and the steel segmen
 // which plate a place is; it is met only where the painting is (prd-v0.8 2c), so a capsule may be drawn generously over its plate
 function paintTest(e, ax, ay, bx, by, steel = [], hands = [], plates = []) {
   const sdf = pframe(e), n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.6));
-  const r = { n, sd: 1e9, x: ax, y: ay, inAt: -1, kAt: -1, kd: 1e9, kx: ax, ky: ay, kw: null, hAt: -1, hx: ax, hy: ay, pole: false, pAt: -1, px: ax, py: ay, pid: null };
+  const r = { n, sd: 1e9, x: ax, y: ay, inAt: -1, kAt: -1, kd: 1e9, kx: ax, ky: ay, kw: null, hAt: -1, hx: ax, hy: ay, pole: false, pAt: -1, px: ax, py: ay, pid: null }, hr = handR(e);
   for (let i = 0; i <= n; i++) {
     const x = lerp(ax, bx, i / n), y = lerp(ay, by, i / n), d = sdf(x, y);
     if (d < r.sd) { r.sd = d; r.x = x; r.y = y; }
     if (d <= 0 && r.inAt < 0) r.inAt = i;
     for (const k of steel) { const q = ptSeg(x, y, k.s[0], k.s[1], k.s[2], k.s[3]); if (q < r.kd) { r.kd = q; r.kx = x; r.ky = y; } if (q <= k.r && r.kAt < 0) { r.kAt = i; r.kw = k; } }
-    if (r.hAt < 0) for (const h of hands) if (h.p ? Math.hypot(x - h.p[0], y - h.p[1]) <= T.hand.r : ptSeg(x, y, h.s[0], h.s[1], h.s[2], h.s[3]) <= h.r) { r.hAt = i; r.hx = x; r.hy = y; r.pole = !!h.pole; break; }
+    if (r.hAt < 0) for (const h of hands) if (h.p ? Math.hypot(x - h.p[0], y - h.p[1]) <= hr : ptSeg(x, y, h.s[0], h.s[1], h.s[2], h.s[3]) <= h.r) { r.hAt = i; r.hx = x; r.hy = y; r.pole = !!h.pole; break; }
     if (r.pAt < 0 && d <= T.cut.plate) for (const c of plates) if (ptSeg(x, y, c.s[0], c.s[1], c.s[2], c.s[3]) <= c.r) { r.pAt = i; r.px = x; r.py = y; r.pid = c.id; break; }
   }
   return r;
@@ -1134,7 +1133,7 @@ function gore(x, y, nx, ny, most) { // v0.11: the bloodiest thing in the game: a
 const cutWindow = (cp) => cp.tid === S.strokeId && S.down ? T.kill.windowSame : T.kill.window; // v0.24.1: how long after his last cut he can be cut again
 // a stroke through a body already falling (v0.11): each further cut jolts and holds him and takes another piece; the third is BUTCHERED
 function butcherTest(ax, ay, bx, by) {
-  if (S.legHit === S.cutId) return; // v0.24.1: a leg that has struck a living man cuts no falling body
+  if (S.legHit === S.cutId || powerOn('void')) return; // v0.24.1: a leg that has struck a living man cuts no falling body; v0.27: at VOID he cuts nothing, a falling body neither
   for (const cp of new Set(S.halves.map((h) => h.cp))) {
     const same = cp.tid === S.strokeId; // v0.24.1: a later leg of the touch that cut him: it must come back to where he was cut, and is given longer
     if (cp.done || cp.sid === S.cutId || cp.t > cutWindow(cp)) continue;
@@ -1151,7 +1150,7 @@ function butcherTest(ax, ay, bx, by) {
     const B = T.balance.acts.butcher, pts = S.lesson ? 0 : Math.round((T.score.butcher - T.score[cp.kind]) * mult());
     if (!S.lesson) { S.bal += B - cp.mv; S.score += pts; }
     callout('butcher', p[0], p[1] - 40, pts, 0, B);
-    impactAt(p[0], p[1], -ny, nx); powerKill('butcher', p[0], p[1]); // v0.18
+    impactAt(p[0], p[1], -ny, nx); powerCheck(p[0], p[1]); // v0.27
   }
 }
 // ---------- what scores (A4): every clean action pays its points at the chain's multiplier and pops its call-out; a blow or a clank breaks the chain
@@ -1164,11 +1163,14 @@ function award(kind, x, y, k = 1, delay = 0, e = null) {
   S.bal += mv; // v0.10: each man counted where he is scored (bullet time's when it resolves); the score runs on underneath, unseen
   S.score += pts; S.chain++; S.bestChain = Math.max(S.bestChain, S.chain);
   S.lastCall = callout(kind, x, y, pts, delay, mv); S.lastMv = mv; // v0.11: kept, so a butchered man's call-out can replace it
+  powerCheck(x, y + 40); // v0.27
   return pts;
 }
 function balMove(kind, e) { // v0.10: what this act moves the night's number by: a parry once for each man, no higher than the first number (v0.11.3); v0.14.3: a CUT always -1
   let d = T.balance.acts[kind] || 0;
-  if (kind === 'parry') { if (!e || e.parBal) d = 0; else e.parBal = true; d = Math.min(d, Math.max(0, NT.lv[0] - S.bal)); }
+  if (kind === 'parry') { if (!e || e.parBal) d = 0; else e.parBal = true; d = Math.min(d, Math.max(0, NT.lv.void[0] - S.bal)); }
+  if (powerOn('fire')) d = Math.min(d, 0); // v0.27: at FIRE nothing raises it, at VOID nothing lowers it
+  if (powerOn('void')) d = Math.max(d, 0);
   return d;
 }
 function breakChain() { S.chain = 0; }
@@ -1209,7 +1211,7 @@ function cutKind(e, px, py, dx, dy, limb) {
 function rewardKill(e, px, py, dx, dy, limb) {
   S.hs = T.hitstop.kill; S.shake = Math.max(S.shake, 5); snd.cut(S.chain); buzz(14);
   const kind = cutKind(e, px, py, dx, dy, limb);
-  award(kind, px, py - 40); powerKill(kind, px, py); // v0.18
+  award(kind, px, py - 40);
   gainFocus(T.focus.perKill);
   return kind;
 }
@@ -1270,7 +1272,7 @@ function weaponOf(e) { // what flies from his hand: its kind, length and angle (
 // he reels, then runs off the way he came. bt: resolved after bullet time (scored there). pole: the halberd's pole was cut, so its blade end flies.
 function disarm(e, dx, dy, bt, pole) {
   const h = handW(e) || [e.x, midY(e)], W_ = weaponOf(e), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, D = T.disarm;
-  if (!pole) {
+  if (!pole && (handW(e) || !painted(e))) { // v0.27: an empty hand (a thrower who has thrown, sent home at VOID) drops nothing
     const sticks = W_.w !== 'club' && W_.w !== 'halberd';
     S.parts.push({ k: 'wpn', w: W_.w, pk: W_.pk, fy: W_.fy, len: W_.L, sc: W_.sc, x: W_.c ? W_.c[0] : h[0] + Math.cos(W_.a) * W_.L * 0.4, y: W_.c ? W_.c[1] : h[1] + Math.sin(W_.a) * W_.L * 0.4, vx: ux * D.fly - e.f * 30, vy: -D.up + uy * 60, rot: W_.a, vr: (ux >= 0 ? 1 : -1) * D.spin, life: 0, max: D.stay, g: 900, sticks, sy: GY + 6 + Math.random() * 22, stuck: false });
   }
@@ -1282,7 +1284,7 @@ function disarm(e, dx, dy, bt, pole) {
   for (let i = 0; i < 8; i++) S.parts.push({ k: 'spark', x: h[0], y: h[1], vx: (Math.random() - 0.5) * 320, vy: -Math.random() * 260, life: 0, max: 0.3, col: Math.random() < 0.6 ? '#ffffff' : '#ffe9c8', r: 1.8, g: 500 });
   if (bt) return;
   S.hs = T.hitstop.disarm; S.shake = Math.max(S.shake, 4); snd.ping(); buzz(18);
-  award('disarm', h[0], h[1] - 40); gainFocus(T.focus.perKill); powerDisarm(); // v0.18
+  award('disarm', h[0], h[1] - 40); gainFocus(T.focus.perKill);
 }
 function goHome(e) { // he reels, turns and runs off the way he came, untouchable; he does not come back, and is counted among those who went home
   const air = e.state === 'leap' || e.hopping;
@@ -1349,12 +1351,12 @@ function firstTouch(e, ax, ay, bx, by, peak) {
   const bs = bodySeg(e), brute = e.kit === 'brute', z = e.sc / K, rb = armed ? 1 : z * (peak ? T.bt.body + (brute ? T.bt.bruteBody : 0) : C.body + (brute ? C.bruteBody : 0));
   const rc = armed ? 1 : e.sc * (C.core + (brute || e.kit === 'heavy' ? C.coreBig : 0)), rl = C.limb * z, ra = C.arm * e.sc;
   const ls = !armed ? limbSeg(e) : null, L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L)), out = { steel: null, plate: null, hand: null, body: null };
-  let halo = null;
+  let halo = null; const hr = handR(e);
   for (let i = 0; i <= n; i++) {
     const u = i / n, x = lerp(ax, bx, u), y = lerp(ay, by, u);
     if (!out.plate) for (const c of caps) if (ptSeg(x, y, c.s[0], c.s[1], c.s[2], c.s[3]) <= c.r) { const v = Math.max(0, (i - 1) / n); out.plate = { u, h: { x: lerp(ax, bx, v), y: lerp(ay, by, v), hx: x, hy: y, id: c.id } }; break; }
     if (!out.steel) for (const w of edges) if (ptSeg(x, y, w.s[0], w.s[1], w.s[2], w.s[3]) <= C.edge) { out.steel = { u, w, p: { x, y } }; break; }
-    if (!out.hand && hand && Math.hypot(x - hand[0], y - hand[1]) <= T.hand.r) out.hand = { u, x, y };
+    if (!out.hand && hand && Math.hypot(x - hand[0], y - hand[1]) <= hr) out.hand = { u, x, y };
     if (!out.hand && po && ptSeg(x, y, po[0], po[1], po[2], po[3]) <= C.edge + 1) out.hand = { u, x, y, pole: true };
     if (!out.body) {
       const dB = ptSeg(x, y, bs[0], bs[1], bs[2], bs[3]), dL = ls ? ptSeg(x, y, ls[0], ls[1], ls[2], ls[3]) : 1e9, core = dB <= rc || dL <= ra;
@@ -1401,7 +1403,8 @@ function strokeTest(ax, ay, bx, by) {
       const q = painted(e) || figP(e) ? t.steel.p : nearOnStroke(ax, ay, bx, by, t.steel.w.s); steelBounce(e, t.steel.w.w, q); stop = q; break;
     }
     S.strokeHit = true;
-    if (k === 'hand') { if (t.hand.pole) cutPole(e, t.hand, dx, dy); else disarm(e, dx, dy); continue; }
+    if (k === 'hand') { if (powerOn('fire')) fell(e, t.hand.x, t.hand.y, dx, dy); else if (t.hand.pole) cutPole(e, t.hand, dx, dy); else disarm(e, dx, dy); continue; } // v0.27: at FIRE the hand fells him
+    if (powerOn('void')) { disarm(e, dx, dy); continue; } // v0.27: at VOID the body sends him home
     const b = t.body, kind = rewardKill(e, b.x, b.y, dx, dy, b.limb); killFighter(e, b.x, b.y, dx, dy, false, kind);
   }
   if (!peak) butcherTest(ax, ay, bx, by); // v0.11
@@ -1409,17 +1412,19 @@ function strokeTest(ax, ay, bx, by) {
 }
 
 function handAhead(e, x, y, dx, dy) { // is his hand disc still ahead along this stroke?
-  const h = handW(e), L = Math.hypot(dx, dy); if (!h || !L) return false;
+  const h = handW(e), L = Math.hypot(dx, dy), hr = handR(e); if (!h || !L) return false;
   const vx = h[0] - x, vy = h[1] - y, along = (vx * dx + vy * dy) / L, perp = Math.abs(vx * dy - vy * dx) / L;
-  return along > -T.hand.r && along < T.hand.look && perp <= T.hand.r;
+  return along > -hr && along < T.hand.look + hr - T.hand.r && perp <= hr; // v0.27: LIGHT's circle is looked for as far beyond its edge as today's hand
 }
-function haloKill(e, p) { const b = p.b, kind = rewardKill(e, b.x, b.y, p.dx, p.dy, b.limb); killFighter(e, b.x, b.y, p.dx, p.dy, false, kind); }
+function haloKill(e, p) { if (powerOn('void')) { disarm(e, p.dx, p.dy); return; } const b = p.b, kind = rewardKill(e, b.x, b.y, p.dx, p.dy, b.limb); killFighter(e, b.x, b.y, p.dx, p.dy, false, kind); } // v0.27: at VOID a graze sends him home
+// v0.27, FIRE: a stroke that meets his hand or pole fells him, a CUT through his body where it lies nearest the hand
+function fell(e, x, y, dx, dy) { const b = bodySeg(e), q = nearOnSeg(x, y, b[0], b[1], b[2], b[3]), kind = rewardKill(e, q[0], q[1], dx, dy, true); killFighter(e, q[0], q[1], dx, dy, false, kind); }
 function settleHalos(all) { // a halo graze that never reached his hand: it kills, as it always did (at the stroke's end, or once the thumb has paused)
   for (const e of S.fighters) { const p = e.halo; if (!p) continue; if (e.dead || e.disarmed) { e.halo = null; continue; } if (all || p.id !== S.strokeId || !S.down || now - p.at > T.hand.wait) { e.halo = null; haloKill(e, p); } }
   for (let i = kunaiOwners.length - 1; i >= 0; i--) { // the man whose kunai that stroke cut goes home, if the same stroke did nothing else to him
     const { e, id, at } = kunaiOwners[i]; if (!all && id === S.strokeId && S.down && (S.pk || now - at <= T.parryHome)) continue; // v0.14.1: bullet time waits for the sweep; otherwise a held thumb waits only a moment
     kunaiOwners.splice(i, 1);
-    if (!e.dead && !e.disarmed && !e.gone && !(S.pk && S.pk.marks.some((m) => m.e === e))) goHome(e);
+    if (!e.dead && !e.disarmed && !e.gone && !(S.pk && S.pk.marks.some((m) => m.e === e))) { if (powerOn('fire')) leave(e); else goHome(e); } // v0.27: at FIRE nobody goes home; his one throw spent, he only leaves
   }
 }
 
@@ -1440,6 +1445,8 @@ function startBT() {
 // Nothing happens to him until bullet time ends.
 const markKind = (m) => (inkNight() ? 'mark' : m.lines.length >= 3 ? 'butcher' : m.sids.some((i) => m.hs[i] && !m.cs[i]) ? 'behead' : 'cut'); // a stroke through his head that kept off his chest
 function markFighter(e, k, px, py, dx, dy, head, chest) {
+  if (k === 'dis' && powerOn('fire')) { const b = bodySeg(e); [px, py] = nearOnSeg(px, py, b[0], b[1], b[2], b[3]); k = 'cut'; head = chest = false; } // v0.27: at FIRE a hand's mark is a cut
+  else if (k === 'cut' && powerOn('void')) k = 'dis'; // at VOID a body's mark sends him home
   const pk = S.pk, m = pk.marks.find((q) => q.e === e);
   if (m) {
     if (k === 'dis' && m.k === 'cut') { m.k = 'dis'; m.kind = 'disarm'; m.up = now; m.t = now; snd.mark(pk.marks.length + 1); buzz(8); }
@@ -1498,10 +1505,11 @@ function releaseFall() { // after the sheathe, everything resolves together: the
   const pk = S.pk, C = T.score, ms = pk.marks.slice().sort((a, b) => a.at - b.at), n = ms.length;
   let dis = 0;
   ms.forEach((m, i) => {
+    if (m.k === 'dis' && powerOn('fire')) { const b = bodySeg(m.e); [m.px, m.py] = nearOnSeg(m.px, m.py, b[0], b[1], b[2], b[3]); m.k = 'cut'; m.kind = 'cut'; m.lines = [[m.px, m.py, m.dx, m.dy]]; } // v0.27: FIRE reached earlier in this same fall
+    else if (m.k !== 'dis' && powerOn('void')) m.k = 'dis';
     const e = m.e, kind = m.k === 'dis' ? 'disarm' : m.kind, base = 2 * C[kind] + i * T.bt.step, top = figP(e) ? fW(e, fpz(e), [0, fpz(e).top])[1] - 10 : e.y - (painted(e) ? 120 : 70) * e.sc / K;
     if (m.k === 'dis') { dis++; e.marked = false; disarm(e, m.dx, m.dy, true); } else killFighter(e, m.px, m.py, m.dx, m.dy, true, kind, kind === 'butcher' ? m.lines.slice(1, 3).map((l) => { const L = Math.hypot(l[2], l[3]) || 1; return [l[0], l[1], l[2] / L, l[3] / L]; }) : []);
     cutAng = Math.atan2(m.dy, m.dx); award(kind, e.x, top, base / C[kind], i * 0.12, e);
-    if (m.k === 'dis') powerDisarm(); else powerKill(kind, m.px, m.py); // v0.18: each waits for bullet time to end
   });
   S.bestChain = Math.max(S.bestChain, S.chain);
   impact(ms.filter((m) => m.k !== 'dis').map((m) => [m.px, m.py, m.dx, m.dy])); // v0.4 B: one impact frame for the group's dead; none for the disarmed
@@ -1874,17 +1882,15 @@ function fx(dt) {
   for (const c of S.calls) c.age += dt; S.calls = S.calls.filter((c) => c.age < callLife(c));
   for (const s of S.slashes) s.age += dt; S.slashes = S.slashes.filter((s) => s.age < s.max);
 }
-// v0.10, the balance: the night's one number (up toward void, down toward fire); its level against the night's three numbers, -3 to 3, as
-// deep as the seals held open it; his look's step on it, eased (lv) so a change comes in over T.balance.ease a step, and already under way
-// before the first number
+// v0.10, the balance: the night's one number (up toward void, down toward fire); its level against its side's three numbers (v0.27: each side
+// its own, every level open on any night), -3 to 3; his look's step on it, eased (lv) so a change comes in over T.balance.ease a step, and
+// already under way before the first number
 const balNow = () => (S.lesson ? 0 : S.bal);
-const levelOf = (b, N = NT) => Math.sign(b) * N.lv.filter((n) => Math.abs(b) >= n).length || 0;
+const sideLv = (b, N = NT) => (b < 0 ? N.lv.fire : N.lv.void) || null;
+const levelOf = (b, N = NT) => { const t = sideLv(b, N); return (t && Math.sign(b) * t.filter((n) => Math.abs(b) >= n).length) || 0; };
 const wayOf = (lv) => (lv < 0 ? 'fire' : lv > 0 ? 'void' : 'earth');
-const heldOf = (way) => NIGHTS.filter((N) => nightSave(N.id).seals[way]).length; // nights whose place for that way is filled
-const deepOf = (way) => T.balance.open.filter((k) => heldOf(way) >= k).length;
-const capLv = (lv) => (lv && S.deep ? Math.sign(lv) * Math.min(Math.abs(lv), S.deep[wayOf(lv)]) : lv);
-const levelNow = () => capLv(levelOf(balNow()));
-const lookAim = () => { const L = levelNow(), b = balNow(); return L || clamp(T.balance.lead * b / NT.lv[0], -T.balance.lead, T.balance.lead); };
+const levelNow = () => levelOf(balNow());
+const lookAim = () => { const L = levelNow(), b = balNow(), t = sideLv(b); return L || (t ? clamp(T.balance.lead * b / t[0], -T.balance.lead, T.balance.lead) : 0); };
 const blood = () => (S ? Math.max(0, -S.lv) : 0), mercy = () => (S ? Math.max(0, S.lv) : 0);
 const stepsAt = (tab, x) => { const i = Math.min(tab.length - 2, Math.floor(x)); return lerp(tab[i], tab[i + 1], clamp(x - i, 0, 1)); }; // a value per step, 0 to 3, between them
 function step(dtR) {
@@ -2402,12 +2408,12 @@ function drawRonStanding(R, o) { // the ronin where he stands: a snap shows the 
   wildBehind(R.g); drawRonPaint(R.g, { cloth: true, aura: o.aura ? 0.85 : 0 }); wildFront(R.g, R);
 }
 function drawRonBlade(R, o) { redTrail(R); if (smearOn(R) && !R.sm.dur) fanDraw(R.sm.G, R.g); drawRonKatana(R.g, o.exp); wildBlade(R); bladeTrailPush(R); }
-// v0.20, the wild looks: a deep seal held from any night (as its power is, POWER_OF) is worn while the night's number stands at its level or
+// v0.20, the wild looks: each (v0.27: on any save, no seal needed) is worn while the night's number stands at its level (POWER_OF) or
 // deeper, easing in as his look does (S.lv). Each is a few draws of small pieces made once (a soft dot of a colour, a flame), placed by the clock
 // alone, so nothing is kept and nothing random is drawn: blood and fire, a red-running blade, a mist, a red after-image of the eyes, flame
 // on the blade and off its tip, embers off his hat, the ground lit; light, a halo behind his hat, motes, the edge a line of light; void, the
 // seal's ring turning behind him, his outline in light (lookRim), a long white trail (drawBladeTrail). All of it under the men but the blade's.
-const wild = (k) => { if (!T.wild.on || !S || !S.pw || S.lesson || !S.pw.held[k]) return 0; const [way, d] = POWER_OF[k]; if (way === 'fire' && NT.id === 1) return 0; return clamp((way === 'fire' ? blood() : mercy()) - d + 1, 0, 1); }; // the brush night never wears blood or fire
+const wild = (k) => { if (!T.wild.on || !S || S.lesson) return 0; const [way, d] = POWER_OF[k]; if (way === 'fire' && NT.id === 1) return 0; return clamp((way === 'fire' ? blood() : mercy()) - d + 1, 0, 1); }; // the brush night never wears blood or fire
 const WSPR = {};
 const WGLOW = { ember: [[0, '255,244,190,1'], [0.22, '255,150,48,0.85'], [1, '255,110,30,0']], mote: [[0, '255,255,246,1'], [0.25, '255,226,156,0.7'], [1, '255,226,156,0']] };
 function wSprite(kind) { // 'flame'; an ember or a mote (a pale core in a glow); or a soft dot of the colour 'r,g,b'
@@ -3068,7 +3074,6 @@ function drawScene(ctx, E, v) {
   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
   if (!rp) { cx.fillStyle = `rgba(5,5,12,${0.42 * kneelA()})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
   const ka = kneelA(); if (!rp && ka < 1) drawKneel(1 - ka); // v0.12: night 1 begins with him kneeling at his painting
-  if (!rp) ringDraw(rx); // v0.18
   if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; cx.globalAlpha *= ka; if (ART.ron.ok) drawRonStanding(S.rn, o); else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); }
   const tellRing = (e) => { if (e.state !== 'tell') return; const tp = clamp(e.st / e.wt, 0, 1); cx.strokeStyle = IV > 0.5 ? `rgba(255,60,70,${0.3 + 0.5 * tp})` : `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(e.x, midY(e), (34 * (1 - tp) + 14) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); };
   const fs = S.fighters.slice().sort((a, b) => a.y - b.y);
@@ -3081,7 +3086,7 @@ function drawScene(ctx, E, v) {
   else if (placeOn()) placeRims(); // v0.14: men before the forest's trunks
   if (T.hand.show) for (const e of S.fighters) { const h = handW(e); if (!h) continue; cx.strokeStyle = '#39ff6a'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = '#39ff6a'; disc(h[0], h[1], 1.2); }
   for (const h of S.halves) drawHalf(h);
-  drawShots(); waveDraw(); // v0.18
+  drawShots(); circlesDraw(); // v0.27: LIGHT's circles, over the men
   if (IV > 0.01) { // the night closes in slowly while the stroke is drawn
     const pr = pk ? (pk.ph === 'draw' ? clamp((pk.t - T.bt.ramp) / pk.limit, 0, 1) : (pk.ph === 'in' ? 0 : 1)) : 0, vg = IV * (0.3 + 0.7 * ease(pr));
     const inner = lerp(W * 0.95, W * 0.38, vg), r0 = inner * 0.55, g = cx.createRadialGradient(RX, GY - 90, r0, RX, GY - 90, inner * 1.25);
@@ -3119,8 +3124,8 @@ function drawScene(ctx, E, v) {
         else { if (pick === 'body' || !plateCaps(e).some((c) => c.id === 'chest')) mk(B, rb, '#ff4c4c', 'body', m ? m.t : 0); if (!(figArmed(e) && (e.pl.helm || e.pl.mask))) mk(Hd, rh, '#b8121e', 'head', m ? m.ht : 0); } // a helmet or mask still on: steel, not a mark
       }
       if (!h) continue;
-      if (dis) { const k = clamp((now - m.t) / 0.14, 0, 1), r = T.hand.r + 18 * (1 - ease(k)); cx.save(); cx.strokeStyle = 'rgba(255,246,236,0.96)'; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.stroke(); if (k < 1) { cx.fillStyle = `rgba(255,246,236,${0.35 * (1 - k)})`; cx.fill(); } cx.restore(); }
-      else if (dim('hand') > 0) { cx.strokeStyle = `rgba(255,240,228,${0.6 * dim('hand')})`; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); }
+      if (dis) { const k = clamp((now - m.t) / 0.14, 0, 1), r = handR(e) + 18 * (1 - ease(k)); cx.save(); cx.strokeStyle = 'rgba(255,246,236,0.96)'; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.stroke(); if (k < 1) { cx.fillStyle = `rgba(255,246,236,${0.35 * (1 - k)})`; cx.fill(); } cx.restore(); }
+      else if (dim('hand') > 0) { cx.strokeStyle = `rgba(255,240,228,${0.6 * dim('hand')})`; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], handR(e), 0, Math.PI * 2); cx.stroke(); }
     }
   }
   if (pk && (pk.ph === 'in' || pk.ph === 'draw')) steelLit(pk.ph === 'in' ? clamp(pk.t / T.bt.ramp, 0, 1) : 1); // over the marks: what ends it is never hidden by one
@@ -5046,101 +5051,71 @@ function lessonDraw(ctx, E, v) {
   const r = lessonSkip(E); E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('skip', r.x + r.w / 2, r.y + r.h / 2, { size: 15, weight: '700', color: PAPER });
 }
 // =====================================================================================================================================
-// v0.18 (prd-v0.18.md): the first powers. Holding the seal of blood, fire, light or void on any night opens its power on every night, and the
-// power acts by itself while the night's number stands at that level or deeper. Blood: a BUTCHERED man gives a heart back, seen as a dark red
-// spark flying from the body to the hearts (fire: a BEHEADED man too, and sooner). Light: a faint ring at his feet fills as he sends men home;
-// full, pale light goes out along the roof and the side with more men drops its weapons and goes home (void: both sides), moving nothing. Nothing
-// is written in a fight. A power waits out bullet time, the crest's moment and the lesson; the wave never starts in a night's last seconds.
+// v0.27 (prd-v0.27.md): the levels are the powers. The first time on a night the number reaches BLOOD, LIGHT, FIRE or VOID, that level's
+// power is his until dawn, whatever the number does after; no seal is needed and nothing in the save is read. BLOOD: every heart he has lost
+// comes back at once, dark red sparks flying from where the act was to the hearts. LIGHT: a pale gold circle on the weapon hand of every man
+// who can be sent home, and the circle is the hand (T.power.circle.r). FIRE: he can no longer send a man home: a stroke on a hand or a pole
+// fells the man (fell), a parry moves nothing. VOID: he can no longer cut: a stroke through a body, a graze or a mark sends the man home.
+// The dawn's first-time line (POWER_LINE) still marks the first dawn that ever earns each seal (powerHeld reads the seals for it alone).
 // =====================================================================================================================================
-const POWER_OF = { blood: ['fire', 2], fire: ['fire', 3], light: ['void', 2], void: ['void', 3] }; // each power's way, and its seal's depth there
+const POWER_OF = { blood: ['fire', 2], fire: ['fire', 3], light: ['void', 2], void: ['void', 3] }; // each power's way, and its level's depth there
 const POWER_LINE = { blood: 'THE BLADE DRINKS.', light: 'THE LIGHT GOES BEFORE YOU.', fire: 'IT IS NEVER FULL.', void: 'NOTHING STANDS AGAINST NOTHING.' }; // the dawn's four lines
 Object.assign(CAP, { gift: T.power.line.cap });
-const powerHeld = (pw, but = null) => { const [way, d] = POWER_OF[pw]; return NIGHTS.some((N) => { const s = N.id !== but && nightSave(N.id).seals[way]; return !!s && Math.abs(SEAL_LV[s]) >= d; }); }; // a deeper seal holds the shallower's power too
-const powersNew = () => ({ held: EN ? Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerHeld(k)])) : {}, q: [], fly: [], last: -1e9, fill: [-9, -9, -9], ring: 0, ringA: 0, ringAt: -9, wave: null, given: 0, waves: 0, sent: 0 });
-function powerOn(pw) { // its seal held, and the number there or deeper now
-  if (!S || !S.pw || S.lesson || !S.pw.held[pw]) return false;
-  const [way, d] = POWER_OF[pw], L = levelNow(); return way === 'fire' ? L <= -d : L >= d;
+const powerHeld = (pw, but = null) => { const [way, d] = POWER_OF[pw]; return NIGHTS.some((N) => { const s = N.id !== but && nightSave(N.id).seals[way]; return !!s && Math.abs(SEAL_LV[s]) >= d; }); }; // a seal that deep earned before (the dawn's line, the card's glint)
+const powersNew = () => ({ at: {}, fly: [], fill: [-9, -9, -9], given: 0 });
+const powerOn = (pw) => !!(S && S.pw && S.pw.at[pw] != null); // reached this night: his until dawn
+const powerWait = () => !!(S.pk || S.crest || S.lesson || S.over || (S.line && S.line.held)); // a spark in flight waits out bullet time, the crest's moment, a line
+function powerCheck(x, y) { // after the number moves: a level reached for the first time tonight gives its power now
+  const P = S.pw; if (!P || S.lesson) return;
+  const L = levelOf(S.bal);
+  for (const k of Object.keys(POWER_OF)) { const [way, d] = POWER_OF[k]; if (P.at[k] == null && (way === 'fire' ? L <= -d : L >= d)) { P.at[k] = now; powerArrive(k, x, y); } }
 }
-const powerWait = () => !!(S.pk || S.crest || S.lesson || S.over || (S.line && S.line.held)); // bullet time, the crest's moment, the lesson: it waits
-function powerKill(kind, x, y) { if (kind === 'butcher' ? powerOn('blood') : kind === 'behead' && powerOn('fire')) { S.pw.q.push([x, y]); if (!powerWait()) heartGive(); } } // v0.18.1: a heart is his the moment it is given
-function heartGive() { // the count rises now; the spark in flight is only its picture, and its slot shows as arriving until it lands
-  const P = S.pw, Hh = T.power.heart, wait = Hh.wait * (powerOn('fire') ? Hh.fireK : 1);
-  for (const [x, y] of P.q) {
-    if (S.lives > 0 && S.lives < T.run.hearts && now - P.last >= wait) {
-      P.fly = P.fly.filter((f) => f.slot < S.lives); // a spark bound for a slot that a blow emptied went with it
-      P.last = now; P.fly.push({ x, y, t: 0, slot: S.lives }); S.lives++; P.given++;
-    }
-  }
-  P.q.length = 0;
+function powerArrive(k, x, y) { // the moment a power comes: shown, never told
+  const P = S.pw;
+  if (k === 'blood') { // every heart lost comes back at once; the count is his now, the sparks are its picture
+    const lost = S.lives > 0 ? T.run.hearts - S.lives : 0;
+    for (let i = 0; i < lost; i++) P.fly.push({ x: x + (i - (lost - 1) / 2) * 14, y, t: -i * T.power.heart.stagger, slot: S.lives + i });
+    S.lives += lost; P.given += lost;
+    if (!lost) { P.fill = P.fill.map(() => now); snd.beat(); } // none missing: the hearts only swell
+    S.redFlash = Math.max(S.redFlash, 0.3); buzz(40);
+  } else if (k === 'fire') { S.redFlash = Math.max(S.redFlash, 0.6); S.shake = Math.max(S.shake, 9); snd.blood(1); buzz(60); }
+  else { S.flash = Math.max(S.flash, k === 'void' ? 0.6 : 0.3); snd.wave(); buzz(40); } // light: the circles grow onto the hands (circlesDraw)
 }
-function powerDisarm() { const P = S.pw; if (P && powerOn('light') && P.ring < T.power.wave.full) { P.ring++; P.ringAt = now; } }
-// a man the wave can send home: armed, on the roof, not climbing or on the higher roof or leaping down
-const waveMan = (e) => !e.dead && !e.gone && !e.disarmed && !hid(e) && !['climb', 'walkh', 'run', 'cr', 'leap'].includes(e.state);
-function waveSides() { // the side with more men (even: the side whose nearest man is nearer him); void: both
-  const men = S.fighters.filter(waveMan), side = (s) => men.filter((e) => Math.sign(e.x - RX) === s);
-  if (powerOn('void')) return [-1, 1].filter((s) => side(s).length);
-  const L = side(-1), R = side(1); if (!L.length && !R.length) return [];
-  const near = (a) => Math.min(...a.map((e) => Math.abs(e.x - RX)));
-  return [L.length !== R.length ? (L.length > R.length ? -1 : 1) : near(L) <= near(R) ? -1 : 1];
-}
+// LIGHT's circle: on a man who can be sent home now (armed, his hand showing, not in the air), until FIRE takes the sending home away
+const circled = (e) => powerOn('light') && !powerOn('fire') && !e.noHand && e.state !== 'leap' && e.state !== 'knock' && !!handW(e);
+const handR = (e) => (circled(e) ? T.power.circle.r : T.hand.r); // the hand's target: the circle, where there is one
 function powerStep(dt) {
-  const P = S.pw, Wv = T.power.wave, Hh = T.power.heart; if (!P) return;
-  P.ringA = chs(P.ringA, powerOn('light') ? 1 : 0, Wv.ease, dt);
-  if (powerWait()) return;
+  const P = S.pw, Hh = T.power.heart; if (!P || powerWait()) return;
   for (const f of P.fly) { // a heart in flight fills its place as it lands
     f.t += dt; if (f.landed || f.t < Hh.rise + Hh.fly) continue;
     f.landed = true; if (f.slot < S.lives) { P.fill[f.slot] = now; snd.beat(); buzz(30); } // into its slot, unless a blow emptied it on the way
   }
-  P.fly = P.fly.filter((f) => !f.landed);
-  heartGive();
-  const V = P.wave;
-  if (V) { // the light goes out; each man it has reached on the ground drops his weapon and goes home, unless the thumb is already at his hand
-    V.t += dt; V.d += Wv.speed * dt;
-    if (V.d < V.far) for (const s of V.sides) S.parts.push({ k: 'spark', x: RX + s * V.d + (Math.random() - 0.5) * 16, y: GY - Math.random() * 30, vx: s * 40 * Math.random(), vy: -60 - Math.random() * 90, life: 0, max: 0.5 + Math.random() * 0.4, col: '#fff6e2', r: 1.4, g: -40 }); // motes rising off it
-    const tip = S.down && S.trail.length ? S.trail[S.trail.length - 1] : null;
-    for (const e of V.men) {
-      if (e.disarmed || e.dead || e.gone || Math.abs(e.x - RX) > V.d || e.hopping || e.y < (e.gy || GY) - 1 || !waveMan(e)) continue;
-      const h = handW(e); if (tip && h && Math.hypot(tip.x - h[0], tip.y - h[1]) < Wv.spare) { V.men = V.men.filter((q) => q !== e); continue; } // spared by this wave
-      disarm(e, Math.sign(e.x - RX), -0.4, true); P.sent++;
+  P.fly = P.fly.filter((f) => !f.landed && f.slot < S.lives);
+}
+function circlesDraw() { // a pale gold circle round each hand, a broken rim turning slowly; it grows in from wide where it first shows
+  if (!powerOn('light') || powerOn('fire')) return;
+  const C = T.power.circle;
+  cx.save(); cx.lineCap = 'round';
+  for (const e of S.fighters) {
+    if (e.dead || !circled(e)) continue;
+    const h = handW(e); if (e.circAt == null) e.circAt = now;
+    const u = ease(clamp((now - e.circAt) / C.grow, 0, 1)), r = C.r * (1 + 1.4 * (1 - u)), al = C.a * u, sp = now * C.spin + e.id;
+    const g = cx.createRadialGradient(h[0], h[1], 0, h[0], h[1], r);
+    g.addColorStop(0, `rgba(255,236,170,${0.22 * al})`); g.addColorStop(0.7, `rgba(255,226,150,${0.1 * al})`); g.addColorStop(1, 'rgba(255,226,150,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.fill();
+    for (const [w, col] of [[3.6, `rgba(10,7,9,${0.55 * al})`], [1.7, `rgba(255,232,160,${al})`]]) { // dark under the gold, so it reads on the moon
+      cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath();
+      for (let i = 0; i < 3; i++) { const a0 = sp + i * Math.PI * 2 / 3; cx.moveTo(h[0] + Math.cos(a0) * r, h[1] + Math.sin(a0) * r); cx.arc(h[0], h[1], r, a0, a0 + Math.PI * 2 / 3 - 0.45); }
+      cx.stroke();
     }
-    if (V.d > V.far && V.t > V.far / Wv.speed + Wv.fade) P.wave = null;
-  } else if (P.ring >= Wv.full && powerOn('light') && S.clock > Wv.last) {
-    const sides = waveSides(); if (!sides.length) return;
-    P.wave = { t: 0, d: 0, sides, far: Math.max(RX - VL, VR - RX) + 30, men: S.fighters.filter((e) => waveMan(e) && sides.includes(Math.sign(e.x - RX))) };
-    P.ring = 0; P.ringAt = now; P.waves++; S.flash = Math.max(S.flash, 0.18); snd.wave(); buzz(40);
-  }
-}
-function ringDraw(x) { // at his feet: a faint ellipse, its steps lit as men go home; full, it breathes
-  const P = S.pw, Wv = T.power.wave; if (!P || P.ringA < 0.02) return;
-  const [rx, ry] = Wv.ring, y = GY + 3, n = Wv.full, gap = 0.16, full = P.ring >= n, pu = full ? 0.75 + 0.25 * Math.sin(now * 5) : 1, k = clamp((now - P.ringAt) / 0.3, 0, 1);
-  cx.save(); cx.globalAlpha = P.ringA * Wv.a;
-  cx.strokeStyle = 'rgba(255,246,230,0.45)'; cx.lineWidth = 1; cx.beginPath(); cx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); cx.stroke();
-  cx.lineCap = 'round'; cx.shadowColor = 'rgba(255,244,220,0.9)'; cx.shadowBlur = 5 * DS;
-  for (let i = 0; i < P.ring; i++) { // from the front, round to his left and on
-    const a0 = Math.PI / 2 + i * Math.PI * 2 / n + gap, a1 = a0 + Math.PI * 2 / n - 2 * gap, fresh = i === P.ring - 1 ? 1 + 1.5 * (1 - k) : 1;
-    cx.strokeStyle = `rgba(255,250,238,${pu})`; cx.lineWidth = 2.6 * fresh; cx.beginPath(); cx.ellipse(x, y, rx, ry, 0, a0, a1); cx.stroke();
-  }
-  cx.restore();
-  if (!P.ring && now - P.ringAt < 0.5) { const u = (now - P.ringAt) / 0.5; cx.save(); cx.globalAlpha = (1 - u) * 0.8; cx.strokeStyle = '#fffbe8'; cx.lineWidth = 3 * (1 - u) + 0.5; cx.beginPath(); cx.ellipse(x, y, rx * (1 + 3 * easeOut(u)), ry * (1 + 3 * easeOut(u)), 0, 0, Math.PI * 2); cx.stroke(); cx.restore(); } // it empties into the wave
-}
-function waveDraw() { // pale light along the roof from his feet to the front, the front a soft column rising off the ridge
-  const V = S.pw && S.pw.wave; if (!V) return;
-  const Wv = T.power.wave, d = Math.min(V.d, V.far), al = 1 - clamp((V.t - V.far / Wv.speed) / Wv.fade, 0, 1); if (al <= 0) return;
-  cx.save(); cx.globalCompositeOperation = 'lighter';
-  for (const s of V.sides) {
-    const fx_ = RX + s * d, g = cx.createLinearGradient(RX, 0, fx_, 0);
-    g.addColorStop(0, 'rgba(255,246,228,0)'); g.addColorStop(0.75, `rgba(255,246,228,${0.18 * al})`); g.addColorStop(1, `rgba(255,250,238,${0.5 * al})`);
-    cx.fillStyle = g; cx.beginPath(); cx.ellipse((RX + fx_) / 2, GY + 2, Math.max(1, d / 2), 9, 0, 0, Math.PI * 2); cx.fill(); // the wash along the ridge
-    cx.strokeStyle = g; cx.lineWidth = 2.2; cx.beginPath(); cx.moveTo(RX, GY); cx.lineTo(fx_, GY); cx.stroke(); // its bright edge on the ridge
-    cx.save(); cx.translate(fx_, GY + 4); cx.scale(1, Wv.h / 34); const c = cx.createRadialGradient(0, 0, 0, 0, 0, 34);
-    c.addColorStop(0, `rgba(255,253,244,${0.95 * al})`); c.addColorStop(0.3, `rgba(255,244,222,${0.45 * al})`); c.addColorStop(1, 'rgba(255,240,214,0)');
-    cx.fillStyle = c; cx.beginPath(); cx.arc(0, 0, 34, Math.PI, 2 * Math.PI); cx.fill(); cx.restore(); // the front
+    if (u < 1) { cx.strokeStyle = `rgba(255,250,228,${0.8 * (1 - u)})`; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(h[0], h[1], r, 0, Math.PI * 2); cx.stroke(); } // the moment it lands, whole
   }
   cx.restore();
 }
-function heartsFlyDraw(hud) { // the dark red spark: it lifts off the body, then flies to its place among the hearts
+function heartsFlyDraw(hud) { // the dark red spark: it lifts off where the act was, then flies to its place among the hearts
   const P = S.pw, Hh = T.power.heart; if (!P || !P.fly.length) return;
   for (const f of P.fly) {
+    if (f.t < 0) continue;
     const tx = hud.l + 14 + f.slot * 28, ty = hud.t + 16, y0 = f.y - Hh.up, at = (t) => {
       if (t < Hh.rise) { const u = easeOut(t / Hh.rise); return [f.x, f.y - Hh.up * u, 0.4 + 0.6 * u]; }
       const u = ease((t - Hh.rise) / Hh.fly), m = [(f.x + tx) / 2, Math.min(y0, ty) - Hh.arc]; // a quadratic path, bowed up
@@ -6038,7 +6013,7 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
   pickNight: (id) => { if (id != null) NT = nightOf(id); return NT.id; },
   // v0.10, for the checks: the balance and his look; lookTest: per painting and copy, the pixels the copy covers that his painting does not
   endMoon: (c) => endMoon(c), wayName: (sl) => wayLine(sl), said: () => S.dawn && S.dawn.said, levelOf: (b, id) => levelOf(b, nightOf(id)), act: (kind, id) => award(kind, RX, 200, 1, 0, S.fighters.find((e) => e.id === id) || null),
-  balance: () => ({ bal: balNow(), lv: S.lv, level: levelNow(), shown: S.lvShown, deep: S.deep, name: S.lvName && LV_NAME[S.lvName.lv], nameTop: LVD.top, broke: S.lvBreak && LV_NAME[S.lvBreak.lv], sash: sashCol(), moon: moonPale() }),
+  balance: () => ({ bal: balNow(), lv: S.lv, level: levelNow(), shown: S.lvShown, name: S.lvName && LV_NAME[S.lvName.lv], nameTop: LVD.top, broke: S.lvBreak && LV_NAME[S.lvBreak.lv], sash: sashCol(), moon: moonPale() }),
   calls: () => S.calls.map((c) => ({ kind: c.kind, str: c.str, ticks: c.ticks, empty: c.empty || 0, ink: !c.tone ? 'own' : c.tone === ACT_INK.void ? 'void' : c.tone === ACT_INK.fire ? 'fire' : 'none' })),
   lookTest: (d) => { const out = {}; for (const f of Object.keys(LOOKF).length ? Object.keys(LOOKF) : [...Object.values(RP), ...Object.values(FP), ...Object.values(SCP)].map((P) => P.file)) { const A = ART.im[f]; if (!A) continue; lookPose(f);
     const bd = pre(A, d).getContext('2d').getImageData(0, 0, pre(A, d).width, pre(A, d).height).data;
@@ -6053,7 +6028,8 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
 });
 Object.assign(play.geo, { // v0.18, for the checks and the stills: the powers as they stand, and the dawn's line
   wild: () => Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, wild(k)])), // v0.20
-  power: () => { const P = S && S.pw; return P ? { held: P.held, on: Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerOn(k)])), ring: P.ring, fly: P.fly.length, q: P.q.length, wave: P.wave ? { t: P.wave.t, d: P.wave.d, sides: P.wave.sides } : null, given: P.given, waves: P.waves, sent: P.sent } : null; },
+  power: () => { const P = S && S.pw; return P ? { on: Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerOn(k)])), at: P.at, fly: P.fly.length, given: P.given, lives: S.lives, circles: S.fighters.filter((e) => !e.dead && circled(e)).map((e) => ({ id: e.id, hand: handW(e), r: handR(e) })) } : null; }, // v0.27
+  handR: (id) => { const e = S.fighters.find((f) => f.id === id); return e ? handR(e) : null; },
   gift: () => (S && S.dawn ? { gift: S.dawn.gift || null, at: S.dawn.giftAt, t: S.dawn.t } : null), POWER_LINE,
   dawnMarks: () => (S && S.dawn ? { marks: S.dawn.marks || [], at: S.dawn.markAt || [], fresh: S.dawn.markNew || [], t: S.dawn.t, ready: S.dawn.readyAt, struck: !!S.struck } : null), MARK_LINE, // v0.19
 });
