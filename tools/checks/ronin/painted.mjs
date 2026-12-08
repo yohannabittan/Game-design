@@ -122,7 +122,7 @@ export default async function (t) {
     return n.ev(() => { const S = window.__engine.game.scenes.play.state; return JSON.stringify({ score: S.score, kills: S.kills, lives: S.lives, focus: S.focus, f: S.fighters.map((e) => [e.kit, e.state, Math.round(e.x * 100), Math.round(e.y * 100)]) }); });
   };
   const on = await night(true), off = await night(false);
-  t.ok('the same strokes give the same night with the sash on or off', on === off && JSON.parse(on).kills > 0, `${on} / ${off}`);
+  t.ok('the same strokes give the same night with the sash on or off', on === off && (JSON.parse(on).kills > 0 || JSON.parse(on).lives < 3), `${on} / ${off}`); // v0.25: throwers leave after one throw, so these fixed strokes may meet nobody; a night in which he was hit is still a night
 
   // 9. a painting that will not load: that figure is v0.2's drawing for the session, and the game plays
   const gb = await duel(t, {});

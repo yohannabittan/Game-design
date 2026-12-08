@@ -1,7 +1,7 @@
 // v0.11.3 (prd-v0.11.3.md): a thrower whose kunai is cut from the air goes home as a disarmed man does: PARRY, pale, one tick; he runs off
 // untouchable and is counted among those who went home. Parries alone take the night's number no higher than its first number (the wind),
-// the later ones grey and tickless; only the hand carries it on to light and void. A kunai not cut: he throws again. The lesson's thrower is
-// held for its step (lesson.mjs).
+// the later ones grey and tickless; only the hand carries it on to light and void. A kunai not cut: v0.25, he leaves and is not counted
+// (onethrow.mjs); until v0.25 he threw again. The lesson's thrower is held for its step (lesson.mjs).
 import { duel, put, shape, mid, cut, noLesson } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
@@ -56,14 +56,15 @@ export default async function (t) {
     const d = await P(g, () => geo.balance());
     t.ok('the same night with men sent home goes on to light and void', d.bal === 46 && d.level === 3, JSON.stringify(d));
   }
-  // 3: a kunai not cut: he throws again; a thrower disarmed before he throws goes home as before (DISARMED, +2)
+  // 3: a kunai not cut: v0.25, he leaves, uncounted, and never throws again; a thrower disarmed before he throws goes home as before (DISARMED, +2)
   {
     const g = await night(t, 1);
     const m = await put(g, { kit: 'throw', dx: 230 });
     await winds(g, m);
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.shots.length === 0 && S.fighters.some((f) => f.thrown); }, 300);
-    await g.until((m) => { const e = window.__engine.game.scenes.play.state.fighters.find((f) => f.id === m); return e.state === 'tell' || e.state === 'strike'; }, 900, m);
-    t.ok('a kunai that lands: he stays, and throws again after his rest', !(await man(g, m)).disarmed && (await P(g, () => S.disarms)) === 0, JSON.stringify(await man(g, m)));
+    const again = await g.until((m) => { const e = window.__engine.game.scenes.play.state.fighters.find((f) => f.id === m); return !e || e.gone || e.state === 'tell' || e.state === 'strike'; }, 900, m);
+    const e3 = await man(g, m);
+    t.ok('a kunai that lands: he leaves without a second throw, not counted as sent home', again && (!e3 || e3.gone) && (await P(g, () => S.disarms)) === 0, JSON.stringify(e3));
     await g.close();
     const g2 = await night(t, 1);
     const n = await put(g2, { kit: 'throw', dx: 150, tell: 0.1 });

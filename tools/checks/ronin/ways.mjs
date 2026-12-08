@@ -33,9 +33,10 @@ export default async function (t) {
     await g.frames(200);
     await P(g, () => { S.clock = 0.02; S.inv = 99; return 1; }); await g.frames(5);
     const n0 = await P(g, () => ({ wi: S.wi, pending: S.pending.length, n: S.fighters.length, over: S.over }));
-    await g.frames(240);
-    const n1 = await P(g, () => ({ wi: S.wi, pending: S.pending.length, n: S.fighters.length, over: S.over, ids: S.fighters.map((e) => e.id) }));
-    t.ok('the incense out: no new fighters, the ones on the roof stay, the night is not over', n0.n > 0 && !n1.over && n1.wi === n0.wi && n1.pending === 0 && n1.n <= n0.n, JSON.stringify({ n0, n1 }));
+    // v0.25: a thrower who has thrown leaves, so the roof may empty by itself; the rule that holds is that the night never ends over a standing man
+    let bad = 0, grew = 0, n1 = n0;
+    for (let i = 0; i < 48 && !n1.over; i++) { await g.frames(5); const q = await P(g, () => ({ wi: S.wi, pending: S.pending.length, n: S.fighters.length, over: S.over })); if (q.n > n1.n) grew++; if (q.over && q.n > 0) bad++; n1 = q; }
+    t.ok('the incense out: no new fighters, and the night is not over while a man is on the roof', n0.n > 0 && !n0.over && !bad && !grew && n1.wi === n0.wi && n1.pending === 0, JSON.stringify({ n0, n1 }));
     await P(g, () => { S.fighters = []; return 1; }); await g.frames(2);
     const d = await dawn(g);
     t.ok('the roof clear: the night is over and the dawn begins', d && !d.lost && d.ways[0] === 'earth', JSON.stringify(d));

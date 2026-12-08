@@ -115,7 +115,8 @@ const TUNING = {
     recover: 0.5, recoverJit: 0.15, throwRest: 1.1, throwRestJit: 0.5, knock: 270, knockUp: 200, knockRest: 0.7, stagger: 0.7,
     rush: 430, reach: 14 }, // rush: the lunge of one who saw you exposed; reach: how far past his attack's range a blow still lands
   // step: each mark after the first scores this much more than the one before; noBlood: everyone on the roof disarmed and nobody cut (at least allMin)
-  bt: { speed: 0.2, secs: 5, ramp: 0.35, body: 20, paint: 9, bruteBody: 6, kunai: 4, steel: 3, minStroke: 30, replay: 0.24, replayMany: 0.15, allBeat: 0.3, step: 20, noBlood: 300, allMin: 3 }, // allBeat: the pause once everyone is disarmed
+  bt: { speed: 0.2, secs: 5, ramp: 0.35, body: 20, paint: 9, bruteBody: 6, kunai: 4, steel: 3, minStroke: 30, replay: 0.24, replayMany: 0.15, allBeat: 0.3, step: 20, noBlood: 300, allMin: 3, // allBeat: the pause once everyone is disarmed
+    lit: { col: '#46f0ff', w: 1.5, under: 4, dark: 'rgba(6,8,18,0.8)', fill: 0.06 } }, // v0.25: what would end it, lit: a cold bright line on a dark one (blades along their length, plates round their edge)
   tap: { px: 14, secs: 0.4, hold: 0.3 }, // hold: a cancelled touch is kept this long, then closed without a cut, a miss or a tap
   hitstop: { kill: 0.07, parry: 0.05, clank: 0.1, hurt: 0.1, kunai: 0.05, disarm: 0.06, clang: 0.07 },
   // the paintings (v0.3): ronin, ninja: stage units per painting pixel (150 and 110 units tall); kunai: grip to tip; blade: the katana from the
@@ -595,7 +596,7 @@ function newRun() {
     down: false, pid: null, pend: [], heldAt: -1, trail: [], strokeId: 0, cutId: 0, leg: null, deadId: -1, bouncedId: -1, strokeHit: false, strokeLen: 0, spd: 0, downT: 0, whiffed: false, maxPx: 0,
     rn: { ef: 1, eft: 1, pal: 0, exp: 0, expMax: 1, x: 0, face: 1, w: 0, alW: 0.5, hand: [17, -37], swHand: null, swX: 0, crouch: 5, knee: 1, lean: 0, fwd: 2, wide: 5, sg: 1, sid: -1, rel: -1, brace: 0, bx: 0, by: 0, stag: 0, fcool: 0, bnc: 0, tr: [], o: null, mode: 'ready', sx: 0, g: null, sm: null, pAl: -0.1, cutP: 'across', sheL: 0, btr: [], btrGap: true },
   };
-  now = 0; CL.P = null;
+  now = 0; CL.P = null; kunaiOwners.length = 0; // v0.25: a cut kunai's thrower never crosses into another night
   twistSetup(); // v0.6: the night's gusts or lanterns, from its seed
   S.pw = powersNew(); // v0.18
   return S;
@@ -637,7 +638,7 @@ const ndy = (e, old) => { // a climber is drawn this far below his feet
 };
 const npiv = (e, P) => [e.x, e.y + ndy(e) + (P.cy - P.by) * nsc(e)];
 const nW = (e, P, q) => { const s = nsc(e), pv = npiv(e, P); return [pv[0] + e.f * (q[0] - P.cx) * s, pv[1] + (q[1] - P.cy) * s]; };
-function nKunai(e) { // the kunai in his fist: grip, angle, and the steel segment [x1, y1, x2, y2]; none while he climbs, once he has thrown (until he walks in again), or once disarmed
+function nKunai(e) { // the kunai in his fist: grip, angle, and the steel segment [x1, y1, x2, y2]; none while he climbs, once he has thrown (in the lesson, until he walks in again), or once disarmed
   if (e.disarmed || e.state === 'climb' || (e.kit === 'throw' && ((e.state === 'strike' && e.st >= atkOf(e).hit) || (e.state === 'recover' && e.thrown)))) return null;
   const P = NP[npose(e)], g = nW(e, P, P.kn), a = e.f > 0 ? rad(P.ka) : Math.PI - rad(P.ka), L = T.paint.kunai * e.sc / K, u = [Math.cos(a), Math.sin(a)];
   return { g, a, s: [g[0] - u[0] * 2, g[1] - u[1] * 2, g[0] + u[0] * L, g[1] + u[1] * L] };
@@ -934,6 +935,7 @@ function toRecover(b, backstep) {
 function dust(x, n, sp, life, r) { for (let i = 0; i < n; i++) S.parts.push({ k: 'dust', x: x + (Math.random() - 0.5) * 24, y: GY, vx: (Math.random() - 0.5) * sp, vy: -Math.random() * 40, life: 0, max: life, r, g: 0 }); }
 function updFighter(b, dt) {
   if (b.marked) return;
+  if (b.thrown && !b.disarmed && !S.lesson && !S.shots.some((k) => k.by === b) && !kunaiOwners.some((o) => o.e === b)) leave(b); // v0.25: one throw; once it is resolved he goes
   b.x0 = b.x; // v0.8: where he stood, so a painted man shows his walk only while he moves
   b.st += dt; b.ph += dt * 9;
   const st = b.state, A = atkOf(b), M = T.move, d = Math.abs(b.x - RX);
@@ -981,9 +983,9 @@ function updFighter(b, dt) {
   }
   else if (st === 'recover') {
     if (b.y < GY || b.vy < 0) { b.vy += M.gravity * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.vy > 0 && b.y >= GY) { b.y = GY; b.vx = b.vy = 0; } }
-    if (b.st >= b.rec && b.y >= b.gy - 0.5) { b.state = 'adv'; b.st = 0; b.hopping = false; b.gt = 0.1; }
+    if (b.st >= b.rec && b.y >= b.gy - 0.5 && !(b.thrown && !S.lesson)) { b.state = 'adv'; b.st = 0; b.hopping = false; b.gt = 0.1; }
   }
-  else if (st === 'reel' || st === 'flee') { // disarmed: he clutches his wrist, turns, and runs off the way he came; he does not come back
+  else if (st === 'reel' || st === 'flee') { // disarmed: he clutches his wrist, turns, and runs off the way he came; he does not come back (a thrower whose kunai is spent only runs: leave)
     if (b.y < b.gy || b.vy < 0) { b.vy += M.gravity * dt; b.y += b.vy * dt; if (b.vy > 0 && b.y >= b.gy) { b.y = b.gy; b.vy = 0; } }
     if (st === 'reel') { b.x -= b.f * T.disarm.push * Math.max(0, 1 - b.st / T.disarm.reel) * dt; if (b.st >= T.disarm.reel) { b.state = 'flee'; b.st = 0; b.f = b.s; } }
     else { b.x += b.s * T.disarm.speed * dt; b.ph += dt * 6; if (b.x < VL - 140 || b.x > VR + 140) b.gone = true; }
@@ -1252,6 +1254,10 @@ function goHome(e) { // he reels, turns and runs off the way he came, untouchabl
   e.vx = 0; if (air) { e.gy = GY; } else if (e.y >= e.gy - 0.5) e.vy = 0;
   S.disarms++;
 }
+function leave(e) { // v0.25: a thrower whose one kunai landed or missed turns and runs off the way he came, untouchable; not counted as sent home, worth nothing
+  if (S.pk && e.peak && S.pk.total > 0) S.pk.total--; // he is no longer one of those in bullet time
+  e.disarmed = true; e.left = true; e.state = 'flee'; e.st = 0; e.f = e.s; e.rush = false; e.hopping = false; e.peak = false; e.marked = false; e.done = true; e.vx = 0; e.gy = GY;
+}
 function cutPole(e, h, dx, dy) { // the halberd's pole is cut: the blade end spins away, and he runs as if his hand were struck
   if (figP(e)) { // v0.8: the painted halberd, in two at the cut: the blade end spins away and lies on the roof, the butt end drops
     const Wp = fWeapon(e), D = Wp.Wd, g = Wp.g, a = Wp.a, f = e.f, wa = f > 0 ? a : Math.PI - a, u = ((h.x - g[0]) * Math.cos(wa) + (h.y - g[1]) * Math.sin(wa)) / Wp.ws + D.grip[0];
@@ -1497,6 +1503,20 @@ function stepBT(dt) {
     if (pk.t >= 1.5) releaseFall();
   }
   else if (pk.ph === 'fall') { S.ts = pk.t < 0.45 ? 0.16 : lerp(0.16, 1, ease((pk.t - 0.45) / 0.8)); if (pk.t > 1.5) { S.pk = null; S.ts = 1; if (S.endAfterBT) finish(); } }
+}
+function steelLit(a) { // v0.25: everything that would end bullet time (weaponCaps, no more and no less) carries a steady bright line: four draws however many men
+  const L = T.bt.lit, bl = new Path2D(), pl = new Path2D(); let any = false;
+  for (const e of S.fighters) for (const c of weaponCaps(e)) {
+    const [x1, y1, x2, y2] = c.s; any = true;
+    if (c.id) { const t = Math.atan2(y2 - y1, x2 - x1), h = Math.PI / 2; pl.moveTo(x2 + c.r * Math.cos(t - h), y2 + c.r * Math.sin(t - h)); pl.arc(x2, y2, c.r, t - h, t + h); pl.arc(x1, y1, c.r, t + h, t + 3 * h); pl.closePath(); } // a plate: round its edge
+    else { bl.moveTo(x1, y1); bl.lineTo(x2, y2); } // a blade or club: along it
+  }
+  if (!any) return;
+  cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.globalAlpha = a;
+  cx.fillStyle = L.col; cx.globalAlpha = a * L.fill; cx.fill(pl); cx.globalAlpha = a;
+  cx.strokeStyle = L.dark; cx.lineWidth = L.under; cx.stroke(bl); cx.stroke(pl);
+  cx.strokeStyle = L.col; cx.lineWidth = L.w; cx.stroke(bl); cx.stroke(pl);
+  cx.restore();
 }
 function bladeStop(ax, ay, bx, by) { const caps = []; for (const e of S.fighters) for (const c of weaponCaps(e)) caps.push(c); return firstCap(caps, ax, ay, bx, by); }
 function clangFx(h) {
@@ -3029,9 +3049,6 @@ function drawScene(ctx, E, v) {
   drawParts(); drawSlashes();
   if (pk && (pk.ph === 'in' || pk.ph === 'draw')) {
     for (const e of S.fighters) { if (e.dead || hid(e) || !e.peak || pk.marks.some((m) => m.e === e && m.k === 'dis')) continue; const pu = 0.5 + 0.5 * Math.sin(now * 5 + e.id); cx.strokeStyle = e.marked ? 'rgba(255,74,86,0.95)' : `rgba(255,80,90,${0.22 + 0.25 * pu})`; cx.lineWidth = e.marked ? 3 : 1.5; cx.beginPath(); cx.arc(e.x, midY(e), (e.marked ? 36 : 32 + 3 * pu) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); }
-    const gl = pk.ph === 'in' ? clamp(pk.t / T.bt.ramp, 0, 1) : 1, pu = 0.5 + 0.5 * Math.sin(now * 6); // the hard edges glow
-    for (const e of S.fighters) for (const c of weaponCaps(e)) { cx.globalAlpha = gl * (0.16 + 0.1 * pu); line([[c.s[0], c.s[1]], [c.s[2], c.s[3]]], c.r * 2 + 2, '#ff3a44'); cx.globalAlpha = gl * 0.8; line([[c.s[0], c.s[1]], [c.s[2], c.s[3]]], 1.6, '#e0242c'); }
-    cx.globalAlpha = 1;
   }
   if (pk && (pk.ph === 'in' || pk.ph === 'draw' || pk.ph === 'rest' || pk.ph === 'zip')) { // the marks: a red line across a cut man (fading if his hand was touched after), a full pale ring on a touched hand; while time is slow, a thin ring on every weapon hand
     const a = pk.ph === 'rest' ? clamp(pk.t / 0.15, 0, 1) * 0.9 : 0.9, slow = pk.ph === 'in' || pk.ph === 'draw', gl = pk.ph === 'in' ? clamp(pk.t / T.bt.ramp, 0, 1) : 1;
@@ -3056,6 +3073,7 @@ function drawScene(ctx, E, v) {
       else if (dim('hand') > 0) { cx.strokeStyle = `rgba(255,240,228,${0.6 * dim('hand')})`; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); }
     }
   }
+  if (pk && (pk.ph === 'in' || pk.ph === 'draw')) steelLit(pk.ph === 'in' ? clamp(pk.t / T.bt.ramp, 0, 1) : 1); // over the marks: what ends it is never hidden by one
   const sr = inkNight() ? '10,7,9' : '224,36,44'; // v0.12: ink on night 1
   if (pk && pk.ph === 'rest') { const k = 1 - clamp(pk.t / 0.6, 0, 1); if (k > 0) for (const s of pk.strokes) line(s.pts, 2.2, `rgba(${sr},${0.6 * k})`); }
   else if (!pk || pk.ph !== 'zip') { if (pk && pk.ph === 'draw') for (const s of pk.acc) line(s, 2, `rgba(${sr},0.4)`); drawTrail(); }
@@ -5212,7 +5230,7 @@ const play = {
     if (S.story && STORY.lines[NT.id] && !seenList('linesSeen').includes(NT.id)) lineBegin();
   },
   exit() { snd.hold(false); snd.setPlaying(false); },
-  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
+  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
   onPause() { if (S && !S.lesson && !S.pause && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
   pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
   render(ctx, E) {
@@ -5232,6 +5250,12 @@ const play = {
     }
     if (P) pauseDraw(ctx, E); else if (canPause(E)) inkButton(ctx, E, pauseRect(E), 'I I', 0.9);
     if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id), NT.id);
+  },
+  onKey(k, E) { // v0.25: on a keyboard Space starts bullet time when a tap would; held down, it does not start it again
+    if (k !== ' ' && k !== 'Spacebar') return;
+    if (this.space) return; this.space = true;
+    if (portrait(E) || S.pause || S.card || S.over || S.down || crestHeld() || (S.line && S.line.held)) return;
+    tryTrigger(RX, GY - 52);
   },
   menuRect(E) { return dawnRects(E).journey; }, // the checks' name for the dawn's journey button
   againRect(E) { return dawnRects(E).again; },
@@ -5284,7 +5308,7 @@ const play = {
     place: () => { const P = placeOn(); return { on: P ? P.key : null, fx: PFX.n, lanterns: placeLanterns(), order: lanternOrder(), zone: (x) => (P ? placeZone({ x }) : 0) }; }, // v0.14
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
-    bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
+    bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, weaponCaps, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
 };
 // ---------- the journey (v0.13): the road. One long painting (Art Pack 40), from his hermitage by the falls to the palace, slides under the
 // thumb; on it, each night's stop (its small moon with its character, its word, and beside it its three places for seals), the stops not yet

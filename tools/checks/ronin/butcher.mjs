@@ -43,7 +43,7 @@ export default async function (t) {
     }
     await g.frames(30);
     const r = await P(g, () => ({ over: S.over, kills: S.kills, home: S.disarms, bal: S.bal, score: S.score, chain: S.chain, best: S.bestChain, hearts: S.lives }));
-    t.eq('night 4, sixteen touches shaped like a roof (each a turn of 123 to 128 degrees between men on either leg) over its waves: kills, went home, number, score, chain and hearts as ronin-v43', r, { over: false, kills: 7, home: 1, bal: -5, score: 303, chain: 7, best: 7, hearts: 3 });
+    t.eq('night 4, sixteen touches shaped like a roof (each a turn of 123 to 128 degrees between men on either leg) over its waves: kills, went home, number, score, chain and hearts as the same touches gave before the turn rule (literals retaken at ronin-v47: a thrower now throws once, so the men of the night differ; v43 gave 7, 1, -5, 303, 7, 7, 3)', r, { over: false, kills: 4, home: 2, bal: 0, score: 234, chain: 2, best: 3, hearts: 3 });
     t.ok('...and none of them cut a falling body twice (so the turn changed nothing)', seen.every((n) => n <= 1), JSON.stringify(seen));
   }
 
