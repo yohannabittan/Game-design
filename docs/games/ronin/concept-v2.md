@@ -682,3 +682,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The memories as they stand, for the talk: TWENTY YEARS AGO is thirteen panels (the whole past); THE FOREST, THE PASS and THE ROAD DOWN are one painting of his walk each, with one line; THE CREST is one panel; HIS STUDENTS four. Each has a blood and a mercy telling: other words on the same pictures.
 - Music: prompts in `music-prompts.md` (the title and road, the four nights, the two dawns). The engine cannot play a file today; wiring is an ADR and a small build once a track exists.
 
+### 2026-12-08 22:50 UTC: the memory too fast; the sword's fetching wanted again
+
+- The designer, of the same first-time player: "Also when she replayed level 1 she wanted to see the whole fetching the sword but all it did was the cutting of the flame very fast / She felt the memory went by too fast".
+- `prd-v0.28.md`: a panel of the past waits for a tap (and turns by itself after about 7 s); the scroll TWENTY YEARS AGO replays the whole first-dawn scene, the sword's drawing and the cut through the flame included; the father's death gets a line (draft words, the designer's to change). The repaint of that panel is held unless the words are not enough.
+
