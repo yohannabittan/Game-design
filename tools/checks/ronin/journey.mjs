@@ -61,7 +61,7 @@ export default async function (t) {
       dumps.push(await g.ev(() => { const S = window.__engine.game.scenes.play.state, r = (v) => Math.round(v * 100) / 100; return [S.score, S.kills, S.disarms, S.lives, r(S.clock), S.wi, S.over ? 1 : 0, S.fighters.map((e) => [e.kit, r(e.x), r(e.y), e.state]), S.shots.map((s) => [r(s.x), r(s.y)])]; }));
       if (dumps.at(-1)[6]) break;
     }
-    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), '587f7e08a348'); // v0.11: every ninja throws and the kills have new names, so these strokes' night changes by design (v0.10's was 9ca698ca1ad8); v0.8: the painted five's hit zones change these strokes' night by design (v0.5's was 7686f121dbd1)
+    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), '022a133185be'); // v0.24: a falling body can be cut for 0.6 s, not 0.45, so one of these straight strokes now meets one (with the window at 0.45 the hash is v0.11's 587f7e08a348, the turn and reach changing nothing here); v0.11: every ninja throws and the kills have new names, so these strokes' night changes by design (v0.10's was 9ca698ca1ad8); v0.8: the painted five's hit zones change these strokes' night by design (v0.5's was 7686f121dbd1)
     await g.close();
   }
 

@@ -17,13 +17,13 @@ export default async function (t) {
     const r = await st(g);
     t.ok('three close neighbours cut in quick turn: three CUTs, -3, no BUTCHERED', r.dead === 3 && r.bal === -3 && !r.kinds.includes('butcher'), JSON.stringify(r));
   }
-  { // one long zig-zag stroke back and forth through one man: CUT once
+  { // one long zig-zag stroke back and forth through one man: v0.11 to v0.23, CUT once; v0.24 (prd-v0.24), each turn is a new cut on his falling body: BUTCHERED
     const g = await duel(t, {}); const id = await put(g, { kit: 'throw', dx: 150, tell: 0.05 }); await P(g, () => { S.inv = 99; S.bal = 0; return 1; });
     const c = await mk(g, id); const v = await P(g, () => [geo.toScreen(arg[0] - 50, arg[1]), window.__engine.game.scenes.play.view.s], c);
     const keys = [[0, 0, 0]]; for (let i = 0; i < 6; i++) keys.push([3 * (i + 1), (i % 2 ? 0 : 100) * v[1], (10 + i * 8) * v[1]]);
     await g.stroke(v[0].x, v[0].y, keys); await g.frames(2);
     const r = await st(g);
-    t.ok('one zig-zag stroke crossing him six times is one CUT, -1', r.dead === 1 && r.bal === -1 && r.kinds.join() === 'cut', JSON.stringify(r));
+    t.ok('one zig-zag stroke crossing him six times is one man BUTCHERED, -3 (v0.24: it was one CUT)', r.dead === 1 && r.bal === -3 && r.kinds.join() === 'butcher', JSON.stringify(r));
     // three strokes 0.4 s apart (a slow thumb): still CUT
     const id2 = await put(g, { kit: 'slash', dx: -160, tell: 0.05 }); await P(g, () => { S.bal = 0; S.calls = []; return 1; }); const d = await mk(g, id2);
     await flick(g, d, [-1, 0.1]); await g.frames(24); await flick(g, d, [0, 1]); await g.frames(24); await flick(g, d, [-1, -0.3]); await g.frames(2);

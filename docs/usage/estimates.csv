@@ -175,5 +175,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-07,Ronin v43 verifier: marks; save 11; the title; the looks leave play alone,verify,claude-opus-5-5,40,yes,,,fresh checks from prd-v0.19 v0.20 v0.21 v0.22 acceptance; real strokes; old saves; first run from the new title
 2026-12-08,Ronin v0.21.1: a tied scroll says where it waits,build,claude-sonnet-5-5,30,yes,,31,a tap on a tied scroll writes one line saying where the memory waits; six lines; no save change
 2026-12-08,Ronin v0.23: his death poem,build,claude-sonnet-5-5,30,yes,,43,one poem for each night where the fallen night's line was; italic; the count line dropped; buttons wait
-2026-12-08,Ronin v0.24: butchery by one hand,build,claude-opus-5-5,45,,,,a sharp turn within a touch begins a new cut on a falling body; window 0.6 s; the third place shown
+2026-12-08,Ronin v0.24: butchery by one hand,build,claude-opus-5-5,45,yes,,58,a sharp turn within a touch begins a new cut on a falling body; window 0.6 s; the third place shown
 2026-12-08,Ronin v0.25: one throw; a key for bullet time; blades shown in bullet time,build,claude-opus-5-5,60,,,,a thrower leaves after one throw; space starts bullet time; steel lit in bullet time

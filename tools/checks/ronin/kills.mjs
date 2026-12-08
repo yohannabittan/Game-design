@@ -36,7 +36,7 @@ export default async function (t) {
     const r = await state(g);
     t.ok('two strokes where he was, after his body has fallen (0.7 s and more), do nothing: still CUT', r.bal === -1 && !r.calls.some((c) => c[0] === 'butcher'), JSON.stringify(r));
     const win = await P(g, () => T.kill.window);
-    t.ok('the window for a further cut is short (under half a second from the last cut)', win > 0.25 && win <= 0.5, String(win));
+    t.ok('the window for a further cut is short (about 0.6 s from the last cut; v0.24, 0.45 before)', win > 0.25 && win <= 0.62, String(win));
   }
 
   // 4. a night of CUTs alone ends no deeper than the sword (night 1's first number); beheadings and butchery go on to blood and fire
@@ -112,12 +112,12 @@ export default async function (t) {
       t.ok(`pause on a body held between cuts (${late ? 'then wait' : 'then cut'}): two seconds paused, his hold, window and pieces do not move`, b0 && b0.n === 2 && b0.hold > 0 && (await E(g, () => geo.paused())) && s0 === s1, JSON.stringify({ b0: { t: b0 && b0.t, hold: b0 && b0.hold, n: b0 && b0.n }, s0: s0.slice(0, 60), s1: s1.slice(0, 60) }));
       await tapR(g, (await E(g, () => geo.pauseRows(E)))[0]); await g.frames(1);
       const left = JSON.parse(s1);
-      if (!late) { // not lost: two seconds paused is far past the 0.45 s window, and the third stroke still lands
+      if (!late) { // not lost: two seconds paused is far past the 0.6 s window (v0.24), and the third stroke still lands
         await flick(g, [m.chest[0], m.chest[1] + 20], [1, -0.4]); await g.frames(2); const r = await state(g);
         t.ok('resumed at once, the third stroke still lands: BUTCHERED, -3', r.bal === -3 && r.calls.length === 1 && r.calls[0][0] === 'butcher', JSON.stringify(r));
       } else { // not extended: after the hold and window he had left (plus 0.2 s), unpaused, the third stroke does nothing
-        await g.frames(Math.ceil((left.hold + 0.45 - left.t + 0.2) * 60)); const w = JSON.parse(await body(g));
-        t.ok('resumed, his window runs on from where it stood: 0.2 s past it after the hold and window he had left', w.hold <= 0 && w.t > 0.45 && w.t < 0.45 + 0.3, JSON.stringify({ t: w.t, hold: w.hold }));
+        await g.frames(Math.ceil((left.hold + 0.6 - left.t + 0.2) * 60)); const w = JSON.parse(await body(g));
+        t.ok('resumed, his window runs on from where it stood: 0.2 s past it after the hold and window he had left', w.hold <= 0 && w.t > 0.6 && w.t < 0.6 + 0.3, JSON.stringify({ t: w.t, hold: w.hold }));
         await flick(g, [m.chest[0], m.chest[1] + 20], [1, -0.4]); await g.frames(2); const r = await state(g);
         t.ok('then a third stroke does nothing: not BUTCHERED, still -1', r.bal === -1 && !r.calls.some((q) => q[0] === 'butcher') && r.pieces === w.h.length, JSON.stringify(r));
       }

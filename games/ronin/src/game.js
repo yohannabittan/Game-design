@@ -78,7 +78,7 @@ const TUNING = {
   // axis, and passes clear of his chest (chest: its radius, the body's mark in bullet time); CUT otherwise. w: a drawn fighter's half-width (his own units). butcher: after a killing stroke his
   // falling body can still be cut for `window` seconds from the last cut (each further cut holds him `hold` seconds, the clock stopped,
   // and throws his pieces `jolt` units a second apart); the third stroke on one man is BUTCHERED
-  kill: { w: 9, neck: 7, neckAng: 0.7, head: 9.5, chest: 10, window: 0.45, hold: 0.14, jolt: 60 },
+  kill: { w: 9, neck: 7, neckAng: 0.7, head: 9.5, chest: 10, window: 0.6, hold: 0.14, jolt: 60, turn: 110, turnGo: 24, turnSee: 10, reach: 14, follow: 120, callHold: 0.2 }, // v0.24: turn (degrees), turnGo (least travel before it), turnSee (how far back the path must have come to judge it): a turn within one touch is a new cut on a falling body; reach + follow * (seconds his pieces have flown): how near a further cut in the same touch need pass them; callHold: the age (fully inked) his call-out is held at while it shows the empty third place
   // the weapon hand (A1): r: the disc round his grip (stage units); show: a debug ring on every hand (off when shipped)
   // look: a stroke grazing his body's near-miss halo while still heading for the disc (within this far along it) waits to see if it reaches it;
   // wait: a thumb that pauses there that long (s) cuts him after all
@@ -592,7 +592,7 @@ function newRun() {
     pf: newPerf(),
     readyAt: -9, tapFx: null, missDust: 0,
     // the stroke in hand
-    down: false, pid: null, pend: [], heldAt: -1, trail: [], strokeId: 0, deadId: -1, bouncedId: -1, strokeHit: false, strokeLen: 0, spd: 0, downT: 0, whiffed: false, maxPx: 0,
+    down: false, pid: null, pend: [], heldAt: -1, trail: [], strokeId: 0, cutId: 0, leg: null, deadId: -1, bouncedId: -1, strokeHit: false, strokeLen: 0, spd: 0, downT: 0, whiffed: false, maxPx: 0,
     rn: { ef: 1, eft: 1, pal: 0, exp: 0, expMax: 1, x: 0, face: 1, w: 0, alW: 0.5, hand: [17, -37], swHand: null, swX: 0, crouch: 5, knee: 1, lean: 0, fwd: 2, wide: 5, sg: 1, sid: -1, rel: -1, brace: 0, bx: 0, by: 0, stag: 0, fcool: 0, bnc: 0, tr: [], o: null, mode: 'ready', sx: 0, g: null, sm: null, pAl: -0.1, cutP: 'across', sheL: 0, btr: [], btrGap: true },
   };
   now = 0; CL.P = null;
@@ -1049,7 +1049,7 @@ function killFighter(b, px, py, dx, dy, big, kind = 'cut', more = []) { // more:
   const F = flav(); if (F.r > 0 && !S.pk) snd.blood(F.r); // v0.10: a low beat under the cut, in blood
   const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const nx = -dy, ny = dx, snap = Object.assign({}, b), H = kind === 'behead' ? headW(b) : null;
   // v0.11: his body is a set of pieces, each his painting cut by every line through it; until it has fallen away (TUNING.kill) it can be cut again
-  const cp = { n: 1, t: 0, hold: 0, sid: S.strokeId, call: S.lastCall, mv: S.lastMv || 0, kind, done: !!S.pk || kind === 'butcher' || kind === 'mark' };
+  const cp = { n: 1, t: 0, fly: 0, hold: 0, sid: S.cutId, tid: S.strokeId, call: S.lastCall, mv: S.lastMv || 0, kind, done: !!S.pk || kind === 'butcher' || kind === 'mark' };
   if (kind === 'mark') { inkDown(b, snap, cp, px, py, dx, dy); return; } // v0.12: the brush puts him down whole, a slash of ink across him
   if (crestOn() && CREST_W[T.fighters[b.kit].w]) { dropSword(b); snap.dropW = true; } // v0.15: on night 4 his sword falls from his hand and lies where it fell
   for (const sd of [1, -1]) {
@@ -1072,15 +1072,22 @@ function inkDown(b, snap, cp, px, py, dx, dy) {
 // v0.11: a world point in a piece's own frame (the frame his painting was cut in)
 function pieceLocal(h, x, y) { const c = Math.cos(-h.r), n = Math.sin(-h.r), wx = x - h.x - h.px, wy = y - h.y - h.py; return [h.px + wx * c - wy * n, h.py + wx * n + wy * c]; }
 const inPiece = (h, q) => h.clips.every((c) => ((q[0] - c.px) * c.nx + (q[1] - c.py) * c.ny) * c.sd > 0.5); // strictly inside: a line along an edge cuts nothing
-// a stroke a to b through the pieces of one body: each piece it enters is cut in two along it. Returns the first world point inside him, or null
-function carve(cp, ax, ay, bx, by) {
-  let first = null; const L = Math.hypot(bx - ax, by - ay) || 1, n = Math.ceil(L / 2);
+// a stroke a to b through the pieces of one body: each piece it enters is cut in two along it. Returns the first world point inside him, or null.
+// reach (v0.24): a piece the stroke passes within this far of is cut along the parallel line through its nearest point (the halves of a cut part
+// either side of its line, so a thumb scribbling back along it would pass between them)
+function carve(cp, ax, ay, bx, by, reach = 0) {
+  let first = null; const L = Math.hypot(bx - ax, by - ay) || 1, n = Math.ceil(L / 2), wn = [-(by - ay) / L, (bx - ax) / L];
   for (const h of S.halves.filter((q) => q.cp === cp)) {
     const a = pieceLocal(h, ax, ay), b = pieceLocal(h, bx, by), sd = painted(h.snap) || figP(h.snap) ? pframe(h.snap) : null; let hit = null;
-    for (let i = 0; i <= n && !hit; i++) { const q = mix(a, b, i / n); if (inPiece(h, q) && (sd ? sd(q[0], q[1]) <= 0 : bodyAt(h.snap, q[0], q[1]))) hit = { q, w: mix([ax, ay], [bx, by], i / n) }; }
+    const inside = (q) => inPiece(h, q) && (sd ? sd(q[0], q[1]) <= 0 : bodyAt(h.snap, q[0], q[1])), ln = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+    for (let i = 0; i <= n && !hit; i++) { const q = mix(a, b, i / n); if (inside(q)) hit = { q, w: mix([ax, ay], [bx, by], i / n) }; }
+    for (let k = 2; k <= reach && !hit; k += 2) for (let i = 0; i <= n && !hit; i++) for (const sg of [1, -1]) {
+      const q0 = mix(a, b, i / n), q = [q0[0] + ln[0] * sg * k, q0[1] + ln[1] * sg * k];
+      if (inside(q)) { const w = mix([ax, ay], [bx, by], i / n); hit = { q, w: [w[0] + wn[0] * sg * k, w[1] + wn[1] * sg * k] }; break; }
+    }
     if (!hit) continue;
     if (!first) first = hit.w;
-    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, wn = [-(by - ay) / L, (bx - ax) / L], J = T.kill.jolt;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, J = T.kill.jolt;
     S.halves.splice(S.halves.indexOf(h), 1);
     for (const s of [1, -1]) S.halves.push(Object.assign({}, h, { clips: [...h.clips, { px: hit.q[0], py: hit.q[1], nx: -uy, ny: ux, sd: s }], vx: h.vx + wn[0] * s * J, vy: h.vy + wn[1] * s * J - J * 0.5, vr: h.vr + s * 3 }));
   }
@@ -1094,13 +1101,13 @@ function gore(x, y, nx, ny, most) { // v0.11: the bloodiest thing in the game: a
 // a stroke through a body already falling (v0.11): each further cut jolts and holds him and takes another piece; the third is BUTCHERED
 function butcherTest(ax, ay, bx, by) {
   for (const cp of new Set(S.halves.map((h) => h.cp))) {
-    if (cp.done || cp.sid === S.strokeId || cp.t > T.kill.window) continue;
-    const p = carve(cp, ax, ay, bx, by); if (!p) continue;
-    cp.sid = S.strokeId; cp.n++; cp.t = 0; cp.hold = T.kill.hold; S.strokeHit = true;
+    if (cp.done || cp.sid === S.cutId || cp.t > T.kill.window) continue;
+    const p = carve(cp, ax, ay, bx, by, cp.tid === S.strokeId ? T.kill.reach + T.kill.follow * cp.fly : 0); if (!p) continue; // v0.24: a scribble's reach, growing as his pieces fly apart; separate touches as before
+    cp.sid = S.cutId; cp.tid = S.strokeId; cp.n++; cp.t = 0; cp.hold = T.kill.hold; S.strokeHit = true;
     const L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L, most = cp.n >= 3;
     gore(p[0], p[1], nx, ny, most); S.slashes.push({ x: p[0], y: p[1], dx: -ny, dy: nx, age: 0, max: 0.3, len: 90, red: true });
     S.hs = T.hitstop.kill * (most ? 2 : 1); S.shake = Math.max(S.shake, most ? 14 : 7); snd.cut(S.chain); buzz(most ? 40 : 18);
-    if (!most) continue;
+    if (!most) { const c = cp.call; if (c && c.ticks && !c.empty && S.calls.includes(c)) { c.t0 = c.ticks; c.ticks = Math.max(c.ticks, 2); c.empty = 1; } continue; } // v0.24: a third place, empty, while he can still be cut
     cp.done = true; cutAng = Math.atan2(by - ay, bx - ax);
     S.calls = S.calls.filter((c) => c !== cp.call); // his CUT or BEHEADED becomes BUTCHERED, and he counts -3 in all
     const B = T.balance.acts.butcher, pts = S.lesson ? 0 : Math.round((T.score.butcher - T.score[cp.kind]) * mult());
@@ -1506,7 +1513,7 @@ function endStroke(h) { // a bullet-time stroke met steel: a clang
 
 // ---------- the stroke, from the thumb (stage coordinates)
 function strokeDown(x, y) {
-  S.down = true; S.downT = now; S.strokeId++; S.strokeHit = false; S.strokeLen = 0; S.spd = 0; S.maxPx = 0; S.pend = []; S.heldAt = -1; S.trail = [{ x, y, t: now }];
+  S.down = true; S.downT = now; S.strokeId++; S.cutId++; S.leg = { s: [x, y], a: [x, y], ad: 0, sL: 0, aL: 0, tail: [] }; S.strokeHit = false; S.strokeLen = 0; S.spd = 0; S.maxPx = 0; S.pend = []; S.heldAt = -1; S.trail = [{ x, y, t: now }];
   S.deadId = (!S.pk && S.rn.exp > 0) ? S.strokeId : -1; if (S.deadId === S.strokeId) snd.nope(); // exposed: this stroke is ignored
   if (S.pk && S.pk.ph === 'draw') S.pk.m0 = S.pk.marks.length;
 }
@@ -1535,10 +1542,23 @@ function strokePiece(x, y, t) {
   let hit = null;
   if (pk) { const h = bladeStop(p.x, p.y, x, y); if (h) { x = h.x; y = h.y; d = Math.hypot(x - p.x, y - p.y); hit = h; } }
   S.strokeLen += d; S.trail.push({ x, y, t });
+  if (!pk) turnStep(x, y);
   const bn = strokeTest(p.x, p.y, x, y);
   if (bn && !pk) { S.trail[S.trail.length - 1] = { x: bn.x, y: bn.y, t }; S.bouncedId = S.strokeId; return; }
   if (hit) { endStroke(hit); return; }
   if (!pk && S.strokeLen > 30 && !S.strokeHit && S.spd > 500 && !S.whiffed) { S.whiffed = true; snd.whiff(); }
+}
+// v0.24: the path turning back on itself (more than T.kill.turn degrees from the way it went, after T.kill.turnGo of travel) starts a new cut,
+// for a body already falling and nothing else: the leg runs from its start to the point farthest from it, and the turn is judged once the thumb has come T.kill.turnSee back
+function turnStep(x, y) {
+  const L = S.leg, K = T.kill; if (!L) return;
+  const ds = Math.hypot(x - L.s[0], y - L.s[1]);
+  if (ds >= L.ad) { L.a = [x, y]; L.ad = ds; L.aL = S.strokeLen; L.tail = []; return; }
+  const vx = x - L.a[0], vy = y - L.a[1], v = Math.hypot(vx, vy);
+  if (v < K.turnSee || L.aL - L.sL < K.turnGo || ((L.a[0] - L.s[0]) * vx + (L.a[1] - L.s[1]) * vy) / (L.ad * v) > Math.cos(K.turn * Math.PI / 180)) { L.tail.push([x, y]); return; }
+  S.cutId++;
+  let q = L.a; for (const r of L.tail) { butcherTest(q[0], q[1], r[0], r[1]); q = r; } // the path since the turn, for the new cut; this piece is judged next
+  S.leg = { s: L.a, a: [x, y], ad: v, sL: L.aL, aL: S.strokeLen, tail: [] };
 }
 function strokeUp() {
   if (!S.down) return;
@@ -1778,7 +1798,7 @@ function fx(dt) {
     }
   }
   S.parts = S.parts.filter((p) => p.life < p.max);
-  for (const c of new Set(S.halves.map((h) => h.cp))) { if (c.hold > 0) c.hold -= dt; else c.t += dt; } // v0.11: a further cut holds him a moment
+  for (const c of new Set(S.halves.map((h) => h.cp))) { if (c.hold > 0) c.hold -= dt; else { c.t += dt; c.fly += dt; } if (c.call && c.call.empty && !c.done) { if (c.t > T.kill.window) { c.call.ticks = c.call.t0; c.call.empty = 0; } else c.call.age = Math.min(c.call.age, T.kill.callHold); } } // v0.11: a further cut holds him a moment; v0.24: his call-out holds, with its empty third place, while he can still be cut, then dries as any other
   for (const h of S.halves) { if (h.down) { h.age += dt; h.r = h.down * Math.PI / 2 * 0.94 * easeOut(h.age / 0.45); h.y = -6 * easeOut(h.age / 0.45); continue; } if (h.cp.hold > 0) continue; h.age += dt; h.vy += 1050 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; }
   S.halves = S.halves.filter((h) => h.age < 1.5);
   for (const d of S.decals) d.age += dt; S.decals = S.decals.filter((d) => d.age < d.life);
@@ -2823,8 +2843,8 @@ function bristles(g, P, W, seed, tones, o) {
   g.restore();
 }
 const SS = 4, INK = {};
-function inkWord(k, str, tone, ticks = 0) { // the word's glyph skeletons, each stroke brushed; a steady hand (little jitter) so it reads as a brush, not a handwriting font
-  const key = k + str + tone + ticks; if (INK[key]) return INK[key];
+function inkWord(k, str, tone, ticks = 0, empty = 0) { // the word's glyph skeletons, each stroke brushed; a steady hand (little jitter) so it reads as a brush, not a handwriting font
+  const key = k + str + tone + ticks + '/' + empty; if (INK[key]) return INK[key];
   const cap = CAP[k], sx = 0.8, tr = 0.28, sl = 0.1, r = makeRng(5 + str.length), paths = []; let pen = 0;
   for (const ch of str) {
     const q = GL[ch] || GL[' '], lw = q.w * sx * cap, wk = 0.9 + r() * 0.2, dy = (r() - 0.5) * cap * 0.03;
@@ -2832,12 +2852,13 @@ function inkWord(k, str, tone, ticks = 0) { // the word's glyph skeletons, each 
     pen += lw + tr * cap;
   }
   for (let i = 0; i < ticks; i++) { const x = pen + cap * (0.3 + 0.95 * i); paths.push({ pts: [[x, cap * 0.02], [x + cap * 0.24, cap * 0.45], [x + cap * 0.75, -cap * 0.62]], wk: 1.2 }); } // v0.10: its weight, one or two brushed ticks
-  if (ticks) pen += cap * (0.3 + 0.95 * ticks);
+  for (let i = ticks; i < ticks + empty; i++) { const x = pen + cap * (0.3 + 0.95 * i); paths.push({ pts: [[x, cap * 0.02], [x + cap * 0.24, cap * 0.45], [x + cap * 0.75, -cap * 0.62]], wk: 0.55, empty: true }); } // v0.24: a place still to fill
+  if (ticks + empty) pen += cap * (0.3 + 0.95 * (ticks + empty));
   const w = pen - tr * cap; paths.forEach((p) => p.pts.forEach((q) => { q[0] -= w / 2; }));
   const cw = Math.ceil((w + cap) * SS), chh = Math.ceil(cap * 2 * SS), c = document.createElement('canvas'); c.width = cw; c.height = chh;
   const g = c.getContext('2d'); g.translate(cw / 2, chh / 2); g.scale(SS, SS);
   const tones = tone || (k === 'disarm' ? ['#c99a3a', '#f4dc94'] : ['#e8c3ab', '#fff6ea']);
-  paths.forEach((p, i) => bristles(g, resamp(chaikin(p.pts, 1), 0.3), cap * 0.25 * p.wk, 31 + i * 7, tones, { nb: 8, ws: 3.5, ds: 2.6, dry0: 0.8, dryAmt: 0.45, taper: 0.9, base: 0.02 }));
+  paths.forEach((p, i) => bristles(g, resamp(chaikin(p.pts, 1), 0.3), cap * 0.25 * p.wk, 31 + i * 7, p.empty ? ACT_INK.none : tones, { nb: 8, ws: 3.5, ds: 2.6, dry0: 0.8, dryAmt: 0.45, taper: 0.9, base: 0.02 }));
   return (INK[key] = { c, w, cap, W: cw / SS, H: chh / SS });
 }
 function inkLine(k, len, tone) {
@@ -2866,9 +2887,9 @@ function callout(kind, x, y, pts, delay = 0, mv = null) {
 function drawCalls() {
   for (const c of S.calls) {
     const age = c.age; if (age < 0) continue;
-    const life = callLife(c), f = age * 24, I = inkWord(c.kind, c.str, c.tone, c.ticks), dry = life * 0.5; // f: frames of the sketch (24 a second)
+    const life = callLife(c), f = age * 24, I = inkWord(c.kind, c.str, c.tone, c.ticks, c.empty), dry = life * 0.5; // f: frames of the sketch (24 a second)
     const al = age < life - dry ? 1 : clamp(1 - (age - (life - dry)) / dry, 0, 1), u = clamp((f + 1) / 3, 0, 1), sc = f < 1 ? 1.12 : f < 2 ? 1.04 : 1, rot = c.ang * 0.18;
-    cx.save(); cx.translate(c.x, c.y); cx.rotate(rot); cx.scale(sc, sc); cx.globalAlpha = al;
+    cx.save(); cx.translate(c.x + (c.empty ? (I.W - inkWord(c.kind, c.str, c.tone, c.t0).W) / 2 : 0), c.y); cx.rotate(rot); cx.scale(sc, sc); cx.globalAlpha = al; // v0.24: the word stays where it was as its places grow
     cx.save(); cx.beginPath(); cx.rect(-I.W / 2, -I.H / 2, I.W * u, I.H); cx.clip(); // the brush lays the word down left to right
     cx.shadowColor = c.kind === 'mark' ? 'rgba(246,207,186,0.85)' : 'rgba(10,7,9,0.95)'; cx.shadowBlur = 5 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.shadowBlur = 2 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.restore(); // v0.12: black ink takes a pale glow
     {
@@ -5858,7 +5879,7 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
   // v0.10, for the checks: the balance and his look; lookTest: per painting and copy, the pixels the copy covers that his painting does not
   endMoon: (c) => endMoon(c), wayName: (sl) => wayLine(sl), said: () => S.dawn && S.dawn.said, levelOf: (b, id) => levelOf(b, nightOf(id)), act: (kind, id) => award(kind, RX, 200, 1, 0, S.fighters.find((e) => e.id === id) || null),
   balance: () => ({ bal: balNow(), lv: S.lv, level: levelNow(), shown: S.lvShown, deep: S.deep, name: S.lvName && LV_NAME[S.lvName.lv], nameTop: LVD.top, broke: S.lvBreak && LV_NAME[S.lvBreak.lv], sash: sashCol(), moon: moonPale() }),
-  calls: () => S.calls.map((c) => ({ kind: c.kind, str: c.str, ticks: c.ticks, ink: !c.tone ? 'own' : c.tone === ACT_INK.void ? 'void' : c.tone === ACT_INK.fire ? 'fire' : 'none' })),
+  calls: () => S.calls.map((c) => ({ kind: c.kind, str: c.str, ticks: c.ticks, empty: c.empty || 0, ink: !c.tone ? 'own' : c.tone === ACT_INK.void ? 'void' : c.tone === ACT_INK.fire ? 'fire' : 'none' })),
   lookTest: (d) => { const out = {}; for (const f of Object.keys(LOOKF).length ? Object.keys(LOOKF) : [...Object.values(RP), ...Object.values(FP), ...Object.values(SCP)].map((P) => P.file)) { const A = ART.im[f]; if (!A) continue; lookPose(f);
     const bd = pre(A, d).getContext('2d').getImageData(0, 0, pre(A, d).width, pre(A, d).height).data;
     for (const v of ['b1', 'b2', 'b3', 'w']) { const c = preLook(A, f, d, v), ld = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let out_ = 0, on = 0; for (let i = 3; i < ld.length; i += 4) { if (ld[i] > 0 && bd[i] === 0) out_++; if (ld[i] > 0) on++; } out[f + ':' + v] = [out_, on]; } }
