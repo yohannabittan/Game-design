@@ -90,7 +90,7 @@ export default async function (t) {
     await g.until(() => { const S = window.__engine.game.scenes.play.state, T = window.__engine.game.TUNING; return S.dawn && S.dawn.t > T.dawn.lock + 0.3; }, 1200);
     await g.tap(200, 120); await g.frames(3);
     const k = await P(g, () => ({ skip: !!S.dawn.skip, t: S.dawn.t, ready: S.dawn.readyAt, marksDrawn: (S.dawn.markBoxes || []).length, n: E.save.get('nights')[4], flags: [E.save.get('untouchedSeen'), E.save.get('bloodlessSeen')], tellsLeft: (S.dawn.tells || []).length, note: S.memNote ? S.memNote.m.key : null, live: S.over && S.now - S.overAt > T.over.wait }));
-    t.ok('skip: lands at the end with both marks and both lines drawn (six boxes) and night 4 saved with light and both marks', k.skip && k.t >= k.ready && k.marksDrawn === 6 && k.n.seals.void === 'light' && k.n.marks.untouched && k.n.marks.bloodless && k.flags[0] && k.flags[1], JSON.stringify(k));
+    t.ok('skip: lands at the end with both marks and both lines drawn (v0.26: twenty boxes: the sixteen flowers, the two names, the two lines) and night 4 saved with light and both marks', k.skip && k.t >= k.ready && k.marksDrawn === 20 && k.n.seals.void === 'light' && k.n.marks.untouched && k.n.marks.bloodless && k.flags[0] && k.flags[1], JSON.stringify(k));
     t.ok('skip: "again" is not live while a telling\'s notice is still to show (it would be lost for good: the notice is never shown again)', !(k.live && (k.tellsLeft > 0 || k.note)), JSON.stringify(k));
     t.eq('skip: no console errors', g.errors(), []);
     await g.close();

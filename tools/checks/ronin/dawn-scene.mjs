@@ -193,7 +193,7 @@ export default async function (t) {
     await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
     await g.ev((n) => { const E = window.__engine, P = E.game.scenes.play; P.geo.pickNight(n); E.setScene('play'); const S = P.state; S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; }, n);
     await g.frames(20);
-    await P(g, () => { S.fighters = []; S.clock = 0.01; return 1; });
+    await P(g, () => { S.fighters = []; S.clock = 0.01; S.struck = true; return 1; }); // v0.26: struck, so this dawn earns no UNTOUCHED and no light is laid behind its moon: the rows measured are the place and the sky alone
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.over && !!S.dawn; }, 600);
     await P(g, () => { const d = S.dawn, c = T.dawn.cam; d.t = Math.max(d.readyAt || 0, c[1] + 3); return 1; }); await g.frames(12);
     const m = await g.ev(() => {

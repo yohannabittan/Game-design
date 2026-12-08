@@ -259,4 +259,24 @@ export default async function (t) {
     t.eq('night 4 blocked: no console errors but the blocked images', errs, []);
     await g.close();
   }
+
+  // 9. v0.17.1: climbers keep apart. Whole nights 2, 3 and 4 hands-off and unhurtable: no two men begin a climb within 60 units and 1.2 s of each other,
+  // and every man who was to climb still arrives (the count by side, the verifier's table: night 2 climbs 8 left and 6 right; night 3, 17 and 6; night 4, 11 and 15)
+  {
+    const want = { 2: [8, 6], 3: [17, 6], 4: [11, 15] }, res = {};
+    await Promise.all([2, 3, 4].map(async (n) => { // the three nights at once: stepping a whole night is most of the time
+      const g = await open(t, { n: 0 }); await night(g, n, true);
+      await geo(g, () => { S.__seen = new Set(); S.__cl = []; return 1; });
+      await g.until(() => { const S = window.__engine.game.scenes.play.state; S.inv = 1e9; for (const f of S.fighters) if (f.state === 'climb' && !S.__seen.has(f.id)) { S.__seen.add(f.id); S.__cl.push({ x: f.x, t: S.night.secs - S.clock }); } return S.clock <= 0 && !S.pending.length; }, 60 * 400);
+      res[n] = await geo(g, () => ({ cl: S.__cl, left: S.pending.length, ctr: T.stage.ronin }));
+      await g.close();
+    }));
+    for (const n of [2, 3, 4]) {
+      const cl = res[n].cl, close = [];
+      for (let i = 0; i < cl.length; i++) for (let j = i + 1; j < cl.length; j++) if (Math.abs(cl[i].x - cl[j].x) < 60 && Math.abs(cl[i].t - cl[j].t) < 1.2) close.push([cl[i], cl[j]]);
+      const L = cl.filter((c) => c.x < res[n].ctr).length, R = cl.length - L;
+      t.ok(`night ${n}, played through: no two men begin a climb within 60 units and 1.2 s of each other`, close.length === 0, JSON.stringify(close.slice(0, 3)));
+      t.ok(`night ${n}, played through: every man who was to climb arrives (${want[n][0]} left, ${want[n][1]} right)`, L === want[n][0] && R === want[n][1], JSON.stringify({ L, R }));
+    }
+  }
 }

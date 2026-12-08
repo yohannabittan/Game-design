@@ -17,7 +17,13 @@ const TUNING = {
   over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
   pause: { w: 52, h: 44, pad: 10, top: 6, veil: 0.74, bw: 200, bh: 50, row: 62, cap: 21 }, // v0.11: the pause button top right (screen pixels from the safe edge), its veil, and its three choices' boxes; the dawn's two buttons share bw and bh
   card: { row: 40, icon: 34, cap: 15, w: 236, faint: 0.3, jsize: 28, jgap: 31, dawn: 64, dawnName: 48 }, // v0.11: the card of the seven seals (stage units): a row each, the icon, its name's capitals; the seals not held, this faint; v0.12.1: the journey's seal and the gap between a night's three (the painted seven need more than the old icons' 20 to be told apart); v0.12 B: the dawn's seal, and its name this far below its middle
-  mark: { dawn: 36, side: 30, name: 27, cap: 10, at: 0.4, step: 0.32, stamp: 0.16, line: 0.3, road: 20, rgap: 25, card: 26, cardRow: 32, cardGap: 10 }, // v0.19: the two marks (stage units): at dawn their size, the gap from the seal, the name below; when stamped after the seal; on the road; on the card
+  mark: { dawn: 36, side: 30, name: 27, cap: 10, at: 0.4, step: 0.32, stamp: 0.16, line: 0.3 }, // v0.19: the two marks (stage units): at dawn the place beside the seal their names keep (v0.26), the gap from the seal, the name below; when each is named after the seal
+  // v0.26, the secrets. light: UNTOUCHED, a light from behind the moon (in moon radii): dodge brightens the land as it is painted (its strength at
+  // the rim, gone by `reach`), bloom a pale veil gone by `bloomR`, the rim's thin line outside the moon's dark edge (`rim`: gap, width, alpha);
+  // breath: how far it dims and over how many seconds. wreath: BLOODLESS on the road, the ring's radius over the moon's and its shadow; dawn:
+  // the flowers round the dawn's moon, how many, their size, how far out, each one's opening and the gap between.
+  secret: { dodge: 0.85, reach: 4.6, bloom: 0.5, bloomR: 2.4, rim: [3.4, 1.3, 0.95], breath: [0.07, 5.5], wreath: { r: 1.07, shadow: 3 },
+    dawn: { n: 16, size: 28, out: 0, open: 0.34, gap: 0.09, light: 0.9, lit: { dodge: 0.3, reach: 1.9, bloom: 0.45, bloomR: 1.45, rim: [2, 3, 0.95] } } },
   // v0.4 B, the three ways. incense: the stick (stage units), its ember, smoke and ash; the last `last` seconds the ember brightens and pulses
   // at `pulse` Hz. dawn: seconds from the roof clearing (ash: the last ash falls; the bell; first light opening; the sheathe starts and runs at
   // sheRate; hud: the fight's HUD fades; cam: the view settles on the moon; brush; saint: the sky darkens first; lock: no skip before this),
@@ -111,7 +117,7 @@ const TUNING = {
     brute: { atk: 'slam', speed: 70, size: 1.9, reach: 1.41, w: 'club' }, armor: { atk: 'slash', speed: 92, size: 1.62, reach: 1.1, w: 'katana' },
     heavy: { atk: 'cleave', speed: 78, size: 1.8, reach: 1.32, w: 'nodachi' }, jitter: 30, vary: 0.03,
   },
-  move: { gravity: 900, climb: 1.05, kunai: 330, walkHigh: 130, runBeam: 215, hopVy: 175, hopVyJit: 40, hopGap: 0.22, hopGapJit: 0.3,
+  move: { gravity: 900, climb: 1.05, apart: 60, apartGap: 1.2, apartPace: 60, kunai: 330, walkHigh: 130, runBeam: 215, hopVy: 175, hopVyJit: 40, hopGap: 0.22, hopGapJit: 0.3,
     recover: 0.5, recoverJit: 0.15, throwRest: 1.1, throwRestJit: 0.5, knock: 270, knockUp: 200, knockRest: 0.7, stagger: 0.7,
     rush: 430, reach: 14 }, // rush: the lunge of one who saw you exposed; reach: how far past his attack's range a blow still lands
   // step: each mark after the first scores this much more than the one before; noBlood: everyone on the roof disarmed and nobody cut (at least allMin)
@@ -490,7 +496,7 @@ const TELL = {
   'past-vow': ['YOU TAUGHT THEM THIS.', 'THEY COME AS STUDENTS STILL.'],
 };
 const SCROLL = ['memory-scroll', 'memory-scroll-tied'];
-const MARKS = ['untouched', 'bloodless'], MARK_SOON = ['mark-untouched', 'mark-bloodless']; // v0.19: the marks' paintings (Art Pack 42), not asked for while named here; until then drawn in code
+const MARKS = ['untouched', 'bloodless'], SECRET_ART = ['secret-wreath', 'secret-flower']; // v0.26: the wreath (Art Pack 44) and one flower (Pack 43); both or neither
 // The ninja. cx, cy: the middle of his painted mass (where he stands); by: his lowest sole; top: his highest pixel; hip: his sash; kn, ka: the
 // fist that holds the kunai (in the run, the forward fist, at the same point in both paintings) and the kunai's angle; knot: the head-wrap's knot; eye: his eye slit.
 const NP = {
@@ -526,7 +532,7 @@ function artLoad() {
   const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
   for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
   sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
-  if (MARKS.some((k) => MARK_SOON.includes(`mark-${k}`))) ART.mark.bad = true; else sets.mark = MARKS.map((k) => `mark-${k}`); // v0.19: both or neither
+  sets.mark = SECRET_ART; // v0.26
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
     const F = ART[k] || ART.five[k] || ART.past[k], files = sets[k]; let left = files.length;
@@ -594,7 +600,7 @@ function perfResult() {
 }
 function newRun() {
   S = {
-    now: 0, fighters: [], shots: [], halves: [], parts: [], decals: [], floats: [], slashes: [], pending: [], calls: [], disarms: 0, noBlood: -9,
+    now: 0, fighters: [], shots: [], halves: [], parts: [], decals: [], floats: [], slashes: [], pending: [], cl: [], calls: [], disarms: 0, noBlood: -9,
     night: NT, waves: makeWaves(NT.seed, NT), wi: 0, wtimer: T.run.firstWave, idc: 0,
     score: 0, lives: T.run.hearts, chain: 0, bestChain: 0, focus: 0, clock: NT.secs, over: false, overAt: 0,
     kills: 0, bal: 0, lv: 0, lvShown: 0, lvName: null, lvLast: null, lvBreak: null, side: 0, deep: EN ? { fire: deepOf('fire'), void: deepOf('void') } : { fire: 1, void: 1 }, parries: 0, kunaiCut: 0, btDone: 0, lastBT: 0, lastTotal: 0, newBest: false,
@@ -774,6 +780,18 @@ function fPlates(e) { const P = fpz(e), s = fsc(e), out = []; for (const id in e
 const atkOf = (e) => T.attacks[e.atk] || T.attacks.punch;
 // where he starts his blow: grown men step in closer rather than strike from further off; reach: the size his blow is measured at (v0.3's size, a tenth more)
 const rangeOf = (e) => { const F = T.fighters[e.kit]; return atkOf(e).range * e.sc * (F.reach || F.size) / F.size; };
+// v0.17.1: two men do not begin a climb within T.move.apart of each other less than T.move.apartGap apart. A man who would takes the next free
+// spot outward (a step of apart at a time, kept inside the view), or waits out the time, whichever keeps him nearer his own spot; returns the wait, or 0 once he is out
+function spawnApart(it) {
+  const b = spawn(it, VL, VR); if (b.state !== 'climb') return 0;
+  const near = (x) => S.cl.filter((c) => Math.abs(c.x - x) < T.move.apart), M = T.move;
+  if (!near(b.x).length) { S.cl.push({ x: b.x, age: 0 }); return 0; }
+  const out = Math.sign(b.x - RX) || b.s, x0 = b.x; let x = x0;
+  while (near(x).length && Math.abs(x - RX) < 800) x += out * M.apart;
+  const wait = Math.max(...near(x0).map((c) => M.apartGap - c.age));
+  if (x > VL + 40 && x < VR - 40 && Math.abs(x - x0) <= wait * M.apartPace) { b.x = x; S.cl.push({ x, age: 0 }); return 0; }
+  S.fighters.pop(); S.idc--; return wait;
+}
 function spawn(it, vl, vr) {
   const F = T.fighters[it.kit], s = it.s, r = makeRng(it.seed);
   const b = { id: S.idc++, kit: it.kit, atk: F.atk, s, f: -s, x: 0, y: GY, gy: GY, vx: 0, vy: 0, state: 'adv', st: 0, wt: 0, ph: r() * 6,
@@ -1610,18 +1628,18 @@ function turnStep(x, y) {
   let q = L.a; for (const r of L.tail) { butcherTest(q[0], q[1], r[0], r[1]); q = r; } // the path since the turn, for the new cut; this piece is judged next
   S.leg = { s: L.a, a: [x, y], ad: v, sL: L.aL, aL: S.strokeLen, tail: [] };
 }
-function strokeUp() {
+function strokeUp(notTap) { // notTap: the touch began on the pause button, so it is never the bullet-time tap nor the sheathe
   if (!S.down) return;
   if (!S.pk && S.rn.sid !== S.strokeId && S.strokeLen > 10) updRonin(0, true); // a flick over before he moved still gets its swing
   S.down = false; S.whiffed = false; S.heldAt = -1; settleHalos(true);
   if (S.over) return;
   const pk = S.pk;
-  if (!pk && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && !S.strokeHit) { const l = S.trail[0]; tryTrigger(l.x, l.y); S.trail = []; return; } // a tap, not a stroke
+  if (!pk && !notTap && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && !S.strokeHit) { const l = S.trail[0]; tryTrigger(l.x, l.y); S.trail = []; return; } // a tap, not a stroke
   if (pk) {
     if (pk.ph === 'draw') {
       if (S.strokeLen < T.bt.minStroke) { // a tap once something is marked: the player has drawn what they want, sheathe now (A1d)
         S.trail = [];
-        if (S.maxPx < T.tap.px && now - S.downT < T.tap.secs && pk.marks.length) execute();
+        if (!notTap && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && pk.marks.length) execute();
         return;
       }
       pk.acc.push(pathPts()); S.trail = [];
@@ -1894,7 +1912,9 @@ function step(dtR) {
     S.clock = Math.max(0, S.clock - dtR); if (!S.clock) { S.wtimer = 1e9; S.pending.length = 0; } // v0.4 B: the incense is out, nobody new comes
     S.wtimer -= dtR;
     if (S.wtimer <= 0 && S.wi < S.waves.length) { const w = S.waves[S.wi++]; w.items.forEach((it) => S.pending.push({ at: it.d, it })); S.wtimer = w.gap; }
-    for (let i = S.pending.length - 1; i >= 0; i--) { const p = S.pending[i]; p.at -= dtR; if (p.at <= 0) { spawn(p.it, VL, VR); S.pending.splice(i, 1); } }
+    for (const c of S.cl) c.age += dtR;
+    S.cl = S.cl.filter((c) => c.age < T.move.apartGap);
+    for (let i = S.pending.length - 1; i >= 0; i--) { const p = S.pending[i]; p.at -= dtR; if (p.at <= 0) { const w = spawnApart(p.it); if (w) p.at = w; else S.pending.splice(i, 1); } }
   }
   powerStep(dt); // v0.18
   settleHalos(false);
@@ -3468,7 +3488,9 @@ function drawEnd(ctx, E, v) {
   const dk = D.top === 'saint' ? sstep(D.changeAt, D.changeAt + T.ending.saint.dark, D.t) : 0, lt = D.lost ? 0 : sstep(A.light[0], A.light[1], D.t);
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
   const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}|${!!moonArt()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore' + NT.id + hermOn() + !!placeOn(), drawFore);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(fore, sk[0] * v.s * E.dpr, (sk[1] + fy) * v.s * E.dpr); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.restore();
+  dawnSecrets(ctx, v, D, M); // v0.26: on the moon, behind the land and him
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fore, sk[0] * v.s * E.dpr, (sk[1] + fy) * v.s * E.dpr); ctx.restore();
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
   if (dk > 0) saintLight(ctx, E, v, M, dk);
   inkDraw(ctx, E, v, D, dk); // over the far roofs and the beam, under the ronin
@@ -5162,10 +5184,9 @@ function powerMark(k, x, y) { // on the card of the seven, beside a seal whose p
 // where the brush lets nobody fall. Kept per night once earned (nights[n].marks); the first time ever each is earned, one brushed line.
 const MARK_LINE = { untouched: 'NOT ONE OF THEM REACHED YOU.', bloodless: 'NOT ONE OF THEM FELL.' };
 const marksGot = (id = NT.id) => nightSave(id).marks || {};
-const markPlaces = (id) => (id === 1 ? ['untouched'] : MARKS); // night 1 has only the one place
 Object.assign(CAP, { mk: T.mark.cap });
 function marksBegin(D) {
-  D.marks = []; D.markAt = []; D.markNew = [];
+  D.marks = []; D.markAt = []; D.markNew = []; D.flowerAt = null;
   if (D.lost || S.lesson) return;
   const Mk = T.mark, got = D.marks = MARKS.filter((k) => (k === 'untouched' ? !S.struck : !inkNight() && S.kills === 0 && S.disarms > 0)); if (!got.length) return;
   nightStore(NT.id, { marks: Object.assign({}, marksGot(), ...got.map((k) => ({ [k]: true }))) });
@@ -5176,50 +5197,84 @@ function marksBegin(D) {
     for (const k of D.markNew) EN.save.set(`${k}Seen`, true);
     D.markLineAt = Math.max(end + Mk.line, D.gift ? D.giftAt + T.power.line.at[1] + 0.2 : 0); end = D.markLineAt + T.power.line.at[1] * D.markNew.length;
   }
+  const bi = got.indexOf('bloodless'); // v0.26: the flowers open from when BLOODLESS is named, after the light (which grows with the night's name)
+  if (bi >= 0) { const Q = T.secret.dawn; D.flowerAt = D.markAt[bi]; end = Math.max(end, D.flowerAt + (Q.n - 1) * Q.gap + Q.open); }
   D.readyAt = Math.max(D.readyAt, end + 0.3); S.overAt = now + D.readyAt - T.over.wait;
 }
-const MARKC = {}, MARKPX = new Map();
-function markBrushed(kind) { // until the paintings come: pale ink, a stroke or a sheathed sword, never a ring or a wheel, so never taken for a seal
-  if (MARKC[kind]) return MARKC[kind];
-  const Z = 192, c = Object.assign(document.createElement('canvas'), { width: Z, height: Z }), g = c.getContext('2d'), tones = ['#a89a8a', '#fbf3e6'];
-  const P = (pts, n = 2) => resamp(chaikin(pts.map(([x, y]) => [x * Z, y * Z]), n), 0.8), dry = { nb: 10, ws: 24, ds: 10, dry0: 0.72, dryAmt: 0.9, taper: 0.85, base: 0.02 };
-  g.translate(Z / 2, Z / 2);
-  if (kind === 'untouched') bristles(g, P([[-0.44, 0.05], [-0.22, -0.01], [0.08, -0.03], [0.46, 0.0]]), Z * 0.25, 41, tones, dry); // one unbroken level stroke, running dry at its tail
-  else { // a sheathed sword, tip up and right, bound below the guard with a cord whose knot hangs
-    const a = -0.5, ca = Math.cos(a), sa = Math.sin(a), R = ([x, y]) => [x * ca - y * sa, x * sa + y * ca], firm = { ...dry, dry0: 0.9, dryAmt: 0.3, taper: 0.4 };
-    bristles(g, P([[-0.47, 0], [-0.22, 0]].map(R), 1), Z * 0.12, 51, tones, firm); // the hilt
-    bristles(g, P([[-0.19, -0.12], [-0.19, 0.12]].map(R), 1), Z * 0.07, 53, tones, firm); // the guard
-    bristles(g, P([[-0.16, 0], [0.12, -0.005], [0.36, -0.02], [0.48, -0.045]].map(R)), Z * 0.14, 57, tones, { ...firm, taper: 0.6 }); // the scabbard
-    for (const x of [-0.11, -0.04]) bristles(g, P([[x - 0.015, -0.1], [x + 0.015, 0.1]].map(R), 1), Z * 0.05, 61 + x * 100, ['#7a2420', '#e0756b'], firm); // the cord, twice round
-    const [kx, ky] = R([-0.075, 0.11]);
-    g.strokeStyle = '#e0756b'; g.lineWidth = Z * 0.03; g.lineCap = 'round';
-    g.beginPath(); g.ellipse(kx * Z - Z * 0.035, ky * Z + Z * 0.02, Z * 0.03, Z * 0.022, -0.4, 0, 7); g.stroke(); g.beginPath(); g.ellipse(kx * Z + Z * 0.035, ky * Z + Z * 0.02, Z * 0.03, Z * 0.022, 0.4, 0, 7); g.stroke(); // the knot's two loops
-    g.beginPath(); g.moveTo(kx * Z, ky * Z + Z * 0.03); g.quadraticCurveTo(kx * Z - Z * 0.03, ky * Z + Z * 0.14, kx * Z - Z * 0.01, ky * Z + Z * 0.22); g.moveTo(kx * Z, ky * Z + Z * 0.03); g.quadraticCurveTo(kx * Z + Z * 0.04, ky * Z + Z * 0.12, kx * Z + Z * 0.05, ky * Z + Z * 0.19); g.stroke(); // its tails hanging
-  }
-  return (MARKC[kind] = c);
+// v0.26 (prd-v0.26.md): the marks are secrets. Nothing shows for one until it is earned; then it decorates the night's stop on the road (UNTOUCHED:
+// the moon lit from behind, the light falling on the land; BLOODLESS: a wreath of small flowers on the moon's rim, always on top of any light),
+// and at the dawn that earns it the dawn's own moon takes it. The names and the first-time lines stay where they were.
+const MARKPX = new Map();
+function flowerBrushed() { // if the paintings will not come: one pale four-petal flower in code
+  const Z = 128, c = Object.assign(document.createElement('canvas'), { width: Z, height: Z }), g = c.getContext('2d');
+  g.translate(Z / 2, Z / 2); g.fillStyle = '#efe4cf';
+  for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); g.beginPath(); g.ellipse(0, -Z * 0.24, Z * 0.15, Z * 0.22, 0, 0, 7); g.fill(); g.restore(); }
+  return c;
 }
-function markSized(kind, px) { // made once at the pixels drawn, halved down in steps, as the seals are
-  const key = `${kind}|${px}|${ART.mark.ok}`; let c = MARKPX.get(key); if (c) return c;
-  let src = ART.mark.ok ? ART.im[`mark-${kind}`].im : markBrushed(kind), w = src.width;
+function wreathBrushed() { // likewise the ring: a pale cord and twelve flowers on it, laid out as the painting is
+  const Z = 512, c = Object.assign(document.createElement('canvas'), { width: Z, height: Z }), g = c.getContext('2d'), f = flowerBrushed(), r = Z * WREATH_RING / 2;
+  g.translate(Z / 2, Z / 2); g.strokeStyle = '#efe4cf'; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.drawImage(f, Math.cos(a) * r - 37, Math.sin(a) * r - 37, 74, 74); }
+  return c;
+}
+const WREATH_RING = 0.85; // the painted ring's cord, as a share of the painting's half-width
+function secretSized(file, px) { // made once at the pixels drawn, halved down in steps, as the seals are
+  const key = `${file}|${px}|${ART.mark.ok}`; let c = MARKPX.get(key); if (c) return c;
+  let src = ART.mark.ok ? ART.im[file].im : file === 'secret-wreath' ? wreathBrushed() : flowerBrushed(), w = src.width;
   while (w / 2 >= px) { w = Math.ceil(w / 2); const t = document.createElement('canvas'); t.width = t.height = w; t.getContext('2d').drawImage(src, 0, 0, w, w); src = t; }
   c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(src, 0, 0, px, px); MARKPX.set(key, c); return c;
 }
-function markDraw(kind, x, y, s, u = 1, ghost = false) { // u: how far it has been pressed; ghost: its place, not held
+const secretReach = () => T.secret.wreath.r * (1 + 0.17 / WREATH_RING); // the wreath's flowers' outer edge, in moon radii
+const pxOf = (s) => { const m = cx.getTransform(); return Math.max(8, Math.round(s * Math.hypot(m.a, m.b))); };
+function wreathDraw(x, y, r) { // on the road: the painted ring set on the moon's rim, over a dark shadow so its white holds on light and on dark
+  const W = T.secret.wreath, s = 2 * r * W.r / WREATH_RING, c = secretSized('secret-wreath', pxOf(s)), m = cx.getTransform();
+  cx.save(); cx.shadowColor = 'rgba(8,6,8,0.95)'; cx.shadowBlur = W.shadow * Math.hypot(m.a, m.b); cx.drawImage(c, x - s / 2, y - s / 2, s, s); cx.shadowBlur = 0; cx.drawImage(c, x - s / 2, y - s / 2, s, s); cx.restore();
+}
+function flowerDraw(x, y, s, u, a) { // at dawn: one flower opening (u 0 to 1), turning a little as it opens
   if (u <= 0) return;
-  const m = cx.getTransform(), c = markSized(kind, Math.max(8, Math.round(s * Math.hypot(m.a, m.b)))), sc = 1 + 0.6 * (1 - u) ** 2;
-  cx.save(); cx.translate(x, y); cx.scale(sc, sc); cx.globalAlpha *= Math.min(1, u * 1.6) * (ghost ? T.card.faint : 1); cx.drawImage(c, -s / 2, -s / 2, s, s); cx.restore();
+  const c = secretSized('secret-flower', pxOf(s)), k = 0.25 + 0.75 * ease(u);
+  cx.save(); cx.translate(x, y); cx.rotate(a + (1 - ease(u)) * 0.9); cx.scale(k, k); cx.globalAlpha *= Math.min(1, u * 2.5); cx.drawImage(c, -s / 2, -s / 2, s, s); cx.restore();
+}
+function lightDraw(g, x, y, r, a, k, o = {}) { // UNTOUCHED: light from behind a disc of radius r at (x, y), laid on what is already drawn there (a: how much; k: device px per unit; o: the dawn's own numbers)
+  const L = { ...T.secret, ...o };
+  g.save();
+  g.globalCompositeOperation = 'color-dodge'; // brightens the painting as it is painted: its ridges and path come up, its darks stay dark
+  let gr = g.createRadialGradient(x, y, r * 0.9, x, y, r * L.reach); gr.addColorStop(0, `rgba(255,228,200,${L.dodge * a})`); gr.addColorStop(0.35, `rgba(255,222,192,${L.dodge * 0.55 * a})`); gr.addColorStop(1, 'rgba(255,222,192,0)');
+  g.fillStyle = gr; g.fillRect(x - r * L.reach, y - r * L.reach, 2 * r * L.reach, 2 * r * L.reach);
+  g.globalCompositeOperation = 'screen'; // and a pale bloom, brightest at the rim
+  gr = g.createRadialGradient(x, y, r, x, y, r * L.bloomR); gr.addColorStop(0, `rgba(255,240,224,${L.bloom * a})`); gr.addColorStop(0.4, `rgba(255,236,218,${L.bloom * 0.35 * a})`); gr.addColorStop(1, 'rgba(255,236,218,0)');
+  g.fillStyle = gr; g.fillRect(x - r * L.bloomR, y - r * L.bloomR, 2 * r * L.bloomR, 2 * r * L.bloomR);
+  g.globalCompositeOperation = 'source-over'; // the thin bright line hugging the rim, outside the moon's dark edge
+  const [gap, lw, al] = L.rim; g.strokeStyle = `rgba(255,250,240,${al * a})`; g.lineWidth = lw; g.shadowColor = `rgba(255,236,214,${a})`; g.shadowBlur = 4 * k;
+  g.beginPath(); g.arc(x, y, r + gap, 0, 7); g.stroke();
+  g.restore();
 }
 const markName = (k) => inkWord('mk', k.toUpperCase(), ['#9d9184', '#f4ece2']);
-function marksDraw(ctx, E, v, D) { // at dawn, beside the stamped seal: one mark to its right, two either side of it; each name beneath; then the first-time lines
-  if (!D.marks || !D.marks.length || D.t < D.markAt[0]) return;
+function dawnSecrets(ctx, v, D, M) { // at dawn, on the dawn's moon: UNTOUCHED's light grows from behind it as its name is brushed (the face left as it
+  // is); BLOODLESS's flowers open one after another round its rim. Both behind the land and him, as the moon is.
+  D.flowerBoxes = [];
+  if (!D.marks || !D.marks.length) return;
+  const Q = T.secret.dawn, a = D.marks.includes('untouched') ? sstep(D.nameAt, D.nameAt + Q.light, D.t) : 0;
+  cx = ctx; ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
+  if (a > 0) { ctx.save(); ctx.beginPath(); ctx.rect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); ctx.arc(M.x, M.y, M.r, 0, 7); ctx.clip('evenodd'); lightDraw(ctx, M.x, M.y, M.r, a, DS, Q.lit); ctx.restore(); }
+  if (D.flowerAt != null && D.t >= D.flowerAt) {
+    const R = M.r + Q.out; ctx.shadowColor = 'rgba(8,6,8,0.95)'; ctx.shadowBlur = 5 * DS;
+    for (let i = 0; i < Q.n; i++) { const an = -Math.PI / 2 + (i + 0.5) * 2 * Math.PI / Q.n, fx = M.x + Math.cos(an) * R, fy = M.y + Math.sin(an) * R, u = clamp((D.t - D.flowerAt - i * Q.gap) / Q.open, 0, 1); flowerDraw(fx, fy, Q.size, u, an);
+      if (u > 0 && fy - Q.size / 2 > 0) D.flowerBoxes.push([fx - Q.size * 0.4, fy - Q.size * 0.4, fx + Q.size * 0.4, fy + Q.size * 0.4]); } // a flower's petals, for the checks (one cut by the top edge is left out)
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+}
+function marksDraw(ctx, E, v, D) { // at dawn: each secret's name beside the seal, where its stamp was; then the first-time lines (the flowers' boxes first)
+  if (!D.marks || !D.marks.length) return;
   const Mk = T.mark, M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 170, dx = T.card.dawn / 2 + Mk.side + Mk.dawn / 2, xs = D.marks.length > 1 ? [x - dx, x + dx] : [x + dx];
-  const B = D.markBoxes = []; // apart from D.boxes (the words' and the power line's), so each check reads its own
+  const B = D.markBoxes = [...(D.flowerBoxes || [])]; // apart from D.boxes (the words' and the power line's), so each check reads its own
   cx = ctx; ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); DS = v.s * E.dpr;
   D.marks.forEach((k, i) => {
-    const u = sstep(D.markAt[i], D.markAt[i] + Mk.stamp, D.t); if (u <= 0) return;
-    ctx.shadowColor = 'rgba(8,6,8,0.9)'; ctx.shadowBlur = 6 * DS; markDraw(k, xs[i], y, Mk.dawn, u); ctx.shadowBlur = 0;
-    const I = markName(k), ny = y + Mk.name; ctx.globalAlpha = u; ctx.shadowBlur = 4 * DS; ctx.drawImage(I.c, xs[i] - I.W / 2, ny - I.H / 2, I.W, I.H); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    B.push([xs[i] - Mk.dawn / 2, y - Mk.dawn / 2, xs[i] + Mk.dawn / 2, y + Mk.dawn / 2], [xs[i] - I.w / 2, ny - I.cap / 2, xs[i] + I.w / 2, ny + I.cap / 2]);
+    if (D.t < D.markAt[i]) return;
+    const u = sstep(D.markAt[i], D.markAt[i] + Mk.stamp, D.t), I = markName(k), ny = y + Mk.name;
+    ctx.globalAlpha = u; ctx.shadowColor = 'rgba(8,6,8,0.9)'; ctx.shadowBlur = 4 * DS; ctx.drawImage(I.c, xs[i] - I.W / 2, ny - I.H / 2, I.W, I.H); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    B.push([xs[i] - I.w / 2, ny - I.cap / 2, xs[i] + I.w / 2, ny + I.cap / 2]);
   });
   if (D.markNew.length && D.t >= D.markLineAt) { // brushed left to right, under the seal's name (and the power's line, if one opened)
     const L = T.power.line, room = 2 * Math.min(x - M.x - M.r, v.hud.r - x) - 8, tone = ['#b3a596', '#fbf3e6'], y0 = 174 + T.card.dawnName + L.below + (D.gift ? 3 * L.gap : 0);
@@ -5231,14 +5286,6 @@ function marksDraw(ctx, E, v, D) { // at dawn, beside the stamped seal: one mark
     });
   }
   ctx.restore();
-}
-function jMarksDraw(sv, id, x, y, pad) { // v0.19: on the road, after the night's three seals: a small place for each mark, the mark in full when held, faint when not
-  const Mk = T.mark, got = sv.marks || {};
-  markPlaces(id).forEach((k, i) => {
-    const mx = x + i * Mk.rgap;
-    if (pad) { cx.fillStyle = got[k] ? 'rgba(10,7,9,0.5)' : 'rgba(10,7,9,0.82)'; rrect(mx - Mk.road * 0.6, y - Mk.road * 0.5, Mk.road * 1.2, Mk.road, 4); cx.fill(); }
-    markDraw(k, mx, y, Mk.road, 1, !got[k]);
-  });
 }
 
 // ---------- v0.11 (prd-v0.11.md, B1 and B2): the pause, the dawn's two buttons and the card of the seven seals. Their words are brushed in the
@@ -5262,8 +5309,8 @@ function pauseDraw(ctx, E) {
   ctx.save(); ctx.fillStyle = `rgba(6,2,8,${T.pause.veil})`; ctx.fillRect(0, 0, E.w, E.h); ctx.restore();
   for (const r of pauseRows(E)) inkButton(ctx, E, r, r.k);
 }
-function sealCard(ctx, E, v, held, id) { // the ladder, top to bottom, each icon with its name; those held on that night in full ink, the rest faint
-  const C = T.card, Mk = T.mark, mp = markPlaces(id), mg = marksGot(id), hh = LADDER.length * C.row + 20 + Mk.cardGap + mp.length * Mk.cardRow, x0 = RX - C.w / 2, y0 = H / 2 - hh / 2, ix = x0 + 26 + C.icon / 2;
+function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon with its name; those held on that night in full ink, the rest faint
+  const C = T.card, hh = LADDER.length * C.row + 20, x0 = RX - C.w / 2, y0 = H / 2 - hh / 2, ix = x0 + 26 + C.icon / 2;
   ctx.save(); ctx.fillStyle = 'rgba(6,2,8,0.7)'; ctx.fillRect(0, 0, E.w, E.h);
   ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); cx = ctx;
   cx.fillStyle = '#150b10'; rrect(x0, y0, C.w, hh, 12); cx.fill(); cx.strokeStyle = 'rgba(251,238,221,0.4)'; cx.lineWidth = 1.2; cx.stroke();
@@ -5272,13 +5319,6 @@ function sealCard(ctx, E, v, held, id) { // the ladder, top to bottom, each icon
     cx.globalAlpha = held[k] ? 1 : C.faint; seal(k, ix, y, C.icon, 1, i);
     cx.drawImage(I.c, ix + C.icon / 2 + 22 - I.cap / 2, y - I.H / 2, I.W, I.H); cx.globalAlpha = 1;
     powerMark(k, ix + C.icon / 2 + 22 - I.cap / 2 + I.W / 2 + I.w / 2 + 12, y); // v0.18
-  });
-  const my = y0 + 10 + LADDER.length * C.row + Mk.cardGap; // v0.19: the marks, set a little apart beneath the seven
-  cx.strokeStyle = 'rgba(251,238,221,0.18)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x0 + 22, my); cx.lineTo(x0 + C.w - 22, my); cx.stroke();
-  mp.forEach((k, i) => {
-    const y = my + Mk.cardRow * (i + 0.5), I = markName(k);
-    cx.globalAlpha = mg[k] ? 1 : C.faint; markDraw(k, ix, y, Mk.card); cx.globalAlpha = mg[k] ? 1 : C.faint;
-    cx.drawImage(I.c, ix + C.icon / 2 + 22 - I.cap / 2, y - I.H / 2, I.W, I.H); cx.globalAlpha = 1;
   });
   ctx.restore();
 }
@@ -5313,7 +5353,7 @@ const play = {
       inkButton(ctx, E, R.journey, 'journey', al); inkButton(ctx, E, R.again, 'again', al);
     }
     if (P) pauseDraw(ctx, E); else if (canPause(E)) inkButton(ctx, E, pauseRect(E), 'I I', 0.9);
-    if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id), NT.id);
+    if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id));
   },
   onKey(k, E) { // v0.25: on a keyboard Space starts bullet time when a tap would; held down, it does not start it again
     if (k !== ' ' && k !== 'Spacebar') return;
@@ -5348,6 +5388,7 @@ const play = {
   },
   onPointerUp(p, E) {
     const on = (r) => !p.cancelled && E.hit(r, p) && E.hit(r, { x: p.startX, y: p.startY }); // began and lifted on it
+    let fromBtn = false;
     if (S.card) { if (p.id === this.cardId) { S.card = null; this.cardId = null; } return; }
     if (S.pause) {
       if (p.id !== this.pickId) return; this.pickId = null;
@@ -5358,8 +5399,10 @@ const play = {
     if (p.id === this.pauseId) { // a tap on the pause button: lifted on it, short and still, having cut nothing; it is neither a stroke nor the bullet-time tap
       this.pauseId = null;
       const mine = S.down && p.id === S.pid;
-      if (on(pauseRect(E)) && canPause(E) && (!mine || (S.maxPx < T.tap.px && !S.strokeHit)) && now - this.pauseT < T.tap.secs) { this.pauseNow(); return; }
+      const still = Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px; // v0.17.1: began on it, short and still: it pauses wherever inside the tap's own tolerance it lifts (a thumb rolling off the edge)
+      if (!p.cancelled && still && canPause(E) && (!mine || (S.maxPx < T.tap.px && !S.strokeHit)) && now - this.pauseT < T.tap.secs) { this.pauseNow(); return; }
       if (!mine) return;
+      fromBtn = true;
     }
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.lesson && S.lesson.skipId === p.id) { S.lesson.skipId = null; if (!p.cancelled && E.hit(lessonSkip(E), p)) lessonEnd(); return; } // v0.7
@@ -5372,7 +5415,7 @@ const play = {
     }
     if (!S.down || p.id !== S.pid) return;
     if (p.cancelled) { S.heldAt = now; return; }
-    S.pid = null; strokeUp();
+    S.pid = null; strokeUp(fromBtn);
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
@@ -5400,8 +5443,7 @@ const RS = () => T.road.stops;
 const roadK = (E) => E.h / T.road.h;
 const roadMax = (E) => Math.max(0, T.road.w - E.w / roadK(E));
 const rStop = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, H_ = T.road.hit; return { x: (x - H_[0] - off) * k, y: (y - H_[1]) * k, w: 2 * H_[0] * k, h: (H_[1] + H_[2]) * k }; }; // screen pixels
-const jMarkX = () => T.road.seals[0] + 2.5 * T.card.jgap + T.mark.road * 0.6 + 4; // v0.19: the first mark's place, from the stop
-const rSeals = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, S0 = T.road.seals, g = T.card.jgap, Mk = T.mark, n = NIGHTS[i] ? markPlaces(NIGHTS[i].id).length : 0; return { x: (x + S0[0] - g / 2 - off) * k, y: (y + S0[1] - 25) * k, w: (3 * g + (n ? jMarkX() - S0[0] - 2.5 * g + (n - 1) * Mk.rgap + Mk.road * 0.6 : 0)) * k, h: 50 * k }; }; // v0.19: and the marks' places after them
+const rSeals = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, S0 = T.road.seals, g = T.card.jgap; return { x: (x + S0[0] - g / 2 - off) * k, y: (y + S0[1] - 25) * k, w: 3 * g * k, h: 50 * k }; };
 const roadSeen = () => { const a = EN.save.get('roadSeen', []); return Array.isArray(a) ? a.filter((n) => Number.isInteger(n)) : []; };
 const pastOf = (i) => { const P = RS()[i].past; return P && ART.past[P[0]] && ART.past[P[0]].ok && !roadSeen().includes(i + 1) ? P : null; }; // the first arrival only, and only if it came
 function roadPath(i, j) { // the road from stop i to stop j, its points [x, y, seen, distance along it]
@@ -5505,19 +5547,39 @@ function roadTiles(E) {
   for (let x0 = 0; x0 < Wd; x0 += tw) { const w = Math.min(tw, Wd - x0), c = Object.assign(document.createElement('canvas'), { width: w, height: Hd }); c.getContext('2d').drawImage(A, x0 / k * q, 0, w / k * q, A.height, 0, 0, w, Hd); ROAD.tiles.push(c); }
   return ROAD;
 }
+// v0.26: UNTOUCHED on the road. Each lit stop's patch of the road, lit and made once at the size drawn (in order, so where two lights meet the
+// second is laid on the first); a frame lays each patch over the tiles, breathing a few per cent toward the unlit road beneath it.
+const LIGHT = { key: null, ps: [] };
+function roadLights(E, RD) {
+  const lit = NIGHTS.map((N, i) => (nightOpen(N.id) && marksGot(N.id).untouched ? i : -1)).filter((i) => i >= 0), key = `${RD.key}|${lit}|${T.secret.reach}`;
+  if (LIGHT.key === key) return LIGHT.ps;
+  const D = RD.k, Hd = RD.tiles.length ? RD.tiles[0].height : 0, rr = 31, ext = rr * T.secret.reach; LIGHT.key = key; LIGHT.ps = [];
+  for (const i of lit) {
+    const [x, y] = RS()[i].at, my = y - T.road.moon, px = Math.max(0, Math.floor((x - ext) * D)), py = Math.max(0, Math.floor((my - ext) * D)), pw = Math.ceil((x + ext) * D) - px, ph = Math.min(Hd, Math.ceil((my + ext) * D)) - py;
+    const c = Object.assign(document.createElement('canvas'), { width: pw, height: ph }), g = c.getContext('2d');
+    RD.tiles.forEach((t, n) => { const tx = n * RD.tw - px; if (tx < pw && tx + t.width > 0) g.drawImage(t, tx, -py); });
+    for (const q of LIGHT.ps) g.drawImage(q.c, q.x - px, q.y - py);
+    g.setTransform(D, 0, 0, D, -px, -py); lightDraw(g, x, my, rr, 1, D);
+    LIGHT.ps.push({ i, c, x: px, y: py });
+  }
+  return LIGHT.ps;
+}
 const BADGE = {};
 function roadBadge(i, N, open, sv, D) { // a stop's moon, word and seals, made once at the size drawn (D: device px to a unit); its ground point at (x0, y0)
-  const R = T.road, key = `${open}|${JSON.stringify(sv.seals)}|${JSON.stringify(sv.marks || {})}|${ART.seals.ok}|${ART.mark.ok}|${D}`, B = BADGE[i]; if (B && B.key === key) return B;
-  const x0 = 62, y0 = R.moon + 62, w = x0 + jMarkX() + 2 * T.mark.rgap + 10, h = y0 + 30, c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w * D), height: Math.ceil(h * D) }), keep = cx;
+  const R = T.road, wr = open && !!(sv.marks || {}).bloodless, key = `${open}|${JSON.stringify(sv.seals)}|${wr}|${ART.seals.ok}|${ART.mark.ok}|${D}`, B = BADGE[i]; if (B && B.key === key) return B;
+  const x0 = 62, y0 = R.moon + 62, w = x0 + R.seals[0] + 2.5 * T.card.jgap + 10, h = y0 + 30, c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w * D), height: Math.ceil(h * D) }), keep = cx;
   cx = c.getContext('2d'); cx.setTransform(D, 0, 0, D, x0 * D, y0 * D);
   jMoonDraw({ x: 0, y: -R.moon, r: 31 }, N, open, true);
-  if (open) { jWord(N.word, 0, -R.word); jSealsDraw(sv, R.seals[0] + T.card.jgap, R.seals[1], true); jMarksDraw(sv, N.id, jMarkX(), R.seals[1], true); } // v0.19
+  if (wr) wreathDraw(0, -R.moon, 31); // v0.26: BLOODLESS, on the moon's rim, above everything there
+  if (open) { jWord(N.word, 0, -R.word); jSealsDraw(sv, R.seals[0] + T.card.jgap, R.seals[1], true); }
   cx = keep; return (BADGE[i] = { key, c, x0, y0 });
 }
 function roadDraw(ctx, E, J) { // a frame: the tiles in view, the marks and each stop's badge, the furthest open night's moon breathing, the ronin
   const R = T.road, RD = roadTiles(E), D = RD.k, ox = Math.round(J.off * D), vw = E.w / roadK(E);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   RD.tiles.forEach((c, n) => { const x = n * RD.tw - ox; if (x < ctx.canvas.width && x + c.width > 0) ctx.drawImage(c, x, 0); });
+  const Br = T.secret.breath, br = 1 - Br[0] * (0.5 + 0.5 * Math.sin(J.t * 2 * Math.PI / Br[1])); // v0.26: the light on the land, breathing slowly
+  for (const q of roadLights(E, RD)) { const x = q.x - ox; if (x < ctx.canvas.width && x + q.c.width > 0) { ctx.globalAlpha = br; ctx.drawImage(q.c, x, q.y); ctx.globalAlpha = 1; } }
   NIGHTS.forEach((N, i) => { const [x, y] = RS()[i].at, B = roadBadge(i, N, nightOpen(N.id), nightSave(N.id), D); if (x + 160 < J.off || x - 80 > J.off + vw) return; ctx.drawImage(B.c, Math.round((x - B.x0) * D) - ox, Math.round((y - B.y0) * D)); });
   ctx.setTransform(D, 0, 0, D, -ox, 0); cx = ctx; DS = D;
   for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at, my = Math.max(y - R.moon, 31 + 6); // not yet: a small unlit moon above its place on the road, no word, no seals (v0.15.1: the size of a stop's moon, and plain)
@@ -5684,8 +5746,9 @@ function tiedPlace(m, E, off) {
   const O = [], box = (x0, y0, x1, y1) => O.push([x0 - p / 2, y0 - p / 2, x1 + p / 2, y1 + p / 2]);
   NIGHTS.forEach((N, i) => { const [x, y] = RS()[i].at; box(x - 33, y - R.moon - 33, x + 33, y - R.moon + 33);
     if (!nightOpen(N.id)) return;
-    box(x - 26, y - R.word - 8, x + 26, y - R.word + 8); const n = markPlaces(N.id).length;
-    box(x + R.seals[0] + T.card.jgap * -0.5 - 3, y + R.seals[1] - 17, x + jMarkX() + (n - 1) * T.mark.rgap + T.mark.road * 0.6 + 2, y + R.seals[1] + 17); });
+    box(x - 26, y - R.word - 8, x + 26, y - R.word + 8);
+    if (marksGot(N.id).bloodless) { const q = 31 * secretReach(); box(x - q, y - R.moon - q, x + q, y - R.moon + q); } // v0.26: the wreath
+    box(x + R.seals[0] + T.card.jgap * -0.5 - 3, y + R.seals[1] - 17, x + R.seals[0] + 2.5 * T.card.jgap + 3, y + R.seals[1] + 17); });
   for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at, my = Math.max(y - R.moon, 37); box(x - 33, my - 33, x + 33, my + 33); }
   MEMS.forEach((q) => { const [x, y] = memSpot(q); box(x - rd, y - rd - 4, x + rd, y + rd + (memGot(q) ? 24 : 4)); });
   { const [x, y] = RS()[journey.li()].at; box(x - 18, y - 50, x + 18, y + 4); }
@@ -5795,7 +5858,7 @@ const journey = {
     else if (W && W.past && W.t > W.dur - T.scene.panel.prep) roadPast(ctx, E, v, W.to, W.t - W.dur); // made just before it is shown
     if (this.note && roadOn()) { const k = roadK(E), [x, y] = RS()[this.note.i].at, m = 100 * k; memNoteDraw(ctx, E, clamp((x - this.off) * k, m, E.w - m), (y - T.mem.road) * k, k, this.note); } // v0.16: above him
     if (this.mem) { memPlayDraw(ctx, E, v, this.mem); back(); } // v0.16: over the road; back stays on top
-    if (this.card) sealCard(ctx, E, v, heldOn(this.card), this.card); // v0.11
+    if (this.card) sealCard(ctx, E, v, heldOn(this.card)); // v0.11
   },
   onPointerDown(p) {
     this.shut = null; if (this.card) { this.cardId = p.id; return; }

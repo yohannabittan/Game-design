@@ -2,9 +2,9 @@
 // fallen and at least one man sent home, never on night 1. Real play: men placed and held, real strokes through a hand (home) or a body (cut),
 // a placed man's real blow landing on him, the blood power's heart given back by a real butchery. Set up directly (and said here): the save (the
 // seals held, an old save's literal), the night picked, the waves switched off, his invulnerability, the night's number for the blood power, his
-// hearts for the lost night, and the night's clock run down to end it (S.clock = 0.02). Then: the dawn stamps the marks beside the seal, the
-// first-time line once per mark, kept across reloads and worse runs; the road shows each stop's places (night 1: one) and a tap there opens the
-// card; the card has the two rows; a version-10 save loads with everything kept and no marks. Set MARKS_SHOTS=<dir> to keep stills for the frames.
+// hearts for the lost night, and the night's clock run down to end it (S.clock = 0.02). Then: the dawn names the marks beside the seal (v0.26: no stamp), the
+// first-time line once per mark, kept across reloads and worse runs; a tap on the road's seals opens the card (v0.26: the marks are secrets, with
+// no places on the road and no rows on the card: secrets.mjs); a version-10 save loads with everything kept and no marks. Set MARKS_SHOTS=<dir> to keep stills for the frames.
 import { put, cut, into } from './_kit.mjs';
 
 const SHOTS = process.env.MARKS_SHOTS;
@@ -50,16 +50,16 @@ export default async function (t) {
     await fell(g); await struck(g);
     const e = await dawn(g);
     t.ok(`${w}x${h}: night 2 again with a man cut and a heart lost: no mark this run, both still kept, no first-time line`, !e.lost && e.kills >= 1 && e.lives === 2 && e.marks.length === 0 && e.fresh.length === 0 && e.saved.untouched && e.saved.bloodless, JSON.stringify(e));
-    // kept across a reload; the road shows them, a tap on a mark's place opens the card of the seven, which has the two rows
+    // kept across a reload; a tap on night 2's seals opens the card of the seven (v0.26: no marks' places, no rows)
     const keep = await g.ev(() => localStorage.getItem('game:ronin'));
     const g2 = await t.boot({ slug: 'ronin', w, h, raw: JSON.parse(keep) });
     t.ok(`${w}x${h}: after a reload night 2 keeps both marks; stored as version 11`, await P(g2, () => { const n = E.save.get('nights', {})[2]; return !!(n && n.marks && n.marks.untouched && n.marks.bloodless); }) && JSON.parse(keep).__v === 11);
     await P(g2, () => { E.save.set('last', 2); E.setScene('journey'); return 1; }); await g2.frames(30);
     const r = await P(g2, () => J.sealsRect(1, E));
     await shot(g2, 'road');
-    t.ok(`${w}x${h}: the road: night 2's seals and the marks' places after them are on the screen`, r.x > 0 && r.x + r.w < w && r.y > 0 && r.y + r.h < h, JSON.stringify(r));
+    t.ok(`${w}x${h}: the road: night 2's seals are on the screen`, r.x > 0 && r.x + r.w < w && r.y > 0 && r.y + r.h < h, JSON.stringify(r));
     await g2.tap(r.x + r.w - 10, r.y + r.h / 2); await g2.frames(3);
-    t.eq(`${w}x${h}: a tap on night 2's last mark place opens the card of night 2`, await P(g2, () => geo.jCard()), 2);
+    t.eq(`${w}x${h}: a tap on night 2's third seal opens the card of night 2`, await P(g2, () => geo.jCard()), 2);
     await shot(g2, 'card');
     await g2.tap(w / 2, h / 2); await g2.frames(3);
     t.eq(`${w}x${h}: a touch closes the card and the road is still there`, [await P(g2, () => geo.jCard()), await g2.ev(() => window.__engine.sceneName)], [null, 'journey']);
@@ -120,7 +120,7 @@ export default async function (t) {
     t.ok('a version-10 save: nights and seals kept, no marks, no first-time line seen, stored as version 11', s.__v === 11 && JSON.stringify(s.data.nights) === JSON.stringify(V10.data.nights) && s.data.untouchedSeen === false && s.data.bloodlessSeen === false && s.data.dawnSeen === true, JSON.stringify(s));
     await P(g, () => { E.setScene('journey'); return 1; }); await g.frames(30); await shot(g, 'road-none');
     const r = await P(g, () => J.sealsRect(0, E)); await g.tap(r.x + r.w - 8, r.y + r.h / 2); await g.frames(3);
-    t.eq('a tap on night 1\'s one mark place opens its card', await P(g, () => geo.jCard()), 1);
+    t.eq('a tap on night 1\'s third seal opens its card', await P(g, () => geo.jCard()), 1);
     await shot(g, 'card-n1');
     t.eq('no console errors', g.errors(), []);
     await g.close();
