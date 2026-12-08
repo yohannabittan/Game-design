@@ -37,8 +37,8 @@ const TUNING = {
   // v0.5: a lost night is the ronin's fall (lost: seconds from the last blow): the hit-stop; his katana flies (sword: from, landing) and
   // stands in the roof `swordX` behind him; he reels back `reel` stage units; kneels; the fighters back away `backDist` and fade (back);
   // he falls; the stick snaps (snap, over snapDur); the lanterns go out one after the other; then the view rises (cam) and the reveal.
-  // lock: no skip before this. If the fall's paintings won't load, he holds the reel and fades out over `fade` from the fall.
-  dawn: { ash: 0.6, bell: 0.55, light: [0.65, 2.1], sheathe: 0.8, sheRate: 0.8, hud: [0.6, 1.3], cam: [1.9, 2.9], brush: 3.0, lock: 1,
+  // lock: no skip before this; wake: the buttons wake this long after a skip or the last notice. If the fall's paintings won't load, he holds the reel and fades out over `fade` from the fall.
+  dawn: { ash: 0.6, bell: 0.55, light: [0.65, 2.1], sheathe: 0.8, sheRate: 0.8, hud: [0.6, 1.3], cam: [1.9, 2.9], brush: 3.0, lock: 1, wake: 0.3,
     lost: { stop: 0.25, sword: [0.25, 0.85], swordX: 80, reel: 14, kneel: 0.95, back: [1.05, 2.3], backDist: 110, fall: 1.85, snap: 2.0, snapDur: 0.5,
       lanterns: [2.3, 2.65], lanternOut: 0.18, cam: [2.85, 3.75], brush: 3.8, lock: 1.5, fade: 0.4 } },
   // v0.5, the reveal: ghost (the whole character fades in, as a guide), then the black ink; beat: the pause before the way changes it; then
@@ -1912,6 +1912,7 @@ function step(dtR) {
   if (S.heldAt >= 0 && now - S.heldAt > T.tap.hold) closeHeld();
   if (S.memNote && (S.memNote.where !== 'dawn' || (S.dawn && S.dawn.t >= S.dawn.textAt)) && !memNoteTick(S.memNote, dtR)) S.memNote = null; // v0.16: at dawn it waits for the count lines
   tellNoteStep(); // v0.21
+  if (S.over && S.dawn && ((S.memNote && S.memNote.where === 'dawn') || (S.dawn.tells && S.dawn.tells.length))) S.overAt = Math.max(S.overAt, now + T.dawn.wake - T.over.wait); // v0.28.1: "again" waits for every notice showing or due
   if (S.dawn) { dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it
   if (S.hs > 0) { S.hs -= dtR; updRonin(dtR, true); return; }
   if (S.lesson && lessonStep()) return; // v0.7: the lesson's controller; true when it has handed over to night 1
@@ -3449,7 +3450,8 @@ function endTap(p, E) { // until the ending is ready nothing goes again; after t
     else if (D.sc.short && p.startT >= D.sc.e0 && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) scEnd(D);
     return true;
   }
-  if (D.t - held >= lock && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) { D.skip = true; D.t = Math.max(D.t, D.readyAt); S.hs = 0; S.overAt = now - T.over.wait + 0.3; }
+  // v0.28.1: after the first dawn's scene or night 4's panels the lock begins again from their end (D.from); a dawn already skipped is not skipped again
+  if (!D.skip && D.t - held >= (D.from || 0) + lock && held < T.tap.secs && !p.cancelled && Math.hypot(p.x - p.startX, p.y - p.startY) < T.tap.px) { D.skip = true; D.t = Math.max(D.t, D.readyAt); S.hs = 0; S.overAt = Math.min(S.overAt, now - T.over.wait + T.dawn.wake); }
   return true;
 }
 
@@ -3624,7 +3626,7 @@ function scEnd(D) { // the dawn goes on from its camera rising, with him standin
   const SC = D.sc; if (SC.done) return;
   SC.done = true; SC.kat = true; for (const k in PANELS) delete PANELS[k];
   if (!SC.short && !SC.again) { EN.save.set('dawnSeen', true); S.memNote = memEarn('twenty', 'dawn'); } // v0.16: a memory returns (v0.28: not when watched again)
-  D.t = T.dawn.cam[0]; scHold();
+  D.t = T.dawn.cam[0]; scHold(); if (!SC.short) D.from = D.t;
   S.overAt = now + D.readyAt - D.t - T.over.wait;
 }
 function scSheathe(x, u) { const R = S.rn; R.x = x - RX - S.rstep; R.face = -1; S.pk = { t: Math.min(1.5, u), fa: -1, marks: [] }; sheathe(); S.pk = null; } // sheathe() on a lent clock, as dawnSheathe
@@ -3964,7 +3966,7 @@ function p4Cues() { // the panels that loaded, in order, from the dark's closing
 function p4Step(D, dt) { // the dawn's clock and its buttons wait; once watched it is saved and the dawn goes on
   const P4 = D.p4; if (!P4.on) { P4.on = true; S.overAt = now + 1e6; }
   P4.t = readOn(P4, P4.Q, P4.t, dt); if (P4.t < P4.end) return; // v0.28: a panel waits
-  P4.done = true; P4.on = false; P4.Q.forEach((_, i) => delete PANELS['q' + i]);
+  P4.done = true; P4.on = false; D.from = D.t; P4.Q.forEach((_, i) => delete PANELS['q' + i]);
   EN.save.set('dawn4Seen', true); S.memNote = memEarn('students', 'dawn'); S.overAt = now + D.readyAt - D.t - T.over.wait;
 }
 function p4Draw(ctx, E, v, D) {
