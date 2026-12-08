@@ -28,7 +28,7 @@ One file, `games/ronin/src/game.js` (about 5,900 lines). Line numbers move with 
 | The journey (the road) | the `journey` scene, `T.road` (stops, legs, drag), `roadDraw`, `jMoonDraw`, `jSealsDraw`, `jSeals`, `sealCard`; the rooftops are the fallback only |
 | The first lesson | `lessonStep`, `lessonGo`, `lessonSay`, `LW` (its words), `T.lesson` |
 | The title and pause | the `menu` scene: it draws whatever night `NT` holds, and `menu.render` switches to night 1 while it draws (his home), then back; the scrolls: `TUNING.title`, `bestSeal`, `scrollMake`, `titleScrolls`, `cordAt`; `T.pause`, the engine's `onPause` |
-| The marks (v0.19) | `MARKS`, `MARK_LINE`, `marksGot`, `marksBegin`/`marksDraw` (the dawn), `jMarksDraw` (the road), `sealCard` (the card's two rows), `S.struck`, `T.mark`, `MARK_SOON` (painted marks not yet shipped) |
+| The secrets (v0.19 marks, v0.26) | `MARKS`, `MARK_LINE`, `marksGot`, `marksBegin` (what a night earned, the first-time lines), `dawnSecrets` (light behind the dawn's moon, flowers round it), `roadLights`, `lightDraw`, `wreathDraw`, `flowerDraw` (a stop's decoration on the road), `S.struck`, `T.secret`, `T.mark`; nothing shows until earned |
 | A memory's tellings (v0.21) | `TELL_WAY`, `tellOpen`, `tellBegin`, `tellNoteStep` (ANOTHER TELLING OPENS, the memory notice on the left of the dawn), `T.mem.tell` |
 | Sound | `snd` (`ring`, `stamp`, `throw`, `tink`, `ping`); at dawn the main bus is quiet, so a dawn sound must be solo (`snd.quiet`) |
 | The save | `E.save`, `saveVersion`, `migrate`; fields: `nights` (seals, bests), `last`, `lessonDone`, `dawnSeen`, `roadSeen`, `linesSeen`, `crestSeen`, `dawn4Seen`, `memGlow`, `bestBT`; older checks pin the version in `journey`, `night`, `road`, `story`, `ways`, `verify-balance` |
