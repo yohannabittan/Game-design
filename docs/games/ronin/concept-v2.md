@@ -575,3 +575,8 @@ The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what'
 - The designer: "another thing to add to the buidl where you will make the bhlade visible in bullet time we also need the armor to be visible in bullet time". In `prd-v0.25.md`: what is lit is what ends bullet time.
 - `ronin-v45` (the death poems) is live.
 
+### 2026-12-08 11:00 UTC: the verifier on butchery; the one-throw landing
+
+- `ronin-v46` (butchery by one hand) went live at 10:20 and its verifier (a fresh Opus, 40 minutes) came back with two blockers: a W through men standing close butchers some of them (-3 nobody meant; bad for an earth or void night), and a slow or wide scribble (a careful mouse) still never butchers because 0.6 s has passed before the finger is back. `prd-v0.24.1.md` rewrites the further cut: a later leg must come back to where he was cut; a leg that struck a living man cuts no fallen one; a scribble has 1.2 s between passes. The verifier's two failing check files are the acceptance. Told to the designer at once; v46 was left live (the harm is to mercy play, the designer plays blood today) and fixed forward.
+- The v0.25 landing stopped on three older checks that pinned "a thrower stays" (`butcher`'s literals, `painted`, `ways`); the orchestrator changed them to the new truth and landed again. The landing tool now prints the FAIL lines, which is how this took minutes.
+
