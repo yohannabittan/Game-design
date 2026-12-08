@@ -617,3 +617,7 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - Art Pack 43's sheet (two commas, a full disc, a disc with a dot; three invented geometric flowers) went to the designer. Art Pack 44: four ways of decorating a stop, by three states, on the road itself, reusing Pack 43's motifs.
 - The v0.17 landing (night 4 on the road down) stopped twice: once on a one-line clash with v0.16.2 in `artLoad` (resolved), then on two older check files the builder had not run: `verify-p-second` (an armoured or heavy man up on a perch is struck where he is not drawn) and `verify-painted` (its auto-player's night on the road has no bullet time). A fix round is with a fresh builder. v50 stays live meanwhile.
 
+### 2026-12-08 14:50 UTC: the wreath is BLOODLESS's decoration
+
+- The designer, on Pack 44's sheet: "i like the wreath of flowers treatment i think we can do better than the two commas as they are". Decided: BLOODLESS decorates a night's stop with a wreath of small four-petal flowers round its moon. UNTOUCHED's decoration is open: Art Pack 45 tries five (a clear halo, feathers, a crescent, parted cloud, the artist's own), each alone and with the wreath.
+

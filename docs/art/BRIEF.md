@@ -1144,6 +1144,19 @@ Try each BLOODLESS arrangement with the flower you think reads best at that size
 
 **Sheet `docs/art/candidates/ronin/sheet-44.png`:** a grid, four arrangements by three states, at game size (1x) and enlarged 3x, on the road's own colours; then one wide crop of the road with three stops (one undecorated, one UNTOUCHED, one with both) in your best arrangement, so it can be judged in place. Say plainly which arrangements still read at 667x375 (the moon about 49 px) and which turn to noise, and which could be mistaken for a seal, a scroll or the tellings' dots. No handoff file; a short last message. Nothing may imitate a known artwork, a real crest or a known symbol. No writing.
 
+### Pack 45: Ronin, UNTOUCHED's decoration, to go with the wreath (added 2026-12-08; under US$1.00; options for the designer's pick, stop after the sheet)
+
+**For:** the designer, on Pack 44's sheet (`docs/art/candidates/ronin/sheet-44.png`): "i like the wreath of flowers treatment i think we can do better than the two commas as they are." So BLOODLESS is settled: **the wreath of small four-petal flowers round the stop's moon** (arrangement 4; your `mark44-*` pieces). UNTOUCHED (the night was won without losing a heart: the second hardest thing in the game) needs a decoration of its own for the same stop, which must (a) read on its own at game size and at 667x375 (the moon about 49 px), (b) sit well **with** the wreath when a night holds both, the two together being the grandest stop on the road, (c) look lesser than the wreath but clearly earned, and (d) not be taken for a seal (no ring with rays: that is the VOID seal; no yin-yang: LIGHT; no three swirls: WIND), a scroll, or the tellings' dots. Pale brushed ink, as the wreath.
+
+**Five options, each shown alone and with the wreath, on the same crop of the road as Pack 44:**
+1. **A clear halo:** one unbroken, even, fairly bold pale ring a little way outside the moon, with a soft glow between it and the moon; with the wreath, the ring sits outside the flowers.
+2. **Feathers:** two crane feathers rising from behind the top of the moon and curving outward, like a crest on a helmet (Pack 42's `untouched B` feather is the motif).
+3. **A crescent:** a slim pale crescent cradling the moon from below, its horns reaching a third of the way up each side.
+4. **Parted cloud:** two short brushed wisps of cloud, one each side of the moon, drawn back from it, the moon clear between them; with the wreath, the wisps sit outside it.
+5. **Your own best idea,** if you have one that fits the four conditions better.
+
+**Sheet `docs/art/candidates/ronin/sheet-45.png`:** the five options by two states (alone; with the wreath), at game size and 3x; all ten again at 667x375 (2x nearest); then the road in place with three stops (a plain one, an UNTOUCHED one, one with both) for your best two options. Say plainly which read at phone size, which fight the wreath, and which crowd the night's name below the moon or the scrolls beside it. No handoff file; a short last message. Nothing may imitate a known artwork, a real crest or a known symbol. No writing.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
