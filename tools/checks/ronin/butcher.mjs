@@ -1,6 +1,8 @@
 // v0.24: butchery by one hand. A sharp turn within one touch begins a new cut on a falling body (and nothing else); a falling body can be cut
-// for T.kill.window after the cut before; the second cut shows an empty third place under his call-out.
+// for T.kill.window after the cut before; the second cut shows an empty third place under his call-out. v0.24.1: a later leg of the same touch
+// must come back within T.kill.near of where he was cut, is given T.kill.windowSame, and cuts no falling body once it has struck a living man.
 import { duel } from './_kit.mjs';
+import * as V from './_verify-v46-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, T = window.__engine.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const scr = (g, p) => P(g, () => geo.toScreen(arg[0], arg[1]), p);
@@ -114,7 +116,9 @@ export default async function (t) {
     await g.close();
     // beheaded, then one more leg in the same touch: two ticks and the empty third
     ({ g, m } = await one(t, {}));
-    const pts = []; for (const p of [[m.head[0] - 40, m.head[1] - 6], [m.head[0] + 40, m.head[1] + 6], [m.chest[0], m.chest[1] + 40]]) { const q = await scr(g, p); pts.push([q.x, q.y]); }
+    // v0.24.1: the way back crosses his head again (where he was cut); v0.24's way back, from the head's far side down below his chest, passes
+    // more than T.kill.near from that point, and the PRD's rule 1 makes it no further cut
+    const pts = []; for (const p of [[m.head[0] - 40, m.head[1] - 6], [m.head[0] + 40, m.head[1] + 6], [m.head[0] - 30, m.head[1] + 16]]) { const q = await scr(g, p); pts.push([q.x, q.y]); }
     await touch(g, pts); await g.frames(2); r = await state(g);
     t.ok('beheaded, then turned back down through him in the same touch: BEHEADED, -2, two ticks and the empty third', r.bal === -2 && r.calls.length === 1 && r.calls[0][0] === 'behead' && r.calls[0][1] === 2 && r.calls[0][2] === 1, JSON.stringify(r));
     await g.close();
@@ -130,6 +134,87 @@ export default async function (t) {
     const q0 = await scr(g, [m.chest[0] - 10, m.chest[1] - 40]), q1 = await scr(g, [m.chest[0] + 10, m.chest[1] + 60]);
     await touch(g, [[q0.x, q0.y], [q1.x, q1.y]]); await g.frames(2); r = await state(g);
     t.ok('a second touch after the window: nothing (still one cut, CUT, -1)', r.bal === -1 && (r.cps[0] || 1) === 1 && r.calls.every((c) => c[0] === 'cut' && c[2] === 0), JSON.stringify(r));
+    await g.close();
+  }
+
+  // v0.24.1: a scribble over one man with a second living man close behind; a loop; the same-touch window's edges; pause, the last heart
+  // and the night's end in the middle of a slow butchery
+  {
+    const g = await V.night(t, { w: 844, h: 390, n: 4 });
+    const scrib = async (ms, sh, o = { px: 10 }) => { const c = sh.phi ? [ms[0].chest[0], ms[0].chest[1] + 12] : ms[0].chest; await V.touch(g, await V.toScr(g, V.scribble(c, sh)), o); await g.frames(3); return V.state(g); };
+    // 40 units behind him, the second man is under the scribble's first leg too: both are scribbled across three times, both BUTCHERED (-6)
+    let ms = await V.place(g, [{ kit: 'brute', dx: 150 }, { kit: 'brute', dx: 190 }]);
+    let r = await scrib(ms, {});
+    t.ok('a scribble across one man (legs 50 each way), a second man 40 behind him and under the same legs: both killed by the first leg, both cut three times, both BUTCHERED, -6', r.kills === 2 && r.bal === -6 && r.calls.filter((c) => c[0] === 'butcher').length === 2, JSON.stringify(r));
+    await g.frames(100);
+    // a scribble along the first man's body, the second 110 behind and clear of it: only the first is butchered (at 40 to 70 behind, in this
+    // setup, the first leg kills the man behind as well, at the front man's place: noted in the v0.24.1 builder's report, not chased here)
+    ms = await V.place(g, [{ kit: 'brute', dx: 150 }, { kit: 'brute', dx: 260 }]);
+    r = await scrib(ms, { phi: Math.PI / 2, amps: [45, 45, 45, 45], drift: 2 });
+    let alive = await V.P(g, () => S.fighters.filter((f) => !f.dead).map((f) => f.id));
+    t.ok('a scribble along one man\'s body, a second man 110 behind him: the first BUTCHERED, -3; the second untouched and standing', r.kills === 1 && r.bal === -3 && r.calls.length === 1 && r.calls[0][0] === 'butcher' && alive.includes(ms[1].id), JSON.stringify({ r, alive }));
+    await g.frames(100);
+    // the legs reach the man behind only on their far ends: each leg that strikes him then cuts no falling body, so the one in front is cut by
+    // the legs that strike nobody (a scribble of five legs: kill, a leg that kills the second man, then back, out, back)
+    ms = await V.place(g, [{ kit: 'brute', dx: 150 }, { kit: 'brute', dx: 205 }]);
+    r = await scrib(ms, { amps: [40, 10, 40, 75, 40, 75] });
+    t.ok('a scribble over one man whose far ends reach a second man behind: the first BUTCHERED by the legs that struck nobody, the second killed once and never by a leg that struck the first', r.kills === 2 && r.calls.some((c) => c[0] === 'butcher') && r.bal <= -4 && r.bal >= -6, JSON.stringify(r));
+    await g.frames(100);
+    // a spiral of one and a half loops over him: a loop comes back on itself but is no turn, so no butchery
+    for (const R of [40, 30]) {
+      const [m] = await V.place(g, [{ kit: 'throw', dx: 150 }]);
+      const c = m.chest, pts = Array.from({ length: 55 }, (_, i) => { const a = Math.PI * 3 * i / 54, rr = R * (1 - 0.5 * i / 54); return [c[0] + rr * Math.cos(a + Math.PI), c[1] + rr * Math.sin(a + Math.PI)]; });
+      const c0 = await V.P(g, () => S.cutId);
+      await V.touch(g, await V.toScr(g, pts), { px: 10 }); await g.frames(3); r = await V.state(g);
+      const turns = (await V.P(g, () => S.cutId)) - c0 - 1;
+      t.ok(`a spiral of one and a half loops (radius ${R} closing to ${R / 2}) over one man: no turn, not BUTCHERED`, turns === 0 && !r.calls.some((q) => q[0] === 'butcher') && r.kills === 1, JSON.stringify({ r, turns }));
+      await g.frames(100);
+    }
+    // the window for a further leg of the same touch: the finger rests at the corner after the second cut, then comes back across him in one move
+    for (const [name, early, want] of [['just inside', -3, true], ['just outside', 3, false]]) {
+      const [m] = await V.place(g, [{ kit: 'brute', dx: 150 }]);
+      const p = await V.toScr(g, [[m.chest[0] - 50, m.chest[1]], [m.chest[0] + 50, m.chest[1] + 4], [m.chest[0] - 50, m.chest[1] + 8], [m.chest[0] + 50, m.chest[1] + 12]]);
+      await g.down(p[0][0], p[0][1], 7);
+      for (const [a, b] of [[p[0], p[1]], [p[1], p[2]]]) for (let k = 1; k <= 10; k++) { await g.frames(1); await g.move(a[0] + (b[0] - a[0]) * k / 10, a[1] + (b[1] - a[1]) * k / 10, 7); }
+      await g.frames(1);
+      const t0 = await V.P(g, () => { const cp = S.halves[0] && S.halves[0].cp; return cp ? { t: cp.t, hold: cp.hold, n: cp.n, w: T.kill.windowSame } : null; });
+      const wait = Math.round((t0.w - t0.t + Math.max(0, t0.hold)) * 60) + early; // the hold after a cut stops his clock
+      await g.frames(Math.max(0, wait - 1));
+      await g.move(p[3][0], p[3][1], 7); await g.frames(2);
+      r = await V.state(g); await g.up(p[3][0], p[3][1], 7); await g.frames(2);
+      const got = r.calls.some((c) => c[0] === 'butcher');
+      t.ok(`a third leg of the same touch ${name} T.kill.windowSame after the second cut: ${want ? 'BUTCHERED, -3' : 'nothing, CUT, -1'}`, t0.n === 2 && got === want && r.bal === (want ? -3 : -1), JSON.stringify({ t0, wait, r }));
+      await g.frames(100);
+    }
+    // pause in the middle of a slow butchery (after two cuts): the touch ends as if lifted; nothing more is cut, the number stays, no error
+    {
+      const [m] = await V.place(g, [{ kit: 'brute', dx: 150 }]);
+      const pts = await V.toScr(g, V.scribble(m.chest, {}));
+      await V.touch(g, pts.slice(0, 3), { px: 3, keep: true });
+      const a = await V.state(g);
+      await V.P(g, () => { window.__engine.game.scenes.play.pauseNow(); return 1; }); await g.frames(30);
+      const b = await V.state(g);
+      await V.P(g, () => { S.pause = null; return 1; });
+      await g.move(pts[3][0], pts[3][1], 7); await g.frames(2); await g.up(pts[3][0], pts[3][1], 7); await g.frames(60);
+      const c = await V.state(g);
+      t.ok('a slow butchery paused after its second cut: paused, nothing moves on him and nothing is lost; the touch ends there, so no BUTCHERED, and the number stays -1 after', a.cuts[0] === 2 && b.cuts[0] === 2 && JSON.stringify(a.cuts) === JSON.stringify(b.cuts) && !c.calls.some((q) => q[0] === 'butcher') && c.bal === -1, JSON.stringify({ a, b, c }));
+      await g.frames(100);
+    }
+    await g.close();
+  }
+  // the last heart lost, and the night's end, in the middle of a slow butchery: the dawn comes and its number is the number of the night
+  for (const how of ['the last heart', 'the incense out']) {
+    const g = await V.night(t, { w: 844, h: 390, n: 4 });
+    const [m, k] = await V.place(g, how === 'the last heart' ? [{ kit: 'brute', dx: 150 }, { kit: 'slash', dx: -70, tell: 0.995 }] : [{ kit: 'brute', dx: 150 }]);
+    const pts = await V.toScr(g, V.scribble(m.chest, {}));
+    await V.touch(g, pts.slice(0, 3), { px: 3, keep: true });
+    if (how === 'the last heart') await V.P(g, () => { S.inv = 0; S.lives = 1; const e = S.fighters.find((f) => f.id === arg); e.held = false; e.st = e.wt - 0.01; return 1; }, k.id); // the man on his other side strikes now
+    else await V.P(g, () => { S.clock = 0.01; return 1; });
+    await g.until(() => window.__engine.game.scenes.play.state.over, 240).catch(() => {});
+    await V.touch(g, [pts[2], pts[3]], { px: 3, keep: true }).catch(() => {});
+    await g.frames(60);
+    const r = await V.P(g, () => { const res = window.__engine.ledger.entries.filter((e) => e.k === 'result').at(-1); return { over: S.over, bal: S.bal, res: res && res.d.bal, calls: geo.calls().map((c) => c.kind) }; });
+    t.ok(`${how} in the middle of a slow butchery: the night ends, and the dawn's number is the night's number (-1 if the end came before the third cut, -3 if after)`, r.over && r.res === r.bal && (r.bal === -1 || r.bal === -3), JSON.stringify(r));
     await g.close();
   }
 

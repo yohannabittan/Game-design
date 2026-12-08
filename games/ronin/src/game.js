@@ -78,7 +78,7 @@ const TUNING = {
   // axis, and passes clear of his chest (chest: its radius, the body's mark in bullet time); CUT otherwise. w: a drawn fighter's half-width (his own units). butcher: after a killing stroke his
   // falling body can still be cut for `window` seconds from the last cut (each further cut holds him `hold` seconds, the clock stopped,
   // and throws his pieces `jolt` units a second apart); the third stroke on one man is BUTCHERED
-  kill: { w: 9, neck: 7, neckAng: 0.7, head: 9.5, chest: 10, window: 0.6, hold: 0.14, jolt: 60, turn: 110, turnGo: 24, turnSee: 10, reach: 14, follow: 120, callHold: 0.2 }, // v0.24: turn (degrees), turnGo (least travel before it), turnSee (how far back the path must have come to judge it): a turn within one touch is a new cut on a falling body; reach + follow * (seconds his pieces have flown): how near a further cut in the same touch need pass them; callHold: the age (fully inked) his call-out is held at while it shows the empty third place
+  kill: { w: 9, neck: 7, neckAng: 0.7, head: 9.5, chest: 10, window: 0.6, windowSame: 1.5, hold: 0.14, jolt: 60, turn: 110, turnGo: 24, turnSee: 10, turnStraight: 0.8, near: 26, callHold: 0.2 }, // v0.24: turn (degrees), turnGo (least travel before it), turnSee (how far back the path must have come to judge it): a turn within one touch is a new cut on a falling body; v0.24.1: turnStraight: a leg whose ends are nearer than this share of its length is a curve, and its end no turn (a loop is not a scribble); near: how close a later leg of the same touch must come back to where he was cut; windowSame: the time it is given between such cuts (window: a new touch's); callHold: the age (fully inked) his call-out is held at while it shows the empty third place
   // the weapon hand (A1): r: the disc round his grip (stage units); show: a debug ring on every hand (off when shipped)
   // look: a stroke grazing his body's near-miss halo while still heading for the disc (within this far along it) waits to see if it reaches it;
   // wait: a thumb that pauses there that long (s) cuts him after all
@@ -358,7 +358,8 @@ const easeOut = (t) => { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); };
 const R2 = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 function bend(a, b, k) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [mx + dy / L * k, my - dx / L * k]; }
-function ptSeg(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; const t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0; return Math.hypot(px - (ax + dx * t), py - (ay + dy * t)); }
+function nearOnSeg(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; const t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0; return [ax + dx * t, ay + dy * t]; }
+function ptSeg(px, py, ax, ay, bx, by) { const q = nearOnSeg(px, py, ax, ay, bx, by); return Math.hypot(px - q[0], py - q[1]); }
 function segCross(ax, ay, bx, by, cx_, cy_, dx, dy) {
   const o = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
   return o(ax, ay, bx, by, cx_, cy_) * o(ax, ay, bx, by, dx, dy) < 0 && o(cx_, cy_, dx, dy, ax, ay) * o(cx_, cy_, dx, dy, bx, by) < 0;
@@ -1051,7 +1052,7 @@ function killFighter(b, px, py, dx, dy, big, kind = 'cut', more = []) { // more:
   const F = flav(); if (F.r > 0 && !S.pk) snd.blood(F.r); // v0.10: a low beat under the cut, in blood
   const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const nx = -dy, ny = dx, snap = Object.assign({}, b), H = kind === 'behead' ? headW(b) : null;
   // v0.11: his body is a set of pieces, each his painting cut by every line through it; until it has fallen away (TUNING.kill) it can be cut again
-  const cp = { n: 1, t: 0, fly: 0, hold: 0, sid: S.cutId, tid: S.strokeId, call: S.lastCall, mv: S.lastMv || 0, kind, done: !!S.pk || kind === 'butcher' || kind === 'mark' };
+  const cp = { n: 1, t: 0, hold: 0, at: [px, py], sid: S.cutId, tid: S.strokeId, call: S.lastCall, mv: S.lastMv || 0, kind, done: !!S.pk || kind === 'butcher' || kind === 'mark' };
   if (kind === 'mark') { inkDown(b, snap, cp, px, py, dx, dy); return; } // v0.12: the brush puts him down whole, a slash of ink across him
   if (crestOn() && CREST_W[T.fighters[b.kit].w]) { dropSword(b); snap.dropW = true; } // v0.15: on night 4 his sword falls from his hand and lies where it fell
   for (const sd of [1, -1]) {
@@ -1100,11 +1101,16 @@ function gore(x, y, nx, ny, most) { // v0.11: the bloodiest thing in the game: a
   for (let i = 0; i < (most ? 4 : 1); i++) addDecal(x + (Math.random() - 0.5) * 120, y + (Math.random() - 0.5) * 90, 40 + Math.random() * 50, 2.4, true);
   if (most) { S.redFlash = Math.max(S.redFlash, 0.4); snd.blood(1); }
 }
+const cutWindow = (cp) => cp.tid === S.strokeId && S.down ? T.kill.windowSame : T.kill.window; // v0.24.1: how long after his last cut he can be cut again
 // a stroke through a body already falling (v0.11): each further cut jolts and holds him and takes another piece; the third is BUTCHERED
 function butcherTest(ax, ay, bx, by) {
+  if (S.legHit === S.cutId) return; // v0.24.1: a leg that has struck a living man cuts no falling body
   for (const cp of new Set(S.halves.map((h) => h.cp))) {
-    if (cp.done || cp.sid === S.cutId || cp.t > T.kill.window) continue;
-    const p = carve(cp, ax, ay, bx, by, cp.tid === S.strokeId ? T.kill.reach + T.kill.follow * cp.fly : 0); if (!p) continue; // v0.24: a scribble's reach, growing as his pieces fly apart; separate touches as before
+    const same = cp.tid === S.strokeId; // v0.24.1: a later leg of the touch that cut him: it must come back to where he was cut, and is given longer
+    if (cp.done || cp.sid === S.cutId || cp.t > cutWindow(cp)) continue;
+    let p;
+    if (same) { if (ptSeg(cp.at[0], cp.at[1], ax, ay, bx, by) > T.kill.near) continue; p = carve(cp, ax, ay, bx, by, T.kill.near) || nearOnSeg(cp.at[0], cp.at[1], ax, ay, bx, by); }
+    else { p = carve(cp, ax, ay, bx, by); if (!p) continue; }
     cp.sid = S.cutId; cp.tid = S.strokeId; cp.n++; cp.t = 0; cp.hold = T.kill.hold; S.strokeHit = true;
     const L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L, most = cp.n >= 3;
     gore(p[0], p[1], nx, ny, most); S.slashes.push({ x: p[0], y: p[1], dx: -ny, dy: nx, age: 0, max: 0.3, len: 90, red: true });
@@ -1353,8 +1359,9 @@ function strokeTest(ax, ay, bx, by) {
     for (const [name, h] of [['plate', t.plate], ['steel', t.steel], ['hand', t.hand], ['body', t.body]]) if (h && h.u < best) { best = h.u; k = name; } // ties: the earlier name
     // the body's near-miss halo never beats the hand (A1d): a piece that only grazes the halo while heading for his fist waits for the next piece
     if (k === 'body' && t.body.halo && t.hand) k = 'hand';
-    if (pend && k !== 'hand' && ((k && !(k === 'body' && t.body.halo)) || !handAhead(e, bx, by, dx, dy))) { e.halo = null; S.strokeHit = true; haloKill(e, pend); continue; } // it grazed him first: as before
+    if (pend && k !== 'hand' && ((k && !(k === 'body' && t.body.halo)) || !handAhead(e, bx, by, dx, dy))) { S.legHit = S.cutId; S.legHitL = S.strokeLen; e.halo = null; S.strokeHit = true; haloKill(e, pend); continue; } // it grazed him first: as before
     if (!k) continue;
+    S.legHit = S.cutId; S.legHitL = S.strokeLen; // v0.24.1: this leg has met a living man
     if (k === 'body' && t.body.halo && handAhead(e, bx, by, dx, dy)) { if (!pend) e.halo = { id: S.strokeId, b: t.body, dx, dy, at: now }; S.strokeHit = true; continue; }
     e.halo = null;
     if (k === 'hand' && e.noHand) { const w = steelEdges(e)[0]; if (!w) continue; k = 'steel'; t.steel = { u: t.hand.u, w, p: { x: t.hand.x, y: t.hand.y } }; } // v0.7, lessons 2 and 4: his fist is steel, not a hand to strike
@@ -1533,7 +1540,7 @@ function endStroke(h) { // a bullet-time stroke met steel: a clang
 
 // ---------- the stroke, from the thumb (stage coordinates)
 function strokeDown(x, y) {
-  S.down = true; S.downT = now; S.strokeId++; S.cutId++; S.leg = { s: [x, y], a: [x, y], ad: 0, sL: 0, aL: 0, tail: [] }; S.strokeHit = false; S.strokeLen = 0; S.spd = 0; S.maxPx = 0; S.pend = []; S.heldAt = -1; S.trail = [{ x, y, t: now }];
+  S.legHit = -1; S.down = true; S.downT = now; S.strokeId++; S.cutId++; S.leg = { s: [x, y], a: [x, y], ad: 0, sL: 0, aL: 0, tail: [] }; S.strokeHit = false; S.strokeLen = 0; S.spd = 0; S.maxPx = 0; S.pend = []; S.heldAt = -1; S.trail = [{ x, y, t: now }];
   S.deadId = (!S.pk && S.rn.exp > 0) ? S.strokeId : -1; if (S.deadId === S.strokeId) snd.nope(); // exposed: this stroke is ignored
   if (S.pk && S.pk.ph === 'draw') S.pk.m0 = S.pk.marks.length;
 }
@@ -1576,7 +1583,8 @@ function turnStep(x, y) {
   if (ds >= L.ad) { L.a = [x, y]; L.ad = ds; L.aL = S.strokeLen; L.tail = []; return; }
   const vx = x - L.a[0], vy = y - L.a[1], v = Math.hypot(vx, vy);
   if (v < K.turnSee || L.aL - L.sL < K.turnGo || ((L.a[0] - L.s[0]) * vx + (L.a[1] - L.s[1]) * vy) / (L.ad * v) > Math.cos(K.turn * Math.PI / 180)) { L.tail.push([x, y]); return; }
-  S.cutId++;
+  if (L.ad < K.turnStraight * (L.aL - L.sL)) { S.leg = { s: L.a, a: [x, y], ad: v, sL: L.aL, aL: S.strokeLen, tail: [] }; return; } // v0.24.1: a loop comes back on itself as a scribble does, but it is no turn
+  S.cutId++; if (S.legHit === S.cutId - 1 && S.legHitL > L.aL) S.legHit = S.cutId; // a living man met after the turn's point was met by the new leg
   let q = L.a; for (const r of L.tail) { butcherTest(q[0], q[1], r[0], r[1]); q = r; } // the path since the turn, for the new cut; this piece is judged next
   S.leg = { s: L.a, a: [x, y], ad: v, sL: L.aL, aL: S.strokeLen, tail: [] };
 }
@@ -1818,9 +1826,9 @@ function fx(dt) {
     }
   }
   S.parts = S.parts.filter((p) => p.life < p.max);
-  for (const c of new Set(S.halves.map((h) => h.cp))) { if (c.hold > 0) c.hold -= dt; else { c.t += dt; c.fly += dt; } if (c.call && c.call.empty && !c.done) { if (c.t > T.kill.window) { c.call.ticks = c.call.t0; c.call.empty = 0; } else c.call.age = Math.min(c.call.age, T.kill.callHold); } } // v0.11: a further cut holds him a moment; v0.24: his call-out holds, with its empty third place, while he can still be cut, then dries as any other
+  for (const c of new Set(S.halves.map((h) => h.cp))) { if (c.hold > 0) c.hold -= dt; else c.t += dt; if (c.call && c.call.empty && !c.done) { if (c.t > cutWindow(c)) { c.call.ticks = c.call.t0; c.call.empty = 0; } else c.call.age = Math.min(c.call.age, T.kill.callHold); } } // v0.11: a further cut holds him a moment; v0.24: his call-out holds, with its empty third place, while he can still be cut, then dries as any other
   for (const h of S.halves) { if (h.down) { h.age += dt; h.r = h.down * Math.PI / 2 * 0.94 * easeOut(h.age / 0.45); h.y = -6 * easeOut(h.age / 0.45); continue; } if (h.cp.hold > 0) continue; h.age += dt; h.vy += 1050 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; }
-  S.halves = S.halves.filter((h) => h.age < 1.5);
+  S.halves = S.halves.filter((h) => h.age < 1.5 || (!h.cp.done && h.cp.t <= cutWindow(h.cp))); // v0.24.1: a scribble's pieces stay while it may still cut them
   for (const d of S.decals) d.age += dt; S.decals = S.decals.filter((d) => d.age < d.life);
   for (const f of S.floats) { if (f.delay > 0) { f.delay -= dt; continue; } f.age += dt; } S.floats = S.floats.filter((f) => f.age < f.max);
   for (const c of S.calls) c.age += dt; S.calls = S.calls.filter((c) => c.age < callLife(c));
