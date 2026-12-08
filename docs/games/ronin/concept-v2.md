@@ -687,3 +687,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer, of the same first-time player: "Also when she replayed level 1 she wanted to see the whole fetching the sword but all it did was the cutting of the flame very fast / She felt the memory went by too fast".
 - `prd-v0.28.md`: a panel of the past waits for a tap (and turns by itself after about 7 s); the scroll TWENTY YEARS AGO replays the whole first-dawn scene, the sword's drawing and the cut through the flame included; the father's death gets a line (draft words, the designer's to change). The repaint of that panel is held unless the words are not enough.
 
+### 2026-12-08 23:00 UTC: what the memories hold
+
+- The designer: "Yeah so the starting story is great but then a single panel is too small a reward and an addition to the narration / Also I think the mercy and blood telling should have more panels about mercy and blood from the past / But I like the idea of retelling the same panels also / So I'm not sure".
+- The orchestrator's proposal (`MEMORIES-PLAN-2026-12-08.md`, a draft to react to; nothing briefed or built): a telling retells the same panels and adds one or two only it has (blood: what he did; mercy: what he spared); no memory stays a single picture (the road's three and the crest grow to three panels each). A first slice of eight panels fits the art budget beside the smith; the whole does not.
+
