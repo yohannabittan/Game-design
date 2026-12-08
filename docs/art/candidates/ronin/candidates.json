@@ -391,5 +391,21 @@
         "mark-bloodless-C.png"
       ]
     }
+  },
+  "pack43": {
+    "pack": "43",
+    "note": "the two marks again: untouched A two commas, B full disc, C disc with a dark dot; bloodless A four petals, B six narrow petals, C seven petals one fallen (files mark43-*; Pack 42's mark-* kept)",
+    "assets": {
+      "mark43-untouched": [
+        "mark43-untouched-A.png",
+        "mark43-untouched-B.png",
+        "mark43-untouched-C.png"
+      ],
+      "mark43-bloodless": [
+        "mark43-bloodless-A.png",
+        "mark43-bloodless-B.png",
+        "mark43-bloodless-C.png"
+      ]
+    }
   }
 }
