@@ -591,3 +591,9 @@ The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what'
 - `ronin-v49` is live (what is lit is exactly what ends bullet time; a thrower no target once his kunai lands; empty bullet time ends; no chest mark over a whole plate; Space sheathes).
 - The designer: "we should talk about the sword smith. And we should talk about the powers also". A conversation, not yet a decision; the orchestrator laid out what is built (`RULES.md` section 9) and its questions.
 
+### 2026-12-08 13:12 UTC: the art key works again
+
+- The designer asked what was wrong with the network secret. Found by test: the proxy was sending the saved value as the whole `Authorization` header and the value was the bare key, so OpenAI answered "Missing bearer authentication in header" even to a request that carried its own Bearer header. The designer saved it again with `Bearer ` in front; the models request answers 200 at 13:11 UTC.
+- Told to the designer: the environment also carries a plain variable `art_key` (164 characters, not read or printed), readable by every session and command; nothing uses it; delete it, and for care issue a fresh key into the secret alone.
+- Art Packs 42 (the crest, night 4's road place, six mark options) and 42b (the two scrolls) reopened as two artist sessions; a check-in in 25 minutes.
+
