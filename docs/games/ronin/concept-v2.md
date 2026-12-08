@@ -541,3 +541,11 @@ The designer: "Hey, we have a bunch more usage and it resets in 1 hour, so what'
 - Sent to the designer as stills and GIFs: the tellings, the marks, the wild looks, the title; and a throwaway sketch of the storm night's weather (A quiet rain, B driving rain with gusts, C the same with far lightning), waiting for their pick.
 - Unjudged, for the designer's play: whether the looks are wild enough (the builder doubled them once; `TUNING.wild` holds the dials); the marks are small at 36 and the sword's knot hardly shows on a small phone until they are painted; red characters on the title's ochre scrolls are faint at 667 wide; he stands ready on the title, not at rest.
 - The landings: two died for memory before the runner was changed to share one browser (retro inbox).
+
+### 2026-12-08 08:10 UTC: "why do I have the seals and not the memory?"
+
+- The designer, with a screenshot of the road on `ronin-v43` (night 1: two seals held, its scroll tied; night 2's scroll open): "can you explain to me why in the first level i have a fire and earth seal but i dont have the memory? also i will fix the art so we can make the scrolls better looking".
+- Why: TWENTY YEARS AGO is earned by watching night 1's dawn scene to its end (`dawnSeen`), not by a seal. Their save holds the seals and not `dawnSeen`: night 1 was cleared before the scene existed, or the scene was cut short. Orchestrator's reading, not seen in the save itself.
+- The finding: nothing on the road says how a tied scroll is earned. `prd-v0.21.1.md`: a tap on a tied scroll writes one line saying where it waits. How a memory is earned is left alone.
+- The art key still answers 401 ("Missing bearer authentication in header") at 08:05 UTC.
+
