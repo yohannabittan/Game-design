@@ -431,5 +431,42 @@
         "head-d-lacquer.png"
       ]
     }
+  },
+  "pack48": {
+    "pack": "48",
+    "note": "the smith's wares as ladders: eight new swords (sheathed above, drawn below) with the black katana as the ninth, cut-mark samples, and eleven head pieces (head48-<id>.png is the registered painting's top 640 rows; -worn is him wearing it on the 1024 canvas of ronin-ready)",
+    "assets": {
+      "sword48": [
+        "sword48-w1.png",
+        "sword48-w2.png",
+        "sword48-w3.png",
+        "sword48-w4.png",
+        "sword48-r1.png",
+        "sword48-r2.png",
+        "sword48-r3.png",
+        "sword48-r4.png"
+      ],
+      "mark48": [
+        "mark48-white.png",
+        "mark48-red.png"
+      ],
+      "head48-earth": [
+        "head48-e2-worn.png",
+        "head48-e3-worn.png",
+        "head48-e4-worn.png"
+      ],
+      "head48-red": [
+        "head48-r2-worn.png",
+        "head48-r3-worn.png",
+        "head48-r4-worn.png",
+        "head48-r5-worn.png"
+      ],
+      "head48-white": [
+        "head48-w2-worn.png",
+        "head48-w3-worn.png",
+        "head48-w4-worn.png",
+        "head48-w5-worn.png"
+      ]
+    }
   }
 }
