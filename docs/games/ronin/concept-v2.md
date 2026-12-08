@@ -631,3 +631,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 
 - The designer, on Pack 46: "i like light on land but the wreath is showingup not well its overlapped". Decided: UNTOUCHED lights the night's moon from behind and the light falls on the land; BLOODLESS wreathes it; the wreath always sits on top in its full white. `prd-v0.26.md` (the secrets): hidden until earned, decorating the stop on the road, and arriving on the dawn's own moon when earned. The small stamps of v0.19 and the card's two rows go.
 
+### 2026-12-08 16:35 UTC: the verifier on night 4
+
+- The v51 verifier (a fresh Opus): one thing to fix, nothing blocking. A thumb that lands on the pause button's edge and lifts just off it starts bullet time (or sheathes it) where it used to pause. Also: men who now climb can come up on top of one another (the five kinds share climb spots); the halberdier's blade runs off the side of the screen in his wind-up (older than v51). Held: no man runs off the top of the screen; every perched thrower is whole; a slash at the man on the eave never pauses; every night is lost the ordinary way. `prd-v0.17.1.md` for the first two.
+- Its count of men by way and side, for tuning later: night 2: 24 walk, 14 climb, 24 from above; night 3: 23, 23, 15; night 4: 33, 26, 13 (twelve of the thirteen from above fight on the right).
+
