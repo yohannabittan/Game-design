@@ -407,5 +407,29 @@
         "mark43-bloodless-C.png"
       ]
     }
+  },
+  "pack47": {
+    "pack": "47",
+    "note": "the smith: the forge place, four sheathed swords (a-d), and a hat test: ronin-ready bare-headed with four head pieces (all registered to the 1024 canvas of ronin-ready)",
+    "assets": {
+      "forge": [
+        "forge.png"
+      ],
+      "sword": [
+        "sword-a.png",
+        "sword-b.png",
+        "sword-c.png",
+        "sword-d.png"
+      ],
+      "ronin-ready-bare": [
+        "ronin-ready-bare.png"
+      ],
+      "head": [
+        "head-a-straw.png",
+        "head-b-travel.png",
+        "head-c-fox.png",
+        "head-d-lacquer.png"
+      ]
+    }
   }
 }
