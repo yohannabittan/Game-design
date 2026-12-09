@@ -729,3 +729,7 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 The designer, after playing `sketches/duel2.html`: "I've played some but I don't fully understand how to fight him." The finding: the sketch does not teach itself. Its only help is a small caption per move. A third sketch (`duel3.html`) teaches inside the fight: when to stroke the pole, what the opening is, what hand and body each do, one new move at a time.
 
 The designer, a little later: "it feels like to me that there should be a way to export from these play tests so you can get more detail on what I'm doing don't you think? I was able to parry a bunch but I don't know what makes red vs white." So: the parry is learnable as sketched; the opening (hand fills white, body fills red, and what each ends in) is not. And a touchable sketch gets a COPY button on its end card that exports the try, as the game's own export does.
+
+### 2026-12-09 04:50 UTC: how the student is fought (the designer's rule)
+
+The designer: "I was thinking that you can parry and strike the weapon or hands for mercy and strike armor and then body for the end." The duel takes the nights' own grammar: a parry opens him; weapon or hands for mercy; armour off and then the body for the end. The third sketch is built on this (with a dial for whether a parry itself counts toward mercy). Foundational, so it is settled by play, not by this note.
