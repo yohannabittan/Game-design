@@ -718,3 +718,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer shared a talk on how a team settled a foundational system (five ways to settle a disagreement; working it through together is the best and the dearest), then: "I think we need to define when I step in and an aspect of that is cost", and, on the orchestrator's proposed thresholds: "Let's say art under 10$ for art / And under 5% of weekly usage / Or 3h of building / You can do without asking me".
 - Written into `CLAUDE.md` ("Who decides, and when the designer is asked"). The plan's weekly usage cannot be read from here: until the designer gives the percentage their usage page shows, 5% is taken as about US$20 of the ledger's API-equivalent (the last seven days were about US$366).
 
+### 2026-12-09 01:20 UTC: the duel, first reaction
+
+- The designer, on the duel's sketch (`sketches/duel.html`): "The concept is good but the fight is too repetitive and the parrying point is a bit too tough if it comes at the end of the round if it's a separate boss fight that you can try again and again we should make it harder and longer with different moves and things / Apart from that this is a very good direction".
+- Read as: parry-then-choose stays. A student is his own fight, apart from the night, retried at once when lost (so a loss never costs the night before it); because it can be retried it may be long and hard; it needs several different moves, each answered differently, and stages that change. A second sketch for the hand before anything is built (foundational: more than one try expected).
+
