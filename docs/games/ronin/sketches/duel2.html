@@ -822,7 +822,7 @@ Kit.run({ update: (dt) => update(dt * TS), draw });
 // ---- recording and test hooks. The GIF is a staged run: a scripted string list, played by the bot, with the first stage nearly done.
 let simFrame = -1;
 Kit.record({ frames: 270, fps: 18, frame(n) {
-  if (n < simFrame || simFrame < 0) { botMode = 'white'; if (n === 0) { TRIES = 0; newRun(false); S.grip = 2; DEMO = [['sweep'], ['feint', 'thrust'], ['knife', 'chop'], ['cross', 'sweep']]; B.gap = 0.5; simFrame = 0; } }
+  if (n < simFrame || simFrame < 0) { botMode = 'white'; if (n === 0) { TRIES = 0; newRun(false); S.grip = 2; DEMO = [['sweep'], ['knife', 'thrust'], ['feint'], ['cross', 'sweep']]; B.gap = 0.5; simFrame = 0; } }
   while (simFrame < n) { for (let i = 0; i < 3; i++) update(1 / 54); simFrame++; }
   draw();
 } });
