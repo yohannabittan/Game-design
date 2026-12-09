@@ -9,6 +9,8 @@ const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.s
 const N = (s) => ({ best: 9, seals: s });
 const RICH = (wear, nights) => ({ __v: 12, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: true, memGlow: [], untouchedSeen: true, bloodlessSeen: true, last: 2, wear: { sword: wear },
   nights: nights || { 1: N({ void: 'void', earth: 'earth' }), 2: N({ void: 'light', fire: 'fire', earth: 'earth' }), 3: N({ void: 'wind', fire: 'blood' }), 4: N({ fire: 'sword' }) } } });
+// v0.29.1: the fights wear swords this save has opened (a sword not yet open is worn as his katana)
+const OPEN = { 1: N({ void: 'void', earth: 'earth' }), 2: N({ void: 'void', earth: 'earth', fire: 'fire' }), 3: N({ void: 'void', earth: 'earth', fire: 'fire' }), 4: N({ void: 'void', earth: 'earth', fire: 'fire' }) };
 const smithOpen = async (g) => { await P(g, () => { E.setScene('smith'); return 1; }); await g.until(() => { const M = window.__engine.game.scenes.smith.geo; return M.forge().ok && M.rows().every((r) => r.art) && M.him(); }, 600); await g.frames(20); };
 const gif = async (dir, name, fps = 20) => { await framesToGif(dir, OUT + name, fps, 667); };
 
@@ -35,7 +37,7 @@ export default async function (t) {
   }
   // fights: the flame blade and the crystal branch, a few strokes each; and a still of each family's line
   for (const id of ['r3', 'w4', 'e8', 'r4', 'w3', 'w6', 'e1']) {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, dpr: 2, raw: RICH(id) }), dir = TMP + id + '/'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, dpr: 2, raw: RICH(id, OPEN) }), dir = TMP + id + '/'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
     await P(g, () => { geo.pickNight(2); E.setScene('play'); const s = P.state; s.waves = []; s.pending = []; s.wtimer = 1e9; s.inv = 99; return 1; });
     await g.until((id) => window.__engine.game.scenes.play.geo.swordReady(id) && window.__engine.game.scenes.play.geo.art().kat.ok, 600, id); await g.frames(30);
     let n = 0; const snap = async () => { await g.page.screenshot({ path: `${dir}${String(n++).padStart(3, '0')}.png` }); };

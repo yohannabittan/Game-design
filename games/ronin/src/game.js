@@ -309,19 +309,27 @@ const TUNING = {
     // the road, one for each telling beyond the plain (road units): their radius, apart, how far below the scroll's middle, red and pale.
     // note: "ANOTHER TELLING OPENS" at dawn waits this long after the count lines (and the seal's line, if it has one)
     tell: { size: 26, hit: 44, gap: 54, foot: 4, dim: 0.42, dots: { r: 2.2, gap: 7, below: 20, col: ['#c0392b', '#f1dfcb'] }, note: 0.4 } },
-  // v0.29, the smith (screen px unless said). panel: the rack's left and right edges (shares of the screen's width), under the marks; row: the
-  // tallest a row may be and the gap between rows; mark: a ladder's brushed ring (radius) in its touch box; him: his height (a share of the
-  // screen's) and where his feet stand (a share of the width); fit: every sword in the rack drawn at one scale, the longest spanning this share of
-  // its room, and at most this many row heights tall; need: the room kept at a row's right for what it asks, a seal's size there, an earth
-  // ring's radius and spacing; dim: a closed sword's faintness; shake: a closed sword's shake when tapped (s, px); sample: the cut line drawn
+  // v0.29, the smith (screen px unless said). rack: its left edge (a share of the screen's width) and how far its right edge keeps from the painted
+  // smith (it also keeps 100 px from the right edge, the right thumb's corner); row: the tallest a row may be, the gap between rows and the least
+  // gap; foot: the room kept under the rack, and the most of the safe inset at the foot honoured (v0.29.1: seven 44 px rows fit at 844 x 390 with a
+  // home bar); mark: a ladder's brushed ring (radius) in its touch box, the gap between boxes and their top; him: his height (a share of the
+  // screen's) and where his feet stand (a share of the width); forge (v0.29.1): the painting's height (a share of the screen's), where its fire's
+  // right side stands (a share of the width) and its ground (a share of the height), and in the painting's pixels the fire's right side, the
+  // smith's left (his anvil) and the ground, and its size; fit: every sword in the rack drawn at one scale, the longest spanning this share of
+  // its room, and at most this many row heights tall; need: the room kept at a row's right for what it asks (a plate that may lie over the
+  // longest closed swords' tips), a seal's size there, an earth ring's radius and spacing, the plate's margin; shut: a closed sword's pale rim (its
+  // alpha); shake: a closed sword's shake when tapped (s, px); sample: the cut line drawn
   // across the foot when a sword is worn (its sweep and how long it lasts, s; its scale over the fight's); ref: his katana's guard to tip in the
   // candidates' pixels (sword48-r1), so every sword is drawn at the katana's scale; rim: the pale edge laid round a dark sword, its alpha
-  smith: { panel: [0.36, 0.82], row: [52, 4], mark: { r: 14, box: 48, gap: 14 }, him: { h: 0.74, x: 0.13 }, fit: [0.98, 1.5], need: { w: 82, seal: 17, ring: 4.6, rgap: 13 },
-    dim: 0.32, shake: [0.35, 5], sample: [0.3, 1.1, 1.25], ref: 726, rim: 0.6,
+  smith: { rack: [0.4, 8], row: [52, 4, 2], foot: [2, 12], mark: { r: 14, box: 44, gap: 14, y: 2 }, him: { h: 0.68, x: 0.1 }, fit: [0.98, 1.5],
+    forge: { h: 1, x: 0.985, ground: 0.76, at: [1120, 830, 580], size: [1280, 853] }, need: { w: 52, seal: 20, ring: 9.5, rgap: 20.5, pad: 4 },
+    shut: 0.8, shake: [0.35, 5], sample: [0.3, 1.1, 1.25], ref: 726, rim: 0.6,
     // the cut lines, one family a ladder, stronger each rung (stage units, s): earth's ink from thin to heavy with spatter and a wash; red's ribbon,
     // torn burning edge and fire with embers; white's clack, frost, crystals and glow with motes. life: how long a family's line lasts (a cut's own is
-    // 0.26) and how much longer each rung up; ink: earth's width, thin to heavy; spat: its spatter's throw; ember: the embers' fall; crystal: their height
-    line: { life: [0.26, 0.025], ink: [1.6, 8.5], spat: 4, ember: 120, crystal: [4, 12], mote: 26 } },
+    // 0.26) and how much longer each rung up; ink: earth's width, thin to heavy; spat: its spatter's throw; ember: the embers' fall; crystal: their height;
+    // fine (v0.29.1): the flame blade's points put in this far apart at most, so its edges tear finer than the finger's points; steps: how many
+    // steps a line's colours fade in (one path each, not a stroke a segment)
+    line: { life: [0.26, 0.025], ink: [1.6, 8.5], spat: 4, ember: 120, crystal: [4, 12], mote: 26, fine: 7, steps: 4 } },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -2821,51 +2829,103 @@ const lineOf = (id) => { const r = rungOf(id); return r ? { fam: r.L.key, lv: r.
 const linePlain = (L) => (L.fam === 'white' ? L.lv === 1 : L.lv === 0);
 const h01 = (a) => { const x = Math.sin(a * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }; // a fixed number in [0, 1) for a point, so its spatter and crystals hold still
 let LINE = null; // what the last frame's cut line was drawn as, for the checks
-const FIRE = ['rgba(200,20,10,', 'rgba(255,90,24,', 'rgba(255,170,60,', 'rgba(255,236,170,'];
+const FIRE = ['rgba(255,90,24,', 'rgba(255,236,170,']; // burning iron's strands: orange, a pale core
+// v0.29.1: the line is laid as a few long paths, not a stroke a segment: each layer's segments of one colour step and width join into one path
+// (one stroke or fill), so a line reads as one line, not beads where round caps overlap; with fewer layers, a wild line costs near the plain one
+const RUNS = [];
+function rseg(j, A, B, w, base, a, cap = 'round') { // a segment on layer j; base: 'rgba(r,g,b,' (alpha a), or a whole colour (a null)
+  const qa = a == null ? 1 : Math.round(a * 12) / 12; if (qa <= 0) return;
+  const qw = w < 4 ? Math.round(w * 2) / 2 || 0.5 : Math.round(w / 2) * 2, key = qa * 4096 + qw * 8 + (cap === 'butt' ? 1 : 0), Ly = RUNS[j] || (RUNS[j] = []), r = Ly[Ly.length - 1];
+  if (r && r.key === key && r.base === base) { if (r.ex !== A[0] || r.ey !== A[1]) r.v.push(NaN, A[0], A[1]); r.v.push(B[0], B[1]); r.ex = B[0]; r.ey = B[1]; return; }
+  Ly.push({ key, base, v: [A[0], A[1], B[0], B[1]], ex: B[0], ey: B[1], col: a == null ? base : base + qa + ')', w: qw, cap });
+}
+function rfill(j, poly, base, a, r) { // a filled shape on layer j: a polygon ([[x, y], ...]) or, with r, a disc at poly ([x, y])
+  const qa = Math.round(a * 40) / 40; if (qa <= 0) return; // finer: a soft band's steps would show
+  const Ly = RUNS[j] || (RUNS[j] = []); let q = Ly[Ly.length - 1];
+  if (!q || q.key !== qa || q.base !== base) Ly.push(q = { key: qa, base, s: [], col: base + qa + ')', fill: true });
+  q.s.push(r != null ? [poly[0], poly[1], r] : poly);
+}
+function rband(j, i, u0, u1, d0, d1, base, a) { // a piece of a band (between its upper and lower edges); a run of pieces of one colour is one shape
+  const qa = Math.round(a * 40) / 40; if (qa <= 0) return;
+  const Ly = RUNS[j] || (RUNS[j] = []); let q = Ly[Ly.length - 1];
+  if (q && q.key === qa && q.base === base && q.i === i - 1) { q.up.push(u1); q.dn.push(d1); q.i = i; return; }
+  Ly.push({ key: qa, base, i, up: [u0, u1], dn: [d0, d1], col: base + qa + ')', band: true });
+}
+function rflush() { // each run drawn as one path, in layer order
+  for (const Ly of RUNS) if (Ly) for (const r of Ly) {
+    cx.beginPath();
+    if (r.band) { r.up.forEach((p, i) => (i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]))); for (let i = r.dn.length - 1; i >= 0; i--) cx.lineTo(r.dn[i][0], r.dn[i][1]); cx.fillStyle = r.col; cx.fill(); continue; }
+    if (r.fill) {
+      for (const o of r.s) { if (typeof o[0] === 'number') { const [x, y, rr] = o; if (rr < 1.6) cx.rect(x - rr, y - rr, 2 * rr, 2 * rr); else { cx.moveTo(x + rr, y); cx.arc(x, y, rr, 0, 7); } continue; } // a speck is a square
+        o.forEach((p, i) => (i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]))); cx.closePath(); }
+      cx.fillStyle = r.col; cx.fill(); continue; }
+    const v = r.v; cx.lineCap = r.w < 4 ? 'butt' : r.cap; cx.lineJoin = r.w < 4 ? 'bevel' : 'round'; cx.strokeStyle = r.col; cx.lineWidth = r.w; // a thin line's joins and ends are too small to see
+    cx.moveTo(v[0], v[1]); for (let i = 2; i < v.length; i += 2) { if (Number.isNaN(v[i])) { i++; cx.moveTo(v[i], v[i + 1]); } else cx.lineTo(v[i], v[i + 1]); } // NaN: a gap
+    cx.stroke();
+  }
+  cx.lineJoin = 'miter'; RUNS.length = 0;
+}
+function densify(pts, step) { // points put in along each straight piece, this far apart at most (its time between theirs)
+  const o = [pts[0]];
+  for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], m = Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / step);
+    for (let j = 1; j < m; j++) { const u = j / m; o.push({ x: lerp(p.x, q.x, u), y: lerp(p.y, q.y, u), t: lerp(p.t, q.t, u) }); } o.push(q); }
+  return o;
+}
 function famLine(pts, L, tn, life) { // pts: [{x, y, t}], oldest first; tn: the clock now
-  const C = T.smith.line, n = pts.length, f = L.fam, lv = L.lv, ln = (a, b, w, col, cap = 'round') => { cx.lineCap = cap; cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); };
+  const all = pts, i0 = pts.findIndex((q) => tn - q.t < life); if (i0 < 0) return 0; // the line itself: its living points, and the one before them
+  pts = pts.slice(Math.max(0, i0 - 1)); if (pts.length < 2) return 0;
+  if (L.fam === 'red' && L.lv === 2) pts = densify(pts, T.smith.line.fine); // the flame blade's edge is torn finer than the finger's points are apart
+  const C = T.smith.line, n = pts.length, f = L.fam, lv = L.lv, K = [], Wd = [], U = [], Hq = [], Hr = [];
+  for (let i = 0; i < n; i++) { // per point: its life left, width, the normal pointing up the screen, and two fixed numbers
+    const q = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = dx / d < 0 ? -1 : 1;
+    K[i] = clamp(1 - (tn - q.t) / life, 0, 1); Wd[i] = 12 * K[i] * (0.35 + 0.65 * (i / n)) + 1; U[i] = [dy / d * s, -dx / d * s]; Hq[i] = h01(q.t * 733 + q.x); Hr[i] = h01(q.t * 211 + q.y);
+  }
+  const at = (i, o) => [pts[i].x + U[i][0] * o, pts[i].y + U[i][1] * o], band = (j, i, up, dn, base, a) => rband(j, i, at(i - 1, up(i - 1)), at(i, up(i)), at(i - 1, dn(i - 1)), at(i, dn(i)), base, a); // a band between two edges
   let dash = 0, drawn = 0;
   for (let i = 1; i < n; i++) {
-    const p = pts[i - 1], q = pts[i], age = tn - q.t, k = clamp(1 - age / life, 0, 1); if (k <= 0) continue;
-    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, up = ny < 0 ? 1 : -1; // up: the normal's side that points up the screen
-    const w = 12 * k * (0.35 + 0.65 * (i / n)) + 1, A = [p.x, p.y], B = [q.x, q.y], hq = h01(q.t * 733 + q.x), hr = h01(q.t * 211 + q.y); drawn++;
-    if (f === 'plain') { ln(A, B, w * 2.6, `rgba(255,70,70,${0.3 * k})`, 'butt'); ln(A, B, w + 2.4, `rgba(224,36,44,${0.9 * k})`, 'butt'); ln(A, B, w * 0.7, `rgba(255,255,255,${k})`); continue; } // the cut's own line, as a sample
-    if (f === 'earth') { const s = (lv - 1) / 5, iw = lerp(C.ink[0], C.ink[1], s) * k * (0.35 + 0.65 * (i / n)) + 0.8;
-      if (lv === 6) ln(A, B, iw * 3 + 6, `rgba(70,62,64,${0.3 * k})`, 'butt');
-      ln(A, B, iw * 1.4 + 3, INK_HI + `${0.24 * k})`, 'butt'); ln(A, B, iw, SUMI);
-      if (lv >= 3) for (const sd of [-1, 1]) ln([A[0] + nx * sd * (iw / 2 + 1), A[1] + ny * sd * (iw / 2 + 1)], [B[0] + nx * sd * (iw / 2 + 1.4 * hq), B[1] + ny * sd * (iw / 2 + 1.4 * hq)], 0.7, `rgba(10,7,9,${0.55 * k})`);
-      if (lv >= 4 && hq < 0.2 + 0.12 * lv) { const o = (iw * 0.6 + hr * C.spat * (lv - 2)) * (hr < 0.5 ? -1 : 1); cx.fillStyle = `rgba(10,7,9,${k})`; disc(q.x + nx * o, q.y + ny * o, 0.6 + 1.6 * hq * s + 0.4); }
+    const p = pts[i - 1], q = pts[i], k = Math.ceil(K[i] * C.steps) / C.steps; if (K[i] <= 0) continue; // its colours fade in a few steps, so its pieces join into long paths
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, [ux, uy] = U[i], w = Wd[i], A = [p.x, p.y], B = [q.x, q.y], hq = Hq[i], hr = Hr[i]; drawn++;
+    if (f === 'plain') { rseg(0, A, B, w * 2.6, 'rgba(255,70,70,', 0.3 * k, 'butt'); rseg(1, A, B, w + 2.4, 'rgba(224,36,44,', 0.9 * k, 'butt'); rseg(2, A, B, w * 0.7, 'rgba(255,255,255,', k); continue; } // the cut's own line, as a sample
+    if (f === 'earth') { const s = (lv - 1) / 5, iw = (j) => lerp(C.ink[0], C.ink[1], s) * K[j] * (0.35 + 0.65 * (j / n)) + 0.8, w1 = iw(i);
+      const hw = (m, c) => [(j) => (iw(j) * m + c) / 2, (j) => -(iw(j) * m + c) / 2];
+      if (lv === 6) band(0, i, ...hw(3, 6), 'rgba(70,62,64,', 0.3 * k);
+      else band(1, i, ...hw(1.4, 3), INK_HI, 0.24 * k); // black stone's wash is its ground rseg(2, A, B, w1, SUMI, null);
+      if (lv >= 3) for (const sd of [-1, 1]) rseg(sd < 0 ? 3 : 4, at(i - 1, sd * (iw(i - 1) / 2 + 1 + 1.4 * Hq[i - 1])), at(i, sd * (w1 / 2 + 1 + 1.4 * hq)), 0.7, 'rgba(10,7,9,', 0.55 * k);
+      if (lv >= 4 && hq < 0.2 + 0.12 * lv) { const o = (w1 * 0.6 + hr * C.spat * (lv - 2)) * (hr < 0.5 ? -1 : 1); rfill(5, at(i, o), 'rgba(10,7,9,', k, 0.6 + 1.6 * hq * s + 0.4); }
       continue; }
     if (f === 'red') {
-      if (lv === 1) { ln(A, B, w * 1.6 + 2, `rgba(150,8,20,${0.6 * k})`, 'butt'); ln(A, B, w * 0.8 + 1.2, `rgba(232,32,44,${0.9 * k})`); ln(A, B, 0.8, `rgba(255,170,160,${0.7 * k})`); continue; }
-      if (lv === 2) { ln(A, B, w * 1.1 + 1.5, `rgba(130,8,16,${0.6 * k})`); // a dark red band, torn and burning at both edges
-        const hp = h01(p.t * 733 + p.x);
-        for (const sd of [up, -up]) { const j0 = (h01(hp * 17 + sd) - 0.5) * w * 0.8, j1 = (h01(hq * 17 + sd) - 0.5) * w * 0.8, e = w * 0.55 * sd;
-          ln([A[0] + nx * (e + j0), A[1] + ny * (e + j0)], [B[0] + nx * (e + j1), B[1] + ny * (e + j1)], 1.3, `rgba(255,122,42,${k})`); }
-        ln(A, B, w * 0.3 + 0.7, `rgba(255,179,71,${0.8 * k})`); continue; }
-      ln(A, B, w * 2.4 + 5, `rgba(255,80,20,${0.22 * k})`, 'butt'); // fire: a glow, licking strands from deep red to a pale core, tongues thrown back
-      const hp = h01(p.t * 733 + p.x);
-      FIRE.forEach((col, j) => { const o = (j - 1.5) * w * 0.32, ja = (h01(hp * 31 + j) - 0.5) * w * 0.6, jb = (h01(hq * 31 + j) - 0.5) * w * 0.6;
-        ln([A[0] + nx * (o + ja), A[1] + ny * (o + ja)], [B[0] + nx * (o + jb), B[1] + ny * (o + jb)], (2.2 - 0.35 * j) * (0.5 + 0.5 * k), col + `${k})`); });
-      if (hq < 0.55) { const L2 = (5 + 12 * hr) * k; ln(B, [q.x + nx * up * L2 - dx / d * L2 * 0.8, q.y + ny * up * L2 - dy / d * L2 * 0.8], 1.3, `rgba(255,160,50,${0.75 * k})`); }
+      if (lv === 1) { rseg(0, A, B, w * 1.6 + 2, 'rgba(150,8,20,', 0.6 * k, 'butt'); rseg(1, A, B, w * 0.8 + 1.2, 'rgba(232,32,44,', 0.9 * k); rseg(2, A, B, 0.8, 'rgba(255,170,160,', 0.7 * k); continue; }
+      if (lv === 2) { // the flame blade: a dark red band torn along both edges, its upper edge burning in ragged flicks, a hot core
+        const up = (j) => Wd[j] * (0.55 + 0.5 * Hq[j] * Hq[j] + (Hr[j] > 0.86 ? 0.6 * Hr[j] : 0)), dn = (j) => -Wd[j] * (0.4 + 0.36 * Hr[j]);
+        const u0 = at(i - 1, up(i - 1)), u1 = at(i, up(i)), d0 = at(i - 1, dn(i - 1)), d1 = at(i, dn(i));
+        rband(0, i, u0, u1, d0, d1, 'rgba(150,20,12,', 0.8 * k);
+        rseg(1, u0, u1, 0.9 + 1.2 * k, 'rgba(255,140,40,', k);
+        if (Hr[i] > 0.93) rseg(3, u1, [u1[0] + ux * (3 + 6 * hq) * k - dx / d * 4, u1[1] + uy * (3 + 6 * hq) * k - dy / d * 4], 1.1, 'rgba(255,170,60,', 0.9 * k); // a flick of flame off the torn edge
+        rseg(4, A, B, 0.6 + w * 0.2, 'rgba(255,196,96,', 0.9 * k); // the hot core
+        continue; }
+      // burning iron: a glow, two licking strands (orange, a pale core) that wave along it, embers falling
+      band(0, i, (j) => Wd[j] * 0.9 + 2, (j) => -Wd[j] * 0.9 - 2, 'rgba(255,80,20,', 0.32 * k);
+      for (let m = 0; m < 2; m++) { const so = (j) => Wd[j] * ((m - 0.5) * 0.3 + 0.2 * Math.sin(pts[j].t * 90 + m * 1.9) + 0.1 * Math.sin(tn * 16 + pts[j].t * 160 + m)); // strands that wave along it and lick
+        rseg(1 + m, at(i - 1, so(i - 1)), at(i, so(i)), (3.8 - 1.2 * m) * (0.5 + 0.5 * k), FIRE[m], k); }
       continue; }
     // white
     if (lv === 0) { // the practice sword: a dry pale clack, in dashes with a node at each
-      const on = (dash % 14) < 8; dash += d; if (on) { ln(A, B, 2.2 * k + 1, `rgba(246,236,216,${0.95 * k})`, 'butt'); ln([A[0] - nx * 2.5, A[1] - ny * 2.5], [A[0] + nx * 2.5, A[1] + ny * 2.5], 1, `rgba(246,236,216,${0.8 * k})`); } continue; }
+      const on = (dash % 14) < 8; dash += d; if (on) { rseg(0, A, B, 2.2 * k + 1, 'rgba(246,236,216,', 0.95 * k, 'butt'); rseg(1, [A[0] - ux * 2.5, A[1] - uy * 2.5], [A[0] + ux * 2.5, A[1] + uy * 2.5], 1, 'rgba(246,236,216,', 0.8 * k); } continue; }
     if (lv <= 4) {
-      ln(A, B, lv === 4 ? 10 : 5, `rgba(150,200,255,${(lv === 4 ? 0.3 : 0.22) * k})`, 'butt'); ln(A, B, 1.3 + 1.2 * k, `rgba(220,240,255,${0.95 * k})`);
-      if (lv === 2) { const L2 = (2 + 3 * hq) * k; ln([q.x - nx * L2, q.y - ny * L2], [q.x + nx * L2, q.y + ny * L2], 0.8, `rgba(216,236,255,${0.9 * k})`); continue; } // frost
+      rseg(0, A, B, lv === 4 ? 10 : 5, 'rgba(150,200,255,', (lv === 4 ? 0.3 : 0.22) * k, 'butt'); rseg(1, A, B, 1.3 + 1.2 * k, 'rgba(220,240,255,', 0.95 * k);
+      if (lv === 2) { const L2 = (2 + 3 * hq) * k; rseg(2, [q.x - ux * L2, q.y - uy * L2], [q.x + ux * L2, q.y + uy * L2], 0.8, 'rgba(216,236,255,', 0.9 * k); continue; } // frost
       const big = lv === 4 ? 1.4 : 1; // standing crystals; the shards stand on both sides
-      for (const sd of lv === 4 ? [up, -up] : [up]) { if (h01(q.t * 97 + sd) > 0.7) continue; const hgt = lerp(C.crystal[0], C.crystal[1], hr) * big * k * (sd === up ? 1 : 0.7), bw = 2 + 2 * hq;
-        cx.beginPath(); cx.moveTo(q.x - dx / d * bw, q.y - dy / d * bw); cx.lineTo(q.x + nx * sd * hgt + dx / d * hgt * 0.15, q.y + ny * sd * hgt + dy / d * hgt * 0.15); cx.lineTo(q.x + dx / d * bw, q.y + dy / d * bw); cx.closePath();
-        cx.fillStyle = `rgba(120,170,235,${0.85 * k})`; cx.fill(); cx.strokeStyle = `rgba(235,248,255,${0.9 * k})`; cx.lineWidth = 0.7; cx.stroke(); }
+      for (const sd of lv === 4 ? [1, -1] : [1]) { if (h01(q.t * 97 + sd) > 0.7) continue; const hgt = lerp(C.crystal[0], C.crystal[1], hr) * big * k * (sd === 1 ? 1 : 0.7), bw = 2 + 2 * hq;
+        const tri = [[q.x - dx / d * bw, q.y - dy / d * bw], [q.x + ux * sd * hgt + dx / d * hgt * 0.15, q.y + uy * sd * hgt + dy / d * hgt * 0.15], [q.x + dx / d * bw, q.y + dy / d * bw]];
+        rfill(3, tri, 'rgba(120,170,235,', 0.85 * k); rseg(4, tri[0], tri[1], 0.7, 'rgba(235,248,255,', 0.9 * k); rseg(4, tri[1], tri[2], 0.7, 'rgba(235,248,255,', 0.9 * k); }
       continue; }
-    ln(A, B, w * 3 + 10, `rgba(255,236,224,${(lv === 6 ? 0.3 : 0.2) * k})`, 'butt'); ln(A, B, 1.6 + w * 0.4, `rgba(255,250,244,${0.9 * k})`); // a soft glow
-    if (hq < 0.3) { cx.fillStyle = `rgba(255,240,232,${0.1 * k})`; disc(q.x + nx * up * 3, q.y + ny * up * 3, 4 + 5 * hr); } // its mist
-    if (lv === 6 && hq < 0.55) { cx.fillStyle = `rgba(255,255,255,${k})`; disc(q.x + nx * (hr - 0.5) * 24, q.y + ny * (hr - 0.5) * 24 - C.mote * age, 0.7 + hq); } // drifting motes
+    band(0, i, (j) => Wd[j] * 1.1 + 3.5, (j) => -Wd[j] * 1.1 - 3.5, 'rgba(255,236,224,', (lv === 6 ? 0.34 : 0.22) * k); rseg(1, A, B, 1.6 + w * 0.4, 'rgba(255,250,244,', 0.9 * k); // a soft glow
+    if (lv === 5 && hq < 0.3) rfill(2, [q.x + ux * 3, q.y + uy * 3], 'rgba(255,240,232,', 0.1 * k, 4 + 5 * hr); // its mist
+    if (lv === 6 && hq < 0.55) rfill(3, [q.x + ux * (hr - 0.5) * 24, q.y + uy * (hr - 0.5) * 24 - C.mote * (tn - q.t)], 'rgba(255,255,255,', k, 0.7 + hq); // drifting motes
   }
-  if (f === 'red' && lv === 3) for (let i = 0; i < n; i++) { const q = pts[i], age = tn - q.t, hq = h01(q.t * 311 + q.x); if (hq > 0.4 || age > life * 2.2) continue; // embers fall
-    const a = clamp(1 - age / (life * 2.2), 0, 1); cx.fillStyle = `rgba(255,190,80,${a})`; disc(q.x + (hq - 0.2) * 16, q.y + 0.5 * C.ember * age * age + 4 * hq, 1.1); }
+  if (f === 'red' && lv === 3) for (const q of all) { const age = tn - q.t, hq = h01(q.t * 311 + q.x); if (hq > 0.22 || age > life * 2.2) continue; // embers fall, from the finger's own points
+    rfill(6, [q.x + (hq - 0.11) * 28, q.y + 0.5 * C.ember * age * age + 4 * hq], 'rgba(255,190,80,', Math.ceil(4 * clamp(1 - age / (life * 2.2), 0, 1)) / 4, 1.1); }
+  rflush();
   return drawn;
 }
 function drawTrail() { // the finger's stroke: red and white; grey when exposed; in bullet time it stays
@@ -4437,7 +4497,8 @@ function smithHeld() {
 const rungOf = (id) => { for (const L of SMITH) { const i = L.rungs.findIndex((r) => r[0] === id); if (i >= 0) return { L, i, need: L.rungs[i][1] }; } return null; };
 const needHeld = (need, h) => (typeof need === 'number' ? h.all : h[need[0]]); // how much of what a rung asks is held
 const swordOpen = (id, h = smithHeld()) => { const r = rungOf(id); return !!r && needHeld(r.need, h) >= (typeof r.need === 'number' ? r.need : r.need[1]); };
-const wornId = () => { const w = okObj(EN && EN.save.get('wear', null)), id = w && w.sword; return SWORDS[id] ? id : 'e1'; };
+// v0.29.1: a real sword (its own name, not one every object has) whose rung is open, else his katana; the save itself is left as it is
+const wornId = () => { const w = okObj(EN && EN.save.get('wear', null)), id = w && w.sword; return typeof id === 'string' && Object.hasOwn(SWORDS, id) && swordOpen(id) ? id : 'e1'; };
 // a sword's paintings load when first wanted (the worn one with the road, every one at the smith); one that fails leaves him his katana
 const SWA = {};
 function swordLoad(id) {
@@ -5963,7 +6024,7 @@ function memScrolls(J) { // each stop's scrolls, on a dark ground as the seals a
 }
 const journey = {
   last: 1,
-  enter(E) { EN = E; artLoad(); swordLoad(wornId()); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; this.tied = null; },
+  enter(E) { EN = E; artLoad(); swordLoad(wornId()); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = this.back ?? null; this.back = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; this.tied = null; },
   exit() { if (this.mem) memPlayEnd(this.mem); this.mem = null; },
   li() { return Math.max(0, NIGHTS.findIndex((N) => N.id === this.last)); },
   rest(E) { return clamp(RS()[this.li()].at[0] - E.w / roadK(E) * T.road.rest, 0, roadMax(E)); }, // his stop in view, about a third of the way across
@@ -6063,7 +6124,7 @@ const journey = {
     const drop = () => { this.walk = null; this.show = null; this.note = null; delete PANELS.road; }; // v0.14: the buttons win over a walk and a painting: he stays where he started
     if (!p.jMoved && E.hit(jBack(E), p)) { drop(); E.setScene('menu'); return; }
     if (!p.jMoved && E.hit(jLesson(E), p)) { drop(); E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
-    if (!p.jMoved && E.hit(jSmith(E), p)) { drop(); E.setScene('smith'); return; } // v0.29
+    if (!p.jMoved && E.hit(jSmith(E), p)) { drop(); smith.road = this.off; E.setScene('smith'); return; } // v0.29; v0.29.1: where the road was
     if (this.walk) { this.begin(E, this.walk.to); return; } // a second tap anywhere else skips the walk (v0.16.1: the painting still comes, if unseen)
     if (this.show) { this.toNote(E); return; } // and a tap ends the painting early (v0.16: then the notice)
     if (this.note) { this.noteEnd(E); return; } // a tap ends the notice: the night (the crest's, shown late, only closes)
@@ -6163,30 +6224,40 @@ function titleScrolls() { // the cord and one scroll a night; returns what each 
 // =====================================================================================================================================
 const FORGE = { im: null, ok: false, bad: false };
 function forgeLoad() { if (FORGE.im) return; const im = FORGE.im = new Image(); im.onload = () => { FORGE.ok = true; }; im.onerror = () => { FORGE.bad = true; }; im.src = 'assets/forge.webp'; }
-const smithPanel = (E) => ({ x0: E.w * T.smith.panel[0], x1: Math.min(E.w * T.smith.panel[1], E.w - E.safe.right - 100) }); // the right thumb's corner stays clear
-function smithMarks(E) { const C = T.smith.mark, P = smithPanel(E), n = SMITH.length, w = n * C.box + (n - 1) * C.gap, x = (P.x0 + P.x1) / 2 - w / 2; return SMITH.map((L, i) => ({ x: x + i * (C.box + C.gap), y: E.safe.top + 6, w: C.box, h: C.box })); }
-function smithRows(E, li) { // one ladder's rows, its first rung at the bottom: { id, x, y, w, h }; every ladder's rows the same height
-  const C = T.smith, P = smithPanel(E), top = E.safe.top + 12 + C.mark.box, bot = E.h - E.safe.bottom - 6, n = Math.max(...SMITH.map((L) => L.rungs.length)), g = C.row[1];
-  const h = Math.min(C.row[0], (bot - top - g * (n - 1)) / n);
+function smithForge(E) { // v0.29.1: where the painted forge lies (its scale, its top left) and where its smith begins, in screen px
+  const C = T.smith.forge, k = C.h * E.h / C.size[1], x = E.w * C.x - C.at[0] * k, y = E.h * C.ground - C.at[2] * k;
+  return { k, x, y, w: C.size[0] * k, h: C.size[1] * k, smith: x + C.at[1] * k };
+}
+// the rack: between him and the painted smith, clear of the right thumb's corner (v0.29.1: the smith at his anvil and his fire stay in view)
+const smithPanel = (E) => ({ x0: E.safe.left + E.w * T.smith.rack[0], x1: Math.min(smithForge(E).smith - T.smith.rack[1], E.w - E.safe.right - 100) });
+function smithMarks(E) { const C = T.smith.mark, P = smithPanel(E), n = SMITH.length, w = n * C.box + (n - 1) * C.gap, x = (P.x0 + P.x1) / 2 - w / 2; return SMITH.map((L, i) => ({ x: x + i * (C.box + C.gap), y: E.safe.top + C.y, w: C.box, h: C.box })); }
+function smithRows(E, li) { // one ladder's rows, its first rung at the bottom: { id, x, y, w, h }; every ladder's rows the same height, 44 px at least where it fits
+  const C = T.smith, M = C.mark, P = smithPanel(E), top = E.safe.top + M.y + M.box + C.row[2], bot = E.h - C.foot[0] - Math.min(E.safe.bottom, C.foot[1]), n = Math.max(...SMITH.map((L) => L.rungs.length));
+  const g = clamp((bot - top - 44 * n) / (n - 1), C.row[2], C.row[1]), h = Math.min(C.row[0], (bot - top - g * (n - 1)) / n);
   return SMITH[li].rungs.map(([id], i) => ({ id, x: P.x0, w: P.x1 - P.x0, h, y: bot - h - i * (h + g) }));
 }
 const RACK_LEN = Math.max(...Object.values(SWORDS).filter((D) => !D.kat).map((D) => D.tip[0] - CROP[D.file][0])); // the longest sword in the rack, candidate pixels
-function rackSword(id, r, a, dx) { // a sword laid in its row at the rack's one scale, hilt left, its middle on the row's middle
+function rackSword(id, r, open, dx) { // a sword laid in its row at the rack's one scale, hilt left, its middle on the row's middle
   const D = SWORDS[id], C = T.smith, kat = D.kat, file = kat ? KAT.file : D.sheathed ? D.file + '-sheathed' : D.file, A = ART.im[file]; if (!A) return false;
   const cs = kat ? C.ref / KLEN : 1, room = r.w - C.need.w - 14, wPx = A.im.width / A.k * cs, hPx = A.im.height / A.k * cs;
   const ss = Math.min(room * C.fit[0] / RACK_LEN, r.h * C.fit[1] / hPx), d = cs * ss * EN.dpr, rim = D.rim === 'pale', w = wPx * ss, h = hPx * ss, x = r.x + 10 + dx, y = r.y + r.h / 2 - h / 2;
   const put = (c, ox = 0, oy = 0) => cx.drawImage(c, x + ox, y + oy, w, h);
-  if (a < 1) { put(pre(A, d, '#1c1517')); cx.globalAlpha = a; put(pre(A, d)); cx.globalAlpha = 1; return true; } // closed: a dark shape, its painting faint over it
+  if (!open) { cx.globalAlpha = C.shut; const e = pre(A, d, '#efdcc6'); for (let i = 0; i < 8; i++) put(e, Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)); // closed (v0.29.1): a plain dark shape, rimmed pale
+    cx.globalAlpha = 1; put(pre(A, d, '#140f11')); return true; }
   cx.globalAlpha = rim ? C.rim : 1; const e = pre(A, d, rim ? '#efdcc6' : '#0a0709'); for (let i = 0; i < 8; i++) put(e, Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4));
   cx.globalAlpha = 1; put(pre(A, d)); return true;
 }
-function needDraw(need, held, r) { // what a closed sword asks, at its row's right: the seals (lit as held), or earth's rings
-  const C = T.smith.need, x0 = r.x + r.w - C.w, cy = r.y + r.h / 2;
-  if (typeof need === 'number') { const per = Math.min(5, need), rows = Math.ceil(need / per);
-    for (let i = 0; i < need; i++) { const col = i % per, row = Math.floor(i / per), x = x0 + 4 + C.ring + col * C.rgap, y = cy + (row - (rows - 1) / 2) * C.rgap;
-      cx.beginPath(); cx.arc(x, y, C.ring, 0, 7); if (i < held) { cx.fillStyle = SMITH[0].col; cx.fill(); } cx.lineWidth = 1.3; cx.strokeStyle = i < held ? '#fff6e6' : 'rgba(233,220,196,0.34)'; cx.stroke(); }
-    return; }
-  const [k, n] = need; for (let i = 0; i < n; i++) seal(k, x0 + 4 + C.seal / 2 + i * (C.seal + 2), cy, C.seal, 1, i, i >= held);
+function needDraw(need, held, r) { // what a closed sword asks, on a small dark plate at its row's right: the seals (lit as held), or earth's rings
+  const C = T.smith.need, ring = typeof need === 'number', n = ring ? need : need[1], per = ring ? (n > 3 ? Math.ceil(n / 2) : n) : (n > 2 ? 2 : n), lines = Math.ceil(n / per);
+  const step = ring ? C.rgap : C.seal + 2, pw = (per - 1) * step + (ring ? 2 * C.ring + 1.5 : C.seal) + 2 * C.pad, ph = r.h - 4, x0 = r.x + r.w - pw - 3, cy = r.y + r.h / 2;
+  E_ROUND({ x: x0, y: r.y + 2, w: pw, h: ph }, 'rgba(8,5,7,0.88)', 'rgba(251,238,221,0.22)');
+  const dy = lines > 1 ? (ph - 2 * C.pad) / 2 - (ring ? C.ring + 0.75 : C.seal / 2) : 0;
+  for (let i = 0; i < n; i++) { const col = i % per, ln = Math.floor(i / per), x = x0 + C.pad + (ring ? C.ring + 0.75 : C.seal / 2) + col * step, y = cy + (lines > 1 ? (ln ? dy : -dy) : 0), lit = i < held;
+    if (ring) { cx.beginPath(); cx.arc(x, y, C.ring, 0, 7); cx.fillStyle = lit ? SMITH[0].col : 'rgba(40,32,34,0.9)'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = lit ? '#fff6e6' : 'rgba(233,220,196,0.3)'; cx.stroke(); continue; }
+    if (!lit) { cx.globalAlpha = 0.7; seal(need[0], x, y, C.seal, 1, i, true); cx.globalAlpha = 1; continue; } // one not held: faint, unringed
+    cx.fillStyle = 'rgba(255,214,150,0.24)'; disc(x, y, C.seal * 0.62); seal(need[0], x, y, C.seal, 1, i, false); // a held one glows, ringed pale
+    cx.beginPath(); cx.arc(x, y, C.seal / 2 + 1.2, 0, 7); cx.lineWidth = 1.2; cx.strokeStyle = 'rgba(255,246,230,0.85)'; cx.stroke();
+  }
 }
 function ladderMark(L, r, on) { // a ladder's mark: a brushed ring in its colour, open at the top like a brush's circle
   const R = T.smith.mark.r, x = r.x + r.w / 2, y = r.y + r.h / 2;
@@ -6206,7 +6277,9 @@ const smith = {
     if (portrait(E)) { turnCard(ctx, E); return; }
     const C = T.smith, v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; E_ROUND = (r, f, s) => E.roundRect(r.x, r.y, r.w, r.h, 10, f, s);
     ctx.fillStyle = BLK; ctx.fillRect(0, 0, E.w, E.h);
-    if (FORGE.ok) { const im = FORGE.im, k = Math.max(E.w / im.width, E.h / im.height), w = im.width * k, h = im.height * k; ctx.drawImage(im, (E.w - w) / 2, E.h - h + h * 0.12, w, h); } // the forge's ground at the screen's foot
+    if (FORGE.ok) { const im = FORGE.im, F = smithForge(E), sx = im.width / T.smith.forge.size[0]; // v0.29.1: the forge to the right, its fire near the edge; left of it, its own edge drawn out
+      if (F.x > 0) ctx.drawImage(im, 0, 0, 2 * sx, im.height, 0, F.y, F.x + 1, F.h);
+      ctx.drawImage(im, F.x, F.y, F.w, F.h); }
     const s2 = C.him.h * E.h / ((RP.ready.by - CROP['ronin-ready'][1]) * T.paint.ronin), hx = E.safe.left + E.w * C.him.x, hy = E.h - E.safe.bottom - 4;
     const nt = NT; NT = NIGHTS[1]; // he holds the sword he wears, as from night 2 on
     if (S.rn.o && ART.ron.ok) { ctx.save(); ctx.translate(hx - RX * s2, hy - GY * s2); ctx.scale(s2, s2); DS = s2 * E.dpr; KD = null; drawRonStanding(S.rn, S.rn.o); drawRonBlade(S.rn, S.rn.o); ctx.restore(); }
@@ -6216,7 +6289,7 @@ const smith = {
     for (const r of rows) {
       const open = swordOpen(r.id, h), on = r.id === worn, sk = this.shk[r.id], dx = sk != null ? Math.sin(sk * 55) * C.shake[1] * (1 - sk / C.shake[0]) : 0;
       E.roundRect(r.x, r.y, r.w, r.h, 8, on ? 'rgba(251,238,221,0.13)' : 'rgba(10,7,9,0.52)', on ? 'rgba(251,238,221,0.9)' : 'rgba(251,238,221,0.14)');
-      if (rackSword(r.id, r, open ? 1 : C.dim, dx)) dr.rows.push(r.id);
+      if (rackSword(r.id, r, open, dx)) dr.rows.push(r.id);
       if (!open) { const nd = rungOf(r.id).need; needDraw(nd, Math.min(needHeld(nd, h), typeof nd === 'number' ? nd : nd[1]), r); dr.needs.push(r.id); }
     }
     const Q = this.sample; if (Q && Q.t < C.sample[0] + C.sample[1]) { // the worn sword's line, drawn across the foot
@@ -6231,7 +6304,7 @@ const smith = {
   },
   onTap(p, E) {
     if (this.t < T.over.menuGrace || portrait(E)) return;
-    if (E.hit(jBack(E), p)) { E.setScene('journey'); return; }
+    if (E.hit(jBack(E), p)) { journey.back = this.road; this.road = null; E.setScene('journey'); return; } // v0.29.1: the road as it was left
     const mi = smithMarks(E).findIndex((r) => E.hit(r, p)); if (mi >= 0) { this.lad = mi; return; }
     const h = smithHeld();
     for (const r of smithRows(E, this.lad)) if (E.hit(r, p)) {

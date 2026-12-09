@@ -206,4 +206,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin sketch: a student's duel to touch,sketch,claude-sonnet-5-5,30,yes,,,a touchable page: the halberdier as a student; hand three times or guard broken; one opening per parry
 2026-12-09,Ronin sketch: the duel again: its own fight; moves and stages,sketch,claude-sonnet-5-5,40,yes,,,a second touchable page: four or five moves each answered differently; three stages; retried at once; an easier parry
 2026-12-09,Ronin v56 verifier: the smith,verify,claude-opus-5-5,40,yes,,,the save to v12 and back; every rung opens on what it asks; wearing by real taps; the fight judged the same with every sword; frame time of each cut line
-2026-12-09,Ronin v0.29.1: the smith tidied,build,claude-opus-5-5,60,,,,the forge seen behind the rack; rows 44 px; locked swords and their seals readable; back keeps the road; worn means held; the flame line; cheaper wild lines
+2026-12-09,Ronin v0.29.1: the smith tidied,build,claude-opus-5-5,60,yes,,113,the forge seen behind the rack; rows 44 px; locked swords and their seals readable; back keeps the road; worn means held; the flame line; cheaper wild lines

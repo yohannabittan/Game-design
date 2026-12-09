@@ -6,6 +6,8 @@ import { put, cut, into } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, J = E.game.scenes.journey, M = E.game.scenes.smith, geo = P.geo, sm = M.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const BASE = { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: true, memGlow: [], untouchedSeen: true, bloodlessSeen: true, last: 1 };
+// v0.29.1: a save that opens every sword (FIRE on three nights, VOID on four, eleven seals): a sword is worn only once its rung is open
+const OPEN = { 1: { seals: { void: 'void', earth: 'earth' } }, 2: { seals: { void: 'void', earth: 'earth', fire: 'fire' } }, 3: { seals: { void: 'void', earth: 'earth', fire: 'fire' } }, 4: { seals: { void: 'void', earth: 'earth', fire: 'fire' } } };
 const save = (nights, wear = 'e1', extra = {}) => ({ __v: 12, data: { ...BASE, nights, wear: { sword: wear }, ...extra } });
 const stored = (g) => g.ev(() => { window.__engine.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')); });
 const scene = (g) => g.ev(() => window.__engine.sceneName);
@@ -87,7 +89,7 @@ export default async function (t) {
   }
   // 5: in a fight on night 2, his sword in the ready pose and in the cut, and a stroke judged exactly as with his katana
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const tag = `${w}x${h}`, g = await t.boot({ slug: 'ronin', w, h, raw: save({}, 'e1') });
+    const tag = `${w}x${h}`, g = await t.boot({ slug: 'ronin', w, h, raw: save(OPEN, 'e1') });
     const results = {};
     for (const id of ['e1', 'e8', 'w6', 'r2', 'r3', 'w4']) {
       await P(g, () => { E.save.set('wear', { sword: arg }); geo.pickNight(2); E.setScene('play'); const s = P.state; s.waves = []; s.pending = []; s.wtimer = 1e9; s.inv = 99; return 1; }, id);
@@ -114,7 +116,7 @@ export default async function (t) {
   }
   // 6: night 1 with a sword worn: the brush, as today
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: save({}, 'r3') });
+    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: save(OPEN, 'r3') });
     await P(g, () => { geo.pickNight(1); E.setScene('play'); const s = P.state; s.waves = []; s.pending = []; return 1; });
     await g.until(() => window.__engine.game.scenes.play.geo.art().brush.ok, 600); await g.frames(20);
     const kd = await P(g, () => geo.kd());
@@ -125,7 +127,7 @@ export default async function (t) {
   }
   // 7: the cut line, each family, read from what the game drew; its cost against his katana's
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: save({}, 'e1') });
+    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: save(OPEN, 'e1') });
     const seen = {};
     for (const [id, fam, lv] of [['e1', 'plain', 0], ['r1', 'plain', 0], ['w1', 'plain', 1], ['e8', 'earth', 6], ['e5', 'earth', 1], ['r4', 'red', 3], ['r2', 'red', 1], ['w0', 'white', 0], ['w3', 'white', 3], ['w6', 'white', 6]]) {
       await P(g, () => { E.save.set('wear', { sword: arg }); geo.pickNight(2); E.setScene('play'); const s = P.state; s.waves = []; s.pending = []; s.wtimer = 1e9; s.inv = 99; return 1; }, id);
