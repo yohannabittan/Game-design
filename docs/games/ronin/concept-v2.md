@@ -713,3 +713,8 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer asked "How can I access tge smith when it's live" and "When do you plan to build the next levels". The orchestrator's answer: the smith in two steps (swords first, head pieces after him repainted bare-headed); then the duel as a touchable sketch; then night 5, the gate; and that four new places cost more art than is left (about US$14 against US$12.55, with the smith's finals and the memory panels wanting the same money).
 - The designer: "I agree this is good maybe you can do these in parallel to the smith". Decided: `prd-v0.29.md` (the smith, swords) and the duel's sketch go at once. The way in for now is a word button on the road (the orchestrator had said "the forge stands as a place on the road": that needs new art and comes with the finals).
 
+### 2026-12-09 01:00 UTC: when the designer steps in
+
+- The designer shared a talk on how a team settled a foundational system (five ways to settle a disagreement; working it through together is the best and the dearest), then: "I think we need to define when I step in and an aspect of that is cost", and, on the orchestrator's proposed thresholds: "Let's say art under 10$ for art / And under 5% of weekly usage / Or 3h of building / You can do without asking me".
+- Written into `CLAUDE.md` ("Who decides, and when the designer is asked"). The plan's weekly usage cannot be read from here: until the designer gives the percentage their usage page shows, 5% is taken as about US$20 of the ledger's API-equivalent (the last seven days were about US$366).
+

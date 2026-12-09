@@ -11,6 +11,18 @@ This repository is a library of small, touch-first, offline-capable skill games 
 - **Never make their play a duty.** Don't block work on "a playtest from you". If they haven't felt like playing a build, that is the finding.
 - **Fun decides the order.** When choosing what to build next, ask what would make their next session more fun, before what is tidy.
 
+## Who decides, and when the designer is asked (the designer, 2026-12-09)
+
+"I think we need to define when I step in and an aspect of that is cost." From a talk the designer shared on settling design disagreements (working a thing through together gives the best answer and costs the most, so keep it for what is foundational: "recognize when the juice is worth the squeeze").
+
+- **Foundational decisions are worked through together,** by things to play, expecting more than one try: how a stroke or a fight is judged, the number and the powers, how a boss is fought, what the story tells. The orchestrator asks before building these.
+- **Taste is the designer's call,** made from pictures and play: art, words, what is fun.
+- **How it is built, first numbers, fixes for faults a check found, layout details and the order of small work are the orchestrator's call,** said afterwards. Don't hand the designer a list of small picks.
+- **The orchestrator goes ahead without asking** (the designer: "You can do without asking me") when the work follows from something the designer has said, can be undone, and stays under all three of: **US$10 of art** in one go; **5% of the week's usage** of the plan; **3 hours of building**. Over any of them, or for a new direction, something that cannot be undone (saved progress dropped, work deleted, a release to friends) or anything foundational: say the cost and ask first.
+- The art cap (`docs/assets-ledger.md`) is a separate line: passing it is always asked.
+- **One line at the end of a working day:** what went live, usage, art spent.
+- A rule added to patch a side effect of another rule is a warning sign: say so when proposing one.
+
 ## What is where
 
 | Path | Purpose |
