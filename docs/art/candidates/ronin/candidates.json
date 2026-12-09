@@ -529,5 +529,29 @@
     "back50-b3.png"
    ]
   }
+ },
+ "pack51": {
+  "pack": "51",
+  "note": "what each student carries by its proper name: 1b tessen, 2a wakizashi in a saya with bo-shuriken (sheathed above, drawn below), 2b tsurugi, 3a nagamaki, 3b ring-backed sabre, 4b sasumata; 1a kama and 4a jumonji yari were refused by the image service twice; candidates only",
+  "assets": {
+   "weapon51-1b": [
+    "weapon51-1b.png"
+   ],
+   "weapon51-2a": [
+    "weapon51-2a.png"
+   ],
+   "weapon51-2b": [
+    "weapon51-2b.png"
+   ],
+   "weapon51-3a": [
+    "weapon51-3a.png"
+   ],
+   "weapon51-3b": [
+    "weapon51-3b.png"
+   ],
+   "weapon51-4b": [
+    "weapon51-4b.png"
+   ]
+  }
  }
 }
