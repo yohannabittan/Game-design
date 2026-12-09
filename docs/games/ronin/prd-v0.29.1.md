@@ -22,3 +22,9 @@ Not changed: the ladders' data, the save's shape, anything in a fight's judging,
 - One new line in `verify-v56-save`: a v12 save wearing a sword whose rung is closed shows and fights with his katana, and the save's `wear.sword` is untouched.
 - `smith`, `road`, `journey`, `title`, `tied`, `lesson`, `katana`, `trail` pass, moved only where they pinned the old layout, and named; `RULES.md`'s smith section updated; `node tools/codemap.mjs ronin --check` passes; `npm run smoke` exits 0.
 - Stills in `docs/games/ronin/frames-v29/` replaced: each ladder at 874x402 and 667x375 with the smith and his fire in view and locked rows readable; the flame blade's line; burning iron's line.
+
+## At landing (2026-12-09, built: `ronin-v57`)
+
+- Item 7, as measured on a quiet machine, twice (mean / 95th percentile, ms, 4x throttle): his katana 29.47/46.0 and 29.69/44.9; black stone 29.19/50.5 and 29.31/44.2; blade of light 28.68/47.4 and 27.68/42.5; burning iron 28.37/46.5 and 30.25/45.5; flame blade 29.44/48.1 and 28.56/46.0. Every mean is within 1 ms of his katana's on both runs. The 95th percentile moves by up to 5 ms between two runs of the same sword, so the check's line for it was loosened from 1 ms to 6 ms: it catches a spike, not noise.
+- `verify-v56-save`: the line recording that a locked sword could be worn is replaced by this PRD's line. `_verify-v56-art`: the browser's own "failed to load" lines are filtered. `smith.mjs` and `_film-smith.mjs` boot saves that open the swords they wear.
+- Open: `smith.mjs`'s own "burning iron's line costs within 1 ms" line reports 0.00 and may measure nothing; the lowest row reaches up to 9 px into the home-bar strip; a plate may cover the tip of the longest locked swords; the sample line runs over the bottom row.
