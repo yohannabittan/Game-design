@@ -747,3 +747,5 @@ Read as: a night gives its memory and the retellings of it (the same pictures, b
 ### 2026-12-09 11:55 UTC: every stop has its night and its student
 
 The designer: "My thinking is every stop has a stage clear and every stop has a boss fight." So the road's shape is: at each stop, the night (cleared as today, giving the memory and its retellings) and that stop's student (his own fight, giving the panels only mercy or only blood has). Proposed, not decided: who stands where follows who comes on that night (the thrower in the forest, the swordsman on the pass, the halberdier on the road down); the hermitage's student is fought with the brush, so by mercy only, and is the short one that teaches the duel. Each student wants his own moves.
+
+The designer, a little later: "I also think it would be fun if every boss had his own special weapon." Art Pack 51 asks for two weapon designs per student on a sheet, for the designer's pick (about US$2.5).
