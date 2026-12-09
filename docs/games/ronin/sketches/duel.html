@@ -360,8 +360,8 @@ function parry(p) {
   sparks(p.x, p.y, 16, '#fff4c8'); sparks(p.x, p.y, 8, '#ffd27a', 260); ring(p.x, p.y, 8, 70, 0.28, '#fff', 5); ring(p.x, p.y, 4, 34, 0.2, '#ffd27a', 3);
   B.phase = 'knock'; B.t = 0; B.blowsLeft = Math.max(0, B.blowsLeft - 1); B.open = 1; B.openT = 0; B.openDur = HANDS[sw.get('hand')]; B.alpha = 70; B.a0 = 70; setPose('guard');
 }
-function bounce(p, why) {
-  S.bounces++; (S.dbg = S.dbg || []).push([why, B.phase, +B.t.toFixed(2), +B.dur.toFixed(2), Math.round(p.x), Math.round(p.y), B.open > 0]); S.exposedT = 0.45; S.shake = 4; snd('tink'); sparks(p.x, p.y, 6, '#9aa2ad', 200); ring(p.x, p.y, 4, 26, 0.2, '#9aa2ad', 3);
+function bounce(p) {
+  S.bounces++; S.exposedT = 0.45; S.shake = 4; snd('tink'); sparks(p.x, p.y, 6, '#9aa2ad', 200); ring(p.x, p.y, 4, 26, 0.2, '#9aa2ad', 3);
   S.marks.push({ x: p.x, y: p.y, t: 0, life: 0.5, kind: 'x' }); S.ronin.pose = 'exposed'; S.ronin.t = 0.45;
 }
 function loosen(p) {
@@ -410,7 +410,7 @@ function judgeSeg(a, b, sk) {
   for (let i = 1; i <= n && !sk.done; i++) testPoint({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n }, sk, dir);
 }
 function strokeDown(id, x, y) {
-  if (SK) return; if (!S.over && S.freeze < 0.2) { } SK = { id, x0: x, y0: y, last: { x, y }, started: false, done: false, parried: false, ign: S.exposedT > 0, trail: null };
+  if (SK) return; SK = { id, x0: x, y0: y, last: { x, y }, started: false, done: false, parried: false, ign: S.exposedT > 0, trail: null };
 }
 function strokeMove(id, x, y) {
   const sk = SK; if (!sk || sk.id !== id || S.over) return;
@@ -434,13 +434,13 @@ function botUpdate(dt) {
     strokeMove(bot.id, x, y); if (k >= 1) { strokeUp(bot.id); bot.q = null; bot.cool = 0.06; } return;
   }
   bot.cool -= dt; if (bot.cool > 0 || !live() || botMode === 'lose') return;
-  const pg = pole(), react = 0.16 + 0.07 * ((S.parries * 37) % 5) / 4;
+  const pg = pole(), react = 0.3 + 0.1 * ((S.parries * 37) % 5) / 4;
   if (B.open > 0 && B.openT >= react) {
     if (botMode === 'red' || botMode === 'redfirst') { const cx = bodyX() - 4, cy = FLOOR - 94; botStroke({ x: cx + 78, y: cy - 62 }, { x: cx - 4, y: cy + 56 }, 0.11); return; }
     if (S.grip < 3) { botStroke({ x: pg.F.x - 52, y: pg.F.y - 46 }, { x: pg.F.x + 34, y: pg.F.y + 50 }, 0.1); return; }
   }
   if (botMode === 'red' && S.guard >= 3) { const cx = bodyX() - 4, cy = FLOOR - 94; botStroke({ x: cx + 78, y: cy - 62 }, { x: cx - 4, y: cy + 56 }, 0.11); return; }
-  if (B.phase === 'wind' && B.t >= B.dur - 0.33 - 0.06 * ((S.parries * 53) % 3)) {
+  if (B.phase === 'wind' && B.t >= B.dur - 0.2 - 0.05 * ((S.parries * 53) % 3)) {
     const L = 46; let best = null;
     for (const dist of [125, 112, 100, 88, 76]) for (const sg of [1, -1]) {
       const m = { x: pg.F.x + pg.d.x * dist, y: pg.F.y + pg.d.y * dist }, n = { x: -pg.d.y * sg, y: pg.d.x * sg }, a = { x: m.x - n.x * L, y: m.y - n.y * L }, e = { x: m.x + n.x * L, y: m.y + n.y * L };
@@ -480,7 +480,6 @@ function update(dt) {
       if (B.t >= dur) { B.phase = 'recover'; B.t = 0; setPose('guard'); } break; }
     case 'recover': smooth(18, 9); B.lunge += (0 - B.lunge) * Math.min(1, dt * 8); if (B.t >= 0.4) { B.phase = 'idle'; B.gap = B.blowsLeft > 0 ? 0.05 : 1.15; } break;
     case 'knock': B.alpha += (78 - B.alpha) * Math.min(1, dt * 14); B.lunge += (0 - B.lunge) * Math.min(1, dt * 10); if (B.t >= 0.42) { B.phase = 'idle'; B.gap = B.blowsLeft > 0 ? 0.28 : 1.1; } break;
-    case 'fall': B.lean = Math.min(1.5, B.lean + dt * 0 + ease(cl01(B.t / 0.8)) * 0 ); break;
     case 'drop': B.sy = lerp(1, 0.74, ease(cl01(B.t / 0.5))); B.lean = lerp(0, 0.16, ease(cl01(B.t / 0.5))); smooth(-60, 6); B.offx += 0; if (B.t > 1.3) { B.phase = 'leave'; B.t = 0; } break;
     case 'leave': B.offx += 110 * dt; B.fade = Math.max(0, 1 - B.t / 1.1); break;
   }
@@ -575,7 +574,7 @@ function drawFx() {
     if (m.kind === 'x') { g.strokeStyle = '#aab'; g.lineWidth = 4; g.beginPath(); g.moveTo(m.x - 9, m.y - 9 - k * 14); g.lineTo(m.x + 9, m.y + 9 - k * 14); g.moveTo(m.x + 9, m.y - 9 - k * 14); g.lineTo(m.x - 9, m.y + 9 - k * 14); g.stroke(); }
     else if (m.kind === 'crack') { g.strokeStyle = '#ff5a45'; g.lineWidth = 3; g.beginPath(); g.moveTo(m.x - 26, m.y - 18); g.lineTo(m.x - 6, m.y - 2); g.lineTo(m.x - 14, m.y + 10); g.lineTo(m.x + 20, m.y + 26); g.stroke(); }
     g.restore(); }
-  if (S.slash) { const s = S.slash, k = cl01(s.t / 0.5); g.save(); g.globalAlpha = 1 - k * 0.8; g.lineCap = 'round'; g.strokeStyle = '#ff3b30'; g.lineWidth = 9 * (1 - k * 0.6); g.beginPath(); g.moveTo(s.x - s.dx * 120, s.y - s.dy * 120); g.lineTo(s.x + s.dx * 120, s.y + s.dy * 120); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.restore(); }
+  if (S.slash) { const s = S.slash, k = cl01(s.t / 0.5); g.save(); g.globalAlpha = 1 - k; g.lineCap = 'round'; g.strokeStyle = '#ff3b30'; g.lineWidth = 9 * (1 - k * 0.6); g.beginPath(); g.moveTo(s.x - s.dx * 120, s.y - s.dy * 120); g.lineTo(s.x + s.dx * 120, s.y + s.dy * 120); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.restore(); }
 }
 function brushWord(txt, col, cy) {
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 900 118px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Times New Roman",serif';
@@ -599,7 +598,7 @@ function drawCard() {
     for (let i = 0; i < 3; i++) { const x = 437 - 60 + i * 60; heart(x - 0, 232, 15, i < S.hearts, '#e0303a'); if (i >= S.hearts) heart(x, 232, 15, false, 'rgba(255,200,200,.4)'); }
     g.fillStyle = '#fff1d6'; g.font = '600 30px system-ui,-apple-system,sans-serif'; g.fillText(S.finalT.toFixed(1) + ' s', 437, 285); g.restore();
   }
-  g.save(); g.globalAlpha = a * (0.55 + 0.45 * Math.sin(S.clock * 4)); g.fillStyle = '#fff1d6'; g.textAlign = 'center'; g.font = '600 17px system-ui,-apple-system,sans-serif'; g.fillText(S.over === 'start' ? 'tap to begin' : 'tap to go again', 437, S.over === 'start' ? 200 : 318); g.restore();
+  g.save(); g.globalAlpha = a * (0.7 + 0.3 * Math.sin(S.clock * 4)); g.fillStyle = '#fff1d6'; g.textAlign = 'center'; g.font = '600 17px system-ui,-apple-system,sans-serif'; g.fillText(S.over === 'start' ? 'tap to begin' : 'tap to go again', 437, S.over === 'start' ? 200 : 318); g.restore();
   // dials
   g.save(); g.globalAlpha = a; g.textAlign = 'center';
   sw.defs.forEach((d, i) => { const r = sw.rects[i]; g.fillStyle = 'rgba(40,8,14,.88)'; Kit.rr(g, r.x, r.y, r.w, r.h, 12); g.fill(); g.strokeStyle = 'rgba(255,230,190,.55)'; g.lineWidth = 2; g.stroke();
@@ -633,15 +632,16 @@ Kit.touch(st, {
 });
 
 newRun(true);
-Kit.run({ update, draw });
+let TS = 1;
+Kit.run({ update: (dt) => update(dt * TS), draw });
 
 // ---- recording and test hooks
 let simFrame = -1;
-Kit.record({ frames: 210, fps: 18, frame(n) {
+Kit.record({ frames: 176, fps: 18, frame(n) {
   if (n < simFrame || simFrame < 0) { botMode = botMode || 'white'; if (n === 0) { newRun(false); simFrame = 0; } }
   while (simFrame < n) { for (let i = 0; i < 3; i++) update(1 / 54); simFrame++; }
   draw();
 } });
-window.__duel = { get S() { return S; }, get B() { return B; }, newRun, update, draw, setBot(m) { botMode = m; }, step(secs) { const n = Math.round(secs * 60); for (let i = 0; i < n; i++) update(1 / 60); }, sw, pole, fist, bodyX };
+window.__duel = { setTS(v) { TS = v; }, st, inBody, get S() { return S; }, get B() { return B; }, newRun, update, draw, setBot(m) { botMode = m; }, step(secs) { const n = Math.round(secs * 60); for (let i = 0; i < n; i++) update(1 / 60); }, sw, pole, fist, bodyX };
 </script>
 </body></html>
