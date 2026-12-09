@@ -270,7 +270,7 @@
 
 </script>
 <script>
-// Sketch 3: sketch 2 plus a teaching stretch inside the fight (white = hand = disarm, red = body = wound), and a COPY LOG button on the end card. Throwaway.
+// Sketch 3: sketch 2 plus a teaching stretch inside the fight (white = his pole or hands = mercy; red = his armour plates, then his body = the end), and a COPY LOG button on the end card. Throwaway.
 //  ?teach=off skips the lessons.
 // (sketch 2 notes) the halberdier as a boss you retry at once. Strokes with a thumb (or the mouse):
 //  parry = a stroke across his pole once the white ring closes on the blade; then his hand is open (pale circle) and his body glows:
@@ -360,7 +360,8 @@ const TEACH = qs.get('teach') !== 'off', SEEN = {}, WORDN = {}, LOGS = [];
 const WHITE = '#fff4dc', RED = '#ff4a3a', BLUE = '#bfe6ff', AMBER = '#ffb060';
 const NEWMOVE = ['sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap'];
 const MOVE = { lesson: 'THE BLOW', chop: 'OVERHEAD', sweep: 'LOW BLOW', thrust: 'FAST THRUST', feint: 'FEINT', knife: 'KNIFE', knife2: 'TWO KNIVES', cross: 'HE CROSSES OVER', leap: 'HE LEAPS', chopQ: 'LEAP STRIKE', chopF: 'THE REAL BLOW' };
-const lessonOn = () => TEACH && !(SEEN.hand && SEEN.body);
+const lessonOn = () => TEACH && !(SEEN.white && SEEN.plate && SEEN.body);
+const ZN = ['shoulder', 'chest', 'thigh'];
 const soft = () => TEACH && (lessonOn() || !!S.intro);
 function say(kind, txt, col, max, life) { if (!TEACH) return; WORDN[kind] = (WORDN[kind] || 0) + 1; if (WORDN[kind] > (max || 5)) return; S.word = { txt, col, t: 0, life: life || 1.0 }; }
 // ---- the log a COPY button exports (last three tries)
@@ -368,11 +369,11 @@ function ev(txt) { if (S.log) S.log.push(S.fightT.toFixed(1).padStart(5) + 's  '
 function finishTry(res) {
   if (S.logged) return; S.logged = true;
   const head = 'TRY ' + (TRIES + 1) + ': ' + res + ' | stage ' + S.stage + ' | ' + S.fightT.toFixed(1) + ' s | hearts left ' + Math.max(0, S.hearts) + ' | dials: speed ' + sw.get('speed') + ', window ' + sw.get('window') + ', fight ' + sw.get('fight') + ' | screen ' + innerWidth + 'x' + innerHeight + (TEACH ? '' : ' | lessons off');
-  const tot = 'totals: parries ' + S.parries + ' (perfect ' + S.perfects + ') | hand strokes ' + S.handN + ' | body strokes ' + S.bodyN + ' | openings unused ' + S.unused + ' | strokes that missed in an opening ' + S.misses + ' | hits taken ' + S.hits + ' | too early ' + S.earlyN + ' | fooled by feint ' + S.fooledN + ' | knives cut ' + S.cuts + '/' + S.thrown + ' | bounced off his body ' + S.bodyBounce + ' | charge spent ' + S.spent;
+  const tot = 'totals: parries ' + S.parries + ' (perfect ' + S.perfects + ') | white strokes: hand ' + S.handN + ', pole ' + S.poleN + ' | plates knocked off ' + S.plateN + ' | body strokes (red) ' + S.bodyN + ' | clangs on armour ' + S.clangN + ' | openings unused ' + S.unused + ' | strokes that missed in an opening ' + S.misses + ' | hits taken ' + S.hits + ' | too early ' + S.earlyN + ' | fooled by feint ' + S.fooledN + ' | knives cut ' + S.cuts + '/' + S.thrown + ' | bounced off his body ' + S.bodyBounce + ' | charge spent ' + S.spent;
   LOGS.push({ head, ev: S.log.slice(), tot }); while (LOGS.length > 3) LOGS.shift();
 }
 function exportText() {
-  const out = ['RONIN DUEL 3 playtest log: last ' + LOGS.length + ' tries, oldest first. Times are seconds into the fight. Strokes: HAND = white bar, BODY = red bar.'];
+  const out = ['RONIN DUEL 3 playtest log: last ' + LOGS.length + ' tries, oldest first. Times are seconds into the fight. White bar (mercy) = his pole or hands; red bar = armour plates first, then his body.'];
   LOGS.forEach((L, i) => { const cap = i === LOGS.length - 1 ? 100 : 40; let e = L.ev; if (e.length > cap) { const a = Math.floor(cap * 0.4); e = e.slice(0, a).concat(['       ... ' + (e.length - cap) + ' lines left out ...'], e.slice(e.length - (cap - a))); } out.push('', L.head, ...e, L.tot); });
   return out.join('\n');
 }
@@ -388,7 +389,7 @@ let botMode = qs.get('bot') || '', SEED = qs.get('seed') ? +qs.get('seed') : nul
 function newRun(first) {
   RNG = mulberry(SEED !== null ? SEED + TRIES : Kit.recording || botMode ? 7 : (Date.now() & 0xffff));
   if (!first) TRIES++;
-  S = { clock: 0, fightT: 0, hearts: 3, grip: 0, guard: 0, stage: 1, skyK: 0, over: first ? 'start' : null, overT: 0, finalT: 0, freeze: 0, flash: 0, hurt: 0, shake: 0, exposedT: 0, trails: [], sparks: [], rings: [], marks: [], pole: null, slash: null, kn: [], charge: 0, slow: null, hush: 0, intro: null, word: null, fly: [], log: [], logged: false, handN: 0, bodyN: 0, unused: 0, misses: 0, earlyN: 0, fooledN: 0, bodyBounce: 0, thrown: 0, waitTap: false,
+  S = { clock: 0, fightT: 0, hearts: 3, grip: 0, guard: 0, stage: 1, skyK: 0, over: first ? 'start' : null, overT: 0, finalT: 0, freeze: 0, flash: 0, hurt: 0, shake: 0, exposedT: 0, trails: [], sparks: [], rings: [], marks: [], pole: null, slash: null, kn: [], charge: 0, slow: null, hush: 0, intro: null, word: null, fly: [], log: [], logged: false, handN: 0, poleN: 0, plateN: 0, clangN: 0, bodyN: 0, plates: [{ on: true }, { on: true }, { on: true }], fp: [], unused: 0, misses: 0, earlyN: 0, fooledN: 0, bodyBounce: 0, thrown: 0, waitTap: false,
     ronin: { pose: 'ready', t: 0 }, parries: 0, perfects: 0, bounces: 0, hits: 0, strings: 0, cuts: 0, stageUp: false, lastPlan: null, tells: 0, spent: 0, tries: TRIES };
   B = { x: BXR, side: 1, dy: 0, offx: 0, lunge: 0, lean: 0, leanT: 0, sy: 1, fade: 1, phase: 'idle', t: 0, wdur: 1, hitT: 0.12, lead: 0.7, cfg: null, tk: '', pose: 'guard', prev: 'guard', pk: 1, alpha: 18, a0: 18, open: 0, openT: 0, openDur: 1, openVal: 1, plan: [], gap: first ? 0.7 : 0.85, resolved: false, clean: true, ringOn: false, ol: null, early: false, logName: '', fs: 0, glint: 0, tdur: 0.6, thrown: 0, k2: 0, stageStep: 0, pending: null };
   SK = null; bot.q = null; bot.cool = 0;
@@ -421,6 +422,7 @@ function fxUpdate(dt) {
   for (const s of S.sparks) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500 * dt; } S.sparks = S.sparks.filter((s) => s.t < s.life);
   for (const r of S.rings) r.t += dt; S.rings = S.rings.filter((r) => r.t < r.life);
   for (const m of S.marks) m.t += dt; S.marks = S.marks.filter((m) => m.t < m.life);
+  for (const f of S.fp) { f.t += dt; f.vy += 1100 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; if (f.y > FLOOR + 4) { f.y = FLOOR + 4; f.vy *= -0.35; f.vx *= 0.6; f.vr *= 0.5; } } S.fp = S.fp.filter((f) => f.t < 2.2);
   if (S.word) { S.word.t += dt; if (S.word.t > S.word.life) S.word = null; }
   for (const f of S.fly) { f.t += dt; if (!f.done && f.t >= f.delay + f.dur) { f.done = true; const q = slotPos(f.kind, f.slot); ring(q.x, q.y, 4, 26, 0.35, f.col, 4); snd('open'); } } S.fly = S.fly.filter((f) => !f.done);
   S.flash = Math.max(0, S.flash - dt * 4.5); S.hurt = Math.max(0, S.hurt - dt * 2.2); S.shake = Math.max(0, S.shake - dt * 42);
@@ -469,16 +471,26 @@ function afterStroke() { // a stroke in an opening ends it; a quick counter in t
 }
 function closeOpen(what) { if (!B.ol) return; ev('opening ' + B.ol.kind + ' (' + (S.fightT - B.ol.t).toFixed(1) + ' s): ' + what); if (what === 'nothing') S.unused++; B.ol = null; }
 function passLesson(k) { if (!TEACH || SEEN[k]) return; SEEN[k] = true; ev('lesson passed: ' + k); if (SEEN.hand && SEEN.body) { say('fight', 'FIGHT!', '#fff1d6', 1, 1.4); } }
-function loosen(p) {
-  S.handN++; closeOpen('struck HAND'); passLesson('hand');
-  const v = B.openVal; gain('grip', v, p); snd(S.grip >= NEED() ? 'chime' : 'crack'); S.flash = 0.25; S.shake = 3;
+function loosen(p, kind) {
+  const hand = kind === 'hand'; if (hand) S.handN++; else S.poleN++; closeOpen('struck ' + (hand ? 'HAND' : 'POLE')); passLesson('white');
+  const v = (hand ? 2 : 1) * (B.openVal > 1 ? 2 : 1); gain('grip', v, p); snd(S.grip >= NEED() ? 'chime' : 'crack'); S.flash = 0.25; S.shake = 3;
   ring(p.x, p.y, 6, v > 1 ? 90 : 60, 0.4, '#fff4dc', 4); sparks(p.x, p.y, v > 1 ? 14 : 8, '#fff4dc', 200);
   S.marks.push({ x: bodyX() - B.side * 10, y: BY() - 205, t: 0, life: 0.6, kind: 'grip' });
   afterStroke(); if (S.grip >= NEED()) endSpared();
 }
+const zoneOf = (p, e) => { const v = (p.y - e.y) / e.ry; return v < -0.3 ? 0 : v < 0.3 ? 1 : 2; };
+function plateBox(z, e) { const vv = [-0.62, 0, 0.62][z]; return { x: e.x, y: e.y + e.ry * vv, hw: e.rx * Math.sqrt(1 - vv * vv) * 0.78, hh: e.ry * [0.26, 0.25, 0.27][z] }; }
+const inPlate = (p, z, e) => { const b = plateBox(z, e); return Math.abs(p.x - b.x) <= b.hw && Math.abs(p.y - b.y) <= b.hh; };
+function plateOff(p, z) {
+  const e = bodyEllipse(), b = plateBox(z, e); S.plates[z].on = false; S.plateN++; closeOpen('struck PLATE (' + ZN[z] + ') and knocked it off'); passLesson('plate');
+  S.fp.push({ x: b.x, y: b.y, vx: -B.side * (140 + RNG() * 80), vy: -380 - RNG() * 120, rot: 0, vr: (RNG() < 0.5 ? -1 : 1) * (9 + RNG() * 5), w: b.hw * 2, h: b.hh * 2, t: 0 });
+  snd('crack'); snd('clang'); S.flash = 0.45; S.shake = 11; S.freeze = 0.08; sparks(p.x, p.y, 30, '#ff6a50', 460); sparks(p.x, p.y, 14, '#dde3ee', 380); ring(p.x, p.y, 6, 100, 0.4, RED, 6); ring(p.x, p.y, 4, 50, 0.25, '#fff', 4);
+  say('plate', 'PLATE OFF!', '#ff6a58', 4, 0.8); afterStroke();
+}
+function clang(p, z) { S.clangN++; ev('stroke on his body under the ' + ZN[z] + ' plate: clang, nothing'); snd('tink'); S.shake = 4; sparks(p.x, p.y, 8, '#9aa2ad', 240); ring(p.x, p.y, 4, 34, 0.25, '#9aa2ad', 4); say('clang', 'ARMOUR FIRST', AMBER, 4); }
 function crack(p) {
-  S.bodyN++; closeOpen('struck BODY'); passLesson('body');
-  const v = B.openVal; gain('guard', v, p); snd('crack'); S.flash = 0.35; S.shake = 7; S.freeze = 0.05;
+  S.bodyN++; closeOpen('struck BODY (armour was off there)'); passLesson('body');
+  const v = 2 * (B.openVal > 1 ? 2 : 1); gain('guard', v, p); snd('crack'); S.flash = 0.35; S.shake = 7; S.freeze = 0.05;
   sparks(p.x, p.y, v > 1 ? 22 : 14, '#ff6a50', 330); ring(p.x, p.y, 6, v > 1 ? 90 : 62, 0.34, '#ff5a45', 5);
   S.marks.push({ x: p.x, y: p.y, t: 0, life: 0.8, kind: 'crack' });
   afterStroke(); if (S.guard >= NEED()) { ev('guard full: he staggers'); B.phase = 'stagger'; B.t = 0; B.plan = []; B.open = 0; B.leanT = 0.06; setPose('guard'); }
@@ -514,7 +526,8 @@ function testKnives(a, b) { // a stroke segment a->b against every flying blade
 function testPoint(p, sk, dir) {
   if (!live() || sk.done) return;
   const pg = pole();
-  if (B.open > 0 && Math.hypot(p.x - pg.F.x, p.y - pg.F.y) <= handR() + 8) { loosen(p); sk.done = true; return; }
+  if (B.open > 0 && Math.hypot(p.x - pg.F.x, p.y - pg.F.y) <= handR() + 8) { loosen(p, 'hand'); sk.done = true; return; }
+  if (B.open > 0 && !sk.parried && B.phase !== 'stagger' && segDist(p, pg.F, pg.b) <= 12) { loosen(p, 'pole'); sk.done = true; return; }
   if (B.phase === 'stagger') { if (inBody(p)) { kill(p, dir); sk.done = true; } return; }
   if (!sk.parried && B.open <= 0 && B.phase !== 'stage' && B.phase !== 'leap' && B.phase !== 'crouch' && segDist(p, pg.a, pg.b) <= 11) {
     if (inWindow()) { parry(p); sk.parried = true; return; }
@@ -523,7 +536,7 @@ function testPoint(p, sk, dir) {
     snd('tink'); sparks(p.x, p.y, 4, '#9aa2ad', 160); sk.done = true; return;
   }
   if (inBody(p)) {
-    if (B.open > 0) { crack(p); sk.done = true; return; }
+    if (B.open > 0) { if (sk.parried) return; const e = bodyEllipse(), z = zoneOf(p, e); if (S.plates[z].on) { if (inPlate(p, z, e)) plateOff(p, z); else clang(p, z); } else crack(p); sk.done = true; return; }
     if (B.phase === 'wind' || B.phase === 'feint' || B.phase === 'strike') return; // a sloppy thumb across his body must not spoil a parry
     bounce(p, 'body'); sk.done = true; sk.dead = true;
   }
@@ -574,15 +587,23 @@ function botUpdate(dt) {
   }
   if (S.charge >= 1 && B.phase === 'idle' && S.slow === null && botMode !== 'nobullet') { const id = bot.id; strokeDown(id, 437, 200); strokeUp(id); bot.cool = 0.1; return; }
   if (B.phase === 'stagger') { botBodyStroke(); return; }
-  if (B.open > 0 && B.openT >= (lessonOn() ? 1.5 : 0.22 + 0.1 * ((S.parries * 37) % 5) / 4) && B.openKind !== 'knife') {
+  if (B.open > 0 && B.openT >= (lessonOn() ? 1.2 : 0.22 + 0.1 * ((S.parries * 37) % 5) / 4) && B.openKind !== 'knife') {
     const take = lessonOn() || botMode === 'greedy' || B.openKind === 'wide' || B.openKind === 'last' || B.openKind === 'slow';
-    if (take) { if (botMode === 'red' || (lessonOn() && SEEN.hand && !SEEN.body)) botBodyStroke(); else botStroke({ x: pg.F.x - 52 * B.side, y: pg.F.y - 46 }, { x: pg.F.x + 34 * B.side, y: pg.F.y + 50 }, 0.1); return; }
+    if (take) { botOpenStroke(pg); return; }
   }
   if (botMode === 'teach' && TEACH && B.tk === 'lesson' && !bot.early && B.phase === 'wind' && !inWindow() && B.t > B.wdur * 0.18) { bot.early = true; const pg = pole(), m = { x: pg.F.x + pg.d.x * 120, y: pg.F.y + pg.d.y * 120 }, n = { x: -pg.d.y, y: pg.d.x }; botStroke({ x: m.x - n.x * 46, y: m.y - n.y * 46 }, { x: m.x + n.x * 46, y: m.y + n.y * 46 }, 0.06); return; }
   if (B.phase === 'wind' && inWindow() && timeToBlow() <= B.hitT + 0.15 + 0.06 * ((S.parries * 53) % 3)) {
     const best = poleStroke();
     if (best) botStroke(best[0], best[1], 0.1);
   }
+}
+function botZoneStroke(z) { const e = bodyEllipse(), b = plateBox(z, e), s = B.side; botStroke({ x: b.x + s * 56, y: b.y - 22 }, { x: b.x - s * 30, y: b.y + 24 }, 0.1); }
+function botOpenStroke(pg) {
+  const on = [1, 0, 2].find((z) => S.plates[z].on), off = [1, 0, 2].find((z) => !S.plates[z].on);
+  let want = lessonOn() ? (!SEEN.white ? 'white' : !SEEN.plate ? 'plate' : 'body') : botMode === 'red' ? 'plate' : 'white';
+  if (want === 'plate' && on === undefined) want = 'body'; if (want === 'body' && off === undefined) want = 'plate';
+  if (want === 'white') botStroke({ x: pg.F.x - 52 * B.side, y: pg.F.y - 46 }, { x: pg.F.x + 34 * B.side, y: pg.F.y + 50 }, 0.1);
+  else botZoneStroke(want === 'plate' ? on : off);
 }
 function poleStroke() {
   const pg = pole();
@@ -713,6 +734,13 @@ function drawPoseImg(name, alpha, glow) {
   if (glow) { g.shadowColor = glow; g.shadowBlur = 16; }
   g.drawImage(im, -p.w / 2, -p.h, p.w, p.h); g.restore();
 }
+function drawPlate(b, a) {
+  g.save(); g.globalAlpha *= a; g.translate(b.x, b.y);
+  g.fillStyle = '#2a2d3a'; Kit.rr(g, -b.hw, -b.hh, b.hw * 2, b.hh * 2, 10); g.fill(); g.strokeStyle = '#d9d0c0'; g.lineWidth = 3; g.stroke();
+  g.strokeStyle = 'rgba(217,208,192,.35)'; g.lineWidth = 1.5; Kit.rr(g, -b.hw + 6, -b.hh + 6, b.hw * 2 - 12, b.hh * 2 - 12, 6); g.stroke();
+  g.fillStyle = '#d9d0c0'; for (const sx of [-1, 1]) { g.beginPath(); g.arc(sx * (b.hw - 9), 0, 2.4, 0, TAU); g.fill(); }
+  g.restore();
+}
 function drawBoss() {
   if (B.phase === 'leave' && B.fade <= 0) return;
   g.save();
@@ -722,6 +750,7 @@ function drawBoss() {
   let glow = null; if (B.phase === 'stagger') glow = 'rgba(255,50,40,' + (0.6 + 0.4 * Math.sin(S.clock * 9)) + ')'; else if (B.open > 0) glow = 'rgba(255,70,55,.75)';
   if (B.phase === 'fall') { const k = ease(cl01(B.t / 0.7)); g.translate(bodyX(), FLOOR); g.rotate(k * 1.45 * B.side); g.translate(-bodyX(), -FLOOR); g.translate(0, k * 6); }
   const pk = ease(cl01(B.pk)); if (pk < 1) drawPoseImg(B.prev, 1 - pk, glow); drawPoseImg(B.pose, pk < 1 ? pk : 1, glow);
+  { const e = bodyEllipse(); g.save(); g.globalAlpha = B.fade; for (let z = 0; z < 3; z++) if (S.plates[z].on) drawPlate(plateBox(z, e), 1); g.restore(); }
   g.restore();
   if (S.pole) drawPoleAt(S.pole.x, S.pole.y, S.pole.rot, 1, 0, S.pole.s); else if (B.phase !== 'fall' && B.phase !== 'leave') { const pg = pole(); drawPoleAt(pg.F.x, pg.F.y, pg.r, B.fade, 1, B.side); }
 }
@@ -815,6 +844,7 @@ function drawTrails() {
   g.restore();
 }
 function drawFx() {
+  for (const f of S.fp) { g.save(); g.translate(f.x, f.y); g.rotate(f.rot); g.globalAlpha = cl01((2.2 - f.t) / 0.6); drawPlate({ x: 0, y: 0, hw: f.w / 2, hh: f.h / 2 }, 1); g.restore(); }
   for (const r of S.rings) { const k = r.t / r.life; g.strokeStyle = r.col; g.globalAlpha = 1 - k; g.lineWidth = r.w * (1 - k) + 1; g.beginPath(); g.arc(r.x, r.y, lerp(r.r0, r.r1, easeOut(k)), 0, TAU); g.stroke(); } g.globalAlpha = 1;
   for (const s of S.sparks) { const k = 1 - s.t / s.life; g.strokeStyle = s.col; g.globalAlpha = k; g.lineWidth = 2.5 * k + 0.5; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 0.035, s.y - s.vy * 0.035); g.stroke(); } g.globalAlpha = 1;
   for (const m of S.marks) { const k = m.t / m.life; g.save(); g.globalAlpha = 1 - k;
@@ -879,17 +909,24 @@ function drawTeachWorld() {
   if (!TEACH || S.over || !live()) return;
   const les = lessonOn();
   if (B.open > 0 && (les || S.slow)) {
-    const F = pole().F, e = bodyEllipse(), pu = 0.7 + 0.3 * Math.sin(S.clock * 9);
-    const needH = !(SEEN.hand && les), needB = !(SEEN.body && les);
-    // hand: a white ring and dashes; body: a red dashed ellipse
-    g.save(); g.globalAlpha = needH ? 1 : 0.3; g.strokeStyle = WHITE; g.lineWidth = 4; g.setLineDash([6, 6]); g.beginPath(); g.arc(F.x, F.y, handR() + 12 + 3 * pu, 0, TAU); g.stroke(); g.restore();
-    g.save(); g.globalAlpha = needB ? 1 : 0.3; g.strokeStyle = RED; g.lineWidth = 4; g.setLineDash([9, 7]); g.shadowColor = RED; g.shadowBlur = 12; g.beginPath(); g.ellipse(e.x, e.y, e.rx + 6 * pu, e.ry + 6 * pu, 0, 0, TAU); g.stroke(); g.restore();
-    const side = B.side;
-    const hx = Math.max(110, Math.min(W - 110, F.x - 100)), hy = Math.max(112, F.y - 74), bx = Math.max(110, Math.min(W - 110, e.x + e.rx + 105)), by = e.y + 40;
-    g.save(); g.globalAlpha = needH ? 0.8 : 0.25; g.strokeStyle = WHITE; g.lineWidth = 3; g.beginPath(); g.moveTo(hx + 60, hy + 14); g.lineTo(F.x - handR() * 0.7, F.y - handR() * 0.7); g.stroke(); g.restore();
-    pill(hx, hy, 'HAND: DISARM', WHITE, 'circle', needH ? 1 : 0.35);
-    pill(bx, by, 'BODY: WOUND', RED, 'diamond', needB ? 1 : 0.35);
-    if (les) { if (needH && (!needB || S.clock % 4 < 2)) { const h = handStroke(); ghost(h[0], h[1], WHITE, 0.85); } else if (needB) { const b = bodyStroke(); ghost(b[0], b[1], RED, 0.85); } }
+    const pg = pole(), F = pg.F, e = bodyEllipse(), pu = 0.7 + 0.3 * Math.sin(S.clock * 9), side = B.side;
+    const needW = !(SEEN.white && les), needP = !(SEEN.plate && les) && S.plates.some((q) => q.on), needB = (!!SEEN.plate || !S.plates.some((q) => q.on)) && !(SEEN.body && les);
+    const zOff = S.plates.findIndex((q) => !q.on);
+    // white marks: the hand ring and a lit pole
+    g.save(); g.globalAlpha = needW ? 1 : 0.3; g.strokeStyle = WHITE; g.lineWidth = 4; g.setLineDash([6, 6]); g.beginPath(); g.arc(F.x, F.y, handR() + 12 + 3 * pu, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.lineCap = 'round'; g.shadowColor = WHITE; g.shadowBlur = 14; g.strokeStyle = 'rgba(255,244,220,' + (0.35 + 0.25 * pu) + ')'; g.lineWidth = 9; g.beginPath(); g.moveTo(pg.F.x + pg.d.x * 40, pg.F.y + pg.d.y * 40); g.lineTo(pg.b.x, pg.b.y); g.stroke(); g.restore();
+    // red marks: plates that are still on, and the body where one is gone
+    for (let z = 0; z < 3; z++) { const b = plateBox(z, e); g.save(); g.strokeStyle = RED; g.lineWidth = 4; g.shadowColor = RED; g.shadowBlur = 12; g.globalAlpha = S.plates[z].on ? (needP ? 1 : 0.35) : (needB ? 1 : 0.3); g.setLineDash(S.plates[z].on ? [7, 6] : [3, 7]); Kit.rr(g, b.x - b.hw - 4 - 2 * pu, b.y - b.hh - 4 - 2 * pu, b.hw * 2 + 8 + 4 * pu, b.hh * 2 + 8 + 4 * pu, 12); g.stroke(); g.restore(); }
+    const hx = Math.max(150, Math.min(W - 150, F.x - 120)), hy = Math.max(112, F.y - 74), bx = Math.max(110, Math.min(W - 110, e.x + e.rx + 105)), by = e.y + 40;
+    g.save(); g.globalAlpha = needW ? 0.8 : 0.25; g.strokeStyle = WHITE; g.lineWidth = 3; g.beginPath(); g.moveTo(hx + 90, hy + 14); g.lineTo(F.x - handR() * 0.7, F.y - handR() * 0.7); g.stroke(); g.restore();
+    pill(hx, hy, 'WEAPON OR HANDS: MERCY', WHITE, 'circle', needW ? 1 : 0.35);
+    if (needB && zOff >= 0 && !needP) pill(bx, by, 'THEN THE BODY', RED, 'diamond', 1); else pill(bx, by, 'ARMOUR FIRST', RED, 'diamond', needP ? 1 : 0.35);
+    if (les) {
+      const ph = (S.clock % 6);
+      if (needW && (ph < 2 || (!needP && !needB))) { const h = handStroke(); ghost(h[0], h[1], WHITE, 0.85); }
+      else if (needP && (!needW || ph < 4)) { const z = S.plates.findIndex((q) => q.on), b = plateBox(z, e); ghost({ x: b.x + side * 60, y: b.y - 28 }, { x: b.x - side * 30, y: b.y + 28 }, '#ff6a58', 0.85); }
+      else if (needB && zOff >= 0) { const b = plateBox(zOff, e); ghost({ x: b.x + side * 60, y: b.y - 28 }, { x: b.x - side * 30, y: b.y + 28 }, '#ff6a58', 0.85); }
+    }
   }
   if (B.phase === 'stagger') { const e = bodyEllipse(), pu = 0.7 + 0.3 * Math.sin(S.clock * 9), b = bodyStroke();
     g.save(); g.strokeStyle = RED; g.lineWidth = 5; g.shadowColor = RED; g.shadowBlur = 16; g.setLineDash([10, 7]); g.beginPath(); g.ellipse(e.x, e.y, e.rx + 8 * pu, e.ry + 8 * pu, 0, 0, TAU); g.stroke(); g.restore(); ghost(b[0], b[1], '#ff6a58', 0.9); }
@@ -912,9 +949,12 @@ function drawTeachText() {
   else if (S.waitTap || (S.charge >= 1 && !SEEN.tap)) { l1 = 'TAP: SLOW TIME'; c1 = BLUE; l2 = 'a tap anywhere, not a stroke'; }
   else if (B.phase === 'stagger') { l1 = 'ONE CUT THROUGH HIM'; c1 = '#ff6a58'; }
   else if (B.open > 0 && (les || S.slow)) {
-    if (SEEN.hand && !SEEN.body && les) { l1 = 'NOW THE RED ONE: BODY'; c1 = '#ff6a58'; l2 = 'fills the red bar'; }
-    else if (SEEN.body && !SEEN.hand && les) { l1 = 'NOW THE WHITE ONE: HAND'; c1 = WHITE; l2 = 'fills the white bar'; }
-    else { l1 = 'HE IS OPEN'; l2 = 'one stroke: HAND (white) or BODY (red)'; }
+    const anyOn = S.plates.some((q) => q.on);
+    if (SEEN.plate && !SEEN.body) { l1 = 'THEN THE BODY'; c1 = '#ff6a58'; l2 = 'where the plate fell off: fills red'; }
+    else if (SEEN.white && !SEEN.plate) { l1 = 'NOW THE RED ONE'; c1 = '#ff6a58'; l2 = 'armour first: knock a plate off'; }
+    else if (SEEN.plate && !SEEN.white) { l1 = 'NOW THE WHITE ONE'; c1 = WHITE; l2 = 'weapon or hands: mercy'; }
+    else if (!les) { l1 = 'HE IS OPEN'; l2 = anyOn ? 'white: pole or hands. red: plates first' : 'white: pole or hands. red: his body'; }
+    else { l1 = 'HE IS OPEN'; l2 = 'strike a white mark or a red mark'; }
   }
   else if (act && live() && (B.phase === 'wind' || B.phase === 'strike' || B.phase === 'feint')) {
     if (B.phase === 'feint' && B.fs === 0) { l1 = 'FEINT: DO NOT STROKE'; c1 = AMBER; l2 = 'it is a fake'; }
