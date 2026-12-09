@@ -737,3 +737,9 @@ The designer: "I was thinking that you can parry and strike the weapon or hands 
 The designer, on the parry: "Parry didn't have to be mercy like you said, it can be a part of getting him open." Settled: a parry only opens him; it adds to neither side. The dial is dropped.
 
 The designer, on the armour: "Also armor doesn't have to break in one hit." A plate cracks, then comes off; how many strokes each takes is a first number to be felt in the sketch.
+
+### 2026-12-09 11:40 UTC: the third duel sketch, and where the extra panels come from
+
+The designer, after `sketches/duel3.html`: "At a high level yes this is a good fight worth practicing." And on the memories: "I also think we could have the stage give the main story and its multiple telling and the boss fight gives you the extra panels that are different."
+
+Read as: a night gives its memory and the retellings of it (the same pictures, blood's words and mercy's words), as today. A student is his own fight, apart from the night and retried at will; ending it by mercy gives the panels only mercy has, ending it by blood gives the panels only blood has. This answers the "I'm not sure" of 2026-12-08 (`MEMORIES-PLAN-2026-12-08.md`): both things are kept, and each has its own place. The fight's rule stands as sketched: a parry opens him; weapon or hands for mercy; armour, cracked then off, and then the body for the end.

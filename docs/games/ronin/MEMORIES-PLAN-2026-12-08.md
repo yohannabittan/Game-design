@@ -4,6 +4,8 @@ The designer, after an evening with a first-time player: "the starting story is 
 
 Nothing here is decided, briefed or built. Every panel below is a suggestion; the story is the designer's.
 
+**2026-12-09, the designer's answer:** "the stage give the main story and its multiple telling and the boss fight gives you the extra panels that are different." So the retelling stays with the night, as today, and the "blood only" and "mercy only" panels below are not opened by a seal: they are what a student's fight gives, by how it was ended. Which student gives which place's panels is still to be said.
+
 ## Today
 
 | Memory | Panels | Earned by |
