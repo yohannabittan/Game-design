@@ -751,3 +751,5 @@ The designer: "My thinking is every stop has a stage clear and every stop has a 
 The designer, a little later: "I also think it would be fun if every boss had his own special weapon." Art Pack 51 asks for two weapon designs per student on a sheet, for the designer's pick (about US$2.5).
 
 The designer, on the first weapon list: "Rather than just a big one have it be a cool one and maybe that's what we unlock with the earth seals it's the bosses weapons what do you think". Pack 51 was rewritten before anything was painted: each weapon is one cool idea, not a larger one, and is something the ronin can carry as he carries a sword, since it may become a rung of the smith's earth ladder. How it is unlocked is not decided.
+
+2026-12-09, the first try at Pack 51: the image service refused seven of eight pictures. The smith's packs had two or three refusals each, which their artists reworded themselves. The designer: "maybe try words like katana that are the original name of the weapon in the language". The pack was rewritten so: kama, tessen, wakizashi with bo-shuriken in its saya, tsurugi, nagamaki, a ring-backed sabre, jumonji yari, sasumata.
