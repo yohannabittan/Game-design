@@ -203,4 +203,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-08,Ronin v0.28.1: a dawn not lost to a tapping thumb,build,claude-opus-5-5,40,yes,,32,the lock begins again after the scene; again waits for every notice; a landed skip is not skipped again
 2026-12-08,Ronin art Pack 50: the ladders widened; the secrets; back pieces,art,claude-sonnet-5-5,30,yes,,,four other earth swords; the practice sword and moonlight for white; four secret swords and head pieces; three back pieces; a sheet
 2026-12-08,Ronin v0.29: the smith: three ladders of swords,build,claude-opus-5-5,120,,,,the smith from the road; one ladder at a time; seals a rung asks for; the worn sword in every pose; a cut line per ladder; save v12
-2026-12-08,Ronin sketch: a student's duel to touch,sketch,claude-sonnet-5-5,30,,,,a touchable page: the halberdier as a student; hand three times or guard broken; one opening per parry
+2026-12-08,Ronin sketch: a student's duel to touch,sketch,claude-sonnet-5-5,30,yes,,,a touchable page: the halberdier as a student; hand three times or guard broken; one opening per parry
