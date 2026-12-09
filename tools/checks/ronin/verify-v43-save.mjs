@@ -22,7 +22,7 @@ export default async function (t) {
     await g.frames(90);
     const s = await rawOf(g);
     t.eq('v10 designer save: on loading, every field kept as it was and the two marks\' flags unspent', pick(s.data, KEYS), pick(V10_OUT, KEYS));
-    t.eq('v10 designer save: stored as version 11, no night holds a mark', [s.__v, Object.values(s.data.nights).some((n) => 'marks' in n)], [11, false]);
+    t.eq('v10 designer save: stored as version 12 (v0.29), no night holds a mark', [s.__v, Object.values(s.data.nights).some((n) => 'marks' in n)], [12, false]);
     // the title draws his home with four scrolls dressed by the deepest seal (mercy's at equal depth)
     t.eq('v10 designer save: the title\'s scrolls are light, blood, void (fire and void at equal depth: mercy\'s), sword', await P(g, () => [E.sceneName, E.game.scenes.menu.home, E.game.scenes.menu.scrolls]), ['menu', true, ['light', 'blood', 'void', 'sword']]);
     t.eq('v10 designer save: the title counts six memories of six', await P(g, () => E.game.scenes.menu.shown), 6);
@@ -50,7 +50,7 @@ export default async function (t) {
     await g.frames(60); await P(g, () => { E.save.set('probe', 1); return 1; });
     const s = await rawOf(g);
     const keys = Object.keys(want);
-    t.eq(`${name} save: comes through to version 11 field by field`, [s.__v, pick(s.data, keys)], [11, pick(want, keys)]);
+    t.eq(`${name} save: comes through to version 12 (v0.29) field by field`, [s.__v, pick(s.data, keys)], [12, pick(want, keys)]);
     t.eq(`${name} save: the title draws without errors`, g.errors(), []);
     await g.close();
   }

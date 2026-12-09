@@ -309,6 +309,19 @@ const TUNING = {
     // the road, one for each telling beyond the plain (road units): their radius, apart, how far below the scroll's middle, red and pale.
     // note: "ANOTHER TELLING OPENS" at dawn waits this long after the count lines (and the seal's line, if it has one)
     tell: { size: 26, hit: 44, gap: 54, foot: 4, dim: 0.42, dots: { r: 2.2, gap: 7, below: 20, col: ['#c0392b', '#f1dfcb'] }, note: 0.4 } },
+  // v0.29, the smith (screen px unless said). panel: the rack's left and right edges (shares of the screen's width), under the marks; row: the
+  // tallest a row may be and the gap between rows; mark: a ladder's brushed ring (radius) in its touch box; him: his height (a share of the
+  // screen's) and where his feet stand (a share of the width); fit: every sword in the rack drawn at one scale, the longest spanning this share of
+  // its room, and at most this many row heights tall; need: the room kept at a row's right for what it asks, a seal's size there, an earth
+  // ring's radius and spacing; dim: a closed sword's faintness; shake: a closed sword's shake when tapped (s, px); sample: the cut line drawn
+  // across the foot when a sword is worn (its sweep and how long it lasts, s; its scale over the fight's); ref: his katana's guard to tip in the
+  // candidates' pixels (sword48-r1), so every sword is drawn at the katana's scale; rim: the pale edge laid round a dark sword, its alpha
+  smith: { panel: [0.36, 0.82], row: [52, 4], mark: { r: 14, box: 48, gap: 14 }, him: { h: 0.74, x: 0.13 }, fit: [0.98, 1.5], need: { w: 82, seal: 17, ring: 4.6, rgap: 13 },
+    dim: 0.32, shake: [0.35, 5], sample: [0.3, 1.1, 1.25], ref: 726, rim: 0.6,
+    // the cut lines, one family a ladder, stronger each rung (stage units, s): earth's ink from thin to heavy with spatter and a wash; red's ribbon,
+    // torn burning edge and fire with embers; white's clack, frost, crystals and glow with motes. life: how long a family's line lasts (a cut's own is
+    // 0.26) and how much longer each rung up; ink: earth's width, thin to heavy; spat: its spatter's throw; ember: the embers' fall; crystal: their height
+    line: { life: [0.26, 0.025], ink: [1.6, 8.5], spat: 4, ember: 120, crystal: [4, 12], mote: 26 } },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -411,6 +424,11 @@ const CROP = {
   katana: [64, 184, 0.5], 'ronin-kneel': [100, 176, 0.75], 'ronin-fallen': [118, 183, 0.75],
   brush: [30, 185, 0.5], // v0.12: the brush, cropped like the katana (the place's three layers and the tassel are shipped whole)
   'ronin-regard': [290, 40, 0.75], 'katana-wrapped': [64, 160, 0.3], 'katana-sheathed': [64, 160, 0.3], // v0.12 B: the dawn's scene (its panels are shipped whole)
+  // v0.29: the smith's swords, each cut from its candidate (Art Packs 48 to 50, 1536 x 1024), trimmed to its paint and halved
+  'sword-r1': [137, 674, 0.5], 'sword-r1-sheathed': [137, 240, 0.5], 'sword-r2': [90, 506, 0.5], 'sword-r3': [29, 665, 0.5], 'sword-r4': [21, 586, 0.5],
+  'sword-w0': [109, 288, 0.5], 'sword-w1': [118, 666, 0.5], 'sword-w1-sheathed': [119, 238, 0.5], 'sword-w2': [88, 584, 0.5], 'sword-w3': [52, 606, 0.5],
+  'sword-w4': [39, 598, 0.5], 'sword-w5': [105, 562, 0.5], 'sword-w6': [130, 334, 0.5], 'sword-e5': [121, 435, 0.5], 'sword-e2': [114, 623, 0.5],
+  'sword-e6': [70, 681, 0.5], 'sword-e6-sheathed': [66, 262, 0.5], 'sword-e7': [107, 413, 0.5], 'sword-e4': [154, 602, 0.5], 'sword-e8': [103, 404, 0.5],
 };
 // The ronin. fx, by: his feet (the planted foot in exposed) and the row his soles stand on; T: the tsuba and a: the blade's angle (degrees, clockwise
 // from pointing right) while the pose is held; es: the edge's side; sF, sN: the far and near sleeve openings the forearms start from; free: a
@@ -522,6 +540,30 @@ const KAT = { file: 'katana', guard: [442, 254], tip: [1459, 213],
   mid: [[470, 258], [600, 266], [800, 273], [1000, 272], [1200, 262], [1380, 245], [1455, 216]] };
 // v0.12: his brush (Art Pack 38), tip right like the katana: its grip (where his front fist closes), tip, and the knot the tassel hangs from;
 // the tassel's own file, hanging from its top (piv). The hermitage's three registered layers, back to front, each 1536 x 707.
+// v0.29, the smith's swords. guard: where the blade leaves the hilt (his front fist closes just behind it, as on his katana); tip: its point; both
+// in the candidate's pixels (CROP). rim: the thin edge laid round it, dark so a pale sword reads on the moon, pale so a dark one reads on his robe;
+// sheathed: the rack shows its sheathed half (the rungs whose scabbard is the point). e1 is his own katana (KAT).
+const SWORDS = {
+  e1: { kat: 1 }, e5: { guard: [463, 497], tip: [1407, 481], rim: 'pale' }, e2: { guard: [441, 676], tip: [1414, 658], rim: 'pale' },
+  e6: { guard: [346, 711], tip: [1464, 704], rim: 'dark', sheathed: 1 }, e7: { guard: [420, 491], tip: [1361, 492], rim: 'pale' },
+  e4: { guard: [496, 660], tip: [1376, 639], rim: 'pale' }, e8: { guard: [385, 510], tip: [1425, 508], rim: 'pale' },
+  w0: { guard: [433, 347], tip: [1409, 344], rim: 'dark' }, w1: { guard: [397, 713], tip: [1167, 690], rim: 'dark', sheathed: 1 },
+  w2: { guard: [293, 652], tip: [1434, 650], rim: 'dark' }, w3: { guard: [377, 677], tip: [1480, 656], rim: 'dark' }, w4: { guard: [297, 713], tip: [1485, 688], rim: 'dark' },
+  w5: { guard: [403, 622], tip: [1102, 601], rim: 'dark' }, w6: { guard: [352, 519], tip: [1371, 481], rim: 'dark' },
+  r1: { guard: [398, 718], tip: [1124, 694], rim: 'dark', sheathed: 1 }, r2: { guard: [412, 657], tip: [1417, 623], rim: 'dark' },
+  r3: { guard: [289, 710], tip: [1513, 699], rim: 'pale' }, r4: { guard: [360, 702], tip: [1502, 667], rim: 'pale' },
+};
+for (const [id, D] of Object.entries(SWORDS)) { // the blade's line, for the halo, the glint and the trail: points along it from guard to tip
+  if (D.kat) continue; D.file = `sword-${id}`; D.phi = Math.atan2(D.tip[1] - D.guard[1], D.tip[0] - D.guard[0]);
+  D.mid = D.edge = [0.04, 0.2, 0.36, 0.52, 0.68, 0.84, 0.97].map((u) => mix(D.guard, D.tip, u));
+}
+// The ladders, bottom rung first: [sword, what it asks]. Earth asks for that many seals of any kind, counted over all nights; white and red for a
+// seal of their side at least that deep on that many nights (a deeper seal counts as the shallower ones of its side). The designer's to tune.
+const SMITH = [
+  { key: 'earth', col: '#e9dcc4', rungs: [['e1', 0], ['e5', 1], ['e2', 2], ['e6', 3], ['e7', 5], ['e4', 7], ['e8', 9]] },
+  { key: 'white', col: '#a9cdee', rungs: [['w0', ['wind', 1]], ['w1', ['wind', 2]], ['w2', ['light', 1]], ['w3', ['light', 2]], ['w4', ['void', 1]], ['w5', ['void', 2]], ['w6', ['void', 4]]] },
+  { key: 'red', col: '#e0303a', rungs: [['r1', ['sword', 1]], ['r2', ['blood', 2]], ['r3', ['fire', 1]], ['r4', ['fire', 3]]] },
+];
 const BRUSH = { file: 'brush', grip: [360, 256], tip: [1498, 258], knot: [88, 288], tas: 'brush-tassel', piv: [56, 0] };
 const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], w: 1536, h: 707, paint: ['paint-scroll-falls', 'paint-scroll-mountain', 'paint-scroll-circle', 'paint-scroll-pine-heron', 'paint-scroll-back', 'paint-line'] }; // paint: v0.14.2, his paintings; if they fail the place is as it was
 // v0.14: nights 2 and 3's places (Art Pack 41), each three layers on the hermitage's canvas, back to front
@@ -2348,7 +2390,7 @@ function drawRonPaint(G, o = {}) { // his painting, the sash tails on it, and hi
 function drawRonKatana(G, exp) { // the painted katana in his hands; v0.2.1's drawn one if its painting will not load
   if (G.bl <= 0 && !G.P.M) return;
   if (inkNight() && !swordOut()) { drawBrush(G, exp); return; } // v0.12: night 1 is fought with the brush (v0.12 B: until he takes up the katana at its dawn)
-  if (ART.kat.ok) { katPainted(G, exp); return; }
+  if (ART.kat.ok) { katPainted(G, exp, false, wornDef()); return; }
   KD = { painted: false, al: G.al, t: now };
   cx.save(); cx.translate(G.H[0], G.H[1]); cx.scale(K, K); bladeDraw({ hand: [0, 0], al: G.al, bl: G.bl / K, ef: G.es });
   if (exp > 0 && G.bl > 8) { const ux = Math.cos(G.al), uy = Math.sin(G.al), on = Math.sin(now * 46) > 0, L = G.bl / K; line([[ux * 7, uy * 7], [ux * L, uy * L]], on ? 6.5 : 4, on ? 'rgba(240,30,40,0.8)' : 'rgba(120,10,20,0.55)'); } // exposed: the blade flickers red
@@ -2358,9 +2400,12 @@ function drawRonKatana(G, exp) { // the painted katana in his hands; v0.2.1's dr
 // tip lands where it always did. es (+1 or -1, or between while the wrist rolls) turns the edge to the clockwise side of the chord. Its blade is
 // cut off at the scabbard's mouth while he sheathes. KD: what was last drawn, for the checks.
 const KLEN = Math.hypot(KAT.tip[0] - KAT.guard[0], KAT.tip[1] - KAT.guard[1]), KPHI = Math.atan2(KAT.tip[1] - KAT.guard[1], KAT.tip[0] - KAT.guard[0]);
+KAT.phi = KPHI;
 let KD = null;
-function katPainted(G, exp, bare) { // bare: no fists on it (v0.5: the katana struck from his grip)
-  const A = ART.im[KAT.file], sc = (T.paint.blade - 6.5) / KLEN, u = [Math.cos(G.al), Math.sin(G.al)];
+// v0.29: D, the sword he wears (SWORDS), laid by its guard where the katana's is, at the katana's scale, so a longer sword is longer
+const swordSc = (D) => (T.paint.blade - 6.5) / (D === KAT ? KLEN : T.smith.ref);
+function katPainted(G, exp, bare, D = KAT) { // bare: no fists on it (v0.5: the katana struck from his grip)
+  const KAT = D, KPHI = D.phi, A = ART.im[D.file], sc = swordSc(D), u = [Math.cos(G.al), Math.sin(G.al)];
   const gd = [G.H[0] + u[0] * 6.5, G.H[1] + u[1] * 6.5], es = G.es || 1, sy = Math.sign(es) * Math.max(Math.abs(es), T.paint.katRoll) * T.paint.katW; // es: the edge's side, its size the wrist's roll
   const cut = G.P.M ? Math.max(0, G.bl) : Infinity, cp = Math.cos(KPHI), sp = Math.sin(KPHI);
   const kw = (p) => { const vx = p[0] - KAT.guard[0], vy = p[1] - KAT.guard[1], x = (vx * cp + vy * sp) * sc, y = (-vx * sp + vy * cp) * sc * sy; return [gd[0] + x * u[0] - y * u[1], gd[1] + x * u[1] + y * u[0]]; };
@@ -2372,8 +2417,10 @@ function katPainted(G, exp, bare) { // bare: no fists on it (v0.5: the katana st
     if (cut < Infinity || a0 != null) { cx.beginPath(); cx.rect(a0 == null ? -60 : a0, -30, Math.min(cut, a1 == null ? 200 : a1) - (a0 == null ? -60 : a0), 60); cx.clip(); }
     cx.scale(1, sy); cx.rotate(-KPHI); cx.drawImage(c, (A.x0 - KAT.guard[0]) * sc, (A.y0 - KAT.guard[1]) * sc, c.width / DS, c.height / DS); cx.restore();
   };
-  const d = sc * DS, r = T.paint.katRim, dark = pre(A, d, '#0a0709');
+  const d = sc * DS, r = T.paint.katRim, dark = pre(A, d, D.rim === 'pale' ? '#efdcc6' : '#0a0709');
+  if (D.rim === 'pale') cx.globalAlpha = T.smith.rim; // v0.29: a dark sword's edge is pale, and fainter
   for (let i = 0; i < 8; i++) put(dark, Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r);
+  cx.globalAlpha = 1;
   put(pre(A, d));
   const wb = wild('blood'); if (wb > 0) { cx.globalAlpha = wb * T.wild.blood.coat; put(pre(A, d, '#8a0812'), 0, 0, 1.5); cx.globalAlpha = 1; } // v0.20: the blade runs red
   if (exp > 0 && G.bl > 8) { const on = Math.sin(now * 46) > 0; cx.globalAlpha = on ? 0.8 : 0.5; put(pre(A, d, on ? '#f01e28' : '#780a14'), 0, 0, 1.5); cx.globalAlpha = 1; } // exposed: the blade flickers red
@@ -2384,7 +2431,7 @@ function katPainted(G, exp, bare) { // bare: no fists on it (v0.5: the katana st
   }
   const g = (now * 0.8) % 2.2; if (g < 1 && ed.length > 1) { const q = ed[Math.round(g * (ed.length - 1))]; cx.fillStyle = '#fff'; cx.globalAlpha = 0.9 * Math.sin(Math.PI * g); star(q[0], q[1], 5.5 * K); cx.globalAlpha = 1; } // the glint
   if (!bare) { fist(G.H); if (!G.P.one) fist([G.H[0] - u[0] * 9, G.H[1] - u[1] * 9]); } // his fists close over the wrap
-  KD = { painted: true, al: G.al, es: sy, gd, tip: kw(KAT.tip), cut, t: now, ed };
+  KD = { painted: true, al: G.al, es: sy, gd, tip: kw(KAT.tip), cut, t: now, ed, file: D.file };
 }
 // v0.10: the red trail to the sword. Where the blade has been in the last T.balance.trail seconds, its outer half laid down in red behind it.
 // v0.10.1: it belongs to the run (each run's clock starts at 0) and to one cut: laid only while he cuts or parries, as his white trail is, and a
@@ -2767,9 +2814,66 @@ function drawSlashes() {
     line([[s.x - s.dx * l * 0.85, s.y - s.dy * l * 0.85], [s.x + s.dx * l * 0.85, s.y + s.dy * l * 0.85]], 3, '#fff'); cx.globalAlpha = 1;
   }
 }
+// v0.29: the line a cut draws, by the sword he wears: one family a ladder (earth ink, red fire, white frost and light), stronger each rung, after the
+// painted samples (mark48-*, mark49-*, mark50-*). The plain rungs (his katana, the red and white scabbards) keep the cut's own line; night 1 keeps the
+// brush's ink; a dead stroke stays grey; in bullet time the line stays plain, so it never hides a hand, steel or a lit edge. A look only.
+const lineOf = (id) => { const r = rungOf(id); return r ? { fam: r.L.key, lv: r.i } : { fam: 'earth', lv: 0 }; };
+const linePlain = (L) => (L.fam === 'white' ? L.lv === 1 : L.lv === 0);
+const h01 = (a) => { const x = Math.sin(a * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }; // a fixed number in [0, 1) for a point, so its spatter and crystals hold still
+let LINE = null; // what the last frame's cut line was drawn as, for the checks
+const FIRE = ['rgba(200,20,10,', 'rgba(255,90,24,', 'rgba(255,170,60,', 'rgba(255,236,170,'];
+function famLine(pts, L, tn, life) { // pts: [{x, y, t}], oldest first; tn: the clock now
+  const C = T.smith.line, n = pts.length, f = L.fam, lv = L.lv, ln = (a, b, w, col, cap = 'round') => { cx.lineCap = cap; cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); };
+  let dash = 0, drawn = 0;
+  for (let i = 1; i < n; i++) {
+    const p = pts[i - 1], q = pts[i], age = tn - q.t, k = clamp(1 - age / life, 0, 1); if (k <= 0) continue;
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, up = ny < 0 ? 1 : -1; // up: the normal's side that points up the screen
+    const w = 12 * k * (0.35 + 0.65 * (i / n)) + 1, A = [p.x, p.y], B = [q.x, q.y], hq = h01(q.t * 733 + q.x), hr = h01(q.t * 211 + q.y); drawn++;
+    if (f === 'plain') { ln(A, B, w * 2.6, `rgba(255,70,70,${0.3 * k})`, 'butt'); ln(A, B, w + 2.4, `rgba(224,36,44,${0.9 * k})`, 'butt'); ln(A, B, w * 0.7, `rgba(255,255,255,${k})`); continue; } // the cut's own line, as a sample
+    if (f === 'earth') { const s = (lv - 1) / 5, iw = lerp(C.ink[0], C.ink[1], s) * k * (0.35 + 0.65 * (i / n)) + 0.8;
+      if (lv === 6) ln(A, B, iw * 3 + 6, `rgba(70,62,64,${0.3 * k})`, 'butt');
+      ln(A, B, iw * 1.4 + 3, INK_HI + `${0.24 * k})`, 'butt'); ln(A, B, iw, SUMI);
+      if (lv >= 3) for (const sd of [-1, 1]) ln([A[0] + nx * sd * (iw / 2 + 1), A[1] + ny * sd * (iw / 2 + 1)], [B[0] + nx * sd * (iw / 2 + 1.4 * hq), B[1] + ny * sd * (iw / 2 + 1.4 * hq)], 0.7, `rgba(10,7,9,${0.55 * k})`);
+      if (lv >= 4 && hq < 0.2 + 0.12 * lv) { const o = (iw * 0.6 + hr * C.spat * (lv - 2)) * (hr < 0.5 ? -1 : 1); cx.fillStyle = `rgba(10,7,9,${k})`; disc(q.x + nx * o, q.y + ny * o, 0.6 + 1.6 * hq * s + 0.4); }
+      continue; }
+    if (f === 'red') {
+      if (lv === 1) { ln(A, B, w * 1.6 + 2, `rgba(150,8,20,${0.6 * k})`, 'butt'); ln(A, B, w * 0.8 + 1.2, `rgba(232,32,44,${0.9 * k})`); ln(A, B, 0.8, `rgba(255,170,160,${0.7 * k})`); continue; }
+      if (lv === 2) { ln(A, B, w * 1.1 + 1.5, `rgba(130,8,16,${0.6 * k})`); // a dark red band, torn and burning at both edges
+        const hp = h01(p.t * 733 + p.x);
+        for (const sd of [up, -up]) { const j0 = (h01(hp * 17 + sd) - 0.5) * w * 0.8, j1 = (h01(hq * 17 + sd) - 0.5) * w * 0.8, e = w * 0.55 * sd;
+          ln([A[0] + nx * (e + j0), A[1] + ny * (e + j0)], [B[0] + nx * (e + j1), B[1] + ny * (e + j1)], 1.3, `rgba(255,122,42,${k})`); }
+        ln(A, B, w * 0.3 + 0.7, `rgba(255,179,71,${0.8 * k})`); continue; }
+      ln(A, B, w * 2.4 + 5, `rgba(255,80,20,${0.22 * k})`, 'butt'); // fire: a glow, licking strands from deep red to a pale core, tongues thrown back
+      const hp = h01(p.t * 733 + p.x);
+      FIRE.forEach((col, j) => { const o = (j - 1.5) * w * 0.32, ja = (h01(hp * 31 + j) - 0.5) * w * 0.6, jb = (h01(hq * 31 + j) - 0.5) * w * 0.6;
+        ln([A[0] + nx * (o + ja), A[1] + ny * (o + ja)], [B[0] + nx * (o + jb), B[1] + ny * (o + jb)], (2.2 - 0.35 * j) * (0.5 + 0.5 * k), col + `${k})`); });
+      if (hq < 0.55) { const L2 = (5 + 12 * hr) * k; ln(B, [q.x + nx * up * L2 - dx / d * L2 * 0.8, q.y + ny * up * L2 - dy / d * L2 * 0.8], 1.3, `rgba(255,160,50,${0.75 * k})`); }
+      continue; }
+    // white
+    if (lv === 0) { // the practice sword: a dry pale clack, in dashes with a node at each
+      const on = (dash % 14) < 8; dash += d; if (on) { ln(A, B, 2.2 * k + 1, `rgba(246,236,216,${0.95 * k})`, 'butt'); ln([A[0] - nx * 2.5, A[1] - ny * 2.5], [A[0] + nx * 2.5, A[1] + ny * 2.5], 1, `rgba(246,236,216,${0.8 * k})`); } continue; }
+    if (lv <= 4) {
+      ln(A, B, lv === 4 ? 10 : 5, `rgba(150,200,255,${(lv === 4 ? 0.3 : 0.22) * k})`, 'butt'); ln(A, B, 1.3 + 1.2 * k, `rgba(220,240,255,${0.95 * k})`);
+      if (lv === 2) { const L2 = (2 + 3 * hq) * k; ln([q.x - nx * L2, q.y - ny * L2], [q.x + nx * L2, q.y + ny * L2], 0.8, `rgba(216,236,255,${0.9 * k})`); continue; } // frost
+      const big = lv === 4 ? 1.4 : 1; // standing crystals; the shards stand on both sides
+      for (const sd of lv === 4 ? [up, -up] : [up]) { if (h01(q.t * 97 + sd) > 0.7) continue; const hgt = lerp(C.crystal[0], C.crystal[1], hr) * big * k * (sd === up ? 1 : 0.7), bw = 2 + 2 * hq;
+        cx.beginPath(); cx.moveTo(q.x - dx / d * bw, q.y - dy / d * bw); cx.lineTo(q.x + nx * sd * hgt + dx / d * hgt * 0.15, q.y + ny * sd * hgt + dy / d * hgt * 0.15); cx.lineTo(q.x + dx / d * bw, q.y + dy / d * bw); cx.closePath();
+        cx.fillStyle = `rgba(120,170,235,${0.85 * k})`; cx.fill(); cx.strokeStyle = `rgba(235,248,255,${0.9 * k})`; cx.lineWidth = 0.7; cx.stroke(); }
+      continue; }
+    ln(A, B, w * 3 + 10, `rgba(255,236,224,${(lv === 6 ? 0.3 : 0.2) * k})`, 'butt'); ln(A, B, 1.6 + w * 0.4, `rgba(255,250,244,${0.9 * k})`); // a soft glow
+    if (hq < 0.3) { cx.fillStyle = `rgba(255,240,232,${0.1 * k})`; disc(q.x + nx * up * 3, q.y + ny * up * 3, 4 + 5 * hr); } // its mist
+    if (lv === 6 && hq < 0.55) { cx.fillStyle = `rgba(255,255,255,${k})`; disc(q.x + nx * (hr - 0.5) * 24, q.y + ny * (hr - 0.5) * 24 - C.mote * age, 0.7 + hq); } // drifting motes
+  }
+  if (f === 'red' && lv === 3) for (let i = 0; i < n; i++) { const q = pts[i], age = tn - q.t, hq = h01(q.t * 311 + q.x); if (hq > 0.4 || age > life * 2.2) continue; // embers fall
+    const a = clamp(1 - age / (life * 2.2), 0, 1); cx.fillStyle = `rgba(255,190,80,${a})`; disc(q.x + (hq - 0.2) * 16, q.y + 0.5 * C.ember * age * age + 4 * hq, 1.1); }
+  return drawn;
+}
 function drawTrail() { // the finger's stroke: red and white; grey when exposed; in bullet time it stays
-  const pk = S.pk, life = pk && pk.ph === 'draw' ? 99 : 0.26, pts = S.trail.filter((p) => now - p.t < life);
+  const pk = S.pk, life = pk && pk.ph === 'draw' ? 99 : 0.26; let pts = S.trail.filter((p) => now - p.t < life);
+  const L = !pk && !inkNight() && S.deadId !== S.strokeId ? lineOf(wornId()) : null; // v0.29
+  if (L && !linePlain(L)) { const lf = T.smith.line.life[0] + T.smith.line.life[1] * L.lv; pts = S.trail.filter((p) => now - p.t < lf * (L.fam === 'red' && L.lv === 3 ? 2.2 : 1)); if (pts.length < 2) return; LINE = { fam: L.fam, lv: L.lv, n: famLine(pts, L, now, lf), t: now, id: wornId() }; return; }
   if (pts.length < 2) return;
+  LINE = { fam: 'plain', lv: L ? L.lv : -1, n: pts.length - 1, t: now, id: wornId() };
   const F = flav(), ink = inkNight();
   for (let i = 1; i < pts.length; i++) {
     const p = pts[i - 1], q = pts[i], age = now - q.t;
@@ -3413,7 +3517,7 @@ function drawFallSword(D) {
   const k = fallSword(D); if (!k) return;
   const H = [k.g[0] - Math.cos(k.a) * 6.5, k.g[1] - Math.sin(k.a) * 6.5];
   if (inkNight()) brushAt({ H, al: k.a, f: 1 }); // v0.12: on night 1 it is the brush that flies
-  else if (ART.kat.ok) katPainted({ H, al: k.a, es: 1, bl: T.paint.blade, P: { one: 1 } }, 0, true);
+  else if (ART.kat.ok) katPainted({ H, al: k.a, es: 1, bl: T.paint.blade, P: { one: 1 } }, 0, true, wornDef());
   else { cx.save(); cx.translate(H[0], H[1]); cx.scale(K, K); bladeDraw({ hand: [0, 0], al: k.a, bl: T.paint.blade / K, ef: 1 }); cx.restore(); }
 }
 function dawnSheathe(u) { // sheathe() runs on bullet time's clock: lend it one, facing the way he stands
@@ -4320,6 +4424,30 @@ const okObj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : null
 const nightSave = (id) => { const o = okObj((okObj(EN.save.get('nights', {})) || {})[id]); return { best: o && +o.best > 0 ? +o.best : 0, seals: (o && okObj(o.seals)) || {}, ...(o && okObj(o.marks) ? { marks: o.marks } : {}) }; }; // v0.19: marks only once one is earned
 function nightStore(id, patch) { const all = Object.assign({}, okObj(EN.save.get('nights', {}))); all[id] = Object.assign(nightSave(id), patch); EN.save.set('nights', all); }
 const sealsGot = (id = NT.id) => nightSave(id).seals; // v0.6: kept per night
+// v0.29, the smith: what the save holds toward the swords. all: every seal held, of any kind, over all nights; per seal: on how many nights a seal
+// of its side at least that deep is held (a deeper seal counts as the shallower ones of its side). Nothing is spent.
+function smithHeld() {
+  const h = { all: 0, wind: 0, light: 0, void: 0, sword: 0, blood: 0, fire: 0 };
+  for (const N of NIGHTS) for (const k of Object.values(sealsGot(N.id))) {
+    if (!(k in SEAL_LV)) continue; h.all++; const lv = SEAL_LV[k];
+    for (const q in h) if (q !== 'all' && Math.sign(SEAL_LV[q]) === Math.sign(lv) && Math.abs(SEAL_LV[q]) <= Math.abs(lv)) h[q]++;
+  }
+  return h;
+}
+const rungOf = (id) => { for (const L of SMITH) { const i = L.rungs.findIndex((r) => r[0] === id); if (i >= 0) return { L, i, need: L.rungs[i][1] }; } return null; };
+const needHeld = (need, h) => (typeof need === 'number' ? h.all : h[need[0]]); // how much of what a rung asks is held
+const swordOpen = (id, h = smithHeld()) => { const r = rungOf(id); return !!r && needHeld(r.need, h) >= (typeof r.need === 'number' ? r.need : r.need[1]); };
+const wornId = () => { const w = okObj(EN && EN.save.get('wear', null)), id = w && w.sword; return SWORDS[id] ? id : 'e1'; };
+// a sword's paintings load when first wanted (the worn one with the road, every one at the smith); one that fails leaves him his katana
+const SWA = {};
+function swordLoad(id) {
+  const D = SWORDS[id]; if (!D || D.kat || SWA[id]) return;
+  const F = SWA[id] = { ok: false, bad: false }, files = [D.file, ...(D.sheathed ? [D.file + '-sheathed'] : [])]; let left = files.length;
+  for (const f of files) { const im = new Image(); im.onload = () => { if (F.bad) return; const c = CROP[f]; ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--left === 0) F.ok = true; }; im.onerror = () => { F.bad = true; }; im.src = `assets/${f}.webp`; }
+}
+const swordReady = (id) => !!(SWORDS[id] && (SWORDS[id].kat || (SWA[id] && SWA[id].ok)));
+// the sword in his hands: the one he wears from night 2 on (night 1 is the brush's; the first dawn's scene keeps his katana), loaded, else his katana
+const wornDef = () => { if (!NT || NT.id === 1) return KAT; const id = wornId(); swordLoad(id); return swordReady(id) && !SWORDS[id].kat ? SWORDS[id] : KAT; };
 function endWords(ctx, E, v, D) { // beside the character: the way, then the seal's name, who fell and who went home; the seal and (v0.11) its name under it
   const a = sstep(D.nameAt, D.nameAt + T.ending.text, D.t), b = sstep(D.textAt, D.textAt + T.ending.text, D.t); if (a <= 0) return;
   const M = endMoon(1), hud = v.hud, lx = (hud.l + M.x - M.r) / 2, rx = (hud.r + M.x + M.r) / 2, y = 188;
@@ -4963,6 +5091,7 @@ CAP.lesson = T.lesson.cap;
 const lessonDone = () => !!EN.save.get('lessonDone', false);
 const lessonSkip = (E) => ({ x: E.w - 82 - E.safe.right, y: E.safe.top + 6, w: 72, h: 44 }); // top right: the lesson shows no score there
 const jLesson = (E) => ({ x: E.w - 102 - E.safe.right, y: E.safe.top + 6, w: 92, h: 44 }); // the journey's way back into it, top right
+const jSmith = (E) => { const l = jLesson(E); return { x: l.x, y: l.y + l.h + 8, w: l.w, h: l.h }; }; // v0.29: the smith, just under it (beside it, it hid the palace at the road's end)
 function lessonBegin() { return { lean: 0, i: -1, line: null, old: null, next: null, wait: null, cur: null, busy: false, slow: false, miss: 0, tries: 0, f: {}, e: null, hurts: 0, c: null, skipId: null }; }
 const lessonCounts = () => ({ k: S.kills, d: S.disarms, p: S.parries + S.kunaiCut, x: S.exposures || 0, h: S.lesson.hurts });
 function lessonHurt() { S.lesson.hurts++; S.redFlash = Math.max(S.redFlash, 0.3); S.shake = Math.max(S.shake, 7); snd.nope(); } // his blow lands, and does nothing
@@ -5448,6 +5577,8 @@ const nightOpen = (id) => EN.channel !== 'release' || id === 1 || Object.keys(se
 const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
 const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
 const jBack = (E) => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 });
+function jBackDraw(E, ctx) { const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
+  ctx.save(); ctx.strokeStyle = PAPER; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 12); ctx.lineTo(b.x + 20, b.y + 22); ctx.lineTo(b.x + 30, b.y + 32); ctx.stroke(); ctx.restore(); }
 const jSeals = (i, v) => { const [x, y] = JR[i]; return { x: (x - 50) * v.s + v.ox, y: (y + 46 - 25) * v.s + v.oy, w: 100 * v.s, h: 50 * v.s }; }; // v0.11: a night's three seals, screen pixels
 // the road: its height fills the screen's, k css px to a unit; off: the units scrolled past the left edge
 const roadOn = () => ART.road.ok;
@@ -5792,7 +5923,7 @@ function tiedPlace(m, E, off) {
   for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at, my = Math.max(y - R.moon, 37); box(x - 33, my - 33, x + 33, my + 33); }
   MEMS.forEach((q) => { const [x, y] = memSpot(q); box(x - rd, y - rd - 4, x + rd, y + rd + (memGot(q) ? 24 : 4)); });
   { const [x, y] = RS()[journey.li()].at; box(x - 18, y - 50, x + 18, y + 4); }
-  for (const b of [jBack(E), jLesson(E)]) box(off + b.x / k, b.y / k, off + (b.x + b.w) / k, (b.y + b.h) / k);
+  for (const b of [jBack(E), jLesson(E), jSmith(E)]) box(off + b.x / k, b.y / k, off + (b.x + b.w) / k, (b.y + b.h) / k);
   const lo = off + E.safe.left / k + 4, hi = off + vw - E.safe.right / k - 4, top = E.safe.top / k + 4, bot = E.h / k - E.safe.bottom / k - 4;
   const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
   let best = null;
@@ -5832,7 +5963,7 @@ function memScrolls(J) { // each stop's scrolls, on a dark ground as the seals a
 }
 const journey = {
   last: 1,
-  enter(E) { EN = E; artLoad(); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; this.tied = null; },
+  enter(E) { EN = E; artLoad(); swordLoad(wornId()); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; this.tied = null; },
   exit() { if (this.mem) memPlayEnd(this.mem); this.mem = null; },
   li() { return Math.max(0, NIGHTS.findIndex((N) => N.id === this.last)); },
   rest(E) { return clamp(RS()[this.li()].at[0] - E.w / roadK(E) * T.road.rest, 0, roadMax(E)); }, // his stop in view, about a third of the way across
@@ -5889,10 +6020,10 @@ const journey = {
       if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(M.x, M.y, M.r + 5 + 3 * pu, 0, 7); cx.stroke(); }
       ctx.restore();
     }
-    const back = () => { const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
-      ctx.save(); ctx.strokeStyle = PAPER; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 12); ctx.lineTo(b.x + 20, b.y + 22); ctx.lineTo(b.x + 30, b.y + 32); ctx.stroke(); ctx.restore(); };
+    const back = () => jBackDraw(E, ctx);
     back();
     const l = jLesson(E); E.roundRect(l.x, l.y, l.w, l.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('lesson', l.x + l.w / 2, l.y + l.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.7
+    const m = jSmith(E); E.roundRect(m.x, m.y, m.w, m.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('smith', m.x + m.w / 2, m.y + m.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.29
     const W = this.walk;
     if (this.show) roadPast(ctx, E, v, this.show.i, this.show.t);
     else if (W && W.past && W.t > W.dur - T.scene.panel.prep) roadPast(ctx, E, v, W.to, W.t - W.dur); // made just before it is shown
@@ -5932,6 +6063,7 @@ const journey = {
     const drop = () => { this.walk = null; this.show = null; this.note = null; delete PANELS.road; }; // v0.14: the buttons win over a walk and a painting: he stays where he started
     if (!p.jMoved && E.hit(jBack(E), p)) { drop(); E.setScene('menu'); return; }
     if (!p.jMoved && E.hit(jLesson(E), p)) { drop(); E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
+    if (!p.jMoved && E.hit(jSmith(E), p)) { drop(); E.setScene('smith'); return; } // v0.29
     if (this.walk) { this.begin(E, this.walk.to); return; } // a second tap anywhere else skips the walk (v0.16.1: the painting still comes, if unseen)
     if (this.show) { this.toNote(E); return; } // and a tap ends the painting early (v0.16: then the notice)
     if (this.note) { this.noteEnd(E); return; } // a tap ends the notice: the night (the crest's, shown late, only closes)
@@ -6025,9 +6157,98 @@ function titleScrolls() { // the cord and one scroll a night; returns what each 
   });
   return kinds;
 }
+// =====================================================================================================================================
+// v0.29, the smith (prd-v0.29.md): the painted forge; him at the left holding the sword he wears; the ladders' marks at the top; one ladder's
+// swords in a rack, the plainest at the bottom. A tap on an open sword wears it; a closed one shakes, and shows what it asks in seals.
+// =====================================================================================================================================
+const FORGE = { im: null, ok: false, bad: false };
+function forgeLoad() { if (FORGE.im) return; const im = FORGE.im = new Image(); im.onload = () => { FORGE.ok = true; }; im.onerror = () => { FORGE.bad = true; }; im.src = 'assets/forge.webp'; }
+const smithPanel = (E) => ({ x0: E.w * T.smith.panel[0], x1: Math.min(E.w * T.smith.panel[1], E.w - E.safe.right - 100) }); // the right thumb's corner stays clear
+function smithMarks(E) { const C = T.smith.mark, P = smithPanel(E), n = SMITH.length, w = n * C.box + (n - 1) * C.gap, x = (P.x0 + P.x1) / 2 - w / 2; return SMITH.map((L, i) => ({ x: x + i * (C.box + C.gap), y: E.safe.top + 6, w: C.box, h: C.box })); }
+function smithRows(E, li) { // one ladder's rows, its first rung at the bottom: { id, x, y, w, h }; every ladder's rows the same height
+  const C = T.smith, P = smithPanel(E), top = E.safe.top + 12 + C.mark.box, bot = E.h - E.safe.bottom - 6, n = Math.max(...SMITH.map((L) => L.rungs.length)), g = C.row[1];
+  const h = Math.min(C.row[0], (bot - top - g * (n - 1)) / n);
+  return SMITH[li].rungs.map(([id], i) => ({ id, x: P.x0, w: P.x1 - P.x0, h, y: bot - h - i * (h + g) }));
+}
+const RACK_LEN = Math.max(...Object.values(SWORDS).filter((D) => !D.kat).map((D) => D.tip[0] - CROP[D.file][0])); // the longest sword in the rack, candidate pixels
+function rackSword(id, r, a, dx) { // a sword laid in its row at the rack's one scale, hilt left, its middle on the row's middle
+  const D = SWORDS[id], C = T.smith, kat = D.kat, file = kat ? KAT.file : D.sheathed ? D.file + '-sheathed' : D.file, A = ART.im[file]; if (!A) return false;
+  const cs = kat ? C.ref / KLEN : 1, room = r.w - C.need.w - 14, wPx = A.im.width / A.k * cs, hPx = A.im.height / A.k * cs;
+  const ss = Math.min(room * C.fit[0] / RACK_LEN, r.h * C.fit[1] / hPx), d = cs * ss * EN.dpr, rim = D.rim === 'pale', w = wPx * ss, h = hPx * ss, x = r.x + 10 + dx, y = r.y + r.h / 2 - h / 2;
+  const put = (c, ox = 0, oy = 0) => cx.drawImage(c, x + ox, y + oy, w, h);
+  if (a < 1) { put(pre(A, d, '#1c1517')); cx.globalAlpha = a; put(pre(A, d)); cx.globalAlpha = 1; return true; } // closed: a dark shape, its painting faint over it
+  cx.globalAlpha = rim ? C.rim : 1; const e = pre(A, d, rim ? '#efdcc6' : '#0a0709'); for (let i = 0; i < 8; i++) put(e, Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4));
+  cx.globalAlpha = 1; put(pre(A, d)); return true;
+}
+function needDraw(need, held, r) { // what a closed sword asks, at its row's right: the seals (lit as held), or earth's rings
+  const C = T.smith.need, x0 = r.x + r.w - C.w, cy = r.y + r.h / 2;
+  if (typeof need === 'number') { const per = Math.min(5, need), rows = Math.ceil(need / per);
+    for (let i = 0; i < need; i++) { const col = i % per, row = Math.floor(i / per), x = x0 + 4 + C.ring + col * C.rgap, y = cy + (row - (rows - 1) / 2) * C.rgap;
+      cx.beginPath(); cx.arc(x, y, C.ring, 0, 7); if (i < held) { cx.fillStyle = SMITH[0].col; cx.fill(); } cx.lineWidth = 1.3; cx.strokeStyle = i < held ? '#fff6e6' : 'rgba(233,220,196,0.34)'; cx.stroke(); }
+    return; }
+  const [k, n] = need; for (let i = 0; i < n; i++) seal(k, x0 + 4 + C.seal / 2 + i * (C.seal + 2), cy, C.seal, 1, i, i >= held);
+}
+function ladderMark(L, r, on) { // a ladder's mark: a brushed ring in its colour, open at the top like a brush's circle
+  const R = T.smith.mark.r, x = r.x + r.w / 2, y = r.y + r.h / 2;
+  if (on) { E_ROUND(r, 'rgba(251,238,221,0.16)', 'rgba(251,238,221,0.75)'); }
+  else { E_ROUND(r, 'rgba(10,7,9,0.5)', 'rgba(251,238,221,0.25)'); }
+  cx.lineCap = 'round'; cx.strokeStyle = L.col;
+  for (let i = 0; i < 12; i++) { const a0 = -1.2 + i * 0.47, a1 = a0 + 0.52; cx.lineWidth = 1.4 + 3.4 * Math.sin(Math.PI * (i + 0.5) / 12); cx.beginPath(); cx.arc(x, y, R - 0.6 * Math.sin(i), a0, a1); cx.stroke(); }
+}
+let E_ROUND = null; // the engine's rounded box, bound while the smith draws
+const smith = {
+  enter(E) { EN = E; artLoad(); forgeLoad(); S = newRun(); updRonin(0); this.t = 0; this.shk = {}; this.drawn = null;
+    const w = wornId(); this.lad = Math.max(0, SMITH.findIndex((L) => L.rungs.some((q) => q[0] === w))); this.sample = { id: w, t: 0 };
+    for (const L of SMITH) for (const [id] of L.rungs) swordLoad(id); },
+  update(dt, E) { EN = E; artTick(dt); this.t += dt; S.now += dt; now = S.now; updRonin(dt); clothStep(dt); if (this.sample) this.sample.t += dt;
+    for (const k in this.shk) if ((this.shk[k] += dt) > T.smith.shake[0]) delete this.shk[k]; },
+  render(ctx, E) {
+    if (portrait(E)) { turnCard(ctx, E); return; }
+    const C = T.smith, v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; E_ROUND = (r, f, s) => E.roundRect(r.x, r.y, r.w, r.h, 10, f, s);
+    ctx.fillStyle = BLK; ctx.fillRect(0, 0, E.w, E.h);
+    if (FORGE.ok) { const im = FORGE.im, k = Math.max(E.w / im.width, E.h / im.height), w = im.width * k, h = im.height * k; ctx.drawImage(im, (E.w - w) / 2, E.h - h + h * 0.12, w, h); } // the forge's ground at the screen's foot
+    const s2 = C.him.h * E.h / ((RP.ready.by - CROP['ronin-ready'][1]) * T.paint.ronin), hx = E.safe.left + E.w * C.him.x, hy = E.h - E.safe.bottom - 4;
+    const nt = NT; NT = NIGHTS[1]; // he holds the sword he wears, as from night 2 on
+    if (S.rn.o && ART.ron.ok) { ctx.save(); ctx.translate(hx - RX * s2, hy - GY * s2); ctx.scale(s2, s2); DS = s2 * E.dpr; KD = null; drawRonStanding(S.rn, S.rn.o); drawRonBlade(S.rn, S.rn.o); ctx.restore(); }
+    NT = nt; this.held = KD && KD.file;
+    const h = smithHeld(), worn = wornId(), rows = smithRows(E, this.lad), dr = { marks: 0, rows: [], needs: [] };
+    smithMarks(E).forEach((r, i) => { ladderMark(SMITH[i], r, i === this.lad); dr.marks++; });
+    for (const r of rows) {
+      const open = swordOpen(r.id, h), on = r.id === worn, sk = this.shk[r.id], dx = sk != null ? Math.sin(sk * 55) * C.shake[1] * (1 - sk / C.shake[0]) : 0;
+      E.roundRect(r.x, r.y, r.w, r.h, 8, on ? 'rgba(251,238,221,0.13)' : 'rgba(10,7,9,0.52)', on ? 'rgba(251,238,221,0.9)' : 'rgba(251,238,221,0.14)');
+      if (rackSword(r.id, r, open ? 1 : C.dim, dx)) dr.rows.push(r.id);
+      if (!open) { const nd = rungOf(r.id).need; needDraw(nd, Math.min(needHeld(nd, h), typeof nd === 'number' ? nd : nd[1]), r); dr.needs.push(r.id); }
+    }
+    const Q = this.sample; if (Q && Q.t < C.sample[0] + C.sample[1]) { // the worn sword's line, drawn across the foot
+      const P = smithPanel(E), sc = v.s * C.sample[2], Lu = (P.x1 - P.x0) / sc, L = lineOf(Q.id), pts = [];
+      for (let i = 0; i <= 28; i++) { const t = C.sample[0] * i / 28; if (t <= Q.t) pts.push({ x: Lu * i / 28, y: -16 * Math.sin(Math.PI * i / 28), t }); }
+      ctx.save(); ctx.translate(P.x0, E.h - E.safe.bottom - 18); ctx.scale(sc, sc);
+      const lf = C.sample[1] + (C.line.life[1] * L.lv), n = pts.length > 1 ? famLine(pts, linePlain(L) ? { fam: 'plain', lv: 0 } : L, Q.t, lf) : 0; ctx.restore();
+      this.line = { id: Q.id, fam: linePlain(L) ? 'plain' : L.fam, lv: L.lv, n, t: Q.t };
+    }
+    jBackDraw(E, ctx);
+    this.drawn = dr;
+  },
+  onTap(p, E) {
+    if (this.t < T.over.menuGrace || portrait(E)) return;
+    if (E.hit(jBack(E), p)) { E.setScene('journey'); return; }
+    const mi = smithMarks(E).findIndex((r) => E.hit(r, p)); if (mi >= 0) { this.lad = mi; return; }
+    const h = smithHeld();
+    for (const r of smithRows(E, this.lad)) if (E.hit(r, p)) {
+      if (swordOpen(r.id, h)) { E.save.set('wear', { sword: r.id }); swordLoad(r.id); this.sample = { id: r.id, t: 0 }; snd.init(); snd.sheath(); }
+      else this.shk[r.id] = 0; // a closed sword shakes, and nothing else
+      return;
+    }
+  },
+  // for the checks and the stills: the rack as it stands
+  geo: { rows: () => { const h = smithHeld(); return smithRows(EN, smith.lad).map((r) => { const nd = rungOf(r.id).need; return { ...r, open: swordOpen(r.id, h), worn: r.id === wornId(), need: nd, held: needHeld(nd, h), art: swordReady(r.id), shake: smith.shk[r.id] ?? null }; }); },
+    marks: () => smithMarks(EN).map((r, i) => ({ ...r, key: SMITH[i].key })), lad: () => SMITH[smith.lad].key, worn: () => wornId(), held: () => smithHeld(), drawn: () => smith.drawn, line: () => smith.line || null,
+    him: () => smith.held || null, forge: () => ({ ok: FORGE.ok, bad: FORGE.bad }), ready: (id) => swordReady(id), SMITH, SWORDS },
+};
+
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin (v0.12 B: the title shows no number; the best bullet time is still saved)
   // v0.22: his hermitage, when its paintings are in
-  enter(E) { EN = E; artLoad(); S = newRun(); updRonin(0); },
+  enter(E) { EN = E; artLoad(); swordLoad(wornId()); S = newRun(); updRonin(0); },
   update(dt, E) { EN = E; artTick(dt); S.now += dt; now = S.now; updRonin(dt); clothStep(dt); },
   render(ctx, E) {
     if (portrait(E)) { turnCard(ctx, E); return; }
@@ -6092,6 +6313,9 @@ Object.assign(play.geo, { // v0.7, for the checks and the filming script: the le
   shots: () => S.shots.filter((k) => !k.dead).map((k) => ({ x: k.x, y: k.y, held: !!k.held, by: k.by ? k.by.id : null })), // v0.10.1
   LW, lessonSkip, jLesson, lessonDone: () => lessonDone(), lessonGo: (i) => { lessonGo(S.lesson, i, false); S.lesson.c = lessonCounts(); }, lessonBox: (str) => { const I = inkWord('lesson', str); return { w: I.w + I.cap, h: I.cap * 1.3, y: T.lesson.y }; },
 });
+Object.assign(play.geo, { // v0.29, for the checks and the stills: the sword he wears, what his hands last held, the cut line last drawn
+  worn: () => wornId(), kd: () => (KD ? { file: KD.file || null, brush: !!KD.brush, painted: KD.painted, t: KD.t, now, tip: KD.tip, gd: KD.gd } : null), cutLine: () => LINE, swordReady: (id) => swordReady(id), lineOf,
+});
 Object.assign(play.geo, { // v0.18, for the checks and the stills: the powers as they stand, and the dawn's line
   wild: () => Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, wild(k)])), // v0.20
   power: () => { const P = S && S.pw; return P ? { on: Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerOn(k)])), at: P.at, fly: P.fly.length, given: P.given, lives: S.lives, circles: S.fighters.filter((e) => !e.dead && circled(e)).map((e) => ({ id: e.id, hand: handW(e), r: handR(e) })) } : null; }, // v0.27
@@ -6112,7 +6336,7 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 11,
+  saveVersion: 12,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
     // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
     // seal anywhere has played, and does not meet the lesson first
@@ -6128,6 +6352,7 @@ export const game = {
     if (from < 9) d = { ...d, linesSeen: [], crestSeen: false, dawn4Seen: false }; // v0.15: no night's line, the crest's moment nor night 4's held-back panels seen
     if (from < 10) d = { ...d, memGlow: [] }; // v0.16: no scroll owes a glow (what was seen is earned already)
     if (from < 11) d = { ...d, untouchedSeen: false, bloodlessSeen: false }; // v0.19 marks: no night holds one, no first-time line seen
+    if (from < 12) d = { ...d, wear: { sword: 'e1' } }; // v0.29: he wears his own katana
     return d;
   },
   TUNING,
@@ -6139,5 +6364,5 @@ export const game = {
     { key: 'exposed.katana', label: 'Exposed after a katana (s)', min: 0.2, max: 1, step: 0.05 },
   ],
   start: 'menu',
-  scenes: { menu, journey, play },
+  scenes: { menu, journey, play, smith },
 };

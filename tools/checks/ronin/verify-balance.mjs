@@ -35,7 +35,7 @@ export default async function (t) {
     const seals = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v.seals]));
     if (WANT[name]) t.eq(`${name}: seals mapped`, seals, WANT[name]);
     else t.eq(`${name}: no nights invented`, n, {});
-    t.eq(`${name}: version stored 11 after a save (v0.12 B; v0.13: 8, the road's paintings seen; v0.15: 9, the story seen; v0.16: 10, the scrolls' glows; v0.19: 11, the marks)`, await g.ev(() => { window.__engine.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')).__v; }), 11);
+    t.eq(`${name}: version stored 12 after a save (v0.12 B; v0.13: 8, the road's paintings seen; v0.15: 9, the story seen; v0.16: 10, the scrolls' glows; v0.19: 11, the marks; v0.29: 12, the smith)`, await g.ev(() => { window.__engine.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')).__v; }), 12);
     if (name !== 'v5fresh' && name !== 'v5lesson') t.eq(`${name}: lessonDone`, await g.ev(() => window.__engine.save.get('lessonDone', false)), true);
     if (name === 'v5lesson') t.eq(`${name}: lessonDone kept`, await g.ev(() => window.__engine.save.get('lessonDone', false)), true);
     if (name === 'v5samurai1') { t.eq(`${name}: bestBT kept`, await g.ev(() => window.__engine.save.get('bestBT', 0)), 2); t.eq(`${name}: night 1 best kept`, n[1].best, 5200); }

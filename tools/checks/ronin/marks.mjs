@@ -53,7 +53,7 @@ export default async function (t) {
     // kept across a reload; a tap on night 2's seals opens the card of the seven (v0.26: no marks' places, no rows)
     const keep = await g.ev(() => localStorage.getItem('game:ronin'));
     const g2 = await t.boot({ slug: 'ronin', w, h, raw: JSON.parse(keep) });
-    t.ok(`${w}x${h}: after a reload night 2 keeps both marks; stored as version 11`, await P(g2, () => { const n = E.save.get('nights', {})[2]; return !!(n && n.marks && n.marks.untouched && n.marks.bloodless); }) && JSON.parse(keep).__v === 11);
+    t.ok(`${w}x${h}: after a reload night 2 keeps both marks; stored as version 12 (v0.29: the smith)`, await P(g2, () => { const n = E.save.get('nights', {})[2]; return !!(n && n.marks && n.marks.untouched && n.marks.bloodless); }) && JSON.parse(keep).__v === 12);
     await P(g2, () => { E.save.set('last', 2); E.setScene('journey'); return 1; }); await g2.frames(30);
     const r = await P(g2, () => J.sealsRect(1, E));
     await shot(g2, 'road');
@@ -117,7 +117,7 @@ export default async function (t) {
     const g = await t.boot({ slug: 'ronin', w: 667, h: 375, raw: V10 });
     await P(g, () => { E.save.set('probe', 1); return 1; });
     const s = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
-    t.ok('a version-10 save: nights and seals kept, no marks, no first-time line seen, stored as version 11', s.__v === 11 && JSON.stringify(s.data.nights) === JSON.stringify(V10.data.nights) && s.data.untouchedSeen === false && s.data.bloodlessSeen === false && s.data.dawnSeen === true, JSON.stringify(s));
+    t.ok('a version-10 save: nights and seals kept, no marks, no first-time line seen, stored as version 12 (v0.29)', s.__v === 12 && JSON.stringify(s.data.nights) === JSON.stringify(V10.data.nights) && s.data.untouchedSeen === false && s.data.bloodlessSeen === false && s.data.dawnSeen === true, JSON.stringify(s));
     await P(g, () => { E.setScene('journey'); return 1; }); await g.frames(30); await shot(g, 'road-none');
     const r = await P(g, () => J.sealsRect(0, E)); await g.tap(r.x + r.w - 8, r.y + r.h / 2); await g.frames(3);
     t.eq('a tap on night 1\'s third seal opens its card', await P(g, () => geo.jCard()), 1);

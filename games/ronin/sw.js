@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v55';
+const CACHE_VERSION = 'ronin-v56';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -119,6 +119,27 @@ const ASSETS = [
   './assets/brute-club.webp',
   './assets/armoured-katana.webp',
   './assets/heavy-nodachi.webp',
+  './assets/forge.webp', // v0.29: the smith's forge and his swords
+  './assets/sword-r1.webp',
+  './assets/sword-r1-sheathed.webp',
+  './assets/sword-r2.webp',
+  './assets/sword-r3.webp',
+  './assets/sword-r4.webp',
+  './assets/sword-w0.webp',
+  './assets/sword-w1.webp',
+  './assets/sword-w1-sheathed.webp',
+  './assets/sword-w2.webp',
+  './assets/sword-w3.webp',
+  './assets/sword-w4.webp',
+  './assets/sword-w5.webp',
+  './assets/sword-w6.webp',
+  './assets/sword-e5.webp',
+  './assets/sword-e2.webp',
+  './assets/sword-e6.webp',
+  './assets/sword-e6-sheathed.webp',
+  './assets/sword-e7.webp',
+  './assets/sword-e4.webp',
+  './assets/sword-e8.webp',
 ];
 
 self.addEventListener('install', (event) => {
