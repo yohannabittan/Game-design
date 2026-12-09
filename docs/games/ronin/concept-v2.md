@@ -733,3 +733,5 @@ The designer, a little later: "it feels like to me that there should be a way to
 ### 2026-12-09 04:50 UTC: how the student is fought (the designer's rule)
 
 The designer: "I was thinking that you can parry and strike the weapon or hands for mercy and strike armor and then body for the end." The duel takes the nights' own grammar: a parry opens him; weapon or hands for mercy; armour off and then the body for the end. The third sketch is built on this (with a dial for whether a parry itself counts toward mercy). Foundational, so it is settled by play, not by this note.
+
+The designer, on the parry: "Parry didn't have to be mercy like you said, it can be a part of getting him open." Settled: a parry only opens him; it adds to neither side. The dial is dropped.
