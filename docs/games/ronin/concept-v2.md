@@ -723,3 +723,7 @@ The designer, in full: "so for the powers im hesitating to say its a refillable 
 - The designer, on the duel's sketch (`sketches/duel.html`): "The concept is good but the fight is too repetitive and the parrying point is a bit too tough if it comes at the end of the round if it's a separate boss fight that you can try again and again we should make it harder and longer with different moves and things / Apart from that this is a very good direction".
 - Read as: parry-then-choose stays. A student is his own fight, apart from the night, retried at once when lost (so a loss never costs the night before it); because it can be retried it may be long and hard; it needs several different moves, each answered differently, and stages that change. A second sketch for the hand before anything is built (foundational: more than one try expected).
 
+
+### 2026-12-09 04:30 UTC: the second duel sketch, first reaction
+
+The designer, after playing `sketches/duel2.html`: "I've played some but I don't fully understand how to fight him." The finding: the sketch does not teach itself. Its only help is a small caption per move. A third sketch (`duel3.html`) teaches inside the fight: when to stroke the pole, what the opening is, what hand and body each do, one new move at a time.
