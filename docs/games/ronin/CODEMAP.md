@@ -16,7 +16,7 @@ One file, `games/ronin/src/game.js` (about 7,000 lines). Line numbers move with 
 | Men: arriving, attacking | `spawn`, `updFighter`, `atkOf`, `rangeOf`, `hid` (not yet touchable), `climbAt`, `climbDy`, `ndy`, `fdy`, `nKunai`, `handW` |
 | Thrown kunai, the storm | `S.shots`, `windPath`, `drawShots` |
 | Bullet time | `S.pk` (marks), `T.bt`, the marks' drawing in the play render |
-| The places (nights 1 to 3; 4 and 5 are in `PLC` too) | `PLC`, `T.place`, `placeOn`, `placePut`, `placeFx`, `placeLit`, `placeClimb`; the hermitage: `HERM`, `T.herm`, `hermOn`, `hermCanvas`, `hermPaint` (his paintings), `HFX`; the top carried on at dawn: `topRow`, `hermTop`; the forest's swaying trunks: `swayStrips` |
+| The places (nights 1 to 3; 4 and 5 are in `PLC` too) | `PLC`, `T.place`, `placeOn`, `placePut`, `placeFx`, `placeLit`, `placeClimb`; the hermitage: `HERM`, `T.herm`, `hermOn`, `hermCanvas`, `hermPaint` (his paintings), `HFX`; the top carried on at dawn and on a tall screen: `TOPS` (v0.33: each place's top piece, `ART.tops`), `topTag`, `topCanvas`, `topPiece`, `topStrip` (the forest's far trunks' tops), and where a piece is missing `topRow`, `hermTop`; the forest's swaying trunks: `swayStrips`; assets `*-top*.webp`; checks: `tops.mjs` |
 | Rims on men in front of the dark | `rimBatch`, `rimLay`, `silOf`, `T.place.*.rim`, `T.herm.rim`; night 3's dark: `lanternLit`, `lanternLevel`, `lanternOrder`, `T.shadow` (cost is guarded by `tools/checks/ronin/darkcost.mjs`) |
 | The brush night | `inkNight`, `markKind`, `inkDown`, `S.kneel`, `kneelA` |
 | Painted figures and loading | `ART`, `artLoad`, `artSettled`, `RP` (the ronin's poses), `NP`/`FP` (the fighters'), `KAT`, `BRUSH`, `ronGeom` |

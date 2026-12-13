@@ -674,7 +674,7 @@ const PLC = { 2: { key: 'forest', files: ['forest-back', 'forest-mid', 'forest-g
   5: { key: 'gate', files: ['gate-back', 'gate-mid', 'gate-ground'] } }; // v0.31: night 5 at the city gate (Art Pack 52)
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, tops: { herm: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false } }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -684,11 +684,12 @@ function artLoad() {
   if (ART.on) return; ART.on = true;
   const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, gate: PLC[5].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
   for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt, T.road.stops[4].past[0]].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together // v0.31: and the gate's painting
+  for (const k in TOPS) sets['top-' + k] = TOPS[k]; // v0.33: each place's top piece, or that place keeps its repeated row
   sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
   sets.mark = SECRET_ART; // v0.26
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in sets) {
-    const F = ART[k] || ART.five[k] || ART.past[k], files = sets[k]; let left = files.length;
+    const F = ART[k] || ART.five[k] || ART.past[k] || ART.tops[k.slice(4)], files = sets[k]; let left = files.length;
     for (const f of files) {
       const im = new Image();
       im.onload = () => { if (F.bad) return; const c = CROP[f] || [0, 0, 1]; ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--left === 0) { if (k === 'nin') buildMasks(new Set(Object.values(NP).map((p) => p.file)), T.paint.ninja); else if (FPOSE[k]) buildMasks(sets[k].slice(0, -1), T.paint.five[k] / FPOSE[k].h); F.ok = true; } };
@@ -697,7 +698,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -4830,7 +4831,7 @@ function hermCanvas(blood) {
     x.globalCompositeOperation = 'multiply'; x.fillStyle = T.herm.tint; x.fillRect(0, 0, c.width, c.height);
     x.globalCompositeOperation = 'destination-in'; x.drawImage(HC.night, 0, 0); HC.blood = c;
   }
-  return blood ? HC.blood : HC.night;
+  return topTag(blood ? HC.blood : HC.night, 'herm', blood);
 }
 function hermPaint(x, f) { // his paintings on the place (paper, warm and dim as painted, behind every fighter), stage units scaled by f; the post is a dark stake with the place's pale rim
   const Pt = T.herm.paint, y0 = hermY0(), [px, pt, pf, pw] = Pt.post;
@@ -4863,8 +4864,41 @@ function topRow(c) { // the 1-pixel row carried up: premultiplied average of the
   TOPR.set(c, row); return row;
 }
 function hermTop(c, top, to = hermY0()) { // to: where the carried band ends (the dawn's stops where the kept layer, lowered with the view, begins)
+  if (topPiece(c, top, to)) return;
   const row = topRow(c);
   if (top < to) cx.drawImage(row, 0, 0, row.width, 1, 0, top, HERM.w * T.herm.k, to - top);
+}
+// v0.33 (prd-v0.33.md, Art Pack 54): above each place's top edge, its top piece (TOP_N canvas rows, sitting on the place's row 0, drawn at the
+// depth and in the transform of the layer it continues) in place of the repeated row; the piece's own top row is carried up past it, and a place
+// whose piece failed to load keeps the repeated row. The forest's two pieces are laid back then mid, the far trunks' strips swaying on up.
+const TOPS = { herm: ['hermitage-top'], forest: ['forest-top-back', 'forest-top-mid'], pass: ['pass-top'], down: ['road-top'], gate: ['gate-top'] }, TOP_N = 300;
+const TOPK = new WeakMap(), TCV = {}; // a kept copy -> its place and whether it is the tinted one; each place's kept top copies
+function topTag(c, key, blood) { TOPK.set(c, { key, blood }); return c; }
+function topCanvas(key, blood) { // the piece at the kept copies' pixel size, the forest's far-trunk strips cut out of it as out of the layer
+  const d = Math.min(1, T.herm.k * DS); let C = TCV[key];
+  if (!C || C.d !== d) C = TCV[key] = { d, night: null, blood: null };
+  if (!C.night) {
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(HERM.w * d), height: Math.round(TOP_N * d) }), x = c.getContext('2d'), Sw = key === 'forest' && T.place.forest.sway;
+    TOPS[key].forEach((f, i) => { x.drawImage(ART.im[f].im, 0, 0, c.width, c.height); if (!i && Sw) for (const [a, b] of Sw.strips) x.clearRect(Math.round(a * d), 0, Math.round(b * d) - Math.round(a * d), c.height); });
+    C.night = c;
+  }
+  if (blood && !C.blood) C.blood = tinted(C.night);
+  return blood ? C.blood : C.night;
+}
+function topPiece(c, top, to) { // false: no piece for this copy (not loaded, or not a place's), so the repeated row is used
+  const K = TOPK.get(c); if (!K || !ART.tops[K.key].ok) return false;
+  const k = T.herm.k, y0 = hermY0(), h = TOP_N * k, yt = y0 - h, e = Math.min(to, y0), tc = topCanvas(K.key, K.blood);
+  if (top < yt) cx.drawImage(tc, 0, 0, tc.width, 1, 0, top, HERM.w * k, Math.min(e, yt) - top + 0.5); // above the piece: its top row, as before
+  const a = Math.max(top, yt);
+  if (a < e) { const u = h / tc.height, sy = Math.floor((a - yt) / u), sh = Math.ceil((e - yt) / u) - sy; cx.drawImage(tc, 0, sy, tc.width, sh, 0, yt + sy * u, HERM.w * k, sh * u); } // whole source rows, so the copy is not resampled
+  return true;
+}
+function topStrip(q, i, blood) { // the far trunk i's top piece, cut as its strip is, to sway on up with it (made once; the forest only)
+  const Sw = T.place.forest.sway, d = Math.min(1, T.herm.k * DS), [a, b] = Sw.strips[i], X = Math.round(a * d), w = Math.round(b * d) - X, hh = Math.round(TOP_N * d), key = blood ? 'tb' : 't';
+  if (q[key] && q.td === d) return q[key];
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: hh });
+  c.getContext('2d').drawImage(ART.im[TOPS.forest[0]].im, X / d, 0, w / d, TOP_N, 0, 0, w, hh);
+  q.td = d; q.t = c; q.tb = tinted(c); return q[key];
 }
 function hermPlace() { placePut(hermCanvas); }
 function placePut(cv, foot) { // a place's kept copies (cv(blood)) laid on the stage, the tinted one over it in bullet time (v0.14: for every painted
@@ -4994,7 +5028,7 @@ function placeCanvas(P, blood) {
     C.strips = cut.map(([X, w, h]) => { const q = Object.assign(document.createElement('canvas'), { width: w, height: h }); q.getContext('2d').drawImage(ART.im[P.files[0]].im, X / d, 0, w / d, h / d, 0, 0, w, h); return { c: q, b: tinted(q), x: X * T.herm.k / d, w: w * T.herm.k / d, h: h * T.herm.k / d }; });
   }
   if (blood && !C.blood) C.blood = tinted(C.night);
-  return blood ? C.blood : C.night;
+  return topTag(blood ? C.blood : C.night, P.key, blood);
 }
 function villageCut(c, x, d) { // v0.17: each lit window lifted out of the back layer (its amber pixels only) and its wall laid over it from beside it
   const q = d / T.herm.k;
@@ -5028,7 +5062,10 @@ function swayStrips(g, lift) { // the forest's far trunks, swaying a little, out
     for (const [c, a] of [[q.c, IV < 1 ? 1 : 0], [q.b, IV]]) {
       if (a <= 0) continue;
       cx.save(); cx.globalAlpha = a; cx.translate(q.x, yb); cx.transform(1, 0, -lean / q.h, 1, 0, 0); cx.drawImage(c, 0, -q.h, q.w, q.h); n++;
-      if (top < y0) { cx.drawImage(c, 0, 0, c.width, 1, 0, top - yb, q.w, y0 - top + 0.5); n++; } // its top row, stretched up as the place's is
+      if (top < y0 && ART.tops.forest.ok) { // v0.33: its top piece sways on above it
+        const th = TOP_N * T.herm.k, tc = topStrip(q, i, c === q.b); cx.drawImage(tc, 0, -q.h - th, q.w, th); n++;
+        if (top < y0 - th) { cx.drawImage(tc, 0, 0, tc.width, 1, 0, top - yb, q.w, y0 - th - top + 0.5); n++; }
+      } else if (top < y0) { cx.drawImage(c, 0, 0, c.width, 1, 0, top - yb, q.w, y0 - top + 0.5); n++; } // its top row, stretched up as the place's is
       cx.restore();
     }
   });
@@ -6381,7 +6418,7 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, down: ART.down, gate: ART.gate, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, down: ART.down, gate: ART.gate, tops: ART.tops, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
     herm: () => ({ on: hermOn(), ink: inkNight(), fx: HFX.n, kneel: S.kneel ? kneelA() : 1, open: T.herm.open }), // v0.12
     place: () => { const P = placeOn(); return { on: P ? P.key : null, fx: PFX.n, lanterns: placeLanterns(), order: lanternOrder(), zone: (x) => (P ? placeZone({ x }) : 0), zoneOf: (e) => (P ? placeZone(e) : 0), lights: PCV.down && PCV.down.win ? PCV.down.win.length : 0 }; }, // v0.14; v0.17: zoneOf a man, the road's windows
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
