@@ -753,3 +753,7 @@ The designer, a little later: "I also think it would be fun if every boss had hi
 The designer, on the first weapon list: "Rather than just a big one have it be a cool one and maybe that's what we unlock with the earth seals it's the bosses weapons what do you think". Pack 51 was rewritten before anything was painted: each weapon is one cool idea, not a larger one, and is something the ronin can carry as he carries a sword, since it may become a rung of the smith's earth ladder. How it is unlocked is not decided.
 
 2026-12-09, the first try at Pack 51: the image service refused seven of eight pictures. The smith's packs had two or three refusals each, which their artists reworded themselves. The designer: "maybe try words like katana that are the original name of the weapon in the language". The pack was rewritten so: kama, tessen, wakizashi with bo-shuriken in its saya, tsurugi, nagamaki, a ring-backed sabre, jumonji yari, sasumata.
+
+### 2026-12-13: the first student is built
+
+The designer: "Can you start building the next piece for ronin?" Taken as the go-ahead asked for on 2026-12-09: the halberdier's duel at the fourth stop, from the third sketch (`prd-v0.30.md`). Decided by the orchestrator and said to the designer: he can be fought as soon as the stop is open, not only after the night is won (the designer has not won night 4); the plates are drawn in code for now; the duel gives no panel and no weapon yet.
