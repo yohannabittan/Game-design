@@ -37,7 +37,7 @@ export default async function (t) {
     const g = await t.boot({ slug: 'ronin', w: 667, h: 375, raw });
     await g.frames(30); const s = await rawOf(g);
     const keep = name === 'v11' || name === 'v10' ? Object.keys(raw.data) : [];
-    t.ok(`${name}: stored as 12, wear.sword his katana, its seals kept${keep.length ? ', every field kept' : ''}`, s.__v === 12 && JSON.stringify(s.data.wear) === '{"sword":"e1"}' && JSON.stringify(s.data.nights) === JSON.stringify(WANT_NIGHTS[name]) && keep.every((k) => JSON.stringify(s.data[k]) === JSON.stringify(raw.data[k])), JSON.stringify(s.data));
+    t.ok(`${name}: stored as 13 (v0.30), wear.sword his katana, its seals kept${keep.length ? ', every field kept' : ''}`, s.__v === 13 && JSON.stringify(s.data.wear) === '{"sword":"e1"}' && JSON.stringify(s.data.nights) === JSON.stringify(WANT_NIGHTS[name]) && keep.every((k) => JSON.stringify(s.data[k]) === JSON.stringify(raw.data[k])), JSON.stringify(s.data));
     await toSmith(g);
     t.eq(`${name}: the smith opens on earth with his katana worn and in his hands`, await P(g, () => [sm.lad(), sm.worn(), sm.him()]), ['earth', 'e1', 'katana']);
     t.eq(`${name}: no console errors`, g.errors(), []);

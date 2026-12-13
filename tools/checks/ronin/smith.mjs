@@ -62,7 +62,7 @@ export default async function (t) {
     await tapRow(g, 'w0'); await g.frames(20);
     const st = await stored(g), him = await P(g, () => sm.him()), line = await P(g, () => sm.line());
     t.ok(`${tag}: a tap on the practice sword wears it: saved, in his hands, its line (white, the clack) sampled at the foot`, st.data.wear.sword === 'w0' && him === 'sword-w0' && line && line.id === 'w0' && line.fam === 'white' && line.lv === 0 && line.n > 0, JSON.stringify({ wear: st.data.wear, him, line }));
-    t.eq(`${tag}: stored as version 12`, st.__v, 12);
+    t.eq(`${tag}: stored as version 13 (v0.30)`, st.__v, 13);
     await g.close();
     g = await t.boot({ slug: 'ronin', w, h, raw: st });
     await toSmith(g);
@@ -157,7 +157,7 @@ export default async function (t) {
     const V11 = { __v: 11, data: { ...BASE, nights: { 2: { best: 900, seals: { void: 'light', earth: 'earth' }, marks: { untouched: true } } }, bestBT: 4, impact: false } };
     const g = await t.boot({ slug: 'ronin', w: 667, h: 375, raw: V11 });
     const s = await stored(g), kept = Object.entries(V11.data).every(([k, v]) => JSON.stringify(s.data[k]) === JSON.stringify(v));
-    t.ok('a version-11 save: everything kept, stored as 12, wear.sword his katana', s.__v === 12 && kept && s.data.wear && s.data.wear.sword === 'e1', JSON.stringify(s));
+    t.ok('a version-11 save: everything kept, stored as 13 (v0.30), wear.sword his katana', s.__v === 13 && kept && s.data.wear && s.data.wear.sword === 'e1', JSON.stringify(s));
     await g.close();
   }
 }

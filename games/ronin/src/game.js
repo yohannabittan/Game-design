@@ -330,6 +330,39 @@ const TUNING = {
     // fine (v0.29.1): the flame blade's points put in this far apart at most, so its edges tear finer than the finger's points; steps: how many
     // steps a line's colours fade in (one path each, not a stroke a segment)
     line: { life: [0.26, 0.025], ink: [1.6, 8.5], spat: 4, ember: 120, crystal: [4, 12], mote: 26, fine: 7, steps: 4 } },
+  // v0.30, a student's duel (the sketch's "game", "fair" and "full"; stage units and seconds). stop: the road's stop he waits at; seed: his
+  // strings' generator (one per try, from the try's count); need: each bar's length (v0.30.1: 18, was 12); plates: strokes each takes (shoulder, chest, thigh); dist:
+  // from the ronin; platePad: a plate is met this far outside its drawn edge (a thumb's slack); knock: how far a parry pushes him; openKa, staggerKa: his weapon's turn then (degrees); lead: the parry window before the
+  // blow lands (introLead for a move shown first); perfect: a parry this late, its opening perfectK as long; minWind: no wind-up shorter;
+  // stage: his speed by stage (v0.30.1: no tell, a feint's false wind-up and a knife's glint included, under minWind); intro: a move shown first, this much slower; wideK: what a stroke in the wide opening counts; hand: his fist's
+  // reach while open, from the opening's start to its end; open: how long each opening lasts; expose: how long the ronin is helpless after
+  // each mistake; charge: what fills the shuriken; slow: the tap's slowed time (s, speed, ease in, ease out); hold: hit-stops; lesson: the
+  // first blow's wind-up and window, before and after a first parry, and (v0.30.1) the blows a lesson waits before it moves on; blows: each blow's painting, wind-up, time to land, lunge, pull back,
+  // lean, sound, tell, weapon turn in wind-up and strike; feint: the false wind-up and the hitch before the true blow; knife: speeds by stage,
+  // its tell, the second knife's delay; leap: time, height, crouch; stageBeat: step back, its time, the stillness; gap: the pauses of his
+  // turn; end: the spared man's kneel and bow, his walk off, the sheathe's start and each card's; bar: the bars at the foot (y, gap from the
+  // middle, between marks, size; v0.30.1 narrowed for 18 a side); mark: the stage strokes; word: the line's height; ledger (v0.30.1): the duel's
+  // lines the export may hold in all, and the latest try's blow-by-blow lines at most (the older tries keep their two); road: the student on the road (offset from the stop,
+  // touch box w and h, painting scale)
+  duel: { stop: 4, seed: 30, hearts: 3, need: 18, plates: [2, 3, 2], platePad: 5, dist: 210, knock: 30, openKa: -50, staggerKa: 40,
+    lead: 0.7, introLead: 0.9, perfect: 0.19, perfectK: 1.5, minWind: 0.55, stage: [1, 0.92, 0.82], intro: 1.45, wideK: 2, hand: [34, 18],
+    open: { mid: 0.6, last: 0.8, wide: 1.5, knife: 0.55, slow: 1.1, lesson: 7 }, expose: { early: 0.4, fool: 0.8, body: 0.4 },
+    charge: { parry: 0.15, perfect: 0.3, knife: 0.15 }, slow: { secs: 3.2, speed: 0.32, ramp: 0.1, out: 0.25 }, hold: { perfect: 0.1, crack: 0.05, off: 0.09 },
+    lesson: { wind: [1.7, 1.3], lead: [1.05, 0.85], tries: 3 },
+    blows: {
+      chop: { pose: 'tell', wind: 0.95, hit: 0.12, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 },
+      sweep: { pose: 'strike', wind: 0.9, hit: 0.13, lunge: 60, coil: -8, lean: 0, snd: 'hop', tell: 'low', ka: -40, kaS: 8 },
+      thrust: { pose: 'guard', wind: 0.6, hit: 0.07, lunge: 88, coil: -26, lean: -0.05, snd: 'tink', tell: 'aim', ka: 0, kaS: 0 },
+      chopQ: { pose: 'tell', wind: 0.62, hit: 0.1, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 },
+      chopF: { pose: 'tell', wind: 0.55, hit: 0.1, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 },
+      lesson: { pose: 'tell', wind: 1.7, hit: 0.12, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 } },
+    feint: [0.5, 0.38], strikeRest: 0.2,
+    knife: { v: [400, 400, 470], intro: 1.6, r: 22, reach: 22, tell: 0.62, second: 0.3, after: 0.15, after2: 0.4 },
+    leap: { secs: 0.55, h: 150, crouch: 0.4 }, stageBeat: [140, 0.45, 0.9],
+    gap: { first: 0.9, inString: 0.05, string: 1.25, knockMid: 0.28, knockEnd: 0.9, counter: 1.1, after: 0.7, slow: 0.9, recover: 0.4, land: 0.35 },
+    end: { kneel: 0.5, hold: 0.8, bow: [0.8, 0.16], walk: 110, fade: 1.1, sheathe: 0.6, sparedCard: 1.6, fellCard: 1.1, lostCard: 2.1, wake: 0.3 },
+    bar: { y: 366, mid: 18, gap: 11, r: 4.3 }, mark: [437, 24], word: 80, flyDur: 0.65, ledger: [30, 24],
+    road: [-80, 6, 48, 56, 0.036] },
 };
 const T = TUNING, ST = T.stage;
 const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
@@ -809,6 +842,7 @@ const FWPN = {
 };
 for (const k in FPOSE) for (const pn in FPOSE[k].p) FPOSE[k].p[pn].file = `${FIGF[k]}-${pn}`;
 const fpn = (e) => { // which painting: the walk pair only while he moves; the wind-up also for the climb and the drop; reel when knocked, staggered or disarmed
+  if (e.pose) return e.pose; // v0.30: the duel's student is posed by his fight
   const st = e.state;
   if (e.lower || st === 'recover') return 'guard';
   if (st === 'climb' || st === 'cr' || st === 'leap' || st === 'tell') return 'tell';
@@ -827,7 +861,7 @@ const figArmed = (e) => !!e.pl && !e.cracked && !!fpz(e).pl; // the armoured sam
 // stage point of any of its pixels; null once he has lost it
 function fWeapon(e, pn = fpn(e)) {
   if (e.disarmed || e.dropW) return null; // v0.15: dropW: a fallen man's pieces, his sword already lying apart from them
-  const F = FPOSE[e.kit], P = F.p[pn], Wd = FWPN[F.w], g = fW(e, P, P.kn), a = rad(P.ka), c = Math.cos(a), s = Math.sin(a);
+  const F = FPOSE[e.kit], P = F.p[pn], Wd = FWPN[F.w], g = fW(e, P, P.kn), a = rad(P.ka + (e.dka || 0)), c = Math.cos(a), s = Math.sin(a); // v0.30: dka, the duel turns his weapon
   const ws = T.paint.wlen[e.kit] / Math.hypot(Wd.tip[0] - Wd.grip[0], Wd.tip[1] - Wd.grip[1]) * e.sc / (K * T.fighters[e.kit].size);
   const W_ = (q) => { const dx = q[0] - Wd.grip[0], dy = q[1] - Wd.grip[1]; return [g[0] + e.f * (dx * c - dy * s) * ws, g[1] + (dx * s + dy * c) * ws]; };
   return { e, pn, P, Wd, file: F.w, g, a, ws, f: e.f, W: W_ };
@@ -1004,7 +1038,7 @@ function weaponCaps(e) {
   for (const c of plateCaps(e)) out.push(c);
   return out;
 }
-const leadOf = (e) => (T.fighters[e.kit] && T.fighters[e.kit].w === 'kunai' ? T.kunaiLead : T.parryLead);
+const leadOf = (e) => (e.lead != null ? e.lead : T.fighters[e.kit] && T.fighters[e.kit].w === 'kunai' ? T.kunaiLead : T.parryLead); // v0.30: the duel's window
 const inSwing = (e) => e.state === 'strike' || (e.state === 'tell' && e.wt > 0 && e.st >= e.wt * leadOf(e));
 const inView = (e) => e.x > VL + T.cut.view && e.x < VR - T.cut.view; // v0.12.1: at the hermitage too, before the cliff and his home (lit by his lamp, hermRims)
 function aheadDist(b) {
@@ -1109,7 +1143,7 @@ function hurt(side) {
   const last = S.lives <= 0, pale = last || inkNight(); // v0.5: the last blow is quiet, no blood on him: pale sparks, no red slash; v0.12: on night 1, no blood at all
   for (let i = 0; i < 14; i++) S.parts.push({ k: 'spark', x: RX, y: GY - 44, vx: (Math.random() - 0.5) * 420, vy: -Math.random() * 320, life: 0, max: 0.5, col: pale ? '#f4e6d6' : RED, r: 2.6, g: 700 });
   if (last) S.redFlash = 0.3; else S.slashes.push({ x: RX, y: GY - 44, dx: -0.8, dy: 0.6, age: 0, max: 0.5, len: 80, red: !pale, pale });
-  if (S.lives <= 0) { if (S.pk) lastHeartInBT(); else finish(); }
+  if (S.lives <= 0) { if (S.duel) duelLost(); else if (S.pk) lastHeartInBT(); else finish(); } // v0.30: the duel's own end
 }
 function lastHeartInBT() { // cut down in bullet time: what was cut is still replayed, sheathed and felled, and scores; then the run ends
   const pk = S.pk; S.endAfterBT = true;
@@ -1431,6 +1465,7 @@ function firstTouch(e, ax, ay, bx, by, peak) {
 }
 // One piece of a stroke, a to b, judged against everything it crosses. Returns where it stopped on steel, or null.
 function strokeTest(ax, ay, bx, by) {
+  if (S.duel) return duelTest(ax, ay, bx, by); // v0.30: the duel judges its man by its own rules
   const C = T.cut, peak = S.pk && S.pk.ph === 'draw', dx = bx - ax, dy = by - ay; let stop = null; cutAng = Math.atan2(dy, dx);
   for (const k of S.shots) {
     if (k.dead) continue; const L = Math.hypot(k.vx, k.vy) || 1, ux = k.vx / L, uy = k.vy / L;
@@ -1490,6 +1525,7 @@ function settleHalos(all) { // a halo graze that never reached his hand: it kill
 // ---------- bullet time: the banked focus spent; the fight already on screen slows to a fifth
 const targetsNow = () => S.fighters.filter((e) => !e.dead && !e.gone && !e.disarmed && !hid(e));
 function tryTrigger(x, y) {
+  if (S.duel) return duelSlow(x, y); // v0.30
   if (S.pk || S.over || S.focus < 1 || !targetsNow().length || (S.lesson && !lessonReady())) return false;
   S.tapFx = { x, y, t: now }; startBT(); return true;
 }
@@ -1713,6 +1749,7 @@ function strokeUp(notTap) { // notTap: the touch began on the pause button, so i
     }
     return;
   }
+  if (S.duel) { const D = S.duel; if (D.open > 0 && !S.strokeHit && S.strokeLen > 30 && S.deadId !== S.strokeId && !D.over) { D.n.misses++; dEv(D, 'stroke in an opening missed'); } return; } // v0.30: no whiff drains the duel's shuriken
   if (S.strokeLen > 45 && !S.strokeHit && S.deadId !== S.strokeId) { if (S.focus < 1) S.focus = Math.max(0, S.focus - T.focus.whiff); S.missDust = 0.5; }
 }
 // pointercancel is not a release (iPhone Safari sends it mid-stroke): the stroke is held, then closed with no tap, no miss and no end to
@@ -1955,7 +1992,7 @@ const stepsAt = (tab, x) => { const i = Math.min(tab.length - 2, Math.floor(x));
 function step(dtR) {
   S.now += dtR; now = S.now;
   S.lv += clamp((S.lesson ? S.lesson.lean || 0 : lookAim()) - S.lv, -dtR / T.balance.ease, dtR / T.balance.ease); // v0.10.1: the lesson leans him while it names a leaning
-  if (!S.lesson) { sideCheck(); const L = levelNow(); if (L !== S.lvShown) levelCross(L); }
+  if (!S.lesson && !S.duel) { sideCheck(); const L = levelNow(); if (L !== S.lvShown) levelCross(L); }
   S.shake *= Math.pow(0.0008, dtR); S.flash = Math.max(0, S.flash - dtR * (S.pk && S.pk.ph === 'rest' ? 1 : 2.6)); S.redFlash = Math.max(0, S.redFlash - dtR * 1.6);
   S.missDust = Math.max(0, S.missDust - dtR); S.rstep *= Math.pow(0.003, dtR); S.rlean *= Math.pow(0.004, dtR);
   for (let i = 0; i < 3; i++) if (S.heartPop[i] > 0) S.heartPop[i] += dtR;
@@ -1965,6 +2002,7 @@ function step(dtR) {
   if (S.over && S.dawn && ((S.memNote && S.memNote.where === 'dawn') || (S.dawn.tells && S.dawn.tells.length))) S.overAt = Math.max(S.overAt, now + T.dawn.wake - T.over.wait); // v0.28.1: "again" waits for every notice showing or due
   if (S.dawn) { dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it
   if (S.hs > 0) { S.hs -= dtR; updRonin(dtR, true); return; }
+  if (S.duel) { duelStep(dtR); return; } // v0.30: the duel runs its own turn: no incense, no waves, no number
   if (S.lesson && lessonStep()) return; // v0.7: the lesson's controller; true when it has handed over to night 1
   if (S.line) { lineStep(dtR); if (S.line && S.line.held) return; } // v0.15: the night waits for its line
   if (S.crest && S.crest.t < 0 && !S.pk && !S.over) crestBegin(); // v0.15: once bullet time and the hit-stop are over
@@ -2065,6 +2103,12 @@ const snd = (() => {
     blood: (k) => { tone(52, 0.45, 0.22 * k, 'sine', { slide: 34, dl: 0.04 }); tone(78, 0.3, 0.1 * k, 'triangle', { slide: 50, dl: 0.04 }); }, // v0.10: the accents, quiet
     mercy: (k) => { tone(2093, 0.9, 0.035 * k, 'sine', { dl: 0.05 }); tone(3136, 0.6, 0.018 * k, 'sine', { dl: 0.09 }); },
     ping: () => { tone(1320, 0.3, 0.12, 'sine', { slide: 1760 }); tone(2640, 0.16, 0.05, 'sine'); burst(5200, 0.05, 0.25, 'highpass'); }, // a disarm: the grip struck, a bright ring, no flesh
+    // v0.30, the duel: a plate cracks (k: how many times, heavier each), a plate flies off (loud), the feint fools him, a stage begins, a perfect parry's high ring
+    dcrack: (k) => { tone(700 - 120 * k, 0.16 + 0.05 * k, 0.12 + 0.04 * k, 'square', { slide: 140 }); burst(1800 - 300 * k, 0.12, 0.35, 'bandpass', { to: 400 }); tone(150, 0.2 + 0.08 * k, 0.25 + 0.1 * k, 'sine', { slide: 60 }); },
+    doff: () => { tone(1900, 0.5, 0.22, 'triangle'); tone(2720, 0.5, 0.1, 'sine'); burst(1200, 0.3, 0.6, 'bandpass', { to: 200 }); tone(110, 0.45, 0.55, 'sine', { slide: 40 }); tone(300, 0.25, 0.2, 'sawtooth', { slide: 70 }); },
+    dfool: () => { tone(130, 0.3, 0.3, 'square', { slide: 70, solo: true }); burst(300, 0.2, 0.2, 'lowpass', { solo: true }); },
+    dstage: () => { [[1, 0.3, 4], [1.007, 0.2, 4], [2.41, 0.08, 2.5]].forEach(([m, v, d]) => tone(131 * m, d, v, 'sine')); burst(300, 0.25, 0.25, 'lowpass'); },
+    ring2: () => tone(3700, 0.5, 0.06, 'sine', { dl: 0.02 }),
     step: () => { burst(260, 0.08, 0.12, 'lowpass', { solo: true, to: 90 }); tone(95, 0.07, 0.08, 'sine', { solo: true, slide: 60 }); }, // v0.9 B: a soft footfall on a rooftop
     // v0.12 B: the katana drawn at night 1's dawn: the steel's hiss leaving the mouth, then one clear note that hangs (a struck bar's partials,
     // the first doubled a breath apart so it shimmers as it dies away). Solo: the dawn has shut the fight's sounds.
@@ -3023,8 +3067,8 @@ function drawHUD(hud) { // hearts and the shuriken top left, the counts top righ
     cx.fillStyle = `rgba(255,250,235,${0.7 + 0.3 * pu})`; cx.font = 'bold 11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('READY: tap', sx, sy + 46);
   }
   cx.textAlign = 'right'; cx.textBaseline = 'middle'; // v0.10: no score and no best on the screen; who fell and who went home
-  if (S.kills || S.disarms) { cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.75; cx.fillStyle = PAPER; cx.fillText(`${inkNight() ? 'marked' : 'fell'} ${S.kills} · went home ${S.disarms}`, r - 4 - (T.pause.w + 8) / ((play.view && play.view.s) || 1), t + 16); cx.globalAlpha = 1; } // v0.11: left of the pause button
-  incense(t + 10); // v0.4 B1: the night running out, a stick of incense along the top
+  if ((S.kills || S.disarms) && !S.duel) { cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.75; cx.fillStyle = PAPER; cx.fillText(`${inkNight() ? 'marked' : 'fell'} ${S.kills} · went home ${S.disarms}`, r - 4 - (T.pause.w + 8) / ((play.view && play.view.s) || 1), t + 16); cx.globalAlpha = 1; } // v0.11: left of the pause button
+  if (!S.duel) incense(t + 10); // v0.4 B1: the night running out, a stick of incense along the top
   cx.textAlign = 'center';
 }
 function drawBTHud(hud) {
@@ -3236,7 +3280,7 @@ function fit(E) {
 const toStage = (v, p) => ({ x: (p.x - v.ox) / v.s, y: (p.y - v.oy) / v.s });
 function drawScene(ctx, E, v) {
   cx = ctx; const pk = S.pk; DS = v.s * E.dpr;
-  IV = pk ? (pk.ph === 'in' ? ease(pk.t / T.bt.ramp) : (pk.ph === 'fall' ? ease(1 - pk.t / 0.9) : 1)) : 0;
+  IV = pk ? (pk.ph === 'in' ? ease(pk.t / T.bt.ramp) : (pk.ph === 'fall' ? ease(1 - pk.t / 0.9) : 1)) : (S.duel && S.duel.slow ? duelIV() : 0); // v0.30: the duel's slowed time looks as bullet time does
   RIMC = IV > 0.01 ? lc('#f6cfba', BTL.rim, IV) : '#f6cfba';
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
   if (IV <= 0 || IV >= 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, sk[0] * v.s * E.dpr, sk[1] * v.s * E.dpr); ctx.drawImage(worldLayer(E, v, IV >= 1), 0, 0); ctx.restore(); }
@@ -3255,6 +3299,7 @@ function drawScene(ctx, E, v) {
     const n = darkRun(fs, i, E, v); // v0.6, 影: in the dark, darkened from outside (v0.11.1: a run of them at once)
     if (n) { for (let k = i; k < i + n; k++) tellRing(fs[k]); i += n; } else { drawFighter(fs[i]); tellRing(fs[i++]); }
   }
+  if (S.duel) duelWorld(); // v0.30: the student, his plates, his tells, his knives, the lessons' marks
   if (NT.twist === 'shadow') drawShadow(); // v0.6, 影: the dark beyond the moonlit middle, and what still shows in it
   else if (hermOn()) hermRims(); // v0.12.1: men before the cliff and his home, lit by his lamp
   else if (placeOn()) placeRims(); // v0.14: men before the forest's trunks
@@ -3268,7 +3313,7 @@ function drawScene(ctx, E, v) {
     cx.beginPath(); cx.rect(VL - 40, VT - 40, VR - VL + 80, VB - VT + 80); cx.arc(RX, GY - 90, r0, 0, Math.PI * 2); cx.fill('evenodd'); // nothing to darken inside its clear middle
   }
   drawBladeTrail();
-  if (!rp && o && !hurtOn) { cx.globalAlpha = ka; if (ART.ron.ok) drawRonBlade(S.rn, o); else if (ART.ron.bad) drawRoninBlade(rx, GY, o); cx.globalAlpha = 1; }
+  if (!rp && o && !hurtOn && !(S.duel && S.duel.fd)) { cx.globalAlpha = ka; if (ART.ron.ok) drawRonBlade(S.rn, o); else if (ART.ron.bad) drawRoninBlade(rx, GY, o); cx.globalAlpha = 1; }
   if (!rp && !pk && S.rn.exp > 0) { // the exposed ring: how long until he can cut again
     const u = S.rn.exp / S.rn.expMax, fl = 0.55 + 0.45 * (Math.sin(now * 30) > 0 ? 1 : 0.5);
     cx.strokeStyle = `rgba(255,40,52,${0.9 * fl})`; cx.lineWidth = 3.2; cx.beginPath(); cx.arc(rx, GY - 52, 50, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * u); cx.stroke();
@@ -3315,7 +3360,8 @@ function drawScene(ctx, E, v) {
   if (S.redFlash > 0) { const g = cx.createRadialGradient(RX, H / 2, H * 0.3, RX, H / 2, W * 0.6); g.addColorStop(0, 'rgba(184,36,44,0)'); g.addColorStop(1, `rgba(184,36,44,${S.redFlash * 0.9})`); cx.fillStyle = g; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   if (S.flash > 0) { cx.fillStyle = `rgba(255,250,235,${Math.min(1, S.flash) * (pk && pk.ph === 'rest' ? 0.15 : 0.55)})`; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   drawNoBlood();
-  if (!S.over && !S.lesson) { drawHUD(v.hud); drawLevelName(v.hud); heartsFlyDraw(v.hud); } // v0.7: the lesson has no hearts, score or incense; v0.18: a heart flying in
+  if (!S.over && !S.lesson) { drawHUD(v.hud); drawLevelName(v.hud); heartsFlyDraw(v.hud); }
+  if (S.duel) duelHud(); // v0.30: the bars, the stage, the line of the moment // v0.7: the lesson has no hearts, score or incense; v0.18: a heart flying in
   ctx.restore();
 }
 
@@ -4050,7 +4096,7 @@ function scFace(ctx, E, v, u, a = 1) { // a (v0.16): its strength, for a memory 
 Object.assign(CAP, { line: T.story.line.cap });
 const CREST_W = { katana: 1, nodachi: 1 }; // the swords: a club, a halberd or a kunai bears no crest
 const seenList = (k) => { const a = EN.save.get(k, []); return Array.isArray(a) ? a.filter((n) => Number.isInteger(n)) : []; };
-const crestOn = () => !!S && NT.id === 4 && !S.lesson;
+const crestOn = () => !!S && NT.id === 4 && !S.lesson && !S.duel;
 const crestHeld = () => !!(S && S.crest && S.crest.t >= 0);
 const crestSeen = () => !!EN.save.get('crestSeen', false);
 const crestWait = () => !!S.crest || (S.story && crestOn() && !S.crestDone && !crestSeen() && S.parts.some((p) => p.k === 'wpn' && !p.stuck && CREST_W[p.w])); // the night does not end under a sword still falling to the moment
@@ -5500,7 +5546,7 @@ const pauseRows = (E) => { const P = T.pause; return ['resume', 'again', 'journe
 const dawnRects = (E) => { const o = T.over, y = E.h - o.menuH - o.menuPad - E.safe.bottom; return { journey: { x: o.menuPad + E.safe.left, y, w: o.menuW, h: o.menuH }, again: { x: E.w - o.menuW - o.menuPad - E.safe.right, y, w: o.menuW, h: o.menuH } }; };
 const sealRect = (E, v) => { const D = S.dawn; if (!D || D.lost || !D.ways.length) return null; const M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 174, r = T.card.dawn / 2 + 6; return { x: (x - r) * v.s + v.ox, y: (y - r) * v.s + v.oy, w: 2 * r * v.s, h: 2 * r * v.s }; }; // the dawn's seal (endWords), screen pixels
 const dawnReady = () => S.over && now - S.overAt > T.over.wait;
-const canPause = (E) => !S.lesson && !S.pause && !portrait(E) && !dawnReady() && !scOn() && !p4On() && !crestHeld(); // v0.12 B: none during the scene; v0.15: nor the panels at night 4's dawn, nor the crest's moment
+const canPause = (E) => !S.lesson && !(S.duel && S.duel.over) && !S.pause && !portrait(E) && !dawnReady() && !scOn() && !p4On() && !crestHeld(); // v0.12 B: none during the scene; v0.15: nor the panels at night 4's dawn, nor the crest's moment
 const heldOn = (id) => { const o = {}; for (const k of Object.values(sealsGot(id))) o[k] = true; return o; };
 function inkButton(ctx, E, r, word, al = 1) {
   ctx.save(); ctx.globalAlpha = al; E.roundRect(r.x, r.y, r.w, r.h, 10, 'rgba(10,7,9,0.62)', 'rgba(251,238,221,0.42)');
@@ -5524,20 +5570,589 @@ function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon wit
   });
   ctx.restore();
 }
+// =====================================================================================================================================
+// v0.30 (prd-v0.30.md): a student's duel. The halberdier at the road down, fought alone on its ground, from the sketch the designer judged
+// (sketches/duel3.html). A parry across his weapon in the last part of his wind-up knocks the blow aside and opens him; while he is open a
+// stroke on his front hand (2) or his weapon (1) fills the white bar (mercy: full, he drops the pole and kneels), and a stroke on a plate cracks
+// it until it flies, then the body where it was fills the red bar (full, he staggers; one stroke through him and he falls). His blows come in
+// strings drawn from a seeded generator, faster each of three stages. The first blows teach, in the fight; what was learnt is kept (duelSeen).
+// The duel is the play scene with S.duel set: the place, the ronin, the strokes, the hearts and the hurt, pause and the tap are the night's;
+// the man is a spear fighter (spawn) kept out of S.fighters, his pose and weapon angle set by the duel (e.pose, e.dka), judged against his
+// painting, fist, pole and blade here (duelTest), never by the night's rules. Plates are drawn in code (DPL: capsules in his painting's pixels).
+// =====================================================================================================================================
+const DZN = ['shoulder', 'chest', 'thigh'];
+// his three plates in each painting, [x1, y1, x2, y2, r] in its own pixels facing right: a shoulder guard, a breastplate, a thigh guard
+const DPL = {
+  guard: [[618, 262, 626, 346, 52], [506, 320, 512, 444, 78], [608, 540, 684, 632, 42]],
+  walk: [[512, 296, 522, 368, 48], [422, 322, 426, 448, 74], [462, 560, 520, 652, 40]],
+  tell: [[448, 262, 452, 338, 48], [384, 302, 392, 426, 74], [522, 540, 614, 626, 40]],
+  strike: [[652, 404, 682, 466, 46], [592, 438, 476, 520, 66], [536, 590, 628, 642, 38]],
+  reel: [[480, 268, 496, 344, 44], [392, 290, 428, 418, 70], [528, 470, 672, 522, 38]],
+};
+// the strings he chains, by stage (data: each a list of moves; makeRng picks one each string, never the same twice running)
+const DPLANS = [
+  [['chop', 'chop'], ['sweep', 'chop', 'sweep'], ['chop', 'sweep', 'chop'], ['sweep', 'sweep', 'chop'], ['chop', 'chop', 'sweep']],
+  [['chop', 'thrust', 'sweep'], ['sweep', 'feint', 'chop'], ['thrust', 'sweep', 'chop', 'thrust'], ['knife', 'chop', 'sweep'], ['feint', 'chop', 'thrust'], ['cross', 'chop', 'sweep', 'thrust'], ['sweep', 'knife', 'thrust', 'chop'], ['thrust', 'thrust', 'sweep'], ['chop', 'feint', 'sweep', 'chop'], ['knife', 'sweep', 'feint']],
+  [['chop', 'thrust', 'sweep', 'chop', 'thrust'], ['knife2', 'sweep', 'chop', 'feint'], ['leap', 'thrust', 'sweep', 'chop'], ['feint', 'thrust', 'chop', 'sweep'], ['thrust', 'sweep', 'feint', 'chop', 'thrust'], ['knife', 'leap', 'sweep', 'thrust'], ['sweep', 'chop', 'knife2', 'thrust', 'chop'], ['cross', 'feint', 'thrust', 'sweep', 'chop'], ['leap', 'feint', 'chop', 'knife']],
+];
+const DNEW = ['sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap']; // each shown once alone, slower, its name large, before it joins the strings
+const DNAME = { lesson: 'THE BLOW', chop: 'OVERHEAD', sweep: 'LOW SWEEP', thrust: 'THRUST', feint: 'FEINT', knife: 'KNIFE', knife2: 'TWO KNIVES', cross: 'HE CROSSES', leap: 'HE LEAPS', chopQ: 'HE LEAPS', chopF: 'FEINT' };
+const DWHITE = '#fff4dc', DRED = '#ff4a3a', DBLUE = '#bfe6ff';
+const DTONE = { w: ['#d9cfc0', '#fff6ea'], r: ['#b8121e', '#ff5a4c'], a: ['#b06a20', '#ffc070'], b: ['#6a9cc4', '#dff2ff'], g: ['#77707a', '#c9c2cc'] };
+Object.assign(CAP, { duel: 24, duelS: 13, duelC: 30 });
+const duelSeen = () => { const a = EN.save.get('duelSeen', []); return Array.isArray(a) ? a.filter((k) => typeof k === 'string') : []; };
+const duelsOf = () => { const d = EN.save.get('duels', {}); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; };
+const duelRec = (id) => { const r = duelsOf()[id]; return { spared: !!(r && r.spared), fell: !!(r && r.fell), tries: (r && +r.tries) || 0, best: (r && +r.best) || 0 }; };
+const duelStore = (id, o) => EN.save.set('duels', { ...duelsOf(), [id]: { ...duelRec(id), ...o } });
+
+function duelBegin() {
+  const Q = T.duel, id = String(Q.stop), rec = duelRec(id), tries = rec.tries + 1;
+  duelStore(id, { tries });
+  const e = spawn({ kit: 'spear', s: 1, seed: Q.seed, j: 0.5, d: 0, arr: 'walk' }, VL, VR); S.fighters.pop();
+  Object.assign(e, { duel: true, x: RX + Q.dist, y: GY, state: 'recover', st: 0, speed: 0, pose: 'guard', dka: 0, f: -1, s: 1 });
+  const seen = {}; for (const k of duelSeen()) seen[k] = true;
+  const D = {
+    e, id, tries, seen, rng: makeRng(Q.seed * 1000 + tries), t0: now, fightT: 0, white: 0, red: 0, stage: 1, stageUp: 0, over: null, overT: 0, finalT: 0,
+    ph: 'idle', t: 0, gap: Q.gap.first, plan: [], tk: '', cfg: null, wdur: 1, hitT: 0.12, lead: 0.7, resolved: false, clean: true, ringOn: false, early: false, logName: '',
+    open: 0, openT: 0, openDur: 1, openVal: 1, openKind: '', ol: null, fs: 0, tdur: 0.6, thrown: 0, k2: 0, stageStep: 0, from: 0, flipped: false,
+    bx: RX + Q.dist, lunge: 0, offx: 0, dy: 0, sy: 1, lean: 0, fade: 1, kn: [], fp: [], fly: [], word: null, words: {}, intro: null, waitTap: false, slow: null,
+    plates: Q.plates.map((hp) => ({ on: true, hp, max: hp, cr: duelCracks() })), done: -1, parried: -1, lastPlan: -1, strings: 0, hush: 0, stageK: 0,
+    lesN: 0, fightUp: false, kcut: -1, pin: 1,
+    log: [], n: { parries: 0, perfects: 0, hand: 0, pole: 0, plate: 0, off: 0, body: 0, clang: 0, unused: 0, misses: 0, hits: 0, early: 0, fooled: 0, cuts: 0, thrown: 0, bounce: 0, spent: 0 },
+  };
+  S.lives = Q.hearts; S.focus = 0;
+  return D;
+}
+function duelCracks() { const r = makeRng(T.duel.seed + 17), out = []; for (let i = 0; i < 3; i++) { let x = (r() - 0.5) * 0.5, y = (r() - 0.5) * 0.5; const p = [[x, y]], a = r() * 6.28; for (let j = 0; j < 4; j++) { x += Math.cos(a + (r() - 0.5) * 1.6) * 0.3; y += Math.sin(a + (r() - 0.5) * 1.6) * 0.3; p.push([x, y]); } out.push(p); } return out; }
+const dLessonOn = (D) => !(D.seen.white && D.seen.plate && D.seen.body);
+const dSoft = (D) => dLessonOn(D) || !!D.intro;
+const DLES = ['parry', 'white', 'plate', 'body'];
+function dPass(D, k, why) {
+  if (D.seen[k]) return; D.seen[k] = true; dEv(D, 'lesson passed: ' + k + (why ? ' (' + why + ')' : ''));
+  EN.save.set('duelSeen', [...duelSeen().filter((q) => q !== k), k]);
+  if (DLES.includes(k)) D.lesN = 0;
+  if (k !== 'parry' && !dLessonOn(D) && DLES.includes(k)) { D.fightUp = true; dSay(D, 'FIGHT', 'w', 1.3); } // v0.30.1: the lessons end; the fight begins from empty bars (the beat in dTurn)
+}
+// v0.30.1: what a lesson's opening asks for now (the line says it); a stroke on anything else gives nothing and the line says it again
+function dAsk(D) {
+  const cr = D.plates.find((q) => q.on && q.hp < q.max);
+  if (cr && !D.seen.plate) return ['AGAIN', 'r'];
+  if (D.seen.plate && !D.seen.body) return ['THE BODY', 'r'];
+  if (D.seen.white && !D.seen.plate) return ['ARMOUR', 'r'];
+  if (D.seen.plate && !D.seen.white) return ['HAND OR POLE', 'w'];
+  return ['OPEN', 'w'];
+}
+const dAsked = (D, k) => (k === 'plate' ? !D.seen.plate : k === 'body' ? !D.seen.body : !D.seen.white);
+function dMoveOn(D) { // v0.30.1: a lesson not done after its blows (lesson.tries) moves on and counts as seen, so nobody stays in the lessons
+  const k = !D.seen.parry ? 'parry' : !D.seen.plate && D.plates.some((q) => q.on) ? 'plate' : !D.seen.body ? 'body' : 'white';
+  dPass(D, k, 'moved on');
+  if (k === 'plate' && D.plates.every((q) => q.on)) dPass(D, 'body', 'moved on: no plate is off'); // nothing to strike under
+}
+function dSay(D, s, tone, life = 0.9, max = 9) { D.words[s] = (D.words[s] || 0) + 1; if (D.words[s] > max) return; D.word = { s, tone, t: 0, life }; }
+const dEv = (D, s) => { D.log.push(D.fightT.toFixed(1).padStart(5) + 's  ' + s); };
+const dSpeed = (D) => T.duel.stage[D.stage - 1] * (D.intro ? T.duel.intro : 1);
+const dFeintT = (D) => Math.max(T.duel.minWind, T.duel.feint[0] * dSpeed(D)); // the false wind-up, never under minWind
+const dLive = (D) => !D.over && D.ph !== 'fall' && D.ph !== 'drop' && D.ph !== 'leave';
+const dInWindow = (D) => (D.ph === 'wind' && D.t >= D.wdur - D.lead) || (D.ph === 'strike' && !D.resolved);
+const dToBlow = (D) => (D.ph === 'wind' ? D.wdur - D.t + D.hitT : D.ph === 'strike' ? D.hitT - D.t : 9);
+const dHandR = (D) => (D.open > 0 ? Math.max(T.duel.hand[1], lerp(T.duel.hand[0], T.duel.hand[1], D.openT / D.openDur)) : T.hand.r);
+function dPlates(e) { // each plate as a capsule on the stage: s, r, and its pose's numbers
+  const pn = fpn(e), P = FPOSE.spear.p[pn], s = fsc(e);
+  return DPL[pn].map((c) => { const a = fW(e, P, [c[0], c[1]]), b = fW(e, P, [c[2], c[3]]); return { s: [a[0], a[1], b[0], b[1]], r: c[4] * s }; });
+}
+function dPlace(D) { // where he stands this frame, and the pose the duel's phase gives his painting
+  const e = D.e; e.x = D.bx + e.s * (D.offx - D.lunge); e.y = GY - D.dy;
+}
+// ---------- what a stroke meets on him, first along the piece: a plate, his blade, his fist, his pole, his body (his painting)
+function dFirst(D, ax, ay, bx, by, through) { // through: his body under a plate still on does not stop the piece (it is noted, armour), so a thumb that enters him on the way to a plate still reaches it
+  const e = D.e, Wp = fWeapon(e), hand = handW(e), hr = dHandR(D), po = Wp && fPole(Wp), caps = Wp ? fCaps(Wp, T.cut.steel) : [], sdf = pframe(e);
+  const pl = dPlates(e), n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay))); let armour = null;
+  for (let i = 0; i <= n; i++) {
+    const x = lerp(ax, bx, i / n), y = lerp(ay, by, i / n);
+    for (let z = 0; z < 3; z++) if (D.plates[z].on && ptSeg(x, y, ...pl[z].s) <= pl[z].r + T.duel.platePad) return { k: 'plate', z, x, y, i, n, armour };
+    for (const c of caps) if (ptSeg(x, y, c.s[0], c.s[1], c.s[2], c.s[3]) <= c.r) return { k: 'blade', x, y, i, n };
+    if (hand && Math.hypot(x - hand[0], y - hand[1]) <= hr) return { k: 'hand', x, y, i, n };
+    if (po && ptSeg(x, y, po.s[0], po.s[1], po.s[2], po.s[3]) <= po.r) return { k: 'pole', x, y, i, n };
+    if (sdf(x, y) <= 0) { let z = 0, best = 1e9; for (let q = 0; q < 3; q++) { const d = ptSeg(x, y, ...pl[q].s) - pl[q].r; if (d < best) { best = d; z = q; } } // under the nearest plate's edge
+      if (!through || !D.plates[z].on) return { k: 'body', z, x, y, i, n, armour };
+      if (!armour) armour = { z, x, y }; }
+  }
+  return armour ? { k: 'armour', z: armour.z, x: armour.x, y: armour.y, i: n, n } : null;
+}
+// one piece of a stroke, a to b: the knives it crosses are cut; then what it meets on him. Returns where it stopped, or null.
+function duelTest(ax, ay, bx, by) {
+  const D = S.duel, dx = bx - ax, dy = by - ay;
+  if (D.over || (D.done === S.strokeId && D.kcut !== S.strokeId)) return null;
+  for (const k of D.kn) { if (k.cut) continue; const L = Math.hypot(k.vx, k.vy) || 1, ux = k.vx / L, uy = k.vy / L; if (segDist(ax, ay, bx, by, k.x - ux * 12, k.y - uy * 12, k.x + ux * 12, k.y + uy * 12) <= T.duel.knife.r) { dKnifeCut(D, k); D.kcut = S.strokeId; S.strokeHit = true; } }
+  if (D.kcut === S.strokeId) return null; // v0.30.1: the stroke that cuts a knife reaches nothing else (the opening it makes is for the next)
+  if (!dLive(D) || D.ph === 'stage' || D.ph === 'leap' || D.ph === 'crouch') return null;
+  const h = dFirst(D, ax, ay, bx, by, D.open > 0 && D.ph !== 'stagger'); if (!h) return null;
+  const at = { x: h.x, y: h.y }, stop = { x: lerp(ax, bx, Math.max(0, h.i - 1) / h.n), y: lerp(ay, by, Math.max(0, h.i - 1) / h.n) }, weapon = h.k === 'blade' || h.k === 'pole' || h.k === 'hand';
+  if (D.ph === 'stagger') { if (!weapon) { D.done = S.strokeId; S.strokeHit = true; dKill(D, at, dx, dy); } return null; }
+  if (D.open > 0) {
+    if (D.parried === S.strokeId && h.k !== 'hand') return null; // the stroke that parried goes on only to his hand
+    if (h.k === 'armour') { if (!D.armP) D.armP = { id: S.strokeId, z: h.z, x: h.x, y: h.y }; return null; } // armour first: it rings once the stroke is over, only if it met nothing (v0.30.1: a stroke on its way to a plate does not ring)
+    if (D.openKind === 'lesson' && !dAsked(D, weapon ? 'white' : h.k)) { // v0.30.1: in a lesson only what is asked counts
+      D.done = S.strokeId; S.strokeHit = true; dEv(D, 'lesson: struck ' + (weapon ? h.k.toUpperCase() : h.k === 'plate' ? 'PLATE (' + DZN[h.z] + ')' : 'BODY') + ', not what was asked: nothing');
+      if (D.parried !== S.strokeId) { const a = dAsk(D); dSay(D, a[0], a[1], 0.9, 99); } return null; }
+    D.done = S.strokeId; S.strokeHit = true;
+    if (weapon) { dWhite(D, at, h.k === 'hand' ? 'hand' : 'pole', dx, dy); return null; }
+    if (h.k === 'plate') { dPlateHit(D, h.z, at, dx, dy); return null; }
+    dRed(D, at, dx, dy); return null;
+  }
+  if (weapon) {
+    if (dInWindow(D)) { D.parried = S.strokeId; S.strokeHit = true; dParry(D, at); return null; }
+    if (D.ph === 'feint' && D.fs === 0) { D.done = S.strokeId; S.strokeHit = true; dBounce(D, at, 'fool'); return stop; }
+    if (D.ph === 'wind') { D.done = S.strokeId; S.strokeHit = true; dBounce(D, at, 'early'); return stop; }
+    return null; // his weapon at rest: nothing (a knife cut along his halberd's line still cuts)
+  }
+  if (D.ph === 'wind' || D.ph === 'feint' || D.ph === 'strike' || D.ph === 'tellK') return null; // a sloppy thumb across him in his blow spoils nothing
+  D.done = S.strokeId; S.strokeHit = true; dBounce(D, at, 'body'); return stop;
+}
+function dSparks(x, y, n, col, sp = 300, life = 0.35) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.35 + Math.random() * 0.8); S.parts.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: life * (0.6 + Math.random() * 0.6), col, r: 2.2, g: 500 }); } }
+function dRing(x, y, r0, r1, life, col, w = 4) { (S.duel.rings || (S.duel.rings = [])).push({ x, y, r0, r1, life, t: 0, col, w }); }
+function dExpose(D, secs, at) { // the night's exposure: the blade flung wide, any stroke begun now is ignored; he does not step in (his blows keep their time)
+  const rn = S.rn, e = D.e; rn.exp = rn.expMax = secs; rn.bnc = 0; rn.brace = 0; rn.rel = -1; setFace(e.s); S.exposures = (S.exposures || 0) + 1;
+  S.rstep = -e.s * (secs >= 0.7 ? 30 : 16); S.rlean = -e.s * 0.25; snd.clank(); buzz(60); S.hs = T.hitstop.clank; S.shake = Math.max(S.shake, 9);
+  dSparks(at.x, at.y, 8, '#a89a92', 240); S.floats.push({ x: at.x, y: at.y, age: 0, max: 0.4, ring: true });
+}
+function dBounce(D, at, why) {
+  const Q = T.duel.expose; D.n.bounce++; D.clean = false;
+  if (why === 'early') { D.n.early++; D.early = true; dEv(D, 'stroke too early on ' + D.logName + ': ' + Math.round(dToBlow(D) * 1000) + ' ms before it landed'); dSay(D, 'TOO EARLY', 'a'); dExpose(D, Q.early, at); }
+  else if (why === 'fool') { D.n.fooled++; dEv(D, 'FOOLED by the feint'); dSay(D, 'FOOLED', 'a'); dExpose(D, Q.fool, at); snd.dfool(); }
+  else { dEv(D, 'stroke on his body while he was not open: bounced'); dSay(D, 'NOT OPEN', 'a', 0.9, 4); dExpose(D, Q.body, at); }
+}
+function dParry(D, at) {
+  const Q = T.duel, tt = dToBlow(D), perfect = tt <= Q.perfect, les = D.tk === 'lesson', last = D.plan.length === 0, wide = last && D.clean && !les, rn = S.rn, e = D.e;
+  dEv(D, 'blow ' + D.logName + ': ' + (perfect ? 'PERFECT' : 'PARRIED') + ' ' + Math.round(tt * 1000) + ' ms before it landed');
+  dSay(D, perfect ? 'PERFECT' : 'PARRY', 'w', 0.6, 3); if (les) dPass(D, 'parry');
+  D.n.parries++; if (perfect) D.n.perfects++;
+  snd.clang(); if (perfect) snd.ring2(); buzz(25); S.hs = perfect ? Q.hold.perfect : T.hitstop.parry; S.shake = Math.max(S.shake, perfect ? 12 : 8); S.flash = Math.max(S.flash, perfect ? 0.55 : 0.32);
+  dSparks(at.x, at.y, perfect ? 26 : 16, perfect ? '#ffe9a0' : '#fff4c8', 460); dRing(at.x, at.y, 8, perfect ? 100 : 70, 0.3, perfect ? '#ffd24a' : '#ffffff', 5);
+  S.floats.push({ x: at.x, y: at.y - 14, age: 0, max: 0.25, star: true });
+  rn.brace = 0.32; rn.bx = at.x; rn.by = at.y; setFace(e.s); S.rstep = -e.s * 13;
+  dCharge(D, perfect ? Q.charge.perfect : Q.charge.parry);
+  D.openDur = (wide ? Q.open.wide : last ? Q.open.last : Q.open.mid) * (perfect ? Q.perfectK : 1); D.openVal = wide ? Q.wideK : 1; D.openKind = wide ? 'wide' : last ? 'last' : 'mid';
+  if (les) { D.openDur = Q.open.lesson; D.openKind = 'lesson'; }
+  D.ol = { t: D.fightT, kind: D.openKind };
+  D.ph = 'knock'; D.t = 0; D.open = 1; D.openT = 0; D.lunge = 0; D.resolved = true; e.pose = 'guard'; e.state = 'recover'; e.dka = Q.openKa; // his weapon knocked up and aside at once
+  if (wide) { dRing(e.x, e.y - 175, 14, 60, 0.9, '#ffd24a', 3); dSay(D, 'WIDE OPEN', 'w', 0.8, 3); }
+}
+function dCharge(D, v) { if (S.focus >= 1) return; S.focus = Math.min(1, S.focus + v); if (S.focus > 0.999) { S.focus = 1; S.readyAt = now; snd.ready(); buzz(20); } }
+function dFly(D, kind, from, v) {
+  const n = T.duel.need, before = kind === 'w' ? D.white : D.red, after = Math.min(n, before + v);
+  if (kind === 'w') D.white = after; else D.red = after;
+  for (let i = 0; i < after - before; i++) D.fly.push({ kind, slot: before + i, x: from.x, y: from.y, t: 0, delay: i * 0.12, dur: T.duel.flyDur });
+  const prog = Math.max(D.white, D.red), want = prog >= Math.floor(2 * n / 3) ? 3 : prog >= Math.floor(n / 3) ? 2 : 1;
+  if (want > D.stage && !D.stageUp && !D.fightUp && !dLessonOn(D)) D.stageUp = want;
+}
+function dAfter(D) { // a stroke in an opening ends it; a counter in the middle of a string ends the string
+  const k = D.openKind, G = T.duel.gap; D.open = 0;
+  if (D.slow) D.slow.t = Math.max(D.slow.t, T.duel.slow.secs - T.duel.slow.out);
+  if (k === 'knife') return;
+  D.ph = 'idle'; D.t = 0; D.gap = k === 'mid' ? G.counter : G.after; if (k === 'mid' || k === 'slow') D.plan = []; if (k === 'slow') D.gap = G.slow;
+}
+function dCloseOpen(D, what) { if (!D.ol) return; dEv(D, 'opening ' + D.ol.kind + ' (' + (D.fightT - D.ol.t).toFixed(1) + ' s): ' + what); if (what === 'nothing') D.n.unused++; D.ol = null; }
+function dWhite(D, at, kind, dx, dy) {
+  const hand = kind === 'hand', v = (hand ? 2 : 1) * D.openVal; if (hand) D.n.hand++; else D.n.pole++;
+  dCloseOpen(D, 'struck ' + (hand ? 'HAND' : 'POLE')); dPass(D, 'white');
+  dFly(D, 'w', at, v); snd.ping(); buzz(18); S.hs = T.hitstop.disarm; S.shake = Math.max(S.shake, 4); S.flash = Math.max(S.flash, 0.2);
+  const L = Math.hypot(dx, dy) || 1; S.slashes.push({ x: at.x, y: at.y, dx: dx / L, dy: dy / L, age: 0, max: 0.3, len: 50, pale: true });
+  dSparks(at.x, at.y, v > 1 ? 14 : 9, '#fff4dc', 260); dRing(at.x, at.y, 6, v > 1 ? 90 : 60, 0.4, DWHITE, 4);
+  dSay(D, hand ? 'HAND' : 'WEAPON', 'w', 0.6, 3);
+  dAfter(D); if (D.white >= T.duel.need) dSpared(D);
+}
+function dPlateHit(D, z, at, dx, dy) {
+  const pl = D.plates[z], dmg = D.openVal > 1 ? 2 : 1, les = D.openKind === 'lesson'; D.n.plate++;
+  pl.hp = Math.max(0, pl.hp - dmg);
+  if (pl.hp > 0) {
+    const k = pl.max - pl.hp;
+    dEv(D, 'stroke on the ' + DZN[z] + ' plate: cracked, ' + pl.hp + ' left' + (dmg > 1 ? ' (wide opening counted double)' : ''));
+    snd.dcrack(k); buzz(20 + 10 * k); S.hs = T.duel.hold.crack; S.shake = Math.max(S.shake, 5 + 3 * k); S.flash = Math.max(S.flash, 0.15 + 0.08 * k);
+    dSparks(at.x, at.y, 10 + 6 * k, '#ffb090', 320); dRing(at.x, at.y, 4, 46 + 12 * k, 0.3, DRED, 5);
+    dSay(D, 'CRACK', 'r', 0.7, 4);
+    if (!les) { dCloseOpen(D, 'struck PLATE (' + DZN[z] + '), ' + pl.hp + ' left'); dAfter(D); }
+    return;
+  }
+  dEv(D, 'stroke on the ' + DZN[z] + ' plate: it flies off'); dCloseOpen(D, 'struck PLATE (' + DZN[z] + ') and knocked it off');
+  pl.on = false; D.n.off++; dPass(D, 'plate');
+  const c = dPlates(D.e)[z], m = mix([c.s[0], c.s[1]], [c.s[2], c.s[3]], 0.5), L = Math.hypot(dx, dy) || 1;
+  D.fp.push({ z, x: m[0], y: m[1], vx: -D.e.f * (160 + 60 * D.rng()) + dx / L * 120, vy: -420 - 100 * D.rng(), rot: Math.atan2(c.s[3] - c.s[1], c.s[2] - c.s[0]) - Math.PI / 2, vr: (D.rng() < 0.5 ? -1 : 1) * (9 + 5 * D.rng()), t: 0, len: Math.hypot(c.s[2] - c.s[0], c.s[3] - c.s[1]), r: c.r, k: pl.max });
+  snd.doff(); buzz(50); S.hs = T.duel.hold.off; S.shake = Math.max(S.shake, 14); S.flash = Math.max(S.flash, 0.45);
+  dSparks(at.x, at.y, 34, '#ff6a50', 520); dSparks(at.x, at.y, 16, '#dde3ee', 420); dRing(at.x, at.y, 6, 110, 0.4, DRED, 7); dRing(at.x, at.y, 4, 56, 0.25, '#ffffff', 4);
+  dSay(D, 'PLATE OFF', 'r', 0.8, 4); dAfter(D);
+}
+function dClang(D, z, at) { D.n.clang++; dEv(D, 'stroke on his body under the ' + DZN[z] + ' plate: clang'); snd.tink(); S.shake = Math.max(S.shake, 4); dSparks(at.x, at.y, 8, '#9aa2ad', 240); dRing(at.x, at.y, 4, 34, 0.25, '#9aa2ad', 4); dSay(D, 'ARMOUR FIRST', 'a', 0.9, 4); }
+function dRed(D, at, dx, dy) {
+  D.n.body++; dCloseOpen(D, 'struck BODY (armour was off there)'); dPass(D, 'body');
+  const v = 2 * D.openVal, L = Math.hypot(dx, dy) || 1; dFly(D, 'r', at, v);
+  snd.cut(2); snd.blood(1); buzz(30); S.hs = T.hitstop.kill; S.shake = Math.max(S.shake, 7); S.flash = Math.max(S.flash, 0.25);
+  S.slashes.push({ x: at.x, y: at.y, dx: dx / L, dy: dy / L, age: 0, max: 0.3, len: 70, red: true }); splash(at.x, at.y, -dy / L, dx / L, 8, false);
+  dSparks(at.x, at.y, v > 2 ? 22 : 14, '#ff6a50', 330); dRing(at.x, at.y, 6, v > 2 ? 90 : 62, 0.34, '#ff5a45', 5);
+  dSay(D, 'BODY', 'r', 0.6, 3);
+  dAfter(D); if (D.red >= T.duel.need) { dEv(D, 'red full: he staggers'); D.ph = 'stagger'; D.t = 0; D.plan = []; D.open = 0; D.e.pose = 'guard'; D.e.state = 'recover'; D.lean = 0.06; snd.drum(); dSay(D, 'ONE CUT', 'r', 1.4, 9); }
+}
+function dKill(D, at, dx, dy) {
+  const e = D.e; dEv(D, 'stroke through his body: he FELL');
+  D.ph = 'fall'; D.t = 0; D.open = 0; D.kn = []; D.slow = null; S.ts = 1; snd.quiet(0);
+  for (let z = 0; z < 3; z++) if (D.plates[z].on) { const c = dPlates(e)[z], m = mix([c.s[0], c.s[1]], [c.s[2], c.s[3]], 0.5); D.plates[z].on = false; D.fp.push({ z, x: m[0], y: m[1], vx: -e.f * 90, vy: -200, rot: 0, vr: 5, t: 0, len: Math.hypot(c.s[2] - c.s[0], c.s[3] - c.s[1]), r: c.r, k: 0 }); }
+  e.pose = null; e.state = 'recover'; killFighter(e, at.x, at.y, dx, dy, true, 'cut'); snd.cut(6); buzz(60);
+  dEnd(D, 'fell');
+}
+function dSpared(D) {
+  const e = D.e, W_ = weaponOf(e); dEv(D, 'white full: he dropped the pole');
+  D.ph = 'drop'; D.t = 0; D.open = 0; D.kn = []; D.slow = null; S.ts = 1; snd.quiet(0);
+  S.parts.push({ k: 'wpn', w: W_.w, pk: W_.pk, fy: W_.fy, len: W_.L, sc: W_.sc, x: W_.c[0], y: W_.c[1], vx: e.f * 40, vy: -140, rot: W_.a, vr: -e.f * 2.5, life: 0, max: 99, g: 900, sticks: false, sy: GY + 6, stuck: false });
+  e.dropW = true; snd.mercy(1); snd.clang(); S.flash = Math.max(S.flash, 0.3);
+  dEnd(D, 'spared');
+}
+function dEnd(D, how) {
+  D.over = how; D.overT = 0; D.finalT = D.fightT;
+  if (how !== 'lost') { const r = duelRec(D.id), won = Math.round(D.fightT * 10) / 10; duelStore(D.id, { [how]: true, best: r.best > 0 ? Math.min(r.best, won) : won }); }
+  duelLedger(D, how === 'spared' ? 'spared (he dropped the pole)' : how === 'fell' ? 'fell (he was cut down)' : 'lost (hearts gone)');
+}
+function duelLost() { // the last heart: the ronin falls as in a night, from the night's own fall
+  const D = S.duel; if (D.over) return;
+  dEv(D, 'hit: no hearts left'); D.kn = []; D.slow = null; S.ts = 1;
+  D.fd = { t: 0, fall: { x: RX + S.rn.x + S.rstep, f: S.rn.face || 1 } }; S.hs = T.dawn.lost.stop; snd.quiet(0);
+  dEnd(D, 'lost');
+}
+function dKnifeCut(D, k) {
+  dEv(D, 'knife cut'); k.cut = true; k.t = 0; D.n.cuts++; snd.tink(); buzz(14); S.hs = T.hitstop.kunai; S.shake = Math.max(S.shake, 3);
+  const a = Math.atan2(k.vy, k.vx); for (const sd of [-1, 1]) S.parts.push({ k: 'kn', x: k.x, y: k.y, vx: k.vx * 0.15 + sd * 60, vy: -90 + sd * 70, life: 0, max: 0.8, g: 900, rot: a, vr: sd * 14, sd });
+  dSparks(k.x, k.y, 10, '#fff4c8', 300); S.floats.push({ x: k.x, y: k.y, age: 0, max: 0.3, star: true });
+  dCharge(D, T.duel.charge.knife); if (D.intro === 'knife' || D.intro === 'knife2') dPass(D, 'knifecut');
+  if (!['knock', 'stagger', 'stage', 'leap', 'crouch'].includes(D.ph) && dLive(D)) { D.open = 1; D.openT = 0; D.openDur = T.duel.open.knife; D.openVal = 1; D.openKind = 'knife'; D.ol = { t: D.fightT, kind: 'knife' }; }
+}
+function duelSlow(x, y) { // the tap with the shuriken full: time slows and he is open once (the game's bullet time in look and sound; it marks nobody)
+  const D = S.duel, Q = T.duel;
+  if (S.focus < 1 || !dLive(D) || D.slow || !['idle', 'recover', 'wind', 'tellK', 'feint'].includes(D.ph)) return false;
+  S.focus = 0; D.n.spent++; dPass(D, 'tap'); dEv(D, 'charge spent: time slowed'); D.waitTap = false;
+  D.ol = { t: D.fightT, kind: 'slow' }; D.slow = { t: 0 }; S.tapFx = { x, y, t: now }; snd.btIn(); snd.quiet(0.6); buzz(30); S.flash = Math.max(S.flash, 0.3);
+  D.ph = 'knock'; D.t = 0; D.open = 1; D.openT = 0; D.openDur = Q.open.slow; D.openVal = 1; D.openKind = 'slow'; D.plan = []; D.lunge = 0; D.e.pose = 'guard'; D.e.state = 'recover'; D.e.dka = Q.openKa;
+  return true;
+}
+// ---------- his turn
+function dPlan(D) {
+  const pool = DPLANS[D.stage - 1]; let i = Math.floor(D.rng() * pool.length);
+  if (D.strings === 0 && D.stage === 1) i = 0; else if (i === D.lastPlan) i = (i + 1) % pool.length;
+  D.lastPlan = i; return pool[i].slice();
+}
+function dBegin(D, tk) {
+  const e = D.e; D.tk = tk; if (!T.duel.blows[tk]) D.logName = tk;
+  if (T.duel.blows[tk]) dBlow(D, tk);
+  else if (tk === 'feint') { D.ph = 'feint'; D.t = 0; D.fs = 0; e.pose = 'tell'; e.state = 'tell'; e.st = 0; e.wt = dFeintT(D); e.lead = 2; D.lean = 0.09; snd.tell('slash'); }
+  else if (tk === 'knife' || tk === 'knife2') { D.ph = 'tellK'; D.t = 0; D.tdur = Math.max(T.duel.minWind, T.duel.knife.tell * dSpeed(D)); D.thrown = 0; e.pose = 'walk'; e.state = 'recover'; D.lean = 0.03; snd.tell('hop'); }
+  else if (tk === 'cross') dLeap(D);
+  else if (tk === 'leap') { D.ph = 'crouch'; D.t = 0; e.pose = 'strike'; e.state = 'recover'; snd.tell('hop'); }
+}
+function dBlow(D, name) {
+  const Q = T.duel, c = Q.blows[name], e = D.e, les = name === 'lesson', M = dSpeed(D);
+  D.logName = les ? 'chop' : name; D.early = false; D.cfg = c;
+  D.wdur = Math.max(Q.minWind, (les ? (D.seen.parry ? Q.lesson.wind[1] : Q.lesson.wind[0]) : c.wind) * M); D.hitT = c.hit * clamp(M, 0.85, 1.15);
+  D.ph = 'wind'; D.t = 0; D.ringOn = false; D.resolved = false; D.lean = c.lean;
+  D.lead = Math.min(les ? (D.seen.parry ? Q.lesson.lead[1] : Q.lesson.lead[0]) : D.intro ? Math.max(Q.lead, Q.introLead) : Q.lead, D.wdur - 0.04);
+  e.pose = c.pose; e.state = 'tell'; e.st = 0; e.wt = D.wdur; e.lead = 1 - D.lead / D.wdur; e.dka = c.ka || 0;
+  snd.tell(c.snd);
+}
+function dLeap(D) { D.ph = 'leap'; D.t = 0; D.flipped = false; D.from = D.bx; D.e.pose = 'walk'; D.e.state = 'recover'; D.lean = 0.2; snd.whiff(); }
+function dKnife(D, hi) { // a blade leaves his fist toward the ronin
+  const e = D.e, F = handW(e) || [e.x, e.y - 100], ty = GY - [62, 118, 22][hi], dx = RX - F[0], dy = ty - F[1], n = Math.hypot(dx, dy) || 1, v = T.duel.knife.v[D.stage - 1] / (D.intro ? T.duel.knife.intro : 1);
+  D.n.thrown++; D.kn.push({ x: F[0], y: F[1], vx: dx / n * v, vy: dy / n * v, cut: false, t: 0 }); snd.throw(); dRing(F[0], F[1], 4, 30, 0.2, '#ffffff', 3);
+}
+function dHit(D, why) { // a blow or a knife lands
+  if (D.over) return;
+  const nm = why === 'knife' ? 'knife' : 'blow ' + D.logName, e = D.e;
+  if (dSoft(D)) { dEv(D, nm + ': HIT (practice, no heart lost)' + (D.early ? ' after a too-early stroke' : '')); dSay(D, why === 'knife' ? 'CUT IT' : 'TOO LATE', 'a');
+    S.hurtT = 0.35; S.shake = Math.max(S.shake, 8); S.hs = 0.06; S.redFlash = 0.3; snd.thud(0.4); S.rn.stag = 0.42; setFace(e.s); D.clean = false; return; }
+  if (S.inv > 0) return;
+  D.n.hits++; D.clean = false; dEv(D, nm + ': HIT, hearts left ' + (S.lives - 1) + (D.early ? ' (after a too-early stroke)' : ''));
+  hurt(e.s);
+}
+function duelStep(dtR) {
+  const D = S.duel, Q = T.duel, e = D.e;
+  if (D.slow) { const sl = Q.slow; D.slow.t += dtR; if (D.slow.t >= sl.secs) { D.slow = null; snd.quiet(0); S.ts = 1; } else S.ts = lerp(1, sl.speed, clamp(D.slow.t / sl.ramp, 0, 1)) * (D.slow.t > sl.secs - sl.out ? lerp(1, 1 / sl.speed, 1 - (sl.secs - D.slow.t) / sl.out) : 1); }
+  else S.ts = 1;
+  const dt = dtR * S.ts;
+  if (D.over) D.overT += dtR; else D.fightT += dt;
+  if (D.fd) { D.fd.t += dtR; fallPose(D.fd); fx(dt); dFx(D, dt); return; }
+  if (D.over === 'spared' || D.over === 'fell') { const u = D.overT - Q.end.sheathe; if (u > 0) { dawnSheathe(u * T.dawn.sheRate); if (u * T.dawn.sheRate >= SHEATHE_CLICK && !D.click) { D.click = true; snd.sheath(); } } else updRonin(dtR); }
+  else updRonin(dtR);
+  if (S.inv > 0) S.inv -= dtR; if (S.hurtT > 0) S.hurtT -= dtR;
+  if (D.open > 0) { D.openT += dt; if (D.openT >= D.openDur) D.open = 0; }
+  if (D.armP && (D.armP.id !== S.strokeId || !S.down)) { const q = D.armP; D.armP = null; if (D.done !== q.id && !D.over) dClang(D, q.z, q); } // the armour's ring, once the stroke that crossed it met nothing else
+  if (!(D.open > 0) && D.ol) dCloseOpen(D, 'nothing');
+  for (const k of D.kn) { // the knives in the air
+    if (k.cut) { k.t += dt; continue; }
+    k.x += k.vx * dt; k.y += k.vy * dt; k.t += dt;
+    if (dLive(D) && Math.abs(k.x - RX) < Q.knife.reach) { k.cut = true; k.t = 9; dHit(D, 'knife'); }
+    else if (k.x < VL - 60 || k.x > VR + 60) { k.cut = true; k.t = 9; }
+  }
+  D.kn = D.kn.filter((k) => !(k.cut && k.t > 0.6));
+  dTurn(D, dt);
+  dPlace(D);
+  if (!D.over && !S.down && S.rn.face !== e.s && S.rn.fcool <= 0 && S.rn.exp <= 0) { setFace(e.s); S.rn.fcool = 0.3; } // he faces the man
+  fx(dt); dFx(D, dt);
+}
+function dFx(D, dt) {
+  for (const f of D.fp) { f.t += dt; f.vy += 1100 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; if (f.y > GY + 4) { f.y = GY + 4; f.vy *= -0.35; f.vx *= 0.6; f.vr *= 0.5; } }
+  D.fp = D.fp.filter((f) => f.t < 2.4);
+  if (D.rings) { for (const r of D.rings) r.t += dt; D.rings = D.rings.filter((r) => r.t < r.life); }
+  if (D.word) { D.word.t += dt; if (D.word.t > D.word.life) D.word = null; }
+  for (const f of D.fly) { f.t += dt; if (!f.done && f.t >= f.delay + f.dur) { f.done = true; const q = dSlot(f.kind, f.slot); dRing(q[0], q[1], 4, 22, 0.35, f.kind === 'w' ? DWHITE : DRED, 3); snd.tink(); } }
+  D.fly = D.fly.filter((f) => !f.done);
+  D.stageK += (D.stage - 1 - D.stageK) * Math.min(1, dt * 1.4); D.pin = Math.min(1, D.pin + dt * 1.6); D.hush = Math.max(0, D.hush - dt);
+}
+function dTurn(D, dt) { // his phases (the sketch's), the pose each gives his painting, his weapon's angle
+  const Q = T.duel, e = D.e, G = Q.gap; e.st += dt; D.t += dt;
+  const pushed = D.ph === 'knock' || D.ph === 'stagger'; D.offx += ((pushed ? Q.knock : 0) - D.offx) * Math.min(1, dt * (pushed ? 22 : 6));
+  D.sy += (1 - D.sy) * Math.min(1, dt * 12); if (D.ph !== 'leap' && D.ph !== 'stage') D.dy += (0 - D.dy) * Math.min(1, dt * 14);
+  const back = () => { D.lunge += (0 - D.lunge) * Math.min(1, dt * 10); }, ka = (to, r) => { e.dka += (to - e.dka) * Math.min(1, dt * r); };
+  switch (D.ph) {
+    case 'idle': back(); ka(0, 9); D.lean = 0; e.pose = 'guard'; e.state = 'recover';
+      D.waitTap = !D.seen.tap && S.focus >= 1 && !D.slow && !D.over; if (D.waitTap) break;
+      D.gap -= dt;
+      if (D.gap <= 0 && !D.over) {
+        if (D.plan.length === 0 && dLessonOn(D) && D.lesN >= Q.lesson.tries) dMoveOn(D);
+        if (D.plan.length === 0 && (D.stageUp || D.fightUp)) { D.ph = 'stage'; D.t = 0; D.stageStep = 0; break; }
+        if (D.plan.length === 0) { D.intro = null; D.clean = true; if (dLessonOn(D)) { D.plan = ['lesson']; D.lesN++; } else { D.plan = dPlan(D); D.strings++; } }
+        const tk = D.plan.shift();
+        if (DNEW.includes(tk) && !D.seen[tk]) { dPass(D, tk); D.intro = tk; D.plan = []; dEv(D, 'new move, shown alone and slower: ' + tk); dSay(D, DNAME[tk], 'w', 1.4, 9); }
+        dBegin(D, tk);
+      } break;
+    case 'wind': { const c = D.cfg; D.lunge += (c.coil - D.lunge) * Math.min(1, dt * 9); e.st = D.t; ka(c.ka || 0, 6);
+      if (!D.ringOn && dInWindow(D)) { D.ringOn = true; snd.tell('slash'); }
+      if (D.t >= D.wdur) { D.ph = 'strike'; D.t = 0; D.resolved = false; e.pose = 'strike'; e.state = 'strike'; e.st = 0; e.done = false; e.dka = c.kaS || 0; snd.whiff(); } break; }
+    case 'strike': { const c = D.cfg, u = clamp(D.t / D.hitT, 0, 1); D.lunge = lerp(D.lunge, c.lunge, easeOut(u));
+      if (!D.resolved && D.t >= D.hitT) { D.resolved = true; e.done = true; dHit(D, 'blow'); }
+      if (D.t >= D.hitT + Q.strikeRest) { D.ph = 'recover'; D.t = 0; e.pose = 'guard'; e.state = 'recover'; D.lean = 0; } break; }
+    case 'recover': back(); ka(0, 9); if (D.t >= G.recover) { D.ph = 'idle'; D.gap = D.plan.length > 0 ? G.inString : G.string * Math.min(1, dSpeed(D) + 0.1); } break;
+    case 'knock': back(); ka(Q.openKa, 14); if (D.t >= D.openDur) { D.open = 0; D.ph = 'idle'; D.gap = D.plan.length > 0 ? G.knockMid : G.knockEnd; D.lean = 0; } break;
+    case 'stagger': back(); ka(Q.staggerKa, 6); D.sy = 0.95; break;
+    case 'feint': { const F = Q.feint, M = dSpeed(D);
+      if (D.fs === 0) { e.st = D.t; ka(T.duel.blows.chop.ka, 6); if (D.t >= dFeintT(D)) { D.fs = 1; D.t = 0; e.pose = 'guard'; e.state = 'recover'; D.lean = -0.05; snd.tell('hop'); } }
+      else if (D.t >= F[1] * M) dBlow(D, 'chopF'); break; }
+    case 'tellK': back(); if (D.thrown === 0 && D.t >= D.tdur) { D.thrown = 1; dKnife(D, D.tk === 'knife2' ? 1 : 0); D.k2 = Q.knife.second; }
+      if (D.thrown === 1 && D.tk === 'knife2' && D.t >= D.tdur + D.k2) { D.thrown = 2; dKnife(D, 2); }
+      if (D.t >= D.tdur + (D.tk === 'knife2' ? Q.knife.after2 : Q.knife.after)) { D.ph = 'recover'; D.t = 0; D.lean = 0; e.pose = 'guard'; } break;
+    case 'crouch': D.sy = 0.88; D.lean = 0.02; if (D.t >= Q.leap.crouch * dSpeed(D)) dLeap(D); break;
+    case 'leap': { const L = Q.leap, k = clamp(D.t / L.secs, 0, 1), to = RX + (D.from > RX ? -1 : 1) * Q.dist; D.bx = lerp(D.from, to, ease(k)); D.dy = L.h * 4 * k * (1 - k);
+      if (k >= 0.5 && !D.flipped) { D.flipped = true; e.s = -e.s; e.f = -e.s; }
+      if (k >= 1) { D.bx = to; D.dy = 0; D.ph = 'idle'; D.gap = D.tk === 'leap' ? 0 : G.land; e.pose = 'guard'; D.lean = 0; D.sy = 0.9; dust(e.x, 8, 100, 0.5, 3); S.shake = Math.max(S.shake, 4); snd.step(); if (D.tk === 'leap') D.plan.unshift('chopQ'); } break; }
+    case 'stage': { const t = D.t, base = RX + e.s * Q.dist, st = Q.stageBeat; // he steps back, a beat of stillness, the moon's strokes, he comes again
+      if (D.stageStep === 0) { D.bx = base + e.s * st[0] * ease(t / st[1]); if (t >= st[1]) { D.stageStep = 1; D.t = 0; D.hush = st[2];
+        if (D.fightUp) { D.fightUp = false; D.white = 0; D.red = 0; D.fly = []; D.stage = 1; D.stageUp = 0; D.strings = 0; D.lastPlan = -1; D.pin = 0; // v0.30.1: the lessons end; the fight starts from empty bars, his plates on again
+          D.plates = T.duel.plates.map((hp) => ({ on: true, hp, max: hp, cr: duelCracks() })); dEv(D, 'the lessons end: the fight begins, the bars emptied'); }
+        else { D.stage = D.stageUp; D.stageUp = 0; dEv(D, 'stage ' + D.stage + ' reached (he speeds up)'); }
+        snd.dstage(); S.flash = Math.max(S.flash, 0.3); dRing(RX, T.duel.mark[1] + 14, 10, 260, 1, '#ffb09a', 4); } }
+      else if (D.stageStep === 1) { if (t >= st[2]) { D.stageStep = 2; D.t = 0; } }
+      else { D.bx = base + e.s * st[0] * (1 - ease(t / st[1])); if (t >= st[1]) { D.bx = base; D.ph = 'idle'; D.gap = G.land; D.plan = []; } } break; }
+    case 'drop': { const u = ease(D.t / Q.end.kneel); D.sy = lerp(1, Q.end.bow[0], u); D.lean = lerp(0, Q.end.bow[1], u); if (D.t > Q.end.kneel + Q.end.hold) { D.ph = 'leave'; D.t = 0; e.pose = 'walk'; e.f = e.s; } break; }
+    case 'leave': D.sy = 1; D.lean = 0; D.offx += Q.end.walk * dt; e.pose = Math.sin(D.t * 9) > 0 ? 'walk' : 'guard'; D.fade = Math.max(0, 1 - D.t / Q.end.fade); break;
+  }
+}
+// ---------- the export (v0.30.1): every try two lines (its header, its totals); only the latest keeps its blow-by-blow lines, at most ledger[1],
+// in the room the ledger has left; the duel's lines never more than ledger[0]; no line that is not the duel's is removed, moved or rewritten
+function dPick(log, k) { // k lines of the try's log: all if they fit; else what was struck, the hits, the stages and the end first, spread over the fight
+  if (log.length <= k) return log; if (k <= 1) return [];
+  const want = k - 1, idx = log.map((_, i) => i), key = idx.filter((i) => /struck|HIT|stage|full|FELL|lessons end|FOOLED/.test(log[i])), rest = idx.filter((i) => !key.includes(i));
+  const spread = (a, m) => (m <= 0 ? [] : m === 1 ? [a[a.length - 1]] : Array.from({ length: m }, (_, j) => a[Math.round(j * (a.length - 1) / (m - 1))]));
+  const got = key.length >= want ? spread(key, want) : [...key, ...spread(rest, want - key.length)];
+  return [`(${log.length - want} of ${log.length} lines left out)`, ...got.sort((a, b) => a - b).map((i) => log[i])];
+}
+function duelLedger(D, res) {
+  const n = D.n, L = EN.ledger, [all, most] = T.duel.ledger, isD = (x) => /^duel/.test(x.k);
+  let es = L.entries.filter((x) => x.k !== 'duel_line'); // the tries before keep their two lines
+  const lines = () => Math.min(most, D.log.length, Math.max(0, L.cap - es.length - 2)), held = () => es.filter(isD).length;
+  while (held() + 2 + lines() > all || es.length + 2 > L.cap) { // the oldest try's two lines give way first
+    const i = es.findIndex((x) => x.k === 'duel'); if (i < 0) break; const j = es.findIndex((x, q) => q > i && x.k === 'duel_totals'); es = es.filter((_, q) => q !== i && q !== j); }
+  if (es.length !== L.entries.length) EN.save.set('__ledger', { entries: es });
+  const ev = dPick(D.log, lines());
+  L.add('duel', { try: D.tries, end: res, stage: D.stage, secs: Math.round(D.fightT * 10) / 10, hearts: Math.max(0, S.lives), white: D.white, red: D.red, view: `${EN.w}x${EN.h}` });
+  for (const l of ev) L.add('duel_line', l[0] === '(' ? { at: '', what: l } : { at: l.slice(0, 7).trim(), what: l.slice(8) });
+  L.add('duel_totals', { parries: n.parries, perfect: n.perfects, hand: n.hand, pole: n.pole, plates: n.plate, off: n.off, body: n.body, clangs: n.clang, unused: n.unused, missed: n.misses, hits: n.hits, early: n.early, fooled: n.fooled, knives: n.cuts, thrown: n.thrown, bounced: n.bounce, spent: n.spent });
+}
+// ---------- the picture
+const dSlot = (kind, i) => { const M = T.duel.bar; return [kind === 'w' ? RX - M.mid - i * M.gap : RX + M.mid + i * M.gap, M.y]; };
+function dPlateDraw(c, a, d, k, ghost) { // a lacquered plate along its capsule (a at its top): a shoulder guard of lames, a breastplate, a thigh guard
+  const ang = Math.atan2(c.s[3] - c.s[1], c.s[2] - c.s[0]) - Math.PI / 2, len = Math.hypot(c.s[2] - c.s[0], c.s[3] - c.s[1]), w = c.r, h = len / 2 + c.r * 0.55;
+  cx.save(); cx.translate((c.s[0] + c.s[2]) / 2, (c.s[1] + c.s[3]) / 2); cx.rotate(ang); cx.globalAlpha *= a;
+  const lac = '#1c1a26', rim = '#e2d6c0', lace = '#9b2a2e', mt = d === 1 ? 0.92 : 0.86;
+  cx.fillStyle = lac; cx.beginPath();
+  if (d === 0) { cx.moveTo(-w * 0.8, -h); cx.quadraticCurveTo(0, -h - w * 0.3, w * 0.8, -h); cx.lineTo(w, h); cx.quadraticCurveTo(0, h + w * 0.25, -w, h); }
+  else if (d === 1) { cx.moveTo(-w * 0.95, -h * 0.85); cx.quadraticCurveTo(0, -h * 1.08, w * 0.95, -h * 0.85); cx.quadraticCurveTo(w * 1.05, h * 0.2, w * 0.82, h); cx.quadraticCurveTo(0, h * 1.1, -w * 0.82, h); cx.quadraticCurveTo(-w * 1.05, h * 0.2, -w * 0.95, -h * 0.85); }
+  else { cx.moveTo(-w * 0.75, -h); cx.lineTo(w * 0.75, -h); cx.lineTo(w, h); cx.quadraticCurveTo(0, h + w * 0.2, -w, h); }
+  cx.closePath(); cx.fill(); cx.strokeStyle = rim; cx.lineWidth = Math.max(1.2, w * 0.1); cx.stroke();
+  const rows = d === 1 ? 4 : 3; cx.lineWidth = Math.max(0.8, w * 0.05);
+  for (let i = 1; i <= rows; i++) { const y = -h + 2 * h * i / (rows + 1), ww = w * (d === 1 ? mt : 0.75 + 0.2 * i / rows); cx.strokeStyle = 'rgba(226,214,192,0.35)'; cx.beginPath(); cx.moveTo(-ww, y); cx.lineTo(ww, y); cx.stroke();
+    cx.fillStyle = lace; for (let j = -2; j <= 2; j++) disc(j * ww * 0.38, y + 1.2, Math.max(0.9, w * 0.06)); }
+  if (k > 0 && !ghost) { cx.save(); cx.shadowColor = '#ff5a40'; cx.shadowBlur = 6 * DS; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    const cr = S.duel ? S.duel.plates[d].cr : duelCracks();
+    for (let i = 0; i < Math.min(3, k + (k > 1 ? 1 : 0)); i++) { const sc = 0.7 + 0.35 * k; cx.strokeStyle = '#ffe2cc'; cx.lineWidth = Math.max(1, w * (0.06 + 0.03 * k)); cx.beginPath(); cr[i].forEach((q, j) => { const x = q[0] * w * sc * 1.3, y = q[1] * h * sc * 1.3; if (j) cx.lineTo(x, y); else cx.moveTo(x, y); }); cx.stroke(); }
+    cx.restore(); }
+  cx.restore();
+}
+function duelWorld() { // the man, his plates, the tells, the knives, the teaching marks: drawn among the men
+  const D = S.duel, e = D.e, Q = T.duel;
+  if (!(D.ph === 'leave' && D.fade <= 0) && !e.dead) {
+    cx.save(); cx.globalAlpha = D.fade;
+    let ox = 0; if (D.ph === 'wind' && D.t > D.wdur - 0.2) ox = Math.sin(now * 90) * 1.2; if (D.ph === 'feint' && D.fs === 0) ox = Math.sin(now * 50) * 1;
+    cx.fillStyle = `rgba(5,5,12,${0.42 * (1 - D.dy / 300)})`; cx.beginPath(); cx.ellipse(e.x, GY + 3, 30 * K, 5 * K, 0, 0, 7); cx.fill();
+    cx.translate(e.x + ox, e.y); cx.rotate(D.lean * -e.f); cx.scale(1, D.sy); cx.translate(-e.x, -e.y);
+    if (D.ph === 'stagger') { cx.shadowColor = `rgba(255,50,40,${0.6 + 0.4 * Math.sin(now * 9)})`; cx.shadowBlur = 16 * DS; } else if (D.open > 0) { cx.shadowColor = 'rgba(255,240,220,0.7)'; cx.shadowBlur = 12 * DS; }
+    drawFig(e); cx.shadowBlur = 0;
+    const pl = dPlates(e); for (let z = 0; z < 3; z++) if (D.plates[z].on) dPlateDraw(pl[z], D.pin, z, D.plates[z].max - D.plates[z].hp);
+    cx.restore();
+  }
+  for (const f of D.fp) { cx.save(); cx.globalAlpha = clamp((2.4 - f.t) / 0.6, 0, 1); cx.translate(f.x, f.y); cx.rotate(f.rot); dPlateDraw({ s: [0, -f.len / 2, 0, f.len / 2], r: f.r }, 1, f.z, f.k, true); cx.restore(); }
+  if (dLive(D)) dTells(D);
+  for (const k of D.kn) dKnifeDraw(k);
+  dTeach(D);
+  if (D.rings) for (const r of D.rings) { const k = r.t / r.life; cx.strokeStyle = r.col; cx.globalAlpha = 1 - k; cx.lineWidth = r.w * (1 - k) + 1; cx.beginPath(); cx.arc(r.x, r.y, lerp(r.r0, r.r1, easeOut(k)), 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+  if (D.fd) drawFallSword(D.fd);
+}
+function dKnifeDraw(k) {
+  const a = Math.atan2(k.vy, k.vx), L = Math.hypot(k.vx, k.vy) || 1, ux = k.vx / L, uy = k.vy / L;
+  if (k.cut) return;
+  line([[k.x - ux * 42, k.y - uy * 42], [k.x - ux * 6, k.y - uy * 6]], 5, 'rgba(255,255,255,0.22)'); line([[k.x - ux * 34, k.y - uy * 34], [k.x - ux * 6, k.y - uy * 6]], 1.4, 'rgba(255,255,255,0.8)');
+  glow(k.x + ux * 6, k.y + uy * 6, 14, 0.55 + 0.3 * Math.sin(now * 30));
+  cx.save(); cx.translate(k.x, k.y); cx.rotate(a); cx.strokeStyle = BLK; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(-11, 0); cx.lineTo(0, 0); cx.stroke(); cx.beginPath(); cx.arc(-13.6, 0, 3.2, 0, 7); cx.lineWidth = 1.8; cx.stroke(); cx.restore();
+  kunaiLit(k.x, k.y, a, 1.6, 0.6, 0.5 + 0.5 * Math.sin(now * 40));
+}
+function dTells(D) { // the window ring closing on his blade, gold when it is nearly closed; the low sweep's line; the thrust's aim; the knife's glint
+  const e = D.e, Wp = fWeapon(e); if (!Wp) return;
+  const sp = steelPts(Wp), tip = sp[sp.length - 1], c = D.cfg;
+  if (D.ph === 'wind') { const k = clamp(D.t / D.wdur, 0, 1);
+    if (c.tell === 'aim') { cx.save(); cx.setLineDash([10, 8]); cx.strokeStyle = `rgba(255,70,60,${0.25 + 0.55 * k})`; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(tip[0], tip[1]); cx.lineTo(RX, GY - 60); cx.stroke(); cx.restore(); }
+    if (c.tell === 'low') { const g = cx.createLinearGradient(e.x, 0, RX, 0); g.addColorStop(0, `rgba(255,170,90,${0.15 + 0.5 * k})`); g.addColorStop(1, 'rgba(255,170,90,0)'); cx.strokeStyle = g; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(e.x, GY - 2); cx.lineTo(RX, GY - 2); cx.stroke(); }
+  }
+  if ((D.ph === 'wind' || D.ph === 'strike') && dInWindow(D)) {
+    const tt = dToBlow(D), tot = D.lead + D.hitT, kk = clamp(tt / tot, 0, 1), big = dSoft(D), r = big ? 16 + 74 * kk : 12 + 44 * easeOut(kk), perfect = tt <= T.duel.perfect;
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    if (big) { line([mix(Wp.g, tip, 0.15), tip], 11, `rgba(255,255,255,${0.35 + 0.25 * Math.sin(now * 24)})`); }
+    cx.lineWidth = perfect ? 7 : big ? 5 : 3.5; cx.strokeStyle = perfect ? 'rgba(255,214,90,0.95)' : `rgba(255,255,255,${0.45 + 0.4 * (1 - kk)})`; cx.beginPath(); cx.arc(tip[0], tip[1], r, 0, 7); cx.stroke();
+    if (perfect) { cx.fillStyle = 'rgba(255,214,90,0.35)'; disc(tip[0], tip[1], 14); }
+    cx.restore();
+  }
+  if (D.ph === 'tellK') { const F = Wp.g, k = clamp(D.t / D.tdur, 0, 1); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = `rgba(255,255,255,${0.25 + 0.6 * k})`; disc(F[0], F[1], (10 + 8 * Math.sin(now * 30)) * (0.5 + k)); line([[F[0] - 22, F[1]], [F[0] + 22, F[1]]], 2, `rgba(255,255,255,${0.5 * k})`); line([[F[0], F[1] - 22], [F[0], F[1] + 22]], 2, `rgba(255,255,255,${0.5 * k})`); cx.restore(); }
+  if (D.ph === 'crouch') { const k = clamp(D.t / 0.4, 0, 1); cx.strokeStyle = `rgba(190,225,255,${0.3 + 0.5 * k})`; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(e.x, GY + 2, 40 + 30 * k, 7, 0, 0, 7); cx.stroke(); }
+}
+function dGhost(a, b, col, al) { // a ghost stroke drawn over and over: where the thumb should go
+  const k = (now * 1.3) % 1, u = ease(clamp(k * 1.3, 0, 1)), x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u), fade = k > 0.85 ? 1 - (k - 0.85) / 0.15 : 1;
+  cx.save(); cx.globalAlpha = al * fade; cx.setLineDash([8, 7]); cx.strokeStyle = col; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(x, y); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 10 * DS; disc(x, y, 8); cx.restore();
+}
+const dAcross = (p, q, along, half) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], m = [p[0] + u[0] * along, p[1] + u[1] * along]; return [[m[0] + u[1] * half, m[1] - u[0] * half], [m[0] - u[1] * half, m[1] + u[0] * half]]; };
+function dTeach(D) { // the lessons' marks: white on his hand and weapon, red on his plates and where one is gone; ghost strokes; the pips flying to the bars
+  const e = D.e, les = dLessonOn(D), pu = 0.7 + 0.3 * Math.sin(now * 9);
+  if (dLive(D) && D.open > 0 && (les || D.slow || D.openKind === 'wide')) {
+    const Wp = fWeapon(e), h = handW(e), pl = dPlates(e), anyOn = D.plates.some((q) => q.on);
+    const needW = !(D.seen.white && les), needP = !(D.seen.plate && les) && anyOn, needB = (D.seen.plate || !anyOn) && !(D.seen.body && les);
+    if (Wp && h) { cx.save(); cx.globalAlpha = needW ? 1 : 0.35; cx.strokeStyle = DWHITE; cx.lineWidth = 3; cx.setLineDash([6, 6]); cx.beginPath(); cx.arc(h[0], h[1], dHandR(D) + 8 + 3 * pu, 0, 7); cx.stroke(); cx.setLineDash([]);
+      const po = fPole(Wp); if (po) { cx.shadowColor = DWHITE; cx.shadowBlur = 10 * DS; line([[po.s[0], po.s[1]], [po.s[2], po.s[3]]], 7, `rgba(255,244,220,${0.3 + 0.25 * pu})`); } cx.restore(); }
+    for (let z = 0; z < 3; z++) { const c = pl[z], on = D.plates[z].on; cx.save(); cx.globalAlpha = on ? (needP ? 1 : 0.35) : (needB ? 1 : 0.3); cx.strokeStyle = DRED; cx.lineWidth = 3; cx.shadowColor = DRED; cx.shadowBlur = 10 * DS; cx.setLineDash(on ? [7, 6] : [3, 7]);
+      cx.beginPath(); const m = mix([c.s[0], c.s[1]], [c.s[2], c.s[3]], 0.5), L = Math.hypot(c.s[2] - c.s[0], c.s[3] - c.s[1]); cx.ellipse(m[0], m[1], c.r + 6 + 2 * pu, L / 2 + c.r * 0.6 + 6 + 2 * pu, Math.atan2(c.s[3] - c.s[1], c.s[2] - c.s[0]) - Math.PI / 2, 0, 7); cx.stroke(); cx.restore(); }
+    if (les) {
+      const ph = now % 6;
+      if (needW && h && (ph < 2 || (!needP && !needB))) { dGhost([h[0] - 46 * e.f, h[1] - 40], [h[0] + 30 * e.f, h[1] + 42], DWHITE, 0.85); }
+      else if (needP) { const z = Math.max(0, D.plates.findIndex((q) => q.on && q.hp < q.max)) || 0, zz = D.plates[z].on ? z : D.plates.findIndex((q) => q.on), c = pl[zz], m = mix([c.s[0], c.s[1]], [c.s[2], c.s[3]], 0.5); dGhost([m[0] - e.f * 50, m[1] - 26], [m[0] + e.f * 30, m[1] + 26], '#ff6a58', 0.85); }
+      else if (needB) { const z = D.plates.findIndex((q) => !q.on); if (z >= 0) { const c = pl[z], m = mix([c.s[0], c.s[1]], [c.s[2], c.s[3]], 0.5); dGhost([m[0] - e.f * 50, m[1] - 26], [m[0] + e.f * 30, m[1] + 26], '#ff6a58', 0.85); } }
+    }
+  }
+  if (D.ph === 'stagger') { const b = bodySeg(e), m = mix([b[0], b[1]], [b[2], b[3]], 0.5); cx.save(); cx.strokeStyle = DRED; cx.lineWidth = 4; cx.shadowColor = DRED; cx.shadowBlur = 14 * DS; cx.setLineDash([10, 7]); cx.beginPath(); cx.ellipse(m[0], m[1] - 10, 44 + 6 * pu, 80 + 6 * pu, 0, 0, 7); cx.stroke(); cx.restore(); dGhost([m[0] - e.f * 70, m[1] - 60], [m[0] + e.f * 10, m[1] + 50], '#ff6a58', 0.9); }
+  if (!D.seen.parry && D.ph === 'wind' && dInWindow(D)) { const Wp = fWeapon(e); if (Wp) { const sp = steelPts(Wp), g = dAcross(Wp.g, sp[sp.length - 1], Math.hypot(sp[sp.length - 1][0] - Wp.g[0], sp[sp.length - 1][1] - Wp.g[1]) * 0.55, 46); dGhost(g[0], g[1], '#ffffff', 0.7); } }
+  if (D.intro === 'knife' || D.intro === 'knife2') for (const k of D.kn) if (!k.cut) { const n = Math.hypot(k.vx, k.vy), dx = k.vx / n, dy = k.vy / n, px = k.x + dx * 50, py = k.y + dy * 50; dGhost([px + dy * 40, py - dx * 40], [px - dy * 40, py + dx * 40], '#ffffff', 0.6); }
+  if (D.waitTap) { const k = (now * 1.2) % 1; cx.save(); cx.strokeStyle = DBLUE; cx.globalAlpha = 1 - k; cx.lineWidth = 5; cx.beginPath(); cx.arc(RX, 200, 14 + 60 * k, 0, 7); cx.stroke(); cx.globalAlpha = 1; cx.fillStyle = DBLUE; cx.shadowColor = DBLUE; cx.shadowBlur = 12 * DS; disc(RX, 200, 10); cx.restore(); }
+  for (const f of D.fly) { const u = clamp((f.t - f.delay) / f.dur, 0, 1); if (u <= 0) continue; const q = dSlot(f.kind, f.slot), col = f.kind === 'w' ? DWHITE : DRED, c = [(f.x + q[0]) / 2, Math.min(f.y, q[1]) - 90], at = (s) => [(1 - s) * (1 - s) * f.x + 2 * (1 - s) * s * c[0] + s * s * q[0], (1 - s) * (1 - s) * f.y + 2 * (1 - s) * s * c[1] + s * s * q[1]], s = ease(u);
+    cx.save(); cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 14 * DS; for (let j = 4; j >= 1; j--) { const p = at(Math.max(0, s - j * 0.05)); cx.globalAlpha = 0.18 * (5 - j); disc(p[0], p[1], 6 - j); } cx.globalAlpha = 1; const p = at(s); disc(p[0], p[1], 7); cx.restore(); }
+}
+function dWord(str, tone, x, y, k = 'duel', al = 1) { // a word in the game's brushed capitals, dark-edged
+  const I = inkWord(k, str, DTONE[tone] || DTONE.w); if (al <= 0) return I;
+  cx.save(); cx.globalAlpha = al; cx.shadowColor = 'rgba(10,7,9,0.95)'; cx.shadowBlur = 6 * DS; for (let i = 0; i < 2; i++) cx.drawImage(I.c, x - I.W / 2, y - I.H / 2, I.W, I.H); cx.shadowBlur = 0; cx.drawImage(I.c, x - I.W / 2, y - I.H / 2, I.W, I.H); cx.restore();
+  return I;
+}
+function dLine(D) { // the one line the fight says now, or nothing
+  if (D.over) return null;
+  if (D.word) return [D.word.s, D.word.tone, 1 - clamp((D.word.t - D.word.life + 0.2) / 0.2, 0, 1)];
+  const les = dLessonOn(D);
+  if (D.waitTap || (S.focus >= 1 && !D.seen.tap)) return ['TAP', 'b', 1];
+  if (D.ph === 'stagger') return ['ONE CUT', 'r', 1];
+  if (D.open > 0 && (les || D.slow)) return [...dAsk(D), 1];
+  const act = les || D.intro;
+  if (act && dLive(D) && (D.ph === 'wind' || D.ph === 'strike' || D.ph === 'feint')) {
+    if (D.ph === 'feint' && D.fs === 0) return ['FEINT', 'a', 1];
+    return dInWindow(D) ? ['NOW', 'w', 1] : ['WAIT', 'a', 1];
+  }
+  if (act && dLive(D) && (D.ph === 'tellK' || D.kn.some((k) => !k.cut))) return [DNAME[D.tk] || 'KNIFE', 'w', 1];
+  if (act && dLive(D) && (D.ph === 'crouch' || D.ph === 'leap')) return [DNAME[D.tk], 'w', 1];
+  return null;
+}
+function duelHud() { // the two bars at the foot, the stage's strokes, the line of the moment
+  const D = S.duel, Q = T.duel, M = Q.bar; if (D.over) return;
+  {
+    const pend = (k) => D.fly.filter((f) => f.kind === k).length, dW = D.white - pend('w'), dR = D.red - pend('r'), lean = dW - dR, cut = [Math.floor(Q.need / 3), Math.floor(2 * Q.need / 3)];
+    cx.save();
+    for (let i = 0; i < Q.need; i++) {
+      const [wx, y] = dSlot('w', i), [rx] = dSlot('r', i), c = M.r;
+      cx.beginPath(); cx.arc(wx, y, c, 0, 7);
+      if (i < dW) { cx.fillStyle = DWHITE; cx.shadowColor = 'rgba(255,244,220,0.9)'; cx.shadowBlur = (lean > 0 ? 10 : 4) * DS; cx.fill(); cx.shadowBlur = 0; } else { cx.fillStyle = 'rgba(255,244,220,0.07)'; cx.fill(); cx.strokeStyle = 'rgba(255,244,220,0.5)'; cx.lineWidth = 1.6; cx.stroke(); }
+      const h = c + 1.5; cx.beginPath(); cx.moveTo(rx, y - h); cx.lineTo(rx + h * 0.9, y); cx.lineTo(rx, y + h); cx.lineTo(rx - h * 0.9, y); cx.closePath();
+      if (i < dR) { cx.fillStyle = '#e0242c'; cx.shadowColor = 'rgba(255,50,50,0.9)'; cx.shadowBlur = (lean < 0 ? 10 : 4) * DS; cx.fill(); cx.shadowBlur = 0; } else { cx.fillStyle = 'rgba(224,36,44,0.1)'; cx.fill(); cx.strokeStyle = 'rgba(255,90,80,0.5)'; cx.lineWidth = 1.6; cx.stroke(); }
+    }
+    cx.fillStyle = 'rgba(255,230,200,0.5)'; for (const ci of cut) { cx.fillRect(dSlot('w', ci)[0] + M.gap / 2 - 1, M.y - 9, 2, 18); cx.fillRect(dSlot('r', ci)[0] - M.gap / 2 - 1, M.y - 9, 2, 18); }
+    const [ex] = dSlot('w', Q.need), [fx_] = dSlot('r', Q.need); // the ends: a dropped pole; a fallen man
+    line([[ex - 4, M.y + 6], [ex + 12, M.y - 8]], 2.2, DWHITE); line([[ex + 9, M.y - 10], [ex + 15, M.y - 6]], 3.4, DWHITE);
+    cx.fillStyle = '#ff5a4c'; disc(fx_ + 12, M.y + 2, 3); line([[fx_ - 6, M.y + 4], [fx_ + 8, M.y + 3]], 3.4, '#ff5a4c'); line([[fx_ - 6, M.y + 4], [fx_ - 12, M.y + 1]], 2, '#ff5a4c');
+    cx.restore();
+  }
+  for (let i = 0; i < 3; i++) { cx.save(); cx.translate(RX - 16 + i * 16, Q.mark[1]); cx.rotate(0.15); cx.fillStyle = i < D.stage ? (i === 2 ? '#ff4a3a' : '#ffd6b0') : 'rgba(255,230,200,0.16)'; cx.fillRect(-2.5, -9, 5, 18); cx.restore(); }
+  const L = dLine(D); if (L) { const big = dSoft(D) || L[0] === 'TAP' || L[0] === 'ONE CUT' || (D.intro && DNAME[D.intro] === L[0]); dWord(L[0], L[1], RX, Q.word, big ? 'duelC' : 'duel', L[2]); }
+}
+function duelCard(ctx, E, v) { // the end: SPARED, HE FELL or LOST, the time and the hearts; AGAIN and ROAD
+  const D = S.duel, Q = T.duel.end, at = D.over === 'lost' ? Q.lostCard : D.over === 'fell' ? Q.fellCard : Q.sparedCard, u = D.overT - at; if (u <= 0) return;
+  const a = ease(u / 0.4);
+  ctx.save(); ctx.fillStyle = `rgba(8,3,6,${0.55 * a})`; ctx.fillRect(0, 0, E.w, E.h); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); cx = ctx; DS = v.s * E.dpr;
+  const word = D.over === 'spared' ? 'SPARED' : D.over === 'fell' ? 'HE FELL' : 'LOST', tone = D.over === 'spared' ? 'w' : D.over === 'fell' ? 'r' : 'g';
+  dWord(word, tone, RX, 84, 'duelC', a); // v0.30.1: the card above the ronin, clear of him
+  for (let i = 0; i < 3; i++) { const x = RX - 34 + i * 34, y = 128; cx.globalAlpha = a; if (i < S.lives) { cx.fillStyle = RED; cx.strokeStyle = PAPER; cx.lineWidth = 1.8; heartPath(x, y, 11); cx.fill(); cx.stroke(); } else { cx.fillStyle = 'rgba(241,232,212,0.14)'; heartPath(x, y, 11); cx.fill(); } }
+  cx.globalAlpha = 1; dWord(D.finalT.toFixed(1) + ' S', 'w', RX, 162, 'duelS', a);
+  ctx.restore();
+  if (duelReady()) { const R = dawnRects(E), al = clamp((u - Q.wake) / 0.25, 0, 1); inkButton(ctx, E, R.journey, 'road', al); inkButton(ctx, E, R.again, 'again', al); }
+}
+const duelIV = () => { const sl = S.duel.slow, Q = T.duel.slow; return Math.min(ease(sl.t / 0.35), 1 - ease((sl.t - (Q.secs - Q.out)) / Q.out)); };
+const duelReady = () => { const D = S && S.duel; if (!D || !D.over) return false; const Q = T.duel.end, at = D.over === 'lost' ? Q.lostCard : D.over === 'fell' ? Q.fellCard : Q.sparedCard; return D.overT - at > Q.wake; };
+// ---------- on the road: the student at his stop, and how he has been answered
+const dRoadAt = () => { const [x, y] = RS()[T.duel.stop - 1].at, o = T.duel.road; return [x + o[0], y + o[1]]; };
+const dRoadRect = (E, off) => { const k = roadK(E), [x, y] = dRoadAt(), H_ = T.duel.road; return { x: (x - H_[2] / 2 - off) * k, y: (y - H_[3]) * k, w: H_[2] * k, h: (H_[3] + 6) * k }; }; // screen pixels
+const duelOpen = () => nightOpen(T.duel.stop);
+function duelRoadDraw(J) { // in road units (the road's transform is on): the halberdier small, black with the road's rim, and his marks
+  if (!duelOpen() || !ART.five.spear.ok) return;
+  const [x, y] = dRoadAt(), s = T.duel.road[4], P = FPOSE.spear.p.guard, Wd = FWPN['spearman-halberd'], ws = s * 0.832, f = 1; // he faces the stop
+  for (const [dx, dy, t] of [[0.5, -0.9, '#f6cfba'], [0, 0, BLK]]) {
+    const g = [x + dx + f * (P.kn[0] - P.ox) * s, y + dy + (P.kn[1] - P.by) * s], a = rad(P.ka - 18);
+    pieceAt({ g, f, a, file: 'spearman-halberd', Wd, ws }, t); blit(P.file, x + dx, y + dy, P.ox, P.by, s, f, 1, t);
+  }
+  const r = duelRec(String(T.duel.stop)), top = y - (P.by - P.top) * s - 8, pu = 0.5 + 0.5 * Math.sin(J.t * 2.4);
+  if (r.spared) { cx.fillStyle = 'rgba(10,7,9,0.8)'; disc(x - 7, top, 5.4); cx.fillStyle = DWHITE; disc(x - 7, top, 3.8); }
+  if (r.fell) { cx.fillStyle = 'rgba(10,7,9,0.8)'; disc(x + 7, top, 5.6); cx.fillStyle = '#e0242c'; cx.beginPath(); cx.moveTo(x + 7, top - 4.6); cx.lineTo(x + 11, top); cx.lineTo(x + 7, top + 4.6); cx.lineTo(x + 3, top); cx.closePath(); cx.fill(); }
+  if (!r.spared && !r.fell) { cx.strokeStyle = `rgba(251,238,221,${0.2 + 0.3 * pu})`; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(x - 2, y - 16, 20 + 2 * pu, 0, 7); cx.stroke(); }
+}
 const play = {
   state: null,
   enter(E, o = {}) {
     EN = E; if (o.lesson) NT = NIGHTS[0]; // v0.7: the lesson is on night 1's rooftop
+    if (o.duel) NT = NIGHTS[T.duel.stop - 1]; // v0.30: the duel is fought on its stop's ground
     artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.pickId = null; this.cardId = null; this.state = newRun(); snd.init(); snd.hold(false); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
     INC.flakes = []; INC.burnt = 0; INC.at = 0; // v0.11: nothing of the night left by "again" falls into this one
-    if (o.lesson) S.lesson = lessonBegin();
+    if (o.duel) { S.waves = []; S.pending = []; S.clock = 1e9; S.duel = duelBegin(); } // v0.30: one man, no incense, no waves
+    else if (o.lesson) S.lesson = lessonBegin();
     else if (NT.id === 1) S.kneel = { up: -1 }; // v0.12: night 1 begins with him kneeling at his painting
     S.story = !!o.story && !o.lesson; // v0.15: entered the player's way (the road, the lesson's end, again): the story's beats run
     if (S.story && STORY.lines[NT.id] && !seenList('linesSeen').includes(NT.id)) lineBegin();
   },
   exit() { snd.hold(false); snd.setPlaying(false); },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
-  onPause() { if (S && !S.lesson && !S.pause && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
+  onPause() { if (S && !S.lesson && !S.pause && !(S.duel && S.duel.over) && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
   pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
   render(ctx, E) {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
@@ -5550,6 +6165,7 @@ const play = {
     if (S.memNote) memNotePlay(ctx, E, this.view); // v0.16
     S.shake = sk;
     if (S.lesson) lessonDraw(ctx, E, this.view); // v0.7
+    if (S.duel) duelCard(ctx, E, this.view); // v0.30
     if (dawnReady()) { // v0.11: again and journey, bottom right and left, inside the safe area
       const R = dawnRects(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1);
       inkButton(ctx, E, R.journey, 'journey', al); inkButton(ctx, E, R.again, 'again', al);
@@ -5573,6 +6189,7 @@ const play = {
     if (S.pause) { this.pickId = p.id; return; } // v0.11: a choice is made where the touch lifts
     this.pauseId = canPause(E) && E.hit(pauseRect(E), p) ? p.id : null; this.pauseT = now; // v0.17.1: the pause answers a tap (on the lift); a touch that moves on from it is a stroke
     if (this.pauseId != null && ((S.down && S.heldAt < 0) || crestHeld() || (S.line && S.line.held) || S.over)) return; // a second thumb, or no stroke to be had: only its tap counts
+    if (S.duel && S.duel.over) { const R = dawnRects(E), ok = duelReady(); this.again = ok && E.hit(R.again, p) ? p.id : null; this.menuId = ok && E.hit(R.journey, p) ? p.id : null; return; } // v0.30: the duel's card: AGAIN and ROAD
     if (crestHeld()) { crestCut(); return; } // v0.15: a touch only ends the crest's moment (after its lock), and only ends the night's line
     if (S.line && S.line.held) { lineCut(); return; }
     if (S.over) { // the dawn: only its two buttons and its seal answer
@@ -5595,7 +6212,7 @@ const play = {
     if (S.pause) {
       if (p.id !== this.pickId) return; this.pickId = null;
       const r = pauseRows(E).find(on); if (!r) return;
-      if (r.k === 'resume') { S.pause = null; snd.hold(false); } else if (r.k === 'again') E.setScene('play', { story: S.story }); else E.setScene('journey'); // leaving writes nothing: no result, seal or best
+      if (r.k === 'resume') { S.pause = null; snd.hold(false); } else if (r.k === 'again') E.setScene('play', S.duel ? { duel: true } : { story: S.story }); else E.setScene('journey'); // leaving writes nothing: no result, seal or best
       return;
     }
     if (p.id === this.pauseId) { // a tap on the pause button: lifted on it, short and still, having cut nothing; it is neither a stroke nor the bullet-time tap
@@ -5605,6 +6222,12 @@ const play = {
       if (!p.cancelled && still && canPause(E) && (!mine || (S.maxPx < T.tap.px && !S.strokeHit)) && now - this.pauseT < T.tap.secs) { this.pauseNow(); return; }
       if (!mine) return;
       fromBtn = true;
+    }
+    if (S.duel && S.duel.over) { // v0.30: AGAIN begins the duel at once; ROAD goes back to the road
+      const R = dawnRects(E), a = this.again, m = this.menuId; this.again = this.menuId = null;
+      if (m === p.id && on(R.journey)) E.setScene('journey'); else if (a === p.id && on(R.again)) E.setScene('play', { duel: true });
+      if (S.down && p.id === S.pid) { S.pid = null; strokeUp(fromBtn); }
+      return;
     }
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.lesson && S.lesson.skipId === p.id) { S.lesson.skipId = null; if (!p.cancelled && E.hit(lessonSkip(E), p)) lessonEnd(); return; } // v0.7
@@ -5626,6 +6249,13 @@ const play = {
     place: () => { const P = placeOn(); return { on: P ? P.key : null, fx: PFX.n, lanterns: placeLanterns(), order: lanternOrder(), zone: (x) => (P ? placeZone({ x }) : 0), zoneOf: (e) => (P ? placeZone(e) : 0), lights: PCV.down && PCV.down.win ? PCV.down.win.length : 0 }; }, // v0.14; v0.17: zoneOf a man, the road's windows
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
+    duel: () => { const D = S.duel; if (!D) return null; const e = D.e, Wp = fWeapon(e), sp = Wp ? steelPts(Wp) : null, po = Wp && fPole(Wp); // v0.30: the duel as it stands, stage units
+      return { ph: D.ph, t: D.t, fs: D.fs, wdur: D.wdur, lead: D.lead, hitT: D.hitT, win: dInWindow(D), toBlow: dToBlow(D), open: D.open, openT: D.openT, openDur: D.openDur, openKind: D.openKind, openVal: D.openVal, white: D.white, red: D.red, stage: D.stage, stageUp: D.stageUp,
+        plates: D.plates.map((q) => ({ on: q.on, hp: q.hp })), over: D.over, overT: D.overT, tk: D.tk, plan: D.plan.slice(), intro: D.intro, seen: { ...D.seen }, waitTap: D.waitTap, slow: !!D.slow, clean: D.clean, tries: D.tries, fightT: D.fightT, lesN: D.lesN, fightUp: D.fightUp, tdur: D.tdur, feintT: dFeintT(D), fd: !!D.fd, n: { ...D.n }, log: D.log.slice(),
+        kn: D.kn.filter((k) => !k.cut).map((k) => [k.x, k.y, k.vx, k.vy]), hand: handW(e), handR: dHandR(D), pole: po ? po.s : null, tip: sp ? sp[sp.length - 1] : null, grip: Wp ? Wp.g : null, plateAt: dPlates(e).map((c) => ({ s: c.s, r: c.r })), body: bodySeg(e), x: e.x, s: e.s, pose: fpn(e), dead: !!e.dead,
+        word: D.word && D.word.s, line: dLine(D), lives: S.lives, focus: S.focus, exp: S.rn.exp, ts: S.ts, hs: S.hs, inv: S.inv, ready: duelReady(), fly: D.fly.length }; },
+    duelSet: (o) => { const D = S.duel; if (o.seen) for (const k of o.seen) D.seen[k] = true; if (o.plan) { D.plan = o.plan.slice(); D.clean = true; } if (o.focus != null) S.focus = o.focus; if (o.inv != null) S.inv = o.inv; return true; }, // for the checks: what a check sets up directly, said in it
+    duelSdf: (x, y) => pframe(S.duel.e)(x, y),
     bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, weaponCaps, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
 };
 // ---------- the journey (v0.13): the road. One long painting (Art Pack 40), from his hermitage by the falls to the palace, slides under the
@@ -5789,6 +6419,7 @@ function roadDraw(ctx, E, J) { // a frame: the tiles in view, the marks and each
   for (let i = NIGHTS.length; i < RS().length; i++) { const [x, y] = RS()[i].at, my = Math.max(y - R.moon, 31 + 6); // not yet: a small unlit moon above its place on the road, no word, no seals (v0.15.1: the size of a stop's moon, and plain)
     cx.fillStyle = 'rgba(10,7,9,0.7)'; disc(x, y - 4, 3); jMoonDraw({ x, y: my, r: 31 }, null, false, true); }
   memScrolls(J); // v0.16
+  duelRoadDraw(J); // v0.30: the student at his stop
   let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
   if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { const [x, y] = RS()[k].at, pu = 0.5 + 0.5 * Math.sin(J.t * 3); cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y - R.moon, 36 + 3 * pu, 0, 7); cx.stroke(); }
   const fs = R.fig, W = J.walk, glow = (x, y, a) => { const r = R.glow[0] * fs, g = cx.createRadialGradient(x, y - 22 * fs, 0, x, y - 22 * fs, r); g.addColorStop(0, `rgba(255,226,204,${R.glow[1] * a})`); g.addColorStop(1, 'rgba(255,226,204,0)'); cx.fillStyle = g; cx.fillRect(x - r, y - 22 * fs - r, 2 * r, 2 * r); }; // a little light about him, so he holds on the dark ground
@@ -6024,7 +6655,7 @@ function memScrolls(J) { // each stop's scrolls, on a dark ground as the seals a
 }
 const journey = {
   last: 1,
-  enter(E) { EN = E; artLoad(); swordLoad(wornId()); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = this.back ?? null; this.back = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; this.tied = null; },
+  enter(E) { EN = E; artLoad(); swordLoad(wornId()); this.t = 0; this.last = +E.save.get('last', 1) || 1; this.walk = null; this.show = null; this.card = null; this.off = this.back ?? null; this.back = null; this.vel = 0; this.drag = null; this.note = null; this.mem = null; this.fx = {}; this.tied = null; this.duel = false; },
   exit() { if (this.mem) memPlayEnd(this.mem); this.mem = null; },
   li() { return Math.max(0, NIGHTS.findIndex((N) => N.id === this.last)); },
   rest(E) { return clamp(RS()[this.li()].at[0] - E.w / roadK(E) * T.road.rest, 0, roadMax(E)); }, // his stop in view, about a third of the way across
@@ -6067,7 +6698,9 @@ const journey = {
     this.begin(E, i);
   },
   go(E, i) { // v0.16: a painting counts as seen once it is over or cut short (toNote); a player who leaves mid-painting sees it again
-    this.walk = null; this.show = null; this.note = null; delete PANELS.road; NT = NIGHTS[i]; E.setScene('play', { lesson: NT.id === 1 && !lessonDone(), story: true }); }, // v0.7: night 1's first time begins with the lesson
+    this.walk = null; this.show = null; this.note = null; delete PANELS.road; NT = NIGHTS[i];
+    if (this.duel) { this.duel = false; E.setScene('play', { duel: true }); return; } // v0.30: he walked to the student
+    E.setScene('play', { lesson: NT.id === 1 && !lessonDone(), story: true }); }, // v0.7: night 1's first time begins with the lesson
   render(ctx, E) {
     if (portrait(E)) { turnCard(ctx, E); return; }
     const v = fit(E); cx = ctx; IV = 0; RIMC = '#f6cfba'; DS = v.s * E.dpr; now = this.t;
@@ -6121,7 +6754,7 @@ const journey = {
       if (i < 0) memNext(M); else if (M.tells[i] !== M.tell) { memPlayEnd(M); this.mem = memPlayBegin(M.m, M.tells[i]); }
       return;
     }
-    const drop = () => { this.walk = null; this.show = null; this.note = null; delete PANELS.road; }; // v0.14: the buttons win over a walk and a painting: he stays where he started
+    const drop = () => { this.walk = null; this.show = null; this.note = null; this.duel = false; delete PANELS.road; }; // v0.14: the buttons win over a walk and a painting: he stays where he started
     if (!p.jMoved && E.hit(jBack(E), p)) { drop(); E.setScene('menu'); return; }
     if (!p.jMoved && E.hit(jLesson(E), p)) { drop(); E.setScene('play', { lesson: true }); return; } // v0.7: always reachable
     if (!p.jMoved && E.hit(jSmith(E), p)) { drop(); smith.road = this.off; E.setScene('smith'); return; } // v0.29; v0.29.1: where the road was
@@ -6139,12 +6772,15 @@ const journey = {
     }
     for (const m of MEMS) if (E.hit(memRect(m, E, this.off), p)) { if (!memGot(m)) { this.fx[m.key] = { ...this.fx[m.key], s: 0 }; this.tied = { m, t: 0, ...tiedPlace(m, E, this.off) }; } else this.mem = memPlayBegin(m); return; } // v0.16: a scroll, before the seals and the stop
     for (let i = 0; i < NIGHTS.length; i++) if (nightOpen(NIGHTS[i].id) && E.hit(rSeals(i, E, this.off), p)) { this.card = NIGHTS[i].id; return; }
+    const di = T.duel.stop - 1; this.duel = false;
+    if (duelOpen() && E.hit(dRoadRect(E, this.off), p)) { this.duel = true; if (di === li) this.begin(E, di); else { snd.init(); this.walk = roadPath(li, di); const sx = (RS()[li].at[0] - this.off) * roadK(E); this.walk.wait = sx < T.road.edge || sx > E.w - T.road.edge; } return; } // v0.30: a tap on the student walks there as a tap on the stop does, then the duel
     for (let i = 0; i < NIGHTS.length; i++) if (E.hit(rStop(i, E, this.off), p) && nightOpen(NIGHTS[i].id)) { // he walks there first, unless he is there
       if (i === li) this.begin(E, i); else { snd.init(); this.walk = roadPath(li, i); const sx = (RS()[li].at[0] - this.off) * roadK(E); this.walk.wait = sx < T.road.edge || sx > E.w - T.road.edge; } // v0.14: never off screen
       return;
     }
   },
   // for the checks and the filming: where things are on the screen now, and the walk as it stands
+  duelRect(E) { return duelOpen() && roadOn() ? dRoadRect(E, this.off == null ? this.rest(E) : this.off) : null; }, // v0.30
   stopRect(i, E) { return roadOn() ? rStop(i, E, this.off == null ? this.rest(E) : this.off) : jRect(i, fit(E)); },
   sealsRect(i, E) { return roadOn() ? rSeals(i, E, this.off == null ? this.rest(E) : this.off) : jSeals(i, fit(E)); },
   road() { const W = this.walk; return { on: roadOn(), bad: ART.road.bad, off: this.off, vel: this.vel, drag: !!(this.drag && this.drag.moved), max: roadMax(EN), last: this.last, walk: W ? { from: W.from, to: W.to, t: W.t, wait: !!W.wait, dur: W.dur, at: roadAt(W, W.t), past: W.past && W.past[0] } : null, show: this.show ? { i: this.show.i, t: this.show.t } : null, seen: roadSeen(), tiles: ROAD.tiles.length }; },
@@ -6409,7 +7045,7 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 12,
+  saveVersion: 13,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
     // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
     // seal anywhere has played, and does not meet the lesson first
@@ -6426,6 +7062,7 @@ export const game = {
     if (from < 10) d = { ...d, memGlow: [] }; // v0.16: no scroll owes a glow (what was seen is earned already)
     if (from < 11) d = { ...d, untouchedSeen: false, bloodlessSeen: false }; // v0.19 marks: no night holds one, no first-time line seen
     if (from < 12) d = { ...d, wear: { sword: 'e1' } }; // v0.29: he wears his own katana
+    if (from < 13) d = { ...d, duels: {}, duelSeen: [] }; // v0.30: no student answered, no lesson of the duel passed
     return d;
   },
   TUNING,
