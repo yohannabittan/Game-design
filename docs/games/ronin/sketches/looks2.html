@@ -90,7 +90,7 @@ function paintKatana(c, F, tint) {
   const im = IM.katana, k = CROP.katana; c.save(); c.translate(F.gd[0], F.gd[1]); c.rotate(F.al); c.scale(1, KW); c.rotate(-KPHI);
   c.drawImage(tint ? tinted('katana', tint) : im, (k[0] - KAT.guard[0]) * KSC, (k[1] - KAT.guard[1]) * KSC, im.width / k[2] * KSC, im.height / k[2] * KSC); c.restore();
 }
-function paintFig(c, F, o = {}) { if (F.ghost > 0.01 && !o.tint) { c.save(); c.globalAlpha = .45 * F.ghost; paintBody(c, figAt(1.6)); c.restore(); } paintBody(c, F, o); paintKatana(c, F, o.tint); }
+function paintFig(c, F, o = {}) { if (F.ghost > 0.01 && !o.tint) { c.save(); c.globalAlpha = .3 * F.ghost; paintBody(c, figAt(1.6)); c.restore(); } paintBody(c, F, o); paintKatana(c, F, o.tint); }
 
 // ---- the world: the game's rooftop night (drawWorld, drawFore), drawn once per panel
 function roofsD(c, col, base, hmin, hmax, seed) { let s = seed * 9301 + 49297; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; let x = -120 - r() * 60; c.fillStyle = col;
@@ -116,10 +116,10 @@ class Panel {
     if (this.simT < 0) { this.simT = 0; this.opt.step(this, figAt(0), 0, 0); } while (this.simT < t - 1e-6) { this.simT += 1 / FPS; this.opt.step(this, figAt(this.simT), this.simT, 1 / FPS); } }
   render(t, depth) {
     this.depth = depth; const c = this.c, o = this.opt, F = figAt(t); this.sim(t);
-    this.raw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(this.bg, 0, 0);
-    this.T(c); if (o.behind) o.behind(this, F, t);
     const f = this.fig.getContext('2d'); this.raw(f); f.clearRect(0, 0, this.fig.width, this.fig.height); this.T(f);
     if (o.paint) o.paint(this, F, f, t); else paintFig(f, F);
+    this.raw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(this.bg, 0, 0);
+    this.T(c); if (o.behind) o.behind(this, F, t);
     this.raw(c); c.drawImage(this.fig, 0, 0); this.T(c); if (o.front) o.front(this, F, t); this.raw(c); return this.cv;
   }
 }
@@ -147,30 +147,20 @@ const OPTS = {};
 // is the field cut at an iso-level moving with the noise: inside it black, along it a thin bright line. Trails behind his blade and his moves.
 OPTS.fire1 = {
   name: 'BLACK FIRE', note: 'one heavy burning shape off his whole outline, black at the heart, a thin gold edge; it trails the blade',
-  init(P) { P.st.f = mk(REG.w, REG.h); P.st.g = mk(REG.w, REG.h); P.st.s = mk(REG.w, REG.h); },
-  step(P, F, t, dt) {
-    const S = P.st, fc = S.f.getContext('2d'), gc = S.g.getContext('2d'), sc = S.s.getContext('2d'), d = P.depth, rise = 1.15;
-    gc.clearRect(0, 0, REG.w, REG.h); gc.drawImage(S.f, 0, 0); fc.clearRect(0, 0, REG.w, REG.h);
-    const bandH = 6; fc.globalAlpha = 0.972;
-    for (let y = 0; y < REG.h; y += bandH) { const wob = Math.sin((y + REG.y) * .05 - t * 1.3) * .55 + Math.sin((y + REG.y) * .021 + t * .7) * .5; fc.drawImage(S.g, 0, y, REG.w, bandH, wob, y - rise, REG.w, bandH); }
-    fc.globalAlpha = 1;
-    // tear it: slow noise bites the older, higher parts
-    fc.globalCompositeOperation = 'destination-out'; fc.globalAlpha = .1; for (let y = 0; y < REG.h; y += 5) for (let x = 0; x < REG.w; x += 5) { const n = nz(x + REG.x + 40, y + REG.y - t * 11, 16); if (n > .5) { fc.fillStyle = '#000'; fc.fillRect(x, y, 5, 5); } }
-    fc.globalCompositeOperation = 'source-over'; fc.globalAlpha = 1;
-    // stamp his outline (a little grown)
-    sc.setTransform(1, 0, 0, 1, -REG.x, -REG.y); sc.clearRect(REG.x, REG.y, REG.w, REG.h); paintFig(sc, F, { tint: '#000' }); sc.setTransform(1, 0, 0, 1, 0, 0);
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; fc.drawImage(S.s, Math.cos(a) * 1.6, Math.sin(a) * 1.6); } fc.drawImage(S.s, 0, 0);
-  },
-  behind(P, F, t) {
-    const R = P.R, r = regionCanvas(P), W2 = r.out.width, H2 = r.out.height, x = r.ctx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W2, H2); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(P.st.f, 0, 0, W2, H2);
-    const im = x.getImageData(0, 0, W2, H2), d = im.data, dep = P.depth, k = .28 + .1 * (1 - dep);
-    for (let j = 0; j < H2; j++) { const yy = REG.y + j / R; for (let i = 0; i < W2; i++) { const o = (j * W2 + i) * 4, v = d[o + 3] / 255; if (v < .02) { d[o + 3] = 0; continue; }
-      const xx = REG.x + i / R, n = nz(xx, yy - t * 10, 20), th = k + (n - .5) * .26, w = .1; const a = smooth(th - .015, th + .015, v);
+  behind(P, F, t) { // the field: his outline as it was a moment ago, laid over itself, each older copy higher, wider, fainter (so the flame trails his moves and the blade), cut at a noisy level
+    const R = P.R, r = regionCanvas(P), W2 = r.out.width, H2 = r.out.height, x = r.ctx, K = 32, DT = .02, fc = P._ff || (P._ff = mk(REG.w, REG.h)), fx = fc.getContext('2d');
+    fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = 'source-over'; fx.globalAlpha = 1; fx.fillStyle = '#000'; fx.fillRect(0, 0, REG.w, REG.h); fx.globalCompositeOperation = 'lighten';
+    for (let k = K; k >= 0; k--) { const Fk = k ? figAt(t - k * DT) : F, a = 1 - .8 * Math.pow(k / K, 1.15), rise = .8 * k + .012 * k * k, sway = Math.sin(t * 1.1 + k * .17) * k * .12, sp = k * .12, g = Math.round(a * 255), col = '#' + (g < 16 ? '0' : '') + g.toString(16).repeat(3);
+      const sxk = 1 - .62 * Math.pow(k / K, .9), cxk = F.hat[0] - REG.x;
+      for (const dx of k ? [0, sp, -sp] : [0]) { fx.setTransform(sxk, 0, 0, 1, cxk * (1 - sxk) + sway + dx - REG.x * sxk + REG.x * 0 + 0, -REG.y - rise); paintFig(fx, Fk, { tint: col }); } }
+    fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over';
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W2, H2); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(fc, 0, 0, W2, H2);
+    const im = x.getImageData(0, 0, W2, H2), d = im.data, dep = P.depth, k0 = .36 + .1 * (1 - dep);
+    for (let j = 0; j < H2; j++) { const yy = REG.y + j / R; for (let i = 0; i < W2; i++) { const o = (j * W2 + i) * 4, v = d[o] / 255; if (v < .04) { d[o + 3] = 0; continue; }
+      const xx = REG.x + i / R, n = nz(xx * 2.2, yy + t * 24, 18), th = k0 + (n - .5) * .42, a = smooth(th - .012, th + .012, v);
       if (a <= 0) { d[o + 3] = 0; continue; }
-      const e = smooth(th, th + w, v); // 0 at the edge, 1 inside
-      const hot = 1 - smooth(0, .45, e), mid = 1 - smooth(.2, 1, e); // white-gold at the very edge, crimson just inside, black at the heart
-      d[o] = lerp(10, lerp(190, 255, hot), mid); d[o + 1] = lerp(4, lerp(30, 238, hot), mid); d[o + 2] = lerp(10, lerp(30, 170, hot), mid); d[o + 3] = 255 * a; }
-    }
+      const e = smooth(th, th + .2, v), hot = 1 - smooth(0, .3, e), mid = 1 - smooth(.35, .8, e);
+      d[o] = lerp(10, lerp(205, 255, hot), mid); d[o + 1] = lerp(4, lerp(34, 236, hot), mid); d[o + 2] = lerp(10, lerp(30, 160, hot), mid); d[o + 3] = 255 * a; } }
     x.putImageData(im, 0, 0); drawRegion(P);
   },
   front(P, F, t) { // black embers with bright rims, born on his shoulders and at the blade's tip, riding up
@@ -198,8 +188,8 @@ OPTS.fire2 = {
     for (let j = 0; j < H2; j++) { const yy = REG.y + j / R; for (let i = 0; i < W2; i++) { const p = (j * W2 + i) * 4, v = b[p + 3] / 255; if (v < .03 || v > .97) continue;
       const xx = REG.x + i / R, n = nz(xx, yy - t * 16, 22) * .6 + nz(xx * 1.3 + 40, yy * 1.3 - t * 9, 14) * .4, th = .1 + (n - .15) * 1.1 * (.55 + .45 * dep), d = v - th, ad = Math.abs(d);
       let rr = 0, gg = 0, bb = 0, aa = 0;
-      if (ad < .075) { const I = 1 - ad / .075; rr = 255; gg = lerp(110, 244, smooth(.35, .95, I)); bb = lerp(40, 190, smooth(.6, 1, I)); aa = smooth(0, .35, I) * 255; }
-      else if (d < 0 && d > -.3) { const I = 1 - (-d - .075) / .225; rr = 235; gg = 56; bb = 24; aa = I * I * 150; }
+      if (ad < .13) { const I = 1 - ad / .13; rr = 255; gg = lerp(110, 244, smooth(.35, .95, I)); bb = lerp(40, 190, smooth(.6, 1, I)); aa = smooth(0, .35, I) * 255; }
+      else if (d < 0 && d > -.45) { const I = 1 - (-d - .13) / .32; rr = 240; gg = 64; bb = 24; aa = I * I * 190; }
       if (aa > 0) { o[p] = rr; o[p + 1] = gg; o[p + 2] = bb; o[p + 3] = aa; } } }
     x.putImageData(out, 0, 0); drawRegion(P);
     const c = P.c; // the blade: white-hot
@@ -213,16 +203,16 @@ function this_T(P) { P.T(P.c); }
 OPTS.fire3 = {
   name: 'THE SUN BEHIND HIM', note: 'a slow corona of flame tongues round and behind his head and shoulders, as round an eclipsed sun; the ground lit',
   behind(P, F, t) {
-    const c = P.c, cx0 = F.hat[0] + 4, cy0 = F.hat[1] + 36, dep = P.depth, N = 30, r0 = 50;
-    glowDot(c, cx0, cy0, 150, 150, '255,150,50', .42 * dep); glowDot(c, F.Wp(F.P.hat)[0], GY + 2, 120, 14, '255,130,40', .75);
-    const layers = [[1.0, 'rgba(176,34,24,.9)'], [.74, 'rgba(240,112,32,.95)'], [.46, 'rgba(255,214,120,.96)']];
+    const c = P.c, cx0 = F.hat[0] + 4, cy0 = F.hat[1] + 40, dep = P.depth, N = 19, r0 = 52;
+    glowDot(c, cx0, cy0, 160, 160, '255,150,50', .4 * dep); glowDot(c, RX, GY + 3, 130, 16, '255,130,40', .8);
+    const layers = [[1.0, '#b1241a'], [.7, '#f0701f'], [.42, '#ffd878']];
     for (const [sz, col] of layers) { c.fillStyle = col; for (let i = 0; i < N; i++) {
-      const a0 = i / N * 6.2832 + Math.sin(t * .25 + i * 1.7) * .035, len = (22 + 30 * hsh(i * 3.3)) * (.75 + .25 * Math.sin(t * .9 + i * 2.1)) * (.55 + .45 * dep) * sz, wid = (.2 + .05 * hsh(i)) , bend = Math.sin(t * .6 + i * .9) * .16;
-      const cr = Math.cos(a0), sr = Math.sin(a0), nx = -sr, ny = cr, bx = cx0 + cr * r0, by = cy0 + sr * r0, wb = r0 * wid * (.7 + .3 * sz);
-      c.beginPath(); c.moveTo(bx + nx * wb, by + ny * wb); c.quadraticCurveTo(bx + cr * len * .55 + nx * wb * .6 + nx * len * bend, by + sr * len * .55 + ny * wb * .6 + ny * len * bend, bx + cr * len + nx * len * bend * 1.6, by + sr * len + ny * len * bend * 1.6);
-      c.quadraticCurveTo(bx + cr * len * .55 - nx * wb * .6 + nx * len * bend, by + sr * len * .55 - ny * wb * .6 + ny * len * bend, bx - nx * wb, by - ny * wb); c.closePath(); c.fill(); } }
-    c.strokeStyle = 'rgba(255,236,170,.9)'; c.lineWidth = 1.3; c.beginPath(); c.arc(cx0, cy0, r0 + 1, 0, 7); c.stroke();
-    c.fillStyle = '#12060a'; disc(c, cx0, cy0, r0); // the eclipsed disc behind him, so the tongues have a dark centre
+      const a0 = i / N * 6.2832 + Math.sin(t * .22 + i * 1.7) * .03, len = (26 + 40 * hsh(i * 3.3)) * (.8 + .2 * Math.sin(t * .8 + i * 2.1)) * (.5 + .5 * dep) * sz, wb = r0 * (.17 + .05 * hsh(i)) * (.6 + .4 * sz), cur = .32 + .1 * Math.sin(t * .5 + i);
+      const cr = Math.cos(a0), sr = Math.sin(a0), nx = -sr, ny = cr, bx = cx0 + cr * (r0 - 4), by = cy0 + sr * (r0 - 4);
+      const tx = bx + cr * len + nx * len * cur, ty = by + sr * len + ny * len * cur;
+      c.beginPath(); c.moveTo(bx + nx * wb, by + ny * wb); c.bezierCurveTo(bx + cr * len * .3 + nx * wb * .9, by + sr * len * .3 + ny * wb * .9, bx + cr * len * .75 + nx * len * cur * .35, by + sr * len * .75 + ny * len * cur * .35, tx, ty);
+      c.bezierCurveTo(bx + cr * len * .5 + nx * len * cur * .1 - nx * wb, by + sr * len * .5 + ny * len * cur * .1 - ny * wb, bx + cr * len * .2 - nx * wb * .9, by + sr * len * .2 - ny * wb * .9, bx - nx * wb, by - ny * wb); c.closePath(); c.fill(); } }
+    c.fillStyle = '#3d0c16'; disc(c, cx0, cy0, r0); c.strokeStyle = 'rgba(255,230,160,.9)'; c.lineWidth = 1.2; c.beginPath(); c.arc(cx0, cy0, r0, 0, 7); c.stroke();
   },
   front(P, F, t) { const c = P.c; for (let i = 0; i < 8; i++) { const per = 2.4 + hsh(i) * 1.2, u = (t / per + hsh(i + 9)) % 1; c.globalAlpha = Math.sin(Math.PI * u) * .9; c.fillStyle = '#ffd98a'; disc(c, F.hat[0] + (hsh(i + 3) - .5) * 120, F.hat[1] + 60 - u * 110, 1.1); } c.globalAlpha = 1; }
 };
@@ -230,9 +220,9 @@ OPTS.fire3 = {
 OPTS.blood1 = {
   name: 'THE BLADE TELLS IT', note: 'blade and sword hand red and dripping; hem soaked dark and creeping up as the night deepens; wet footprints; body stays black',
   paint(P, F, f, t) {
-    paintBody(f, F); const lvl = 18 + 46 * P.depth; // hem
-    const [s, x] = scratch(P); P.T(x); paintBody(x, F); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#6a0912'; x.beginPath(); x.moveTo(RX - 120, GY + 12);
-    for (let i = -120; i <= 120; i += 3) { const n = nz(RX + i + 77, 1, 24), top = GY - lvl * (.55 + .6 * n) + (i % 12 === 0 ? 0 : 0); x.lineTo(RX + i, top); } x.lineTo(RX + 120, GY + 12); x.closePath(); x.fill();
+    paintBody(f, F); const lvl = 10 + 36 * P.depth; // hem
+    const [s, x] = scratch(P); P.T(x); paintBody(x, F); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .9; x.fillStyle = '#6a0912'; x.beginPath(); x.moveTo(RX - 120, GY + 12);
+    for (let i = -120; i <= 120; i += 3) { const n = nz(RX + i + 77, 1, 24), top = GY - lvl * (.55 + .6 * n) + (i % 12 === 0 ? 0 : 0); x.lineTo(RX + i, top); } x.lineTo(RX + 120, GY + 12); x.closePath(); x.fill(); x.globalAlpha = 1;
     x.strokeStyle = 'rgba(190,24,34,.85)'; x.lineWidth = .9; x.beginPath(); for (let i = -120; i <= 120; i += 3) { const n = nz(RX + i + 77, 1, 24), top = GY - lvl * (.55 + .6 * n); i === -120 ? x.moveTo(RX + i, top) : x.lineTo(RX + i, top); } x.stroke();
     f.save(); P.raw(f); f.drawImage(s, 0, 0); P.T(f); f.restore(); P.T(f);
     // the sword hand and forearm wet red
@@ -252,16 +242,15 @@ OPTS.blood1 = {
 // =========================================================== BLOOD 2: A RED EDGE
 OPTS.blood2 = {
   name: 'A RED EDGE', note: 'a thin red rim of light along his outline on the moon side, a slow red mist at his feet; nothing else',
-  behind(P, F, t) { const c = P.c, d = P.depth;
+  behind(P, F, t) { const c = P.c, d = P.depth; P.raw(c); ring(P, c, '#ff2a22', 2.6, 0, -2.2, .28); ring(P, c, '#ff4a3a', 1.2, 0, -1.8, .95); this_T(P); // the rim lies toward the moon (up)
     for (let j = 0; j < 4; j++) { const u = (t * .12 + j / 4) % 1; c.globalAlpha = Math.sin(Math.PI * u) * (.5 + .25 * d); glowDot(c, RX + (u * 2 - 1) * 70 + (j - 1.5) * 12, GY - 5 - Math.sin(j * 2.3) * 3, 62, 15, '170,10,26', .8); } c.globalAlpha = 1; },
-  front(P, F, t) { const c = P.c; P.raw(c); ring(P, c, '#ff2a22', 2.6, 0, -2.2, .28); ring(P, c, '#ff4a3a', 1.2, 0, -1.8, .95); // rim lies toward the moon (up)
-    c.drawImage(P.fig, 0, 0); this_T(P); }
+  front() {}
 };
 // =========================================================== BLOOD 3: HIS SHADOW
 OPTS.blood3 = {
   name: 'HIS SHADOW', note: 'a long red shadow thrown from him across the ground, red in the eyes only',
   behind(P, F, t) { const c = P.c, f = P.fig.getContext('2d'); void f; // the shadow, from the figure of this very moment, laid flat along the ground and thrown to the left
-    const [s, x] = scratch(P); P.T(x); const sh = 1.7 * (.7 + .3 * P.depth); x.save(); x.translate(0, GY + 3); x.transform(1, 0, sh, .13, 0, 0); x.translate(0, -(GY + 3)); paintFig(x, F, { tint: '#c4121f' }); x.restore();
+    const [s, x] = scratch(P); P.T(x); const sh = 1.25 * (.7 + .3 * P.depth); x.save(); x.translate(0, GY + 3); x.transform(1, 0, sh, -.23, 0, 0); x.translate(0, -(GY + 3)); paintFig(x, F, { tint: '#c4121f' }); x.restore();
     x.globalCompositeOperation = 'destination-in'; x.setTransform(1, 0, 0, 1, 0, 0); const g = x.createLinearGradient((RX + 30 - P.v.x) * P.R, 0, (RX - 300 - P.v.x) * P.R, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.7, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, s.width, s.height);
     P.raw(c); c.globalAlpha = .92; c.drawImage(s, 0, 0); c.globalAlpha = 1; this_T(P); },
   front(P, F, t) { const c = P.c; for (const dx of [0, -8.5]) { const ex = F.eye[0] + dx, ey = F.eye[1]; glowDot(c, ex, ey, 8, 6, '255,30,30', .75); c.fillStyle = '#ff3a30'; c.beginPath(); c.moveTo(ex - 3.4, ey + .6); c.lineTo(ex + 3.4, ey - 1.1); c.lineTo(ex + 3.2, ey + .1); c.lineTo(ex - 3, ey + 1.3); c.fill(); } }
@@ -269,15 +258,15 @@ OPTS.blood3 = {
 // =========================================================== MERCY, quieter
 OPTS.light2 = {
   name: 'LIGHT, QUIETER', note: 'one thin ring of light behind his head, a gold rim along his edge, a few slow motes; his robe stays black',
-  behind(P, F, t) { const c = P.c, hx = F.hat[0] + 2, hy = F.hat[1] - 4; glowDot(c, hx, hy, 52, 52, '255,226,160', .3); c.strokeStyle = 'rgba(255,230,168,.95)'; c.lineWidth = 1.5; c.beginPath(); c.arc(hx, hy, 34, 0, 7); c.stroke(); },
-  front(P, F, t) { const c = P.c; P.raw(c); ring(P, c, '#ffe9b0', 1.4, 0, -1.4, .95); this_T(P); for (let i = 0; i < 5; i++) { const per = 3.4 + hsh(i), u = (t / per + hsh(i + 4)) % 1; c.globalAlpha = Math.sin(Math.PI * u) * .9; c.fillStyle = '#fff2c4'; disc(c, RX + (hsh(i + 8) - .5) * 80 + Math.sin(t + i) * 4, GY - 30 - u * 80, 1.3); } c.globalAlpha = 1;
+  behind(P, F, t) { const c = P.c, hx = F.hat[0] + 2, hy = F.hat[1] - 4; P.raw(c); ring(P, c, '#ffe9b0', 1.5, 0, -1.4, .95); this_T(P); glowDot(c, hx, hy, 52, 52, '255,226,160', .3); c.strokeStyle = 'rgba(255,230,168,.95)'; c.lineWidth = 1.5; c.beginPath(); c.arc(hx, hy, 34, 0, 7); c.stroke(); },
+  front(P, F, t) { const c = P.c; for (let i = 0; i < 5; i++) { const per = 3.4 + hsh(i), u = (t / per + hsh(i + 4)) % 1; c.globalAlpha = Math.sin(Math.PI * u) * .9; c.fillStyle = '#fff2c4'; disc(c, RX + (hsh(i + 8) - .5) * 80 + Math.sin(t + i) * 4, GY - 30 - u * 80, 1.3); } c.globalAlpha = 1;
     lineP(c, F.edge, 1.1, 'rgba(255,248,226,.95)'); }
 };
 OPTS.void2 = {
   name: 'VOID, QUIETER', note: 'a fine white outline all round him and a long white trail behind the blade; no ring, no whitened robe',
-  behind(P, F, t) { const c = P.c; for (let k = 1; k <= 14; k++) { const a = figAt(t - k * .03), b = figAt(t - (k - 1) * .03), al = 1 - k / 15; if (Math.hypot(a.tip[0] - b.tip[0], a.tip[1] - b.tip[1]) < .3) continue;
+  behind(P, F, t) { const c = P.c; P.raw(c); ring(P, c, '#fff6ec', 1.6, 0, 0, .95); this_T(P); for (let k = 1; k <= 14; k++) { const a = figAt(t - k * .03), b = figAt(t - (k - 1) * .03), al = 1 - k / 15; if (Math.hypot(a.tip[0] - b.tip[0], a.tip[1] - b.tip[1]) < .3) continue;
       c.fillStyle = `rgba(250,240,236,${.5 * al})`; c.beginPath(); c.moveTo(a.mid[3][0], a.mid[3][1]); c.lineTo(a.tip[0], a.tip[1]); c.lineTo(b.tip[0], b.tip[1]); c.lineTo(b.mid[3][0], b.mid[3][1]); c.closePath(); c.fill(); lineP(c, [a.tip, b.tip], 1 + 2.2 * al, `rgba(255,252,246,${.9 * al})`); } },
-  front(P, F, t) { const c = P.c; P.raw(c); ring(P, c, '#fff6ec', 1.5, 0, 0, .9); this_T(P); }
+  front() {}
 };
 const LIST = [['today', 'TODAY', [['blood', 'BLOOD'], ['fire', 'FIRE'], ['light', 'LIGHT'], ['void', 'VOID']]],
   ['fire', 'FIRE', [['fire1', 'BLACK FIRE'], ['fire2', 'HE IS THE FIRE'], ['fire3', 'SUN BEHIND']]],
@@ -291,7 +280,7 @@ const TODAY_AT = { blood: [0, 0], fire: [1, 0], light: [0, 1], void: [1, 1] };
 const $ = (id) => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d'), bar = $('bar'), cap = $('cap');
 const Q = {}; (location.hash.slice(1) + '&' + location.search.slice(1)).split('&').forEach((kv) => { const [k, v] = kv.split('='); if (k) Q[k] = decodeURIComponent(v || ''); });
 const STATE = { o: Q.o || 'fire1', size: Q.size || 'close', depth: Q.depth ? +Q.depth : 2, t0: 0, panel: null };
-const DEPTHS = [['LOW', .35], ['MID', .7], ['DEEP', 1]], CLOSE = { x: 297, y: 130, w: 280, h: 210 }, FULL = { x: 0, y: 0, w: W, h: H };
+const DEPTHS = [['LOW', .35], ['MID', .7], ['DEEP', 1]], CLOSE = { x: 289, y: 140, w: 296, h: 222 }, FULL = { x: 0, y: 0, w: W, h: H };
 function buildBar() { bar.innerHTML = ''; LIST.forEach(([g, label, items]) => { const s = document.createElement('span'); s.className = 'grp'; s.textContent = label; bar.appendChild(s);
   items.forEach(([k, name]) => { const b = document.createElement('button'); b.textContent = name; b.dataset.k = (g === 'today' ? 't:' : '') + k; b.onclick = () => pick(b.dataset.k); bar.appendChild(b); }); }); }
 function pick(k) { STATE.o = k; STATE.panel = null; history.replaceState(null, '', '#o=' + k + '&size=' + STATE.size + '&depth=' + STATE.depth); layout(); }
