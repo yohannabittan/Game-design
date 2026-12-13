@@ -2,13 +2,14 @@
 // land: lands a builder's worktree in one command, the steps in order, stopping at the first failure.
 //   node tools/land.mjs <slug> <worktree-name> --paths a,b,c --msg "Arena v82: ..." --change "changelog text"
 //        [--note "line" ...] [--trailer-file f] [--accept-replays] [--estimate "<agent description>"]
-//        [--live-from <ISO time>] [--recipe "line" ...] [--dry-run]
+//        [--live-from <ISO time>] [--recipe "line" ...] [--jobs N] [--dry-run]
 // Steps: merge the paths (tools/worktree.sh land) -> git rm what the builder deleted -> bump CACHE_VERSION in
 // games/<slug>/sw.js -> notes.js entry and RULES.md line 3 (games that have them) -> changelog line -> HANDOFF version ->
 // RECIPES line -> codemap -> replays --accept (if asked) -> npm run check <slug> -> npm run smoke -> estimates.csv ->
 // usage.py -> drop the worktree -> stage ONLY the landed paths and the files above -> commit -> push.
 // --note: a line of the notes.js entry (a thing to try, in plain words); repeat it for two to five lines.
 // --live-from: when the work was dispatched, so the estimates row gets its minutes to live. --dry-run changes nothing.
+// --jobs N: run the check suite with N browsers at once (default 3); use 2 when another agent is using the machine.
 // Reverse a landing (a two-way door):
 //   node tools/land.mjs <slug> --revert <commit> --msg "Arena v85: rolled back ..." [--note "line" ...]
 //        [--trailer-file f] [--dry-run]
@@ -30,7 +31,7 @@ const { values: o, positionals } = parseArgs({
     paths: { type: 'string' }, msg: { type: 'string' }, change: { type: 'string' },
     note: { type: 'string', multiple: true }, recipe: { type: 'string', multiple: true },
     'trailer-file': { type: 'string' }, 'accept-replays': { type: 'boolean' },
-    estimate: { type: 'string' }, 'live-from': { type: 'string' }, 'dry-run': { type: 'boolean' },
+    estimate: { type: 'string' }, 'live-from': { type: 'string' }, 'dry-run': { type: 'boolean' }, jobs: { type: 'string' },
     revert: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -39,7 +40,7 @@ const USAGE = `land: land a builder's worktree, or reverse a landed build, in on
 Land a build:
   node tools/land.mjs <slug> <worktree-name> --paths a,b,c --msg "Arena v82: ..." --change "changelog text"
        [--note "line" ...] [--trailer-file f] [--accept-replays] [--estimate "<agent description>"]
-       [--live-from <ISO time>] [--recipe "line" ...] [--dry-run]
+       [--live-from <ISO time>] [--recipe "line" ...] [--jobs N] [--dry-run]
 
 Revert a landed build (forward-only: CACHE_VERSION, notes, changelog, RULES and HANDOFF move forward):
   node tools/land.mjs <slug> --revert <commit> --msg "Arena v85: rolled back ..."
@@ -193,7 +194,7 @@ if (o.revert) {
     console.log(`      ${lastLine(r.out) || 'ok'}`);
   };
   if (exists(idx)) { quiet('code index', 'node', ['tools/codemap.mjs', slug]); ours.add(idx); }
-  quiet(`checks (${slug})`, 'npm', ['run', 'check', slug]);
+  quiet(`checks (${slug})`, 'npm', ['run', 'check', slug, ...(o.jobs ? ['--', '--jobs', o.jobs] : [])]);
   quiet('smoke test', 'npm', ['run', 'smoke']);
   quiet('token ledger', 'python3', ['tools/usage.py']); ours.add('docs/usage');
   let hash = '(dry run)';
@@ -349,7 +350,7 @@ const quiet = (label, cmd, args, ok) => {
 if (exists(indexPath)) { quiet('code index', 'node', ['tools/codemap.mjs', slug]); touch(indexPath); }
 else step('code index', `no ${indexPath}; skipped`);
 if (o['accept-replays']) { quiet('store the new replay hashes', 'node', ['tools/checks/run.mjs', slug, 'replays', '--accept']); touch('tools/checks/replays'); }
-quiet(`checks (${slug})`, 'npm', ['run', 'check', slug]);
+quiet(`checks (${slug})`, 'npm', ['run', 'check', slug, ...(o.jobs ? ['--', '--jobs', o.jobs] : [])]);
 quiet('smoke test', 'npm', ['run', 'smoke']);
 
 // ---- 7. estimates and the ledger ----
