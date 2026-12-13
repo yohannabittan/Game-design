@@ -767,3 +767,9 @@ The designer, the same afternoon, flying for two hours: "Just go for it we have 
 Taken into `prd-v0.32.md` whole. The "maybe" (plates) and the "consider" (more throwers) are built as asked, each one number or one rule that can be turned back after play. The heavy's and the armoured samurai's hands are repainted held clear (Art Pack 53): today the heavy's fists are against his chest and over the back of his head.
 
 The designer, a little later: "I have a thought maybe we could have some of the positive swords we unlock be incapable of cutting like the kendo sword and we can see what it is like. As in not cutting or marking like the brush in night 1, an unlockable that only can disarm or do nothing and we can see if that makes mercy too easy or just the right amount of challenging". Added to `prd-v0.32.md` as item 7, for the bamboo practice sword only: an experiment, and the first sword that is more than a look. The orchestrator's addition: BLOODLESS cannot be earned with it.
+
+### 2026-12-13, later: the looks of the deep levels
+
+The designer: "Ok all good changes / One thing to share with you I'd like to improve the burning effect when you get to the fire on the evil side we should discuss that / I am also not a fan of the bloody spatter effect on the character imo / These should be improved and maybe you can show me the mercy side effects also and we can discuss / I think an Amaterasu flame effect we should discuss what you could potentially do but the current one looks like I'm covered in candles".
+
+A look question, so a sketch first: today's four deep looks shown large, and options for fire and blood (and the mercy side for comparison), as moving pictures. "Amaterasu" is taken as the idea of black fire, or of the sun's fire, made in the game's own manner: nothing copied from any show's design.
