@@ -578,7 +578,49 @@ OPTS.s2 = sOpt('s2', 'S2  THE LINE AND ONE LIT SIDE', 'the cut\'s line to both e
 OPTS.s3 = sOpt('s3', 'S3  BOTH WAYS', 'the line to both edges; from the middle of the cut a narrow bow-tie of light opens along it');
 OPTS.s4 = sOpt('s4', 'S4  THE MOON THROUGH THE SLIT', 'the wedge from the moon\'s centre through the stroke\'s two ends, lit from the cut outward to the screen\'s edge');
 OPTS.s5 = sOpt('s5', 'S5  FROM HIS HAND', 'the sector from his hand through the stroke\'s start and end, lit from the cut outward, the cut its bright inner edge');
-const LIST = [['void3', 'VOID III', [['s1', 'S1 BEAM'], ['s2', 'S2 SIDE'], ['s3', 'S3 BOTH'], ['s4', 'S4 MOON'], ['s5', 'S5 HAND']]],
+
+// =========================================================== VOID IV: the beam belongs to the blade (B1 to B4), and one panel for strokes anywhere (BS)
+const CUTS7 = [...CUTS5, { t0: 5.6, a0: rad(-150), a1: rad(-20) }, { t0: 5.95, a0: rad(60), a1: rad(-40) }], LOOP7 = 8.4, figCuts7 = (t) => figCutsN(t, CUTS7, LOOP7);
+const SWEEP = .15, tipOf = (a) => [HA[0] + Math.cos(a) * BL, HA[1] + Math.sin(a) * BL], angNow = (C, t) => lerp(C.a0, C.a1, easeOut(clamp((t - C.t0) / SWEEP, 0, 1)));
+const beamA = (C, t) => { if (t < C.t0) return 0; const age = t - (C.t0 + SWEEP); if (age < 0) return ease((t - C.t0) / .08); if (age <= .5) return 1; return age > 1.7 ? 0 : 1 - ease((age - .5) / 1.2); };
+const liveCuts = (t) => { const L = []; CUTS7.forEach((C, i) => { if (window.SOLO != null && window.SOLO !== i) return; const A = beamA(C, t); if (A > 0) L.push([C, A, i]); }); L.sort((a, b) => b[0].t0 - a[0].t0); return L.slice(0, 3); }; // at most three beams: the oldest drops out
+// a thin beam: apex, direction a, total widening `deg` degrees (or a half-width w0 at the apex), a bright core line, faint cool edges; lead: extra light on the leading edge (+1 or -1)
+function beam(c, apex, a, deg, A, o = {}) {
+  const w0 = o.w0 || 0, th = Math.tan(deg * Math.PI / 360), d = ua(a), n = [-d[1], d[0]], far = (sg) => [apex[0] + d[0] * FARL + n[0] * (w0 + th * FARL) * sg, apex[1] + d[1] * FARL + n[1] * (w0 + th * FARL) * sg], near = (sg) => [apex[0] + n[0] * w0 * sg, apex[1] + n[1] * w0 * sg], e = pt(apex, d, 900);
+  const quad = () => { c.beginPath(); const a1 = near(1), a2 = far(1), a3 = far(-1), a4 = near(-1); c.moveTo(a1[0], a1[1]); c.lineTo(a2[0], a2[1]); c.lineTo(a3[0], a3[1]); c.lineTo(a4[0], a4[1]); c.closePath(); c.fill(); };
+  c.fillStyle = lg(c, apex, e, [[0, `rgba(20,30,70,${.32 * A})`], [1, 'rgba(20,30,70,0)']]); quad();
+  c.fillStyle = lg(c, apex, e, [[0, WH(.9 * A)], [.35, WH(.45 * A)], [1, WH(0)]]); quad();
+  if (o.lead) { const sg = o.lead, h = () => { c.beginPath(); const a1 = near(sg), a2 = far(sg); c.moveTo(apex[0], apex[1]); c.lineTo(a1[0], a1[1]); c.lineTo(a2[0], a2[1]); c.closePath(); c.fill(); }; c.fillStyle = lg(c, apex, e, [[0, WH(.8 * A)], [1, WH(0)]]); h(); }
+  for (const sg of [1, -1]) lineFade(c, near(sg), pt(near(sg), [d[0] + n[0] * th * sg, d[1] + n[1] * th * sg], 1000), 1, '#b6cdec', A * .7);
+  lineFade(c, apex, e, 1.7, '#ffffff', A); lineFade(c, apex, e, 5, 'rgba(255,248,232,.5)', A * .35); }
+function fan(c, a0, a1, A) { // the fan swept so far, from his hand outward beyond the blade
+  if (Math.abs(a1 - a0) < .002 || A <= 0) return; const ccw = a1 < a0, R0 = BL, R1 = BL + FARL, g = c.createRadialGradient(HA[0], HA[1], R0, HA[0], HA[1], 900);
+  const path = () => { c.beginPath(); c.arc(HA[0], HA[1], R0, a0, a1, ccw); c.arc(HA[0], HA[1], R1, a1, a0, !ccw); c.closePath(); c.fill(); };
+  g.addColorStop(0, `rgba(20,30,70,${.14 * A})`); g.addColorStop(1, "rgba(20,30,70,0)"); c.fillStyle = g; path();
+  const g2 = c.createRadialGradient(HA[0], HA[1], R0, HA[0], HA[1], 900); g2.addColorStop(0, WH(.2 * A)); g2.addColorStop(1, WH(0)); c.fillStyle = g2; path();
+  for (const a of [a0, a1]) lineFade(c, pt(HA, ua(a), R0), pt(HA, ua(a), 900), 1, '#b6cdec', A * .6); }
+const bOpt = (key, name, note) => ({ name, note, world: '', figFn: figCuts7, loop: LOOP7,
+  behind(P, F, t) { const c = P.c; c.globalAlpha = 1;
+    for (const [C, A] of liveCuts(t).reverse()) { const end = t - (C.t0 + SWEEP), sweeping = end < 0, an = angNow(C, t), sg = Math.sign(C.a1 - C.a0) || 1;
+      if (key === 'b1') { if (!sweeping) beam(c, tipOf(C.a1), C.a1, 6, A * ease(end / .08)); }
+      else if (key === 'b2') { fan(c, C.a0, an, sweeping ? 1 : Math.max(0, 1 - end / .4) * 1); beam(c, tipOf(an), an, 6, A, { lead: sweeping ? sg : 0 }); }
+      else if (key === 'b4') { const tr = sweeping ? C.a0 : lerp(C.a0, C.a1, ease(clamp(end / .5, 0, 1))); fan(c, tr, an, end > .5 ? 0 : 1); beam(c, tipOf(an), an, 6, A, { lead: sweeping ? sg : 0 }); }
+      else if (key === 'b3') { if (sweeping || end < .2) for (let k = 4; k >= 1; k--) { const ak = angNow(C, t - k * .04), al = [0, .5, .34, .2, .1][k] * (sweeping ? 1 : Math.max(0, 1 - end / .2)); if (al > 0 && !(end >= 0)) beam(c, [HA[0] + Math.cos(ak) * 6.5, HA[1] + Math.sin(ak) * 6.5], ak, 5, al, { w0: 1.6 }); }
+        beam(c, [HA[0] + Math.cos(an) * 6.5, HA[1] + Math.sin(an) * 6.5], an, 5, A, { w0: 1.6 }); } }
+    voidRest(P, F, t); },
+  front(P, F, t) { voidFront(P, F, t); if (key === 'b3') { const L = liveCuts(t); if (L.length) { const A = Math.max(...L.map((x) => x[1])), c = P.c; c.globalAlpha = A; paintKatana(c, F, '#fffaf0'); lineP(c, F.edge, 1.6, '#fff'); c.globalAlpha = 1; } } } });
+OPTS.b1 = bOpt('b1', 'B1  THE BLADE CARRIED ON', 'at the cut\'s end a thin beam leaves the tip along the blade\'s final direction to the screen\'s edge, widening 6 degrees');
+OPTS.b2 = bOpt('b2', 'B2  THE BEAM SWEEPS WITH THE BLADE', 'the beam is on the blade through the whole cut; the swept fan stays faintly lit and fades in 0.4 s; it settles into one beam');
+OPTS.b3 = bOpt('b3', 'B3  THE WHOLE BLADE IS LIGHT', 'the beam starts at the guard, the blade itself white, widening past the tip; four fading copies follow it; no fan');
+OPTS.b4 = bOpt('b4', 'B4  B2 WITH A HELD EDGE', 'as B2, but the fan closes toward the final beam over 0.5 s, then the line fades');
+// the stroke panel: three strokes anywhere, drawn as the game's pale trail; the beam carries each stroke's line on from its end
+const STROKES = [{ t0: 1.0, p0: [120, 300], c: [150, 170], p1: [300, 150] }, { t0: 2.2, p0: [760, 120], c: [780, 230], p1: [600, 260] }, { t0: 3.4, p0: [330, 60], c: [420, 40], p1: [520, 95] }];
+const qb = (S, u) => [(1 - u) * (1 - u) * S.p0[0] + 2 * u * (1 - u) * S.c[0] + u * u * S.p1[0], (1 - u) * (1 - u) * S.p0[1] + 2 * u * (1 - u) * S.c[1] + u * u * S.p1[1]];
+OPTS.bs = { name: 'STROKES: THE BEAM FROM THE STROKE\'S END', note: 'in the real game a cut is the finger\'s stroke, anywhere: the beam carries each stroke\'s line on from its end to the screen\'s edge', world: '', figFn: () => figAt(.5), loop: 5.6,
+  behind(P, F, t) { const c = P.c; for (const S of STROKES) { const age = t - (S.t0 + SWEEP); let A = age < 0 ? 0 : age <= .5 ? ease(age / .08) : age > 1.7 ? 0 : 1 - ease((age - .5) / 1.2); if (A > 0) { const a = Math.atan2(S.p1[1] - S.c[1], S.p1[0] - S.c[0]); beam(c, S.p1, a, 6, A); } } voidRest(P, F, t); },
+  front(P, F, t) { const c = P.c; voidFront(P, F, t); for (const S of STROKES) { const age = t - S.t0, u = clamp(age / SWEEP, 0, 1), fade = age < SWEEP ? 1 : Math.max(0, 1 - (age - SWEEP) / .26); if (age < 0 || fade <= 0) continue; const pts = []; for (let k = 0; k <= 12; k++) pts.push(qb(S, u * k / 12)); c.globalAlpha = fade; lineP(c, pts, 4, 'rgba(255,232,224,.3)'); lineP(c, pts, 1.7, '#fff3ee'); c.globalAlpha = 1; } } };
+const LIST = [['void4', 'VOID IV', [['b1', 'B1 CARRIED'], ['b2', 'B2 SWEEP'], ['b3', 'B3 BLADE'], ['b4', 'B4 HELD'], ['bs', 'STROKES']]],
+  ['void3', 'VOID III', [['s1', 'S1 BEAM'], ['s2', 'S2 SIDE'], ['s3', 'S3 BOTH'], ['s4', 'S4 MOON'], ['s5', 'S5 HAND']]],
   ['void2', 'VOID II', [['v1', 'V1 SECTOR'], ['v2', 'V2 MOONBEAM'], ['v3', 'V3 RAYS'], ['vl', 'LIGHT LINE']]],
   ['set', 'THE SET', [['sf', 'FIRE'], ['sb', 'BLOOD'], ['sl', 'LIGHT'], ['sv', 'VOID']]],
   ['fire3', 'FIRE III', [['fa1', 'A HEAT'], ['fa2', 'A HEAT BLACK'], ['fb1', 'B PARTICLES'], ['fb2', 'B BLACK'], ['fc1', 'C NOISE'], ['fc2', 'C BLACK']]],
@@ -593,7 +635,7 @@ const TODAY_AT = { blood: [0, 0], fire: [1, 0], light: [0, 1], void: [1, 1] };
 // ---- the page
 const $ = (id) => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d'), bar = $('bar'), cap = $('cap');
 const Q = {}; (location.hash.slice(1) + '&' + location.search.slice(1)).split('&').forEach((kv) => { const [k, v] = kv.split('='); if (k) Q[k] = decodeURIComponent(v || ''); });
-const STATE = { o: Q.o || 's1', size: Q.size || 'close', depth: Q.depth ? +Q.depth : 2, t0: 0, panel: null };
+const STATE = { o: Q.o || 'b1', size: Q.size || 'close', depth: Q.depth ? +Q.depth : 2, t0: 0, panel: null };
 const DEPTHS = [['LOW', .35], ['MID', .7], ['DEEP', 1]], CLOSE = { x: 289, y: 140, w: 296, h: 222 }, FULL = { x: 0, y: 0, w: W, h: H };
 function buildBar() { bar.innerHTML = ''; LIST.forEach(([g, label, items]) => { const s = document.createElement('span'); s.className = 'grp'; s.textContent = label; bar.appendChild(s);
   items.forEach(([k, name]) => { const b = document.createElement('button'); b.textContent = name; b.dataset.k = (g === 'today' ? 't:' : '') + k; b.onclick = () => pick(b.dataset.k); bar.appendChild(b); }); }); }
@@ -613,8 +655,8 @@ $('bDepth').onclick = () => { STATE.depth = (STATE.depth + 1) % 3; pick(STATE.o)
 function frame(now) { const P = STATE.panel; if (P) { const t = ((now - STATE.t0) / 1000) % (P.opt.loop || LOOP); const o = P.render(t, DEPTHS[STATE.depth][1]); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o, 0, 0, cv.width, cv.height); } requestAnimationFrame(frame); }
 
 // ---- recording hooks: window.renderFrame(n) draws frame n of FRAMES (the loop at RFPS); ?rec=fire|blood|mercy lays three panels side by side
-const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { void3: ['s1', 's2', 's3', 's4', 's5'], void2: ['v1', 'v2', 'v3'], set: ['sf', 'sb', 'sl', 'sv'], fire4: [['sf', 0, 'red', 'LOW, red moon'], ['sf', 1, 'red', 'MID, red moon'], ['sf', 2, 'red', 'DEEP, red moon'], ['sf', 2, '', 'DEEP, pale moon'], ['sf', 2, 'dark', 'DEEP, against a dark mass'], ['sf', 1, 'dark', 'MID, against a dark mass']], fire: ['fire1', 'fire2', 'fire3'], fire3: ['fa1', 'fa2', 'fb1', 'fb2', 'fc1', 'fc2'], fire2: ['fire4', 'fire5'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
-const RLOOP = REC === 'void3' ? LOOP5 : REC === 'void2' ? LOOP2 : LOOP; window.FRAMES = REC ? Math.round(RLOOP * RFPS) : 0;
+const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { void4: ['b1', 'b2', 'b3', 'b4'], void3: ['s1', 's2', 's3', 's4', 's5'], void2: ['v1', 'v2', 'v3'], set: ['sf', 'sb', 'sl', 'sv'], fire4: [['sf', 0, 'red', 'LOW, red moon'], ['sf', 1, 'red', 'MID, red moon'], ['sf', 2, 'red', 'DEEP, red moon'], ['sf', 2, '', 'DEEP, pale moon'], ['sf', 2, 'dark', 'DEEP, against a dark mass'], ['sf', 1, 'dark', 'MID, against a dark mass']], fire: ['fire1', 'fire2', 'fire3'], fire3: ['fa1', 'fa2', 'fb1', 'fb2', 'fc1', 'fc2'], fire2: ['fire4', 'fire5'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
+const RLOOP = REC === 'void4' ? 8.4 : REC === 'void3' ? LOOP5 : REC === 'void2' ? LOOP2 : LOOP; window.FRAMES = REC ? Math.round(RLOOP * RFPS) : 0;
 function startRec() {
   document.documentElement.classList.add('rec'); const R = +(Q.R || 1.6), v = Q.size === 'game' ? FULL : CLOSE, depth0 = Q.depth ? +Q.depth : 2; const ps = RSET.map((e) => { e = typeof e === 'string' ? [e] : e; const P = new Panel(e[0], v, R, e[2] || ''); P.dIdx = e[1] == null ? depth0 : e[1]; P.label = e[3] || P.opt.name; return P; });
   const gap = 6, lab = 26; const cols = ps.length > 4 ? 3 : ps.length, rows = Math.ceil(ps.length / cols), tw = Math.round(v.w * R), th = Math.round(v.h * R) + lab; cv.width = tw * cols + gap * (cols - 1); cv.height = th * rows; cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px'; $('stage').style.top = '0'; $('stage').style.alignItems = 'flex-start'; $('stage').style.justifyContent = 'flex-start';
@@ -624,6 +666,7 @@ function startRec() {
 }
 loadAll(() => { buildBar(); if (REC) { startRec(); return; } layout(); addEventListener('resize', layout); requestAnimationFrame(frame);
   window.setRes = (g, t) => { GRB = g; TRES = t; };
+  window.setSolo = (i) => { window.SOLO = i; };
   window.bench = (opt, n, size, R) => { const P = new Panel(opt, size === 'game' ? FULL : CLOSE, R || 2.3, false), a = []; for (let i = 0; i < n; i++) { P.render(i / 30 + .01, 1); a.push(P.fxMs); } a.slice(5).sort((x, y) => x - y); const b = a.slice(5).sort((x, y) => x - y); return { med: b[b.length >> 1], p90: b[Math.floor(b.length * .9)] }; };
   window.snap = (opt, t, size, depth, Rr, red) => { const v = size === 'game' ? FULL : CLOSE, P = new Panel(opt, v, Rr || 2, red); return P.render(t, depth == null ? 1 : depth); }; });
 </script></body></html>
