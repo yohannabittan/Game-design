@@ -1,0 +1,225 @@
+[
+ {
+  "name": "heavy-guard",
+  "height_px": 964,
+  "fists": [
+   {
+    "fist": [
+     843,
+     332,
+     35
+    ],
+    "clear_r+8": 0.76,
+    "clear_r+20": 0.79,
+    "longest_clear_arc_deg_r+20": 282,
+    "clear_r+40": 0.86,
+    "gap_to_head_px": 169.0,
+    "gap_to_head_pct_height": 17.5,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 0,
+    "air_below_under_forearm": 655,
+    "air_above_under_forearm": 0
+   },
+   {
+    "fist": [
+     692,
+     373,
+     35
+    ],
+    "clear_r+8": 0.42,
+    "clear_r+20": 0.52,
+    "longest_clear_arc_deg_r+20": 168,
+    "clear_r+40": 0.52,
+    "gap_to_head_px": 130.1,
+    "gap_to_head_pct_height": 13.5,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 3,
+    "air_below_under_forearm": 79,
+    "air_above_under_forearm": 0
+   }
+  ]
+ },
+ {
+  "name": "heavy-walk",
+  "height_px": 938,
+  "fists": [
+   {
+    "fist": [
+     903,
+     312,
+     36
+    ],
+    "clear_r+8": 0.77,
+    "clear_r+20": 0.84,
+    "longest_clear_arc_deg_r+20": 301,
+    "clear_r+40": 0.88,
+    "gap_to_head_px": 233.5,
+    "gap_to_head_pct_height": 24.9,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 0,
+    "air_below_under_forearm": 674,
+    "air_above_under_forearm": 275
+   },
+   {
+    "fist": [
+     768,
+     378,
+     38
+    ],
+    "clear_r+8": 0.56,
+    "clear_r+20": 0.59,
+    "longest_clear_arc_deg_r+20": 194,
+    "clear_r+40": 0.56,
+    "gap_to_head_px": 165.9,
+    "gap_to_head_pct_height": 17.7,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 0,
+    "air_below_under_forearm": 373,
+    "air_above_under_forearm": 14
+   }
+  ]
+ },
+ {
+  "name": "heavy-tell",
+  "height_px": 914,
+  "fists": [
+   {
+    "fist": [
+     260,
+     157,
+     40
+    ],
+    "clear_r+8": 0.76,
+    "clear_r+20": 0.8,
+    "longest_clear_arc_deg_r+20": 287,
+    "clear_r+40": 0.86,
+    "gap_to_head_px": 86.3,
+    "gap_to_head_pct_height": 9.4,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 0,
+    "air_below_under_forearm": 546,
+    "air_above_under_forearm": 116
+   }
+  ]
+ },
+ {
+  "name": "armoured-guard",
+  "height_px": 810,
+  "fists": [
+   {
+    "fist": [
+     892,
+     387,
+     32
+    ],
+    "clear_r+8": 0.73,
+    "clear_r+20": 0.81,
+    "longest_clear_arc_deg_r+20": 287,
+    "clear_r+40": 0.89,
+    "gap_to_head_px": 263.3,
+    "gap_to_head_pct_height": 32.5,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 0,
+    "air_below_under_forearm": 461,
+    "air_above_under_forearm": 354
+   },
+   {
+    "fist": [
+     798,
+     445,
+     34
+    ],
+    "clear_r+8": 0.42,
+    "clear_r+20": 0.48,
+    "longest_clear_arc_deg_r+20": 172,
+    "clear_r+40": 0.49,
+    "gap_to_head_px": 225.6,
+    "gap_to_head_pct_height": 27.9,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 0,
+    "air_below_under_forearm": 157,
+    "air_above_under_forearm": 0
+   }
+  ]
+ },
+ {
+  "name": "armoured-walk",
+  "height_px": 826,
+  "fists": [
+   {
+    "fist": [
+     855,
+     370,
+     30
+    ],
+    "clear_r+8": 0.79,
+    "clear_r+20": 0.86,
+    "longest_clear_arc_deg_r+20": 308,
+    "clear_r+40": 0.88,
+    "gap_to_head_px": 250.1,
+    "gap_to_head_pct_height": 30.3,
+    "air_below_at_fist": 622,
+    "air_above_at_fist": 339,
+    "air_below_under_forearm": 622,
+    "air_above_under_forearm": 339
+   },
+   {
+    "fist": [
+     750,
+     381,
+     28
+    ],
+    "clear_r+8": 0.31,
+    "clear_r+20": 0.46,
+    "longest_clear_arc_deg_r+20": 134,
+    "clear_r+40": 0.68,
+    "gap_to_head_px": 173.5,
+    "gap_to_head_pct_height": 21.0,
+    "air_below_at_fist": 475,
+    "air_above_at_fist": 0,
+    "air_below_under_forearm": 456,
+    "air_above_under_forearm": 0
+   }
+  ]
+ },
+ {
+  "name": "armoured-tell",
+  "height_px": 822,
+  "fists": [
+   {
+    "fist": [
+     815,
+     293,
+     33
+    ],
+    "clear_r+8": 0.75,
+    "clear_r+20": 0.84,
+    "longest_clear_arc_deg_r+20": 303,
+    "clear_r+40": 0.89,
+    "gap_to_head_px": 197.7,
+    "gap_to_head_pct_height": 24.1,
+    "air_below_at_fist": 0,
+    "air_above_at_fist": 259,
+    "air_below_under_forearm": 0,
+    "air_above_under_forearm": 259
+   },
+   {
+    "fist": [
+     810,
+     398,
+     32
+    ],
+    "clear_r+8": 0.81,
+    "clear_r+20": 0.86,
+    "longest_clear_arc_deg_r+20": 309,
+    "clear_r+40": 0.75,
+    "gap_to_head_px": 244.0,
+    "gap_to_head_pct_height": 29.7,
+    "air_below_at_fist": 429,
+    "air_above_at_fist": 33,
+    "air_below_under_forearm": 0,
+    "air_above_under_forearm": 22
+   }
+  ]
+ }
+]
