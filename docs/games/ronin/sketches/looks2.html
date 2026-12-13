@@ -117,12 +117,12 @@ class Panel {
   sim(t) { if (!this.opt.step) { return; } if (t < this.simT) { this.simT = -1; this.st = {}; if (this.opt.init) this.opt.init(this); }
     if (this.simT < 0) { this.simT = 0; this.opt.step(this, figAt(0), 0, 0); } while (this.simT < t - 1e-6) { this.simT += 1 / FPS; this.opt.step(this, figAt(this.simT), this.simT, 1 / FPS); } }
   render(t, depth) {
-    this.depth = depth; const c = this.c, o = this.opt, F = figAt(t); this.sim(t);
+    this.depth = depth; const c = this.c, o = this.opt, F = figAt(t); let fx = 0, q0 = performance.now(); this.sim(t); fx += performance.now() - q0;
     const f = this.fig.getContext('2d'); this.raw(f); f.clearRect(0, 0, this.fig.width, this.fig.height); this.T(f);
     if (o.paint) o.paint(this, F, f, t); else paintFig(f, F);
     this.raw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(this.bg, 0, 0);
-    this.T(c); if (o.behind) o.behind(this, F, t);
-    this.raw(c); c.drawImage(this.fig, 0, 0); this.T(c); if (o.front) o.front(this, F, t); this.raw(c); return this.cv;
+    this.T(c); q0 = performance.now(); if (o.behind) o.behind(this, F, t); fx += performance.now() - q0;
+    this.raw(c); c.drawImage(this.fig, 0, 0); this.T(c); q0 = performance.now(); if (o.front) o.front(this, F, t); fx += performance.now() - q0; this.fxMs = fx; this.raw(c); return this.cv;
   }
 }
 // scratch canvas the size of a panel's figure canvas, with the stage transform set
@@ -262,6 +262,84 @@ OPTS.fire5 = {
   },
   front(P, F, t) { const c = P.c; lineP(c, F.edge, 3.4, 'rgba(255,110,40,.35)'); lineP(c, F.edge, 1.1, '#fff0b8'); glowDot(c, F.tip[0], F.tip[1], 8, 8, '255,200,120', .6); }
 };
+
+// =========================================================== FIRE III: his outline burns; the flame is a field fed from his edge (A heat grid, B fused particles, C scrolling noise)
+const GR = 2, GW = Math.ceil(REG.w / GR), GH = Math.ceil(REG.h / GR);
+function maskAt(P, F, res) { const k = '_m' + res; let m = P[k]; if (!m) { const c = mk(Math.ceil(REG.w / res), Math.ceil(REG.h / res)); m = P[k] = { c, x: c.getContext('2d', { willReadFrequently: true }) }; }
+  m.x.setTransform(1, 0, 0, 1, 0, 0); m.x.clearRect(0, 0, m.c.width, m.c.height); m.x.setTransform(1 / res, 0, 0, 1 / res, -REG.x / res, -REG.y / res); paintFig(m.x, F, { tint: '#000' }); return m.x.getImageData(0, 0, m.c.width, m.c.height).data; }
+const LUT = { fire: new Uint8Array(1024), black: new Uint8Array(1024) };
+{ const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const set = (L, a, b, col, al) => { const c = hex(col); for (let i = Math.round(a * 255); i < Math.min(256, Math.round(b * 255)); i++) { L[i * 4] = c[0]; L[i * 4 + 1] = c[1]; L[i * 4 + 2] = c[2]; L[i * 4 + 3] = al; } };
+  set(LUT.fire, .1, .22, '#7d0e1f', 235); set(LUT.fire, .22, .38, '#c8241c', 245); set(LUT.fire, .38, .55, '#ee6a1e', 250); set(LUT.fire, .55, .74, '#ffa938', 255); set(LUT.fire, .74, 1.01, '#fff1b8', 255);
+  set(LUT.black, .1, .16, '#c8162a', 255); set(LUT.black, .16, .22, '#ff7a30', 255); set(LUT.black, .22, .27, '#fff0b8', 255); set(LUT.black, .27, 1.01, '#07030a', 255); }
+// a scalar field (w x h cells of `res` units) to flat colour steps, drawn up with smoothing
+function paintField(P, vals, w, h, res, black) { // the scalar is spread smoothly to 1 unit per pixel first, then cut into flat colour steps, so the steps have clean edges
+  const sc = P._fs && P._fs.width === w ? P._fs : (P._fs = mk(w, h)), sx = sc.getContext('2d'), im = P._fi && P._fi.width === w ? P._fi : (P._fi = sx.createImageData(w, h)), d = im.data;
+  for (let i = 0, n = w * h; i < n; i++) { const v = vals[i], o = i * 4; d[o] = v >= 1 ? 255 : v <= 0 ? 0 : (v * 255) | 0; d[o + 3] = 255; }
+  sx.putImageData(im, 0, 0);
+  const W1 = Math.round(w * res), H1 = Math.round(h * res), mid = P._fm && P._fm.width === W1 ? P._fm : (P._fm = mk(W1, H1)), mx = mid.getContext('2d', { willReadFrequently: true }); mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high'; mx.drawImage(sc, 0, 0, W1, H1);
+  const id = mx.getImageData(0, 0, W1, H1), q = id.data, L = black ? LUT.black : LUT.fire;
+  for (let o = 0, n = W1 * H1 * 4; o < n; o += 4) { const k = q[o] * 4; q[o] = L[k]; q[o + 1] = L[k + 1]; q[o + 2] = L[k + 2]; q[o + 3] = L[k + 3]; }
+  mx.putImageData(id, 0, 0); const c = P.c; c.imageSmoothingEnabled = true; c.drawImage(mid, REG.x, REG.y, W1, H1);
+}
+function rngOf(P) { return () => (P.st.sd = (P.st.sd * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const wind = (F, t) => { const l = figAt(t - .1); return clamp((F.tip[0] - l.tip[0]) * .04 + (F.hat[0] - l.hat[0]) * .06, -2.4, 2.4); };
+// the gap tile: soft-edged blotches that scroll up the outline and eat the bright line, so it crawls and renews
+let GAP = null;
+function gapTile() { if (GAP) return GAP; GAP = mk(256, 256); const x = GAP.getContext('2d'), im = x.createImageData(256, 256); for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const v = smooth(.36, .5, nz(i, j, 16) * .7 + nz(i * 2.1 + 9, j * 2.1, 16) * .3); im.data[(j * 256 + i) * 4 + 3] = 255 * v; } x.putImageData(im, 0, 0); return GAP; }
+const BOX = { x: RX - 100, y: GY - 172, w: 310, h: 182 };
+function burnLine(P, t) { // the bright eating line on his outline: a gold ring ~2.4 units wide in a crimson halo, built at one pixel per unit round him, gapped by the scrolling tile, then spread up smoothly
+  const lc = P._lr || (P._lr = mk(BOX.w, BOX.h)), x = lc.getContext('2d'), tile = gapTile();
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, BOX.w, BOX.h);
+  for (const [col, r] of [['#d8301e', 3.6], ['#ffe9a0', 2.3]]) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832; x.setTransform(1, 0, 0, 1, -BOX.x + Math.cos(a) * r, -BOX.y + Math.sin(a) * r); paintFig(x, F0(P), { tint: col }); }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; const ts = 96, oy = (t * 22) % ts, ox = (t * 6) % ts; for (let yy = -ts; yy < BOX.h + ts; yy += ts) for (let xx = -ts; xx < BOX.w + ts; xx += ts) x.drawImage(tile, xx - ox, yy - oy, ts, ts);
+  const c = P.c; c.imageSmoothingEnabled = true; c.drawImage(lc, BOX.x, BOX.y, BOX.w, BOX.h);
+}
+let _F0 = null; const F0 = () => _F0;
+function hotEyes(P, F, t) { const c = P.c;
+  c.save(); lineP(c, F.mid, 7, 'rgba(255,200,120,.20)'); lineP(c, F.mid, 3.2, 'rgba(255,236,190,.5)'); c.restore(); paintKatana(c, F, '#fff4d8'); lineP(c, F.edge, 1.4, '#fffdf4');
+  glowDot(c, F.tip[0], F.tip[1], 9, 9, '255,230,170', .6);
+  for (const dx of [0, -8.5]) { const ex = F.eye[0] + dx, ey = F.eye[1]; glowDot(c, ex, ey, 7, 5, '255,160,60', .55); c.fillStyle = '#fff6dc'; c.beginPath(); c.moveTo(ex - 3.4, ey + .6); c.lineTo(ex + 3.4, ey - 1.1); c.lineTo(ex + 3.2, ey + .1); c.lineTo(ex - 3, ey + 1.3); c.fill(); } }
+function embersIII(P, F, t, black) { const c = P.c, N = 16;
+  for (let i = 0; i < N; i++) { const per = 1.5 + hsh(i) * 1.2, ph = t / per + hsh(i + 50), n = Math.floor(ph), u = ph - n, Fb = figAt(t - u * per), m = i % 4;
+    const sx = m === 0 ? Fb.tip[0] : m === 1 ? Fb.sF[0] : Fb.hat[0] + (hsh(i + n) - .5) * 60, sy = m === 0 ? Fb.tip[1] : m === 1 ? Fb.sF[1] : Fb.hat[1] + 6 + hsh(i * 5 + n) * 30;
+    const x = sx + Math.sin(t * 1.4 + i) * 7 * u + (hsh(i + 9) - .5) * 14 * u, y = sy - 14 - u * (45 + hsh(i + 20) * 45), r = (1 + hsh(i + 7) * 1.6) * (1 - .55 * u), a = Math.min(1, u * 8) * (1 - u * u);
+    c.globalAlpha = a; if (black) { c.fillStyle = '#0a0409'; c.strokeStyle = '#ffd98a'; c.lineWidth = .8; disc(c, x, y, r + .4); c.stroke(); } else { c.fillStyle = u < .5 ? '#ffd070' : '#ff6a28'; disc(c, x, y, r); } } c.globalAlpha = 1; }
+const FIRE3 = {
+  A: { init(P) { P.st.h = new Float32Array(GW * GH); P.st.n = new Float32Array(GW * GH); P.st.sd = 12345; },
+    step(P, F, t) { const S = P.st, rnd = rngOf(P), a = maskAt(P, F, GR), body = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && a[(y * GW + x) * 4 + 3] > 110, ln = wind(F, t), h = S.h, n = S.n, dec = .062 * (1.15 - .3 * P.depth);
+      for (let y = 0; y < GH - 1; y++) for (let x = 0; x < GW; x++) { const rr = rnd(); let sx = x + Math.round(ln) + (rr < .13 ? -1 : rr > .87 ? 1 : 0); sx = sx < 0 ? 0 : sx >= GW ? GW - 1 : sx; const v = h[(y + 1) * GW + sx] - rnd() * dec; n[y * GW + x] = v > 0 ? v : 0; }
+      for (let x = 0; x < GW; x++) n[(GH - 1) * GW + x] = 0;
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (body(x, y)) { const top = !body(x, y - 1), side = !body(x - 1, y) || !body(x + 1, y); n[y * GW + x] = top ? .92 + .08 * rnd() : side ? .5 * (.6 + .4 * rnd()) : 0; }
+      S.h = n; S.n = h; },
+    field(P, F, t, black) { paintField(P, P.st.h, GW, GH, GR, black); } },
+  B: { init(P) { P.st.p = []; P.st.sd = 777; const c = mk(32, 32), x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); P.st.spr = c; P.st.dc = mk(GW, GH); P.st.dv = new Float32Array(GW * GH); },
+    step(P, F, t, dt) { const S = P.st, rnd = rngOf(P), a = maskAt(P, F, GR), tops = [], sides = [], ln = wind(F, t) * 7;
+      const body = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && a[(y * GW + x) * 4 + 3] > 110;
+      for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) if (body(x, y)) { if (!body(x, y - 1)) tops.push(x, y); else if (!body(x - 1, y) || !body(x + 1, y)) sides.push(x, y); }
+      const emit = (arr, n) => { if (!arr.length) return; for (let i = 0; i < n; i++) { const k = ((rnd() * arr.length / 2) | 0) * 2; S.p.push({ x: REG.x + arr[k] * GR + (rnd() - .5) * 2, y: REG.y + arr[k + 1] * GR - 1, vx: ln + (rnd() - .5) * 8, vy: -(26 + rnd() * 26), life: .8 + rnd() * .9, age: 0, r: 5 + rnd() * 3.5 }); } };
+      emit(tops, 16); emit(sides, 4);
+      S.p = S.p.filter((q) => { q.age += dt; if (q.age >= q.life) return false; q.y += q.vy * dt; q.x += (q.vx + (nz(q.x, q.y + t * 22, 26) - .5) * 46) * dt; return true; }); if (S.p.length > 900) S.p.length = 900; },
+    field(P, F, t, black) { const S = P.st, x = S.dc.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, GW, GH); x.globalCompositeOperation = 'lighter';
+      for (const q of S.p) { const u = q.age / q.life, r = q.r * Math.pow(1 - u, .7) / GR; x.globalAlpha = .08 + .92 * (1 - u) * .55; x.drawImage(S.spr, (q.x - REG.x) / GR - r, (q.y - REG.y) / GR - r, r * 2, r * 2); } x.globalAlpha = 1;
+      const d = x.getImageData(0, 0, GW, GH).data, v = S.dv; for (let i = 0; i < v.length; i++) v[i] = d[i * 4 + 3] / 255; paintField(P, v, GW, GH, GR, black); } },
+  C: { init(P) { P.st.m = mk(GW, GH); P.st.v = new Float32Array(GW * GH); },
+    field(P, F, t, black) { const S = P.st, x = S.m.getContext('2d', { willReadFrequently: true }), lag = figAt(t - .1), lean = clamp((F.tip[0] - lag.tip[0]) * .018 + (F.hat[0] - lag.hat[0]) * .03, -1.8, 1.8) * 1, K = 16;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, GW, GH); x.globalCompositeOperation = 'lighten';
+      for (let k = 0; k <= K; k++) { const u = k / K, g = Math.round((1 - Math.pow(u, .9) * .95) * 255), col = '#' + (g < 16 ? '0' : '') + g.toString(16).repeat(3); const sxk = 1 - .22 * u, cxk = F.hat[0]; x.setTransform(sxk / GR, 0, 0, 1 / GR, (cxk * (1 - sxk) - REG.x - lean * k * GR) / GR + 0 * REG.x, (-REG.y - k * 3.4) / GR); paintFig(x, F, { tint: col }); }
+      const d = x.getImageData(0, 0, GW, GH).data, v = S.v, dep = P.depth;
+      for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const m = d[(j * GW + i) * 4] / 255, X = REG.x + i * GR, Y = REG.y + j * GR, n = nz(X * 1.6, Y + t * 38, 15) * .6 + nz(X * 3 + 20, Y * 1.4 + t * 70, 9) * .4; v[j * GW + i] = m < .04 ? 0 : clamp((m * 1.25 - (1 - n) * .75 * (1.1 - .3 * dep)) * 1.05, 0, 1); }
+      paintField(P, v, GW, GH, GR, black); } }
+};
+function mkFire3(method, black, name, note) { const M = FIRE3[method];
+  return { name, note, init: M.init, step: M.step, behind(P, F, t) { _F0 = F; let q = performance.now(); M.field(P, F, t, black); const a = performance.now(); burnLine(P, t); PART.f += a - q; PART.l += performance.now() - a; }, front(P, F, t) { let q = performance.now(); hotEyes(P, F, t); const a = performance.now(); embersIII(P, F, t, black); PART.h += a - q; PART.e += performance.now() - a; } }; }
+const PART = { f: 0, l: 0, h: 0, e: 0 }; window.PART = PART;
+OPTS.fa1 = mkFire3('A', false, 'A  HEAT GRID, FIRE', 'a 2-unit grid: his edge is the heat source, each cell takes the heat of the cell below with a random decay and sideways step; flat colour steps');
+OPTS.fa2 = mkFire3('A', true, 'A  HEAT GRID, BLACK', 'the same grid, black body with only the low-heat fringe lit crimson to white-gold');
+OPTS.fb1 = mkFire3('B', false, 'B  PARTICLES, FIRE', 'soft particles shed from his edge rise, sway and shrink; they add into one density, cut into flat colour steps');
+OPTS.fb2 = mkFire3('B', true, 'B  PARTICLES, BLACK', 'the same particle density, black inside with a lit fringe');
+OPTS.fc1 = mkFire3('C', false, 'C  SCROLLING NOISE, FIRE', 'his silhouette smeared up and fading, times noise scrolling up, cut into flat steps');
+OPTS.fc2 = mkFire3('C', true, 'C  SCROLLING NOISE, BLACK', 'the same, black inside with a lit fringe');
 // =========================================================== BLOOD 1: THE BLADE TELLS IT
 OPTS.blood1 = {
   name: 'THE BLADE TELLS IT', note: 'blade and sword hand red and dripping; hem soaked dark and creeping up as the night deepens; wet footprints; body stays black',
@@ -314,7 +392,8 @@ OPTS.void2 = {
       c.fillStyle = `rgba(250,240,236,${.5 * al})`; c.beginPath(); c.moveTo(a.mid[3][0], a.mid[3][1]); c.lineTo(a.tip[0], a.tip[1]); c.lineTo(b.tip[0], b.tip[1]); c.lineTo(b.mid[3][0], b.mid[3][1]); c.closePath(); c.fill(); lineP(c, [a.tip, b.tip], 1 + 2.2 * al, `rgba(255,252,246,${.9 * al})`); } },
   front() {}
 };
-const LIST = [['today', 'TODAY', [['blood', 'BLOOD'], ['fire', 'FIRE'], ['light', 'LIGHT'], ['void', 'VOID']]],
+const LIST = [['fire3', 'FIRE III', [['fa1', 'A HEAT'], ['fa2', 'A HEAT BLACK'], ['fb1', 'B PARTICLES'], ['fb2', 'B BLACK'], ['fc1', 'C NOISE'], ['fc2', 'C BLACK']]],
+  ['today', 'TODAY', [['blood', 'BLOOD'], ['fire', 'FIRE'], ['light', 'LIGHT'], ['void', 'VOID']]],
   ['fire', 'FIRE', [['fire1', 'BLACK FIRE'], ['fire2', 'HE IS THE FIRE'], ['fire3', 'SUN BEHIND'], ['fire4', 'BLACK FLAMES'], ['fire5', 'BLACK SUN']]],
   ['blood', 'BLOOD', [['blood1', 'BLADE'], ['blood2', 'RED EDGE'], ['blood3', 'SHADOW']]],
   ['mercy', 'MERCY', [['light2', 'LIGHT, QUIET'], ['void2', 'VOID, QUIET']]]];
@@ -325,7 +404,7 @@ const TODAY_AT = { blood: [0, 0], fire: [1, 0], light: [0, 1], void: [1, 1] };
 // ---- the page
 const $ = (id) => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d'), bar = $('bar'), cap = $('cap');
 const Q = {}; (location.hash.slice(1) + '&' + location.search.slice(1)).split('&').forEach((kv) => { const [k, v] = kv.split('='); if (k) Q[k] = decodeURIComponent(v || ''); });
-const STATE = { o: Q.o || 'fire1', size: Q.size || 'close', depth: Q.depth ? +Q.depth : 2, t0: 0, panel: null };
+const STATE = { o: Q.o || 'fa2', size: Q.size || 'close', depth: Q.depth ? +Q.depth : 2, t0: 0, panel: null };
 const DEPTHS = [['LOW', .35], ['MID', .7], ['DEEP', 1]], CLOSE = { x: 289, y: 140, w: 296, h: 222 }, FULL = { x: 0, y: 0, w: W, h: H };
 function buildBar() { bar.innerHTML = ''; LIST.forEach(([g, label, items]) => { const s = document.createElement('span'); s.className = 'grp'; s.textContent = label; bar.appendChild(s);
   items.forEach(([k, name]) => { const b = document.createElement('button'); b.textContent = name; b.dataset.k = (g === 'today' ? 't:' : '') + k; b.onclick = () => pick(b.dataset.k); bar.appendChild(b); }); }); }
@@ -345,15 +424,16 @@ $('bDepth').onclick = () => { STATE.depth = (STATE.depth + 1) % 3; pick(STATE.o)
 function frame(now) { const P = STATE.panel; if (P) { const t = ((now - STATE.t0) / 1000) % LOOP; const o = P.render(t, DEPTHS[STATE.depth][1]); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o, 0, 0, cv.width, cv.height); } requestAnimationFrame(frame); }
 
 // ---- recording hooks: window.renderFrame(n) draws frame n of FRAMES (the loop at RFPS); ?rec=fire|blood|mercy lays three panels side by side
-const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { fire: ['fire1', 'fire2', 'fire3'], fire2: ['fire4', 'fire5'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
+const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { fire: ['fire1', 'fire2', 'fire3'], fire3: ['fa1', 'fa2', 'fb1', 'fb2', 'fc1', 'fc2'], fire2: ['fire4', 'fire5'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
 window.FRAMES = REC ? Math.round(LOOP * RFPS) : 0;
 function startRec() {
   document.documentElement.classList.add('rec'); const R = +(Q.R || 1.6), v = Q.size === 'game' ? FULL : CLOSE, depth = Q.depth ? DEPTHS[+Q.depth][1] : 1; const ps = RSET.map((k) => new Panel(k, v, R));
-  const gap = 6, lab = 26; cv.width = Math.round(v.w * R) * ps.length + gap * (ps.length - 1); cv.height = Math.round(v.h * R) + lab; cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px'; $('stage').style.top = '0'; $('stage').style.alignItems = 'flex-start'; $('stage').style.justifyContent = 'flex-start';
-  window.renderFrame = (n) => { const t = n / RFPS; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0b0508'; ctx.fillRect(0, 0, cv.width, cv.height); ps.forEach((P, i) => { const x = i * (Math.round(v.w * R) + gap); ctx.drawImage(P.render(t, depth), x, lab);
-    ctx.fillStyle = '#f6e4d8'; ctx.font = '700 15px system-ui,sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText((i + 1) + '  ' + P.opt.name, x + 6, lab / 2); }); };
+  const gap = 6, lab = 26; const cols = ps.length > 3 ? 3 : ps.length, rows = Math.ceil(ps.length / cols), tw = Math.round(v.w * R), th = Math.round(v.h * R) + lab; cv.width = tw * cols + gap * (cols - 1); cv.height = th * rows; cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px'; $('stage').style.top = '0'; $('stage').style.alignItems = 'flex-start'; $('stage').style.justifyContent = 'flex-start';
+  window.renderFrame = (n) => { const t = n / RFPS; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0b0508'; ctx.fillRect(0, 0, cv.width, cv.height); ps.forEach((P, i) => { const x = (i % cols) * (tw + gap), y0 = Math.floor(i / cols) * th; ctx.drawImage(P.render(t, depth), x, y0 + lab);
+    ctx.fillStyle = '#f6e4d8'; ctx.font = '700 15px system-ui,sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText(P.opt.name, x + 6, y0 + lab / 2); }); };
   window.renderFrame(0);
 }
 loadAll(() => { buildBar(); if (REC) { startRec(); return; } layout(); addEventListener('resize', layout); requestAnimationFrame(frame);
+  window.bench = (opt, n, size, R) => { const P = new Panel(opt, size === 'game' ? FULL : CLOSE, R || 2.3, false), a = []; for (let i = 0; i < n; i++) { P.render(i / 30 + .01, 1); a.push(P.fxMs); } a.slice(5).sort((x, y) => x - y); const b = a.slice(5).sort((x, y) => x - y); return { med: b[b.length >> 1], p90: b[Math.floor(b.length * .9)] }; };
   window.snap = (opt, t, size, depth, Rr, red) => { const v = size === 'game' ? FULL : CLOSE, P = new Panel(opt, v, Rr || 2, !!red); return P.render(t, depth == null ? 1 : depth); }; });
 </script></body></html>
