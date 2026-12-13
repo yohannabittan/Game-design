@@ -757,3 +757,5 @@ The designer, on the first weapon list: "Rather than just a big one have it be a
 ### 2026-12-13: the first student is built
 
 The designer: "Can you start building the next piece for ronin?" Taken as the go-ahead asked for on 2026-12-09: the halberdier's duel at the fourth stop, from the third sketch (`prd-v0.30.md`). Decided by the orchestrator and said to the designer: he can be fought as soon as the stop is open, not only after the night is won (the designer has not won night 4); the plates are drawn in code for now; the duel gives no panel and no weapon yet.
+
+The designer, the same afternoon, flying for two hours: "Just go for it we have a lot of credits to use ... if you end earlier than expected work on the next levels which should be unblocked ... Even if you need to go over 2 hours of work as long as we mentioned it in the past or 5% just go you have my permission". Taken as: the duel first; beside it, the fifth night (the city gate, `NIGHT-PLAN-2026-12-08.md`), whose place is commissioned now (Art Pack 52) and whose build follows. The latest export (`playtests/2026-12-13-export.md`): night 4 is won.
