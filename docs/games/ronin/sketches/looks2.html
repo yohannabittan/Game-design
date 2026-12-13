@@ -96,10 +96,12 @@ function paintFig(c, F, o = {}) { if (F.ghost > 0.01 && !o.tint) { c.save(); c.g
 function roofsD(c, col, base, hmin, hmax, seed) { let s = seed * 9301 + 49297; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; let x = -120 - r() * 60; c.fillStyle = col;
   while (x < W + 60) { const w = 60 + r() * 90, h = hmin + r() * (hmax - hmin); c.beginPath(); c.moveTo(x - 8, base - h + 6); c.quadraticCurveTo(x + w * .25, base - h + 2, x + w / 2, base - h - 10); c.quadraticCurveTo(x + w * .75, base - h + 2, x + w + 8, base - h + 6);
     c.lineTo(x + w, base - h + 10); c.lineTo(x + w, base); c.lineTo(x, base); c.lineTo(x, base - h + 10); c.closePath(); c.fill(); x += w - 6; } }
-function drawWorld(c) {
+function drawWorld(c, red) {
   let g = c.createLinearGradient(0, -20, 0, GY); g.addColorStop(0, '#06020a'); g.addColorStop(.35, '#3a0914'); g.addColorStop(.72, '#a91d27'); g.addColorStop(1, '#e44a46'); c.fillStyle = g; c.fillRect(-60, -40, W + 120, GY + 42 + 40);
   const gr = MR * 2.1; g = c.createRadialGradient(MCX, MCY, MR * .9, MCX, MCY, gr); g.addColorStop(0, 'rgba(255,226,204,.42)'); g.addColorStop(1, 'rgba(255,226,204,0)'); c.fillStyle = g; c.fillRect(MCX - gr, MCY - gr, gr * 2, gr * 2);
-  const R = MR / .992; c.drawImage(IM.moon, MCX - R, MCY - R, 2 * R, 2 * R);
+  const R = MR / .992;
+  if (red) { c.fillStyle = 'rgba(214,28,36,.38)'; c.fillRect(-60, -40, W + 120, GY + 42 + 40); const m = mk(IM.moon.width, IM.moon.height), x = m.getContext('2d'); x.drawImage(IM.moon, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#e0242c'; x.fillRect(0, 0, m.width, m.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(IM.moon, 0, 0); c.drawImage(m, MCX - R, MCY - R, 2 * R, 2 * R); }
+  else c.drawImage(IM.moon, MCX - R, MCY - R, 2 * R, 2 * R);
   roofsD(c, '#5a0c18', GY - 2, 22, 54, 3); roofsD(c, '#2c0610', GY, 10, 30, 9);
   c.fillStyle = '#0b0508'; c.fillRect(-60, GY, W + 120, 120);
   g = c.createLinearGradient(0, GY, 0, GY + 46); g.addColorStop(0, 'rgba(228,74,70,.32)'); g.addColorStop(1, 'rgba(228,74,70,0)'); c.fillStyle = g; c.fillRect(-60, GY, W + 120, 46);
@@ -107,8 +109,8 @@ function drawWorld(c) {
 
 // ---- a panel: one option on one view. view = stage rect, R = pixels per stage unit.
 class Panel {
-  constructor(opt, view, R) { this.opt = OPTS[opt]; this.v = view; this.R = R; this.cv = mk(view.w * R, view.h * R); this.c = this.cv.getContext('2d'); this.bg = mk(this.cv.width, this.cv.height); this.fig = mk(this.cv.width, this.cv.height);
-    const b = this.bg.getContext('2d'); this.T(b); drawWorld(b); this.T(this.c); this.st = {}; this.simT = -1; this.depth = 1; if (this.opt.init) this.opt.init(this); }
+  constructor(opt, view, R, red) { this.opt = OPTS[opt]; this.v = view; this.R = R; this.cv = mk(view.w * R, view.h * R); this.c = this.cv.getContext('2d'); this.bg = mk(this.cv.width, this.cv.height); this.fig = mk(this.cv.width, this.cv.height);
+    const b = this.bg.getContext('2d'); this.T(b); drawWorld(b, red); this.T(this.c); this.st = {}; this.simT = -1; this.depth = 1; if (this.opt.init) this.opt.init(this); }
   T(c) { c.setTransform(this.R, 0, 0, this.R, -this.v.x * this.R, -this.v.y * this.R); }
   raw(c) { c.setTransform(1, 0, 0, 1, 0, 0); }
   // advance the panel's own simulation to time t in fixed steps (so a recording and live play look the same)
@@ -216,6 +218,50 @@ OPTS.fire3 = {
   },
   front(P, F, t) { const c = P.c; for (let i = 0; i < 8; i++) { const per = 2.4 + hsh(i) * 1.2, u = (t / per + hsh(i + 9)) % 1; c.globalAlpha = Math.sin(Math.PI * u) * .9; c.fillStyle = '#ffd98a'; disc(c, F.hat[0] + (hsh(i + 3) - .5) * 120, F.hat[1] + 60 - u * 110, 1.1); } c.globalAlpha = 1; }
 };
+// =========================================================== FIRE 4 and 5: drawn black flame (path fills only)
+// A tongue: black inside, a thin rim that runs crimson at the root to white-gold at the tip. (bx,by) root, (ux,uy) unit direction, len, wid, curl (sideways bow of the tip)
+function tongue(c, bx, by, ux, uy, len, wid, curl, rim = 1.3, a = 1, ph = 0) {
+  const nx = -uy, ny = ux, N = 16, L = [], Rr = [];
+  for (let i = 0; i <= N; i++) { const q = i / N, w = wid * Math.pow(1 - q, .85) * (1 + .7 * (1 - q)) * (1 + .18 * Math.sin(q * 9 + ph)), off = curl * len * q * q + Math.sin(q * 5.5 + ph) * wid * .9 * q, cx_ = bx + ux * len * q + nx * off, cy_ = by + uy * len * q + ny * off;
+    L.push([cx_ + nx * w, cy_ + ny * w]); Rr.push([cx_ - nx * w, cy_ - ny * w]); }
+  c.beginPath(); c.moveTo(L[0][0], L[0][1]); for (let i = 1; i <= N; i++) c.lineTo(L[i][0], L[i][1]); for (let i = N - 1; i >= 0; i--) c.lineTo(Rr[i][0], Rr[i][1]); c.closePath();
+  const t_ = L[N], g = c.createLinearGradient(bx, by, t_[0], t_[1]); g.addColorStop(0, '#c4162a'); g.addColorStop(.5, '#f06a28'); g.addColorStop(1, '#fff0b8');
+  c.globalAlpha = a; c.fillStyle = '#07030a'; c.fill(); c.strokeStyle = g; c.lineWidth = rim; c.lineJoin = 'round'; c.stroke(); c.globalAlpha = 1;
+}
+// a wisp that has broken off a tongue: a small black teardrop with a bright edge, drifting up and thinning
+function wisp(c, x, y, ux, uy, s, a) { tongue(c, x, y, ux, uy, 10 * s, 2.4 * s, .25, 1, a); }
+OPTS.fire4 = {
+  name: 'BLACK FLAMES ON HIM', note: 'a few tall tongues, black inside with a crimson-to-gold rim, off his shoulders, hat, back and sword arm; the blade wrapped in it, streaming back in a cut; a dim crimson light below',
+  behind(P, F, t) {
+    const c = P.c, dep = P.depth, hat = F.hat, lag = figAt(t - .12), lh = lag.hat;
+    glowDot(c, RX, GY + 3, 95, 12, '190,20,34', .55 * dep);
+    // roots on his body: [dx from hat, dy from hat, length, width, lean]
+    const roots = [[-34, 10, 58, 8, -.55], [30, 10, 48, 7, .45], [0, -6, 66, 9, -.1], [-22, 40, 54, 9, -.5], [22, 40, 44, 8, .4], [-30, 66, 48, 8, -.7]];
+    roots.forEach((r, i) => { const bx = hat[0] + r[0], by = hat[1] + r[1], trail = [(lh[0] - hat[0]) * 3.2, (lh[1] - hat[1]) * 3.2], sw = Math.sin(t * .9 + i * 1.9) * .12;
+      const len = r[2] * (.55 + .45 * dep) * (.85 + .15 * Math.sin(t * .7 + i * 2.3));
+      let dx = r[4] + sw + trail[0] / 40, dy = -1 + trail[1] / 40; const L = Math.hypot(dx, dy); dx /= L; dy /= L;
+      tongue(c, bx - dx * 8, by - dy * 8, dx, dy, len + 8, r[3] * 1.0, (i % 2 ? -1 : 1) * .14, 1.4, 1, i * 1.3 + t * .8);
+      for (let k = 0; k < 2; k++) { const per = 2.6 + hsh(i * 3 + k), u = (t / per + hsh(i + k * 7)) % 1; // breaking off: a wisp leaves the tip and thins
+        const ex = bx + dx * len * (1 + .9 * u) + Math.sin(u * 5 + i) * 5 * u, ey = by + dy * len * (1 + .9 * u) - 8 * u; wisp(c, ex, ey, dx * .5 + (hsh(i + 2) - .5) * .5, -1, 1 - .5 * u, Math.sin(Math.PI * Math.min(1, u * 1.15)) * .95); } });
+    // the blade, wrapped along its length; in a cut the tongues stream back from where it has been
+    for (let i = 0; i < 6; i++) { const j = 1 + i * 2, q = F.edge[j], qp = lag.edge[j], tx = (qp[0] - q[0]) * 3.4, ty = (qp[1] - q[1]) * 3.4, mv = Math.hypot(tx, ty);
+      let dx = tx * .5 + (F.u[1] * 1.2) * 0 , dy = -14 + ty * .5; dx += Math.sin(t * 2 + i) * 4; const L = Math.hypot(dx, dy), len = 20 + 8 * Math.sin(t * 1.7 + i * 2) + Math.min(34, mv * .8);
+      tongue(c, q[0], q[1] - 1, dx / L, dy / L, len, 3.4, (i % 2 ? 1 : -1) * .15, 1.1, 1, i + t * 2); }
+  },
+  front(P, F, t) { lineP(P.c, F.edge, .9, 'rgba(255,225,160,.55)'); }
+};
+OPTS.fire5 = {
+  name: 'THE BLACK SUN', note: 'a black disc behind him with a thin blazing rim and a corona of long slow black tongues edged gold and crimson; nothing on his body; the blade edged in the same light',
+  behind(P, F, t) {
+    const c = P.c, cx0 = F.hat[0] + 4, cy0 = F.hat[1] + 40, dep = P.depth, N = 14, r0 = 52;
+    glowDot(c, cx0, cy0, 150, 150, '200,30,34', .32 * dep); glowDot(c, RX, GY + 3, 120, 14, '190,20,34', .6);
+    for (let i = 0; i < N; i++) { const a0 = i / N * 6.2832 + Math.sin(t * .2 + i * 1.7) * .04, len = (34 + 46 * hsh(i * 3.3)) * (.8 + .2 * Math.sin(t * .7 + i * 2.1)) * (.5 + .5 * dep), cur = .26 + .1 * Math.sin(t * .45 + i);
+      tongue(c, cx0 + Math.cos(a0) * (r0 - 5), cy0 + Math.sin(a0) * (r0 - 5), Math.cos(a0), Math.sin(a0), len, r0 * .17 * (.8 + .4 * hsh(i)), cur, 1.5, 1, i * 1.1 + t * .5); }
+    c.fillStyle = '#0b0407'; disc(c, cx0, cy0, r0);
+    c.strokeStyle = 'rgba(255,90,40,.55)'; c.lineWidth = 5; c.beginPath(); c.arc(cx0, cy0, r0 + 1, 0, 7); c.stroke(); c.strokeStyle = '#fff0b8'; c.lineWidth = 1.8; c.beginPath(); c.arc(cx0, cy0, r0, 0, 7); c.stroke();
+  },
+  front(P, F, t) { const c = P.c; lineP(c, F.edge, 3.4, 'rgba(255,110,40,.35)'); lineP(c, F.edge, 1.1, '#fff0b8'); glowDot(c, F.tip[0], F.tip[1], 8, 8, '255,200,120', .6); }
+};
 // =========================================================== BLOOD 1: THE BLADE TELLS IT
 OPTS.blood1 = {
   name: 'THE BLADE TELLS IT', note: 'blade and sword hand red and dripping; hem soaked dark and creeping up as the night deepens; wet footprints; body stays black',
@@ -269,7 +315,7 @@ OPTS.void2 = {
   front() {}
 };
 const LIST = [['today', 'TODAY', [['blood', 'BLOOD'], ['fire', 'FIRE'], ['light', 'LIGHT'], ['void', 'VOID']]],
-  ['fire', 'FIRE', [['fire1', 'BLACK FIRE'], ['fire2', 'HE IS THE FIRE'], ['fire3', 'SUN BEHIND']]],
+  ['fire', 'FIRE', [['fire1', 'BLACK FIRE'], ['fire2', 'HE IS THE FIRE'], ['fire3', 'SUN BEHIND'], ['fire4', 'BLACK FLAMES'], ['fire5', 'BLACK SUN']]],
   ['blood', 'BLOOD', [['blood1', 'BLADE'], ['blood2', 'RED EDGE'], ['blood3', 'SHADOW']]],
   ['mercy', 'MERCY', [['light2', 'LIGHT, QUIET'], ['void2', 'VOID, QUIET']]]];
 const TODAY_NOTE = { blood: ['BLOOD, as it is', 'red dripping blade, red mist, red streaks of the eyes, spatter on the robe'], fire: ['FIRE, as it is', 'burning blade, flames behind the shoulders, embers, the ground lit'],
@@ -299,7 +345,7 @@ $('bDepth').onclick = () => { STATE.depth = (STATE.depth + 1) % 3; pick(STATE.o)
 function frame(now) { const P = STATE.panel; if (P) { const t = ((now - STATE.t0) / 1000) % LOOP; const o = P.render(t, DEPTHS[STATE.depth][1]); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o, 0, 0, cv.width, cv.height); } requestAnimationFrame(frame); }
 
 // ---- recording hooks: window.renderFrame(n) draws frame n of FRAMES (the loop at RFPS); ?rec=fire|blood|mercy lays three panels side by side
-const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { fire: ['fire1', 'fire2', 'fire3'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
+const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { fire: ['fire1', 'fire2', 'fire3'], fire2: ['fire4', 'fire5'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
 window.FRAMES = REC ? Math.round(LOOP * RFPS) : 0;
 function startRec() {
   document.documentElement.classList.add('rec'); const R = +(Q.R || 1.6), v = Q.size === 'game' ? FULL : CLOSE, depth = Q.depth ? DEPTHS[+Q.depth][1] : 1; const ps = RSET.map((k) => new Panel(k, v, R));
@@ -309,5 +355,5 @@ function startRec() {
   window.renderFrame(0);
 }
 loadAll(() => { buildBar(); if (REC) { startRec(); return; } layout(); addEventListener('resize', layout); requestAnimationFrame(frame);
-  window.snap = (opt, t, size, depth, Rr) => { const v = size === 'game' ? FULL : CLOSE, P = new Panel(opt, v, Rr || 2); return P.render(t, depth == null ? 1 : depth); }; });
+  window.snap = (opt, t, size, depth, Rr, red) => { const v = size === 'game' ? FULL : CLOSE, P = new Panel(opt, v, Rr || 2, !!red); return P.render(t, depth == null ? 1 : depth); }; });
 </script></body></html>
