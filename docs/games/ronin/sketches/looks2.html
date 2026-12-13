@@ -400,10 +400,11 @@ OPTS.void2 = {
 let GRB = 2;                                   // cell size of the flame field, units
 const RB = { x: 300, y: 70, w: 320, h: 266 };  // the stage rectangle the flame lives in
 const CAPN = 300, DT30 = 1 / 30;
-const SLUT = new Uint8Array(1024), SLUTF = new Uint8Array(1024); // density -> flat steps; the second keeps only the lit fringe
-{ const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const set = (a, b, col, al, fr) => { const c = hex(col); for (let i = Math.round(a * 255); i < Math.min(256, Math.round(b * 255)); i++) { SLUT[i * 4] = c[0]; SLUT[i * 4 + 1] = c[1]; SLUT[i * 4 + 2] = c[2]; SLUT[i * 4 + 3] = al; if (fr) { SLUTF[i * 4] = c[0]; SLUTF[i * 4 + 1] = c[1]; SLUTF[i * 4 + 2] = c[2]; SLUTF[i * 4 + 3] = al; } } };
-  set(.09, .15, '#c8162a', 255, 1); set(.15, .21, '#ff7a30', 255, 1); set(.21, .28, '#fff0b8', 255, 1); set(.28, 1.01, '#07030a', 255, 0); }
+let TRES = 1;                                  // cell size of the threshold pass, units (1 = crisp, 2 = cheaper and blockier)
+function makeLut(bands) { const b = new Uint8Array(1024), f = new Uint8Array(1024), hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  for (const [lo, hi, col, fr] of bands) { const c = hex(col); for (let i = Math.round(lo * 255); i < Math.min(256, Math.round(hi * 255)); i++) { b[i * 4] = c[0]; b[i * 4 + 1] = c[1]; b[i * 4 + 2] = c[2]; b[i * 4 + 3] = 255; if (fr) { f[i * 4] = c[0]; f[i * 4 + 1] = c[1]; f[i * 4 + 2] = c[2]; f[i * 4 + 3] = 255; } } } return { b, f }; }
+const LUT_BLACK = makeLut([[.09, .14, '#c8162a', 1], [.14, .2, '#ff7a30', 1], [.2, .27, '#fff0b8', 1], [.27, 1.01, '#07030a', 0]]);
+const LUT_WHITE = makeLut([[.09, .13, '#46607c', 1], [.13, .2, '#9cc0e8', 1], [.2, 1.01, '#f6faff', 0]]);
 const EDGES = {};  // per pose, made once: where his outline faces up (tops) and sideways (sides), stage units
 function edgesOf(F) { if (EDGES[F.p]) return EDGES[F.p]; const w = Math.ceil(RB.w / 2), h = Math.ceil(RB.h / 2), c = mk(w, h), x = c.getContext('2d', { willReadFrequently: true });
   x.setTransform(.5, 0, 0, .5, -RB.x / 2, -RB.y / 2); paintBody(x, F, { tint: '#000' }); const a = x.getImageData(0, 0, w, h).data, B = (i, j) => i >= 0 && j >= 0 && i < w && j < h && a[(j * w + i) * 4 + 3] > 110, tops = [], sides = [];
@@ -415,42 +416,51 @@ function ringBase(p, tag, layers) { const k = p + tag; if (RINGS[k]) return RING
   return (RINGS[k] = c); }
 function ringDraw(P, F, tag, layers, t, gap, alpha = 1) { // the baked outline of his body for this pose; the gap tile (scrolling) eats it so it crawls
   let src = ringBase(F.p, tag, layers); const c = P.c;
-  if (gap) { const tm = P._rt || (P._rt = mk(BOX.w, BOX.h)), x = tm.getContext('2d'), tile = gapTile(), ts = 96, oy = (t * 22) % ts, ox = (t * 6) % ts; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, BOX.w, BOX.h); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'destination-in';
-    for (let yy = -ts; yy < BOX.h + ts; yy += ts) for (let xx = -ts; xx < BOX.w + ts; xx += ts) x.drawImage(tile, xx - ox, yy - oy, ts, ts); src = tm; }
+  if (gap) { const tm = P._rt || (P._rt = mk(BOX.w, BOX.h)), key = F.p + Math.floor(t * 12); // the gaps crawl at 12 steps a second, so the masked ring is rebuilt only then
+    if (P._rk !== key) { P._rk = key; const x = tm.getContext('2d'), tile = gapTile(), ts = 128, oy = (t * 22) % ts, ox = (t * 6) % ts; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, BOX.w, BOX.h); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'destination-in';
+      for (let yy = -ts; yy < BOX.h + ts; yy += ts) for (let xx = -ts; xx < BOX.w + ts; xx += ts) x.drawImage(tile, xx - ox, yy - oy, ts, ts); } src = tm; }
   c.imageSmoothingEnabled = true; c.globalAlpha = alpha; c.drawImage(src, BOX.x, BOX.y, BOX.w, BOX.h); c.globalAlpha = 1; }
 const FIRE_RING = [['#d8301e', 3.6, 0], ['#ffe9a0', 2.4, 0]];
 const SPR = (() => { let c = null; return () => { if (c) return c; c = mk(32, 32); const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.62)'); g.addColorStop(.7, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return c; }; })();
-OPTS.sf = {
-  name: 'FIRE', world: 'red', note: 'his outline burns black with a lit fringe; particles shed from his edge, blade and sleeve stretch into wisps and stream back in a cut. DEPTH grows it.',
-  init(P) { const S = P.st, gw = Math.ceil(RB.w / GRB), gh = Math.ceil(RB.h / GRB); S.gw = gw; S.gh = gh; S.sd = 4242; S.n = 0; for (const k of ['x', 'y', 'vx', 'vy', 'ag', 'lf', 'r', 'al']) S[k] = new Float32Array(CAPN);
-    S.dc = mk(gw, gh); S.dx = S.dc.getContext('2d', { willReadFrequently: true }); S.bc = mk(gw, gh); S.bx = S.bc.getContext('2d'); S.fc = mk(gw, gh); S.fx = S.fc.getContext('2d'); S.bi = S.bx.createImageData(gw, gh); S.fi = S.fx.createImageData(gw, gh); },
+function mkFlame(C) { return {
+  name: C.name, world: C.world, note: C.note,
+  init(P) { const S = P.st, gw = Math.ceil(RB.w / GRB), gh = Math.ceil(RB.h / GRB), mw = Math.ceil(RB.w / TRES), mh = Math.ceil(RB.h / TRES); Object.assign(S, { gw, gh, mw, mh, sd: C.seed, n: 0 }); for (const k of ['x', 'y', 'vx', 'vy', 'ag', 'lf', 'r', 'al']) S[k] = new Float32Array(CAPN);
+    S.dc = mk(gw, gh); S.dx = S.dc.getContext('2d', { willReadFrequently: true }); S.mc = mk(mw, mh); S.mx = S.mc.getContext('2d', { willReadFrequently: true }); S.bc = mk(mw, mh); S.bx = S.bc.getContext('2d'); S.fc = mk(mw, mh); S.fx = S.fc.getContext('2d'); S.bi = S.bx.createImageData(mw, mh); S.fi = S.fx.createImageData(mw, mh); },
   step(P, F, t, dt) {
-    const S = P.st, rnd = rngOf(P), d = P.depth, Fp = figAt(t - dt), E = edgesOf(F), wx = clamp(-(F.tip[0] - Fp.tip[0]) / dt * .07, -70, 70), sp = Math.hypot(F.tip[0] - Fp.tip[0], F.tip[1] - Fp.tip[1]) / dt;
+    const S = P.st, rnd = rngOf(P), d = P.depth, Fp = figAt(t - dt), E = edgesOf(F), wx = clamp(-(F.tip[0] - Fp.tip[0]) / dt * .07, -70, 70) * C.curl, sp = Math.hypot(F.tip[0] - Fp.tip[0], F.tip[1] - Fp.tip[1]) / dt;
     const add = (x, y, vx, vy, life, r, al) => { if (S.n >= CAPN) return; const i = S.n++; S.x[i] = x; S.y[i] = y; S.vx[i] = vx; S.vy[i] = vy; S.ag[i] = 0; S.lf[i] = life; S.r[i] = r; S.al[i] = al; };
-    const up = lerp(.75, 1.15, d), life = lerp(.55, 1.0, d), rr = lerp(.75, 1.05, d);
-    const nT = Math.round(lerp(2, 6, d)), nS = Math.round(lerp(1, 2, d));
-    for (let i = 0; i < nT && E.tops.length; i++) { const k = ((rnd() * E.tops.length / 2) | 0) * 2; add(E.tops[k] + (rnd() - .5) * 2, E.tops[k + 1] - 1, wx * .5 + (rnd() - .5) * 8, -(24 + rnd() * 26) * up, life * (.8 + .5 * rnd()), (8 + rnd() * 5) * rr, .5 + .25 * rnd()); }
-    for (let i = 0; i < nS && E.sides.length; i++) { const k = ((rnd() * E.sides.length / 2) | 0) * 2; add(E.sides[k], E.sides[k + 1], wx * .5 + (rnd() - .5) * 14, -(14 + rnd() * 16) * up, life * .7 * (.8 + .5 * rnd()), (6 + rnd() * 3) * rr, .45); }
-    const nB = 1 + Math.min(9, Math.round(sp / 90)), nA = 1 + Math.min(4, Math.round(sp / 220)); // the blade, and the sleeve, shed more the faster they move
+    const up = lerp(.75, 1.15, d) * C.up, life = lerp(.55, 1.0, d) * C.life, rr = lerp(.75, 1.05, d);
+    const nT = Math.round(lerp(3, 8, d) * C.emit), nS = rnd() < .35 ? 1 : 0;
+    for (let i = 0; i < nT && E.tops.length; i++) { const k = ((rnd() * E.tops.length / 2) | 0) * 2; add(E.tops[k] + (rnd() - .5) * 2, E.tops[k + 1] - 1, wx * .5 + (rnd() - .5) * 8 * C.curl, -(24 + rnd() * 26) * up, life * (.8 + .5 * rnd()), (5.2 + rnd() * 3.4) * rr, .55 + .25 * rnd()); }
+    for (let i = 0; i < nS && E.sides.length; i++) { const k = ((rnd() * E.sides.length / 2) | 0) * 2; add(E.sides[k], E.sides[k + 1], wx * .5 + (rnd() - .5) * 14 * C.curl, -(14 + rnd() * 16) * up, life * .55 * (.8 + .5 * rnd()), (4 + rnd() * 2) * rr, .4); }
+    const nB = 1 + Math.min(9, Math.round(sp / 90)), nA = 1 + Math.min(4, Math.round(sp / 220));
     for (let i = 0; i < nB; i++) { const j = (rnd() * 11) | 0, u = rnd(), px = lerp(Fp.edge[j][0], F.edge[j][0], u), py = lerp(Fp.edge[j][1], F.edge[j][1], u), vx = (F.edge[j][0] - Fp.edge[j][0]) / dt * .12, vy = (F.edge[j][1] - Fp.edge[j][1]) / dt * .12;
-      add(px, py - 1, vx + wx + (rnd() - .5) * 10, vy - (16 + rnd() * 22) * up, life * 1.15 * (.8 + .5 * rnd()), (5.5 + rnd() * 3) * rr, .55); }
-    for (let i = 0; i < nA; i++) { const u = rnd(), px = lerp(F.sF[0], F.H[0], u), py = lerp(F.sF[1], F.H[1], u) - 2; add(px, py, wx + (rnd() - .5) * 10, -(18 + rnd() * 20) * up, life * (.8 + .5 * rnd()), (6 + rnd() * 3) * rr, .5); }
+      add(px, py - 1, vx + wx + (rnd() - .5) * 10 * C.curl, vy - (16 + rnd() * 22) * up, life * 1.15 * (.8 + .5 * rnd()), (5.5 + rnd() * 3) * rr, .55); }
+    for (let i = 0; i < nA; i++) { const u = rnd(), px = lerp(F.sF[0], F.H[0], u), py = lerp(F.sF[1], F.H[1], u) - 2; add(px, py, wx + (rnd() - .5) * 10 * C.curl, -(18 + rnd() * 20) * up, life * (.8 + .5 * rnd()), (6 + rnd() * 3) * rr, .5); }
     let n = S.n; for (let i = 0; i < n; i++) { S.ag[i] += dt; if (S.ag[i] >= S.lf[i]) { n--; for (const k of ['x', 'y', 'vx', 'vy', 'ag', 'lf', 'r', 'al']) S[k][i] = S[k][n]; i--; continue; }
-      const cx = (nz(S.x[i], S.y[i] + t * 18, 34) - .5) * 120, cy = (nz(S.x[i] + 50, S.y[i] + t * 9, 28) - .5) * 36; S.vx[i] += (wx + cx - S.vx[i]) * Math.min(1, dt * 3.2); S.vy[i] += cy * dt * 2.2; S.x[i] += S.vx[i] * dt; S.y[i] += S.vy[i] * dt; } S.n = n;
+      const cx = (nz(S.x[i], S.y[i] + t * 18, 34) - .5) * 120 * C.curl, cy = (nz(S.x[i] + 50, S.y[i] + t * 9, 28) - .5) * 36 * C.curl; S.vx[i] += (wx + cx - S.vx[i]) * Math.min(1, dt * 3.2); S.vy[i] += cy * dt * 2.2; S.x[i] += S.vx[i] * dt; S.y[i] += S.vy[i] * dt; } S.n = n;
   },
   behind(P, F, t) {
-    const S = P.st, gw = S.gw, gh = S.gh, x = S.dx, spr = SPR(), dtf = t - P.simT; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, gw, gh); x.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < S.n; i++) { const u = S.ag[i] / S.lf[i], px = S.x[i] + S.vx[i] * dtf, py = S.y[i] + S.vy[i] * dtf, r = (S.r[i] * Math.pow(1 - u, .95) + .5) / GRB, al = S.al[i] * (1 - u * .5), vl = Math.hypot(S.vx[i], S.vy[i]) || 1, st = r * (.3 + 3.2 * u * u), tx = -S.vx[i] / vl * st, ty = -S.vy[i] / vl * st, X = (px - RB.x) / GRB, Y = (py - RB.y) / GRB;
+    const c = P.c; if (C.ribbon && !(window.NOFX & 8)) ribbonIII(P, F, t);
+    const S = P.st, gw = S.gw, gh = S.gh, mw = S.mw, mh = S.mh, x = S.dx, spr = SPR(), dtf = t - P.simT; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, gw, gh); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < S.n; i++) { const u = S.ag[i] / S.lf[i], px = S.x[i] + S.vx[i] * dtf, py = S.y[i] + S.vy[i] * dtf, r = (S.r[i] * Math.pow(1 - u, .95) + .5) / GRB, al = S.al[i] * (1 - u * .5), vl = Math.hypot(S.vx[i], S.vy[i]) || 1, st = r * (.3 + C.str * u * u), tx = -S.vx[i] / vl * st, ty = -S.vy[i] / vl * st, X = (px - RB.x) / GRB, Y = (py - RB.y) / GRB;
       x.globalAlpha = al; x.drawImage(spr, X - r, Y - r, r * 2, r * 2); x.globalAlpha = al * .85; x.drawImage(spr, X + tx - r * .8, Y + ty - r * .8, r * 1.6, r * 1.6); if (st > r * 1.6) { x.globalAlpha = al * .7; x.drawImage(spr, X + tx * .5 - r * .85, Y + ty * .5 - r * .85, r * 1.7, r * 1.7); } }
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    const src = x.getImageData(0, 0, gw, gh).data, bd = S.bi.data, fd = S.fi.data, kb = .14;
-    for (let j = 0; j < gh; j++) { const bias = kb * clamp((205 - (RB.y + j * GRB)) / 100, 0, 1.3); for (let i = 0, o = j * gw * 4; i < gw; i++, o += 4) { let v = src[o + 3] / 255 - bias; const k = (v <= 0 ? 0 : v >= 1 ? 255 : (v * 255) | 0) * 4;
-      bd[o] = SLUT[k]; bd[o + 1] = SLUT[k + 1]; bd[o + 2] = SLUT[k + 2]; bd[o + 3] = SLUT[k + 3]; fd[o] = SLUTF[k]; fd[o + 1] = SLUTF[k + 1]; fd[o + 2] = SLUTF[k + 2]; fd[o + 3] = SLUTF[k + 3]; } }
+    let src; const mx = S.mx; if (TRES === GRB) src = x.getImageData(0, 0, gw, gh).data; else { mx.imageSmoothingEnabled = true; mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, mw, mh); mx.drawImage(S.dc, 0, 0, mw, mh); src = mx.getImageData(0, 0, mw, mh).data; }
+    const bd = S.bi.data, fd = S.fi.data, kb = .2, LB = C.lut.b, LF = C.lut.f;
+    for (let j = 0; j < mh; j++) { const bias = kb * clamp((205 - (RB.y + j * TRES)) / 100, 0, 1.3) * C.narrow; for (let i = 0, o = j * mw * 4; i < mw; i++, o += 4) { const v = src[o + 3] / 255 - bias, k = (v <= 0 ? 0 : v >= 1 ? 255 : (v * 255) | 0) * 4;
+      bd[o] = LB[k]; bd[o + 1] = LB[k + 1]; bd[o + 2] = LB[k + 2]; bd[o + 3] = LB[k + 3]; fd[o] = LF[k]; fd[o + 1] = LF[k + 1]; fd[o + 2] = LF[k + 2]; fd[o + 3] = LF[k + 3]; } }
     S.bx.putImageData(S.bi, 0, 0); S.fx.putImageData(S.fi, 0, 0);
-    const c = P.c; c.imageSmoothingEnabled = true; c.drawImage(S.bc, RB.x, RB.y, gw * GRB, gh * GRB); ringDraw(P, F, 'fire', FIRE_RING, t, true);
+    c.imageSmoothingEnabled = true; c.drawImage(S.bc, RB.x, RB.y, mw * TRES, mh * TRES); if (!(window.NOFX & 4)) ringDraw(P, F, C.tag, C.ring, t, C.gap);
   },
-  front(P, F, t) { const c = P.c, S = P.st; c.imageSmoothingEnabled = true; c.drawImage(S.fc, RB.x, RB.y, S.gw * GRB, S.gh * GRB); lineP(c, F.edge, 3.4, 'rgba(210,30,40,.4)'); hotEyes(P, F, t); embersIII(P, F, t, true); }
-};
+  front(P, F, t) { const c = P.c, S = P.st; c.imageSmoothingEnabled = true; c.globalAlpha = C.fringeA; c.drawImage(S.fc, RB.x, RB.y, S.mw * TRES, S.mh * TRES); c.globalAlpha = 1; lineP(c, F.edge, 3.4, C.bladeGlow); if (!(window.NOFX & 2)) hotEyes(P, F, t); if (!(window.NOFX & 1)) { if (C.motes) motesIII(P, F, t); else embersIII(P, F, t, true); } }
+}; }
+function ribbonIII(P, F, t) { const c = P.c; for (let k = 1; k <= 16; k++) { const a = figAt(t - k * .03), b = figAt(t - (k - 1) * .03), al = 1 - k / 17; if (Math.hypot(a.tip[0] - b.tip[0], a.tip[1] - b.tip[1]) < .3) continue;
+  c.fillStyle = `rgba(236,244,255,${.5 * al})`; c.beginPath(); c.moveTo(a.mid[3][0], a.mid[3][1]); c.lineTo(a.tip[0], a.tip[1]); c.lineTo(b.tip[0], b.tip[1]); c.lineTo(b.mid[3][0], b.mid[3][1]); c.closePath(); c.fill(); lineP(c, [a.tip, b.tip], 1 + 2.4 * al, `rgba(150,184,224,${.9 * al})`); } }
+function motesIII(P, F, t) { const c = P.c; for (let i = 0; i < 14; i++) { const per = 3 + hsh(i) * 1.6, u = (t / per + hsh(i + 7)) % 1, Fb = figAt(t - u * per), m = i % 3, sx = m === 0 ? Fb.hat[0] + (hsh(i) - .5) * 50 : m === 1 ? Fb.hat[0] + (hsh(i + 3) - .5) * 90 : Fb.tip[0], sy = m === 2 ? Fb.tip[1] : Fb.hat[1] + 20 + hsh(i + 1) * 20;
+  c.globalAlpha = Math.sin(Math.PI * u) * .9; glowDot(c, sx + Math.sin(t * .8 + i) * 5, sy - u * 80, 5, 5, '230,242,255', .5); c.fillStyle = '#f4f8ff'; disc(c, sx + Math.sin(t * .8 + i) * 5, sy - u * 80, 1.1 + hsh(i) * .7); } c.globalAlpha = 1; }
+OPTS.sf = mkFlame({ name: 'FIRE', world: 'red', note: 'his outline burns black with a lit fringe; particles shed from edge, blade and sleeve stretch into wisps and stream back in a cut', seed: 4242, lut: LUT_BLACK, tag: 'fire', ring: FIRE_RING, gap: true, up: 1.3, curl: 1, life: 1.1, emit: 1, str: 3.6, narrow: 1, fringeA: .5, bladeGlow: 'rgba(210,30,40,.4)' });
+OPTS.sv = mkFlame({ name: 'VOID', world: '', note: 'the mirror: a white cold flame, slower and straighter, tearing into long thin wisps; pale blue fringe with a blue-grey line outside; the blade a clean white edge with a long ribbon in a cut', seed: 99, lut: LUT_WHITE, tag: 'void', ring: [['#46607c', 3.6, 0], ['#ffffff', 2.3, 0]], gap: false, up: .6, curl: .35, life: 1.35, emit: .8, str: 6.5, narrow: 1.25, fringeA: .5, bladeGlow: 'rgba(120,160,210,.4)', motes: true, ribbon: true });
 OPTS.sb = {
   name: 'BLOOD', world: 'peach', note: 'a thin red rim (dark line, red, pale core) so it reads on the lower red sky too, a slow red mist at his feet, and the blade and sword hand red and dripping. Nothing on his body.',
   paint(P, F, f, t) { paintBody(f, F); lineP(f, [F.sF, bend(F.sF, F.H, 3), F.H], 5.4, 'rgba(140,10,22,.88)'); f.fillStyle = 'rgba(150,12,24,.95)'; disc(f, F.H[0], F.H[1], 3.6); paintKatana(f, F); f.save(); f.globalAlpha = .82; paintKatana(f, F, '#930a16'); f.restore(); lineP(f, F.edge, 1.6, 'rgba(226,24,40,.95)'); lineP(f, F.edge.slice(2, 8), .6, 'rgba(255,170,160,.75)'); },
@@ -462,8 +472,12 @@ OPTS.sb = {
       if (y < GY + 2) { c.fillStyle = '#8f0c1a'; c.beginPath(); c.ellipse(x, y, 1.5, 2.2 + tau * 1.6, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,170,160,.7)'; disc(c, x - .5, y - .6, .45); }
       else { const k = clamp((tau - Math.sqrt(Math.max(0, (GY - q[1]) / 120))) / .5, 0, 1); c.globalAlpha = (1 - k) * .9; c.fillStyle = '#8f0c1a'; c.beginPath(); c.ellipse(x, GY + 3, 2 + k * 6, .8 + k * 1.2, 0, 0, 7); c.fill(); c.globalAlpha = 1; } } }
 };
-OPTS.sl = Object.assign({}, OPTS.light2, { name: 'LIGHT', world: '' });
-OPTS.sv = Object.assign({}, OPTS.void2, { name: 'VOID', world: '' });
+OPTS.sl = {
+  name: 'LIGHT', world: '', note: 'the mirror of blood: a thin pale edge of light on his outline, the blade bright along its edge, a few slow motes rising from hat and shoulders; his robe stays black',
+  behind(P, F, t) { const d = P.depth; ringDraw(P, F, 'light', [['#c9b88a', 3.4, -1.1], ['#fff1c8', 2.4, -1.3], ['#ffffff', 1.2, -1.5]], t, false, .55 + .45 * d); const c = P.c; lineP(c, F.edge, 4, 'rgba(120,100,60,.35)'); lineP(c, F.edge, 2.3, 'rgba(255,238,190,.95)'); lineP(c, F.edge, .9, '#fff'); },
+  front(P, F, t) { const c = P.c, n = P.depth > .8 ? 7 : P.depth > .5 ? 5 : 3; for (let i = 0; i < n; i++) { const per = 3.2 + hsh(i) * 1.4, u = (t / per + hsh(i + 7)) % 1, Fb = figAt(t - u * per), sx = Fb.hat[0] + (hsh(i + 2) - .5) * (i % 2 ? 90 : 40), sy = Fb.hat[1] + (i % 2 ? 24 : 4), x = sx + Math.sin(t * .8 + i) * 5, y = sy - u * 70;
+    c.globalAlpha = Math.sin(Math.PI * u) * .95; glowDot(c, x, y, 6, 6, '255,240,200', .5); c.fillStyle = '#fffaf0'; disc(c, x, y, 1.2 + hsh(i) * .8); } c.globalAlpha = 1; lineP(c, F.edge, 1.2, 'rgba(255,252,235,.95)'); }
+};
 const LIST = [['set', 'THE SET', [['sf', 'FIRE'], ['sb', 'BLOOD'], ['sl', 'LIGHT'], ['sv', 'VOID']]],
   ['fire3', 'FIRE III', [['fa1', 'A HEAT'], ['fa2', 'A HEAT BLACK'], ['fb1', 'B PARTICLES'], ['fb2', 'B BLACK'], ['fc1', 'C NOISE'], ['fc2', 'C BLACK']]],
   ['today', 'TODAY', [['blood', 'BLOOD'], ['fire', 'FIRE'], ['light', 'LIGHT'], ['void', 'VOID']]],
@@ -507,6 +521,7 @@ function startRec() {
   window.renderFrame(0);
 }
 loadAll(() => { buildBar(); if (REC) { startRec(); return; } layout(); addEventListener('resize', layout); requestAnimationFrame(frame);
+  window.setRes = (g, t) => { GRB = g; TRES = t; };
   window.bench = (opt, n, size, R) => { const P = new Panel(opt, size === 'game' ? FULL : CLOSE, R || 2.3, false), a = []; for (let i = 0; i < n; i++) { P.render(i / 30 + .01, 1); a.push(P.fxMs); } a.slice(5).sort((x, y) => x - y); const b = a.slice(5).sort((x, y) => x - y); return { med: b[b.length >> 1], p90: b[Math.floor(b.length * .9)] }; };
-  window.snap = (opt, t, size, depth, Rr, red) => { const v = size === 'game' ? FULL : CLOSE, P = new Panel(opt, v, Rr || 2, !!red); return P.render(t, depth == null ? 1 : depth); }; });
+  window.snap = (opt, t, size, depth, Rr, red) => { const v = size === 'game' ? FULL : CLOSE, P = new Panel(opt, v, Rr || 2, red); return P.render(t, depth == null ? 1 : depth); }; });
 </script></body></html>
