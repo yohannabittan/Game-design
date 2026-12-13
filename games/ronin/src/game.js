@@ -184,7 +184,10 @@ const TUNING = {
     { at: [935, 347], past: ['past-wilderness', 'THE ROAD BACK IS THE SAME ROAD.'], // 道 the road down to the village
       leg: [[548, 302], [560, 305], [572, 308], [583, 313], [596, 321, 0], [640, 341, 0], [672, 356, 0], [686, 364], [700, 372], [720, 379], [740, 385],
         [760, 391], [778, 397], [795, 395], [812, 388], [840, 378], [870, 368], [900, 358], [920, 352], [935, 347]] },
-    { at: [1185, 232] }, { at: [1380, 218] }, { at: [1766, 80] }], // not yet: the city gate, the city's heart, the palace
+    { at: [1185, 232], past: ['past-gate', 'THEY LOWERED THEIR EYES AND LET YOU PASS.'], // 門 the city gate (v0.31)
+      leg: [[935, 347], [965, 355], [995, 367], [1025, 375], [1060, 367], [1095, 352], [1120, 340], [1130, 325], [1133, 310], [1140, 295], [1160, 285], [1185, 276],
+        [1202, 265], [1210, 252], [1205, 242], [1192, 236], [1185, 232]] },
+    { at: [1380, 218] }, { at: [1766, 80] }], // not yet: the city's heart, the palace
   moon: 98, word: 52, seals: [34, -12], hit: [50, 140, 24], walk: 100, max: 5.5, cad: 1.7, fig: 0.72, glow: [46, 0.3], follow: 2.5, lead: 0.42, rest: 1 / 3,
   slop: 8, glide: 4.5, fling: 1800, catch: 80, show: [0.85, 1.6, 0.55], veil: 0.6, bring: 9, edge: 36 },
   // v0.12, night 1 at his hermitage (Art Pack 38). k: stage units per painting pixel; row: the painting's ground line, set on the stage's
@@ -229,6 +232,22 @@ const TUNING = {
       lights: [[637.9, 249.2, 5.7, 4], [290.8, 249.8, 5.7, 3.4], [489.9, 250.9, 4.6, 4], [408, 261.7, 5.7, 5.1], [141.7, 265.2, 6.8, 5.1], [583.2, 267.4, 6.8, 5.1],
         [651.5, 267.4, 8, 5.7], [694.8, 267.4, 8, 5.7], [274.8, 270.8, 6.8, 5.1], [511.5, 274.8, 5.7, 5.1], [177, 286.8, 10.2, 6.3], [315.8, 290.2, 6.8, 5.7]],
       flick: 0.2, glow: [6, 0.4], dawn: 0.35 },
+    // v0.31, night 5 at the city gate (Art Pack 52, measured from its layers). rx: where he stands, a third in from the left, the blank wall
+    // at his back; seed: the night's waves. door: the lit doorway [left, right]; its right leaf stands in front of whatever is behind it, so a
+    // man there is drawn only left of it (reach: a man whose middle is further left than this from the leaf can't reach behind it and is drawn
+    // unclipped); from: where a walker begins, behind the leaf; out: his middle once his whole figure is in front of the light (from then he can
+    // be struck); gap: the column, each man leaving the doorway this long after the one before [least, more by chance]. eave: the lower roof's
+    // tiles [x, his feet] from its tip up into the gatehouse, whose edge (hide) a thrower comes out from behind (from: where he begins), where
+    // he crouches to drop (perch: its low tip, the only place up there a crouching man is whole on an 844 x 390 screen), and his leap's upward
+    // speed (hop: he steps off; the roof's 200 would lift his head off the top). bank: the moat's stepped bank, where a climber comes up [from,
+    // to]. rim: as the road's; out: the doorway's light [full, gone], where a black figure needs none; climb: a climber is rimmed wherever he
+    // is (the moat's face is dark). flame: the fire-basket [x, y, radius, strength], wavering by flick; glow: the doorway's light from within
+    // [x, y, radius, strength] and spill: on the paving before it [x, y, half-width, half-height, strength], both laid once in the kept picture.
+    // crane (v0.31.1): the dawn's rise here (ending.crane elsewhere), low enough that he stands whole at its foot at 874 x 402 and 844 x 390
+    gate: { rx: 300, seed: 505, crane: 66, door: [721, 847], reach: 160, from: 877, out: 822, gap: [0.5, 0.4],
+      eave: { tiles: [[560, 103], [575, 94], [600, 93], [620, 88], [640, 82], [660, 76], [680, 69], [700, 63], [720, 57]], hide: 688, from: 712, perch: 568, hop: 0 },
+      bank: [645, 715], rim: { near: 22, col: '#f6cfba', L: [120, 160], R: [560, 595], out: [712, 735], up: 20, climb: 1, a: 0.9, w: 1.3, lit: 2.4 },
+      flame: [591, 232, 26, 0.5], glow: [784, 246, 74, 0.2], spill: [784, 327, 92, 12, 0.22], flick: 0.18 },
   },
   // v0.12, the brush (night 1): kneel: his kneeling hand (that painting's pixel), the brush's point he holds there (its end) and its angle (degrees, facing right); paper and stone:
   // stage units before his hand [from, to]; rise: seconds he takes to stand; tassel: its spring and damping, how far his hand's speed swings it
@@ -365,7 +384,8 @@ const TUNING = {
     road: [-80, 6, 48, 56, 0.036] },
 };
 const T = TUNING, ST = T.stage;
-const W = ST.w, H = ST.h, GY = ST.ground, RX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd;
+const W = ST.w, H = ST.h, GY = ST.ground, MX = ST.ronin, K = ST.fig, PY = GY - ST.upper, PLX = ST.upperEnd; // MX: the stage's middle, where the words and the incense stand
+let RX = MX; // v0.31: where he stands, set as a night begins (the gate's own place, T.place.gate.rx; every other night the middle) and back at the middle when it ends
 
 // ---------- the waves (plain data). Each fighter: [kit, side (-1 left, 1 right), arrival, delay s]. Arrivals: walk (along the roof),
 // climb (up over the front edge), drop (seen on the higher roof behind, crouches, leaps down), beam (runs the beam across the back, leaps over).
@@ -382,6 +402,23 @@ const OPENING = [
 ];
 const POOL = [['throw', 'throw', 'slash', 'slash', 'spear', 'throw', 'armor'], [9, 'heavy', 'brute', 'spear'], [11, 'armor', 'heavy', 'slash']]; // the base pool, then [from wave, ...added]
 const ARRIVE = [[0.4, 'walk'], [0.62, 'climb'], [0.82, 'drop'], [1, 'beam']];
+// v0.31, night 5, the city gate: one way in. Every man comes from the right (side 1): out of the lit doorway (walk; a beam, but for the thrower),
+// along the eave and down (a thrower's drop or beam), or up the moat's bank (climb; another's drop). The column: the doorway's men leave one
+// behind another (gateWaves). The first nine teach it: two swordsmen in file; a halberdier behind a swordsman; a thrower on the eave above an
+// armoured man; a heavy alone; a brute with two throwers; then mixed files of three and four. The pool is night 4's with one more armoured
+// man and one more halberdier.
+const GATE_OPENING = [
+  [['slash', 1, 'walk', 0], ['slash', 1, 'walk', 0.7]],
+  [['slash', 1, 'walk', 0], ['spear', 1, 'walk', 0.7]],
+  [['armor', 1, 'walk', 0], ['throw', 1, 'drop', 1.6]],
+  [['heavy', 1, 'walk', 0]],
+  [['brute', 1, 'walk', 0], ['throw', 1, 'walk', 0.8], ['throw', 1, 'drop', 0.6]],
+  [['slash', 1, 'walk', 0], ['spear', 1, 'walk', 0.6], ['armor', 1, 'walk', 1.3], ['throw', 1, 'beam', 0.9]],
+  [['armor', 1, 'walk', 0], ['slash', 1, 'walk', 0.7], ['spear', 1, 'walk', 1.3], ['throw', 1, 'walk', 2.1]],
+  [['heavy', 1, 'walk', 0], ['slash', 1, 'walk', 0.8], ['spear', 1, 'walk', 1.5], ['slash', 1, 'climb', 1.0]],
+  [['brute', 1, 'walk', 0], ['armor', 1, 'walk', 0.8], ['spear', 1, 'walk', 1.5], ['slash', 1, 'walk', 2.2], ['throw', 1, 'drop', 1.2]],
+];
+const GATE_POOL = [['throw', 'throw', 'slash', 'slash', 'spear', 'spear', 'throw', 'armor', 'armor'], [9, 'heavy', 'brute', 'spear'], [11, 'armor', 'heavy', 'slash']];
 
 // ---------- v0.6, the journey: four nights, each one entry. opening: its first waves, then pool ([kits], then [from wave, ...added]) and
 // sizes (how many at once, by wave; the last repeats; none: night 4's own rule, TUNING.waves); twist: the night's one rule ('wind': gusts bend
@@ -403,10 +440,12 @@ const NIGHTS = [
     opening: [[['throw', 1, 'walk', 0]], [['slash', -1, 'walk', 0]], [['throw', -1, 'walk', 0], ['slash', 1, 'walk', 0.6]], [['throw', 1, 'walk', 0], ['throw', -1, 'climb', 0.5]],
       [['slash', 1, 'walk', 0], ['throw', -1, 'drop', 0.4], ['throw', -1, 'walk', 1.0]]] },
   { id: 4, ch: '道', word: 'the way', glyph: 'way', place: 'way', twist: null, secs: T.run.secs, lv: { fire: [20, 45, 80], void: [30, 65, 105] }, samurai: T.ways.samurai, seed: T.run.seed, pool: POOL, opening: OPENING },
+  { id: 5, ch: '門', word: 'gate', glyph: 'gate', place: 'way', twist: null, secs: T.run.secs, lv: { fire: [25, 55, 95], void: [25, 55, 90] }, samurai: T.ways.samurai, seed: T.place.gate.seed, pool: GATE_POOL, opening: GATE_OPENING, gate: true, rx: T.place.gate.rx }, // v0.31: the city gate
 ];
 let NT = NIGHTS[3]; // the night being played (the journey picks it; the checks' plain setScene('play') gets night 4, today's night)
 const nightOf = (id) => NIGHTS.find((n) => n.id === +id) || NIGHTS[3];
 function makeWaves(seed, N = NIGHTS[3]) {
+  if (N.gate) return gateWaves(seed, N);
   const r = makeRng(seed), WV = T.waves, out = [], OP = N.opening, PL = N.pool;
   const mk = (kit, s, arr, d) => ({ kit, s, arr, d, j: r(), seed: (r() * 4294967296) >>> 0 });
   for (let i = 0; i < WV.count; i++) {
@@ -421,6 +460,26 @@ function makeWaves(seed, N = NIGHTS[3]) {
         const kit = r.pick(pool), q = r();
         items.push(mk(kit, side, ARRIVE.find((a) => q < a[0])[1], t));
         t += 0.15 + 0.4 * r(); side = r() < 0.6 ? -side : side;
+      }
+    }
+    out.push({ items, gap: Math.max(WV.gapMin, WV.gap - i * WV.gapStep) + r() * WV.gapJit });
+  }
+  return out;
+}
+
+function gateWaves(seed, N) { // v0.31: night 5's waves: all from the right; the doorway's men in a column, gap apart; the eave's and the bank's alongside
+  const r = makeRng(seed), WV = T.waves, G = T.place.gate, out = [], door = (kit, arr) => arr === 'walk' || (arr === 'beam' && kit !== 'throw');
+  const mk = (kit, s, arr, d) => ({ kit, s, arr, d, j: r(), seed: (r() * 4294967296) >>> 0 });
+  for (let i = 0; i < WV.count; i++) {
+    const items = [];
+    if (i < N.opening.length) N.opening[i].forEach((h) => items.push(mk(...h)));
+    else {
+      const pool = N.pool[0].slice();
+      for (const [from, ...k] of N.pool.slice(1)) if (i >= from) pool.push(...k);
+      let t = 0;
+      for (let k = 0, n = i < WV.late ? WV.size : WV.sizeLate; k < n; k++) {
+        const kit = r.pick(pool), q = r(), arr = ARRIVE.find((a) => q < a[0])[1];
+        if (door(kit, arr)) { items.push(mk(kit, 1, arr, t)); t += G.gap[0] + G.gap[1] * r(); } else items.push(mk(kit, 1, arr, Math.max(0, t - 0.3)));
       }
     }
     out.push({ items, gap: Math.max(WV.gapMin, WV.gap - i * WV.gapStep) + r() * WV.gapJit });
@@ -516,7 +575,7 @@ const PAST = [ // the past as it is told: [painting, its caption (the designer's
 // v0.15: the story's words, all here (drafts, the designer's to change): the line before each night; the crest's line and its painting; night
 // 4's dawn, what was held back ([painting, caption], as PAST)
 const STORY = {
-  lines: { 1: 'AFTER ALL THESE YEARS, THEY HAVE FOUND YOU.', 2: 'THE BOY WOULD BE A MAN BY NOW.', 3: 'SOMETHING IN THAT CUT FEELS FAMILIAR.', 4: 'THE ROAD GOES DOWN INTO THE WORLD.' },
+  lines: { 1: 'AFTER ALL THESE YEARS, THEY HAVE FOUND YOU.', 2: 'THE BOY WOULD BE A MAN BY NOW.', 3: 'SOMETHING IN THAT CUT FEELS FAMILIAR.', 4: 'THE ROAD GOES DOWN INTO THE WORLD.', 5: 'THE GATE YOU WALKED OUT OF.' },
   crest: 'YOU KNOW THIS CREST.', crestArt: 'past-crest',
   past: { 4: [
     ['past-students', 'YOUR STUDENTS WANTED THE BOY DEAD.'],
@@ -534,9 +593,10 @@ const MEMS = [
   { key: 'down', name: 'THE ROAD DOWN', stop: 3, road: 3, tell: { blood: 4, mercy: 4 } },
   { key: 'crest', name: 'THE CREST', stop: 3, got: () => !!EN.save.get('crestSeen', false), tell: { blood: 4, mercy: 4 } },
   { key: 'students', name: 'HIS STUDENTS', stop: 3, got: () => !!EN.save.get('dawn4Seen', false), tell: { blood: 4, mercy: 4 } },
+  { key: 'gate', name: 'THE GATE', stop: 4, road: 4, tell: { blood: 5, mercy: 5 } }, // v0.31
 ];
 // v0.21.1: where a tied scroll's memory waits, said by the line a tap on it writes (drafts, the designer's to change)
-const TIED = { twenty: 'IT RETURNS AT THE FIRST DAWN, WATCHED TO ITS END.', forest: 'IT WAITS ON THE WALK TO THE FOREST.', pass: 'IT WAITS ON THE WALK TO THE PASS.', down: 'IT WAITS ON THE WALK DOWN.', crest: 'IT WAITS ON A FALLEN SWORD, ON THE FOURTH NIGHT.', students: 'IT RETURNS AT THE FOURTH DAWN.' };
+const TIED = { twenty: 'IT RETURNS AT THE FIRST DAWN, WATCHED TO ITS END.', forest: 'IT WAITS ON THE WALK TO THE FOREST.', pass: 'IT WAITS ON THE WALK TO THE PASS.', down: 'IT WAITS ON THE WALK DOWN.', crest: 'IT WAITS ON A FALLEN SWORD, ON THE FOURTH NIGHT.', students: 'IT RETURNS AT THE FOURTH DAWN.', gate: 'IT WAITS ON THE WALK TO THE GATE.' };
 // v0.21: each memory told two more ways (drafts, the designer's to change): [blood, mercy] for each panel's caption, by its painting (PAST's,
 // STORY's); the road's three and the crest by their memory, as their paintings show elsewhere with other words. A panel not here has no caption
 // in either. Today's words (PAST, STORY, the road's stops) are the plain telling. tell (in MEMS): the night whose blood (or fire) seal opens the
@@ -556,6 +616,7 @@ const TELL = {
   forest: ['YOU RAN THIS WAY ONCE.', 'THESE TREES LET YOU PASS ONCE.'],
   pass: ['THE COLD NEVER LEFT YOU.', 'THE WIND CARRIED NOTHING OF YOU BACK.'],
   down: ['EVERY ROAD LEADS BACK TO THEM.', 'THE SAME ROAD, AND A DIFFERENT MAN.'],
+  gate: ['NO ONE DARED TO STOP YOU.', 'THEY COULD NOT RAISE A HAND TO YOU.'], // v0.31
   crest: ['YOUR OWN HOUSE. YOUR OWN BLADES.', 'THEY ARE YOURS. THEY ALWAYS WERE.'],
   'past-students': ['THEY WERE RIGHT TO WANT IT FINISHED.', 'THEY WERE YOUNG, AND AFRAID OF WHAT MERCY COSTS.'],
   'past-disarm': ['YOU SHAMED THEM BEFORE THE ENEMY.', 'YOU TOOK ONLY WHAT COULD BE GIVEN BACK.'],
@@ -609,10 +670,11 @@ const BRUSH = { file: 'brush', grip: [360, 256], tip: [1498, 258], knot: [88, 28
 const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], w: 1536, h: 707, paint: ['paint-scroll-falls', 'paint-scroll-mountain', 'paint-scroll-circle', 'paint-scroll-pine-heron', 'paint-scroll-back', 'paint-line'] }; // paint: v0.14.2, his paintings; if they fail the place is as it was
 // v0.14: nights 2 and 3's places (Art Pack 41), each three layers on the hermitage's canvas, back to front
 const PLC = { 2: { key: 'forest', files: ['forest-back', 'forest-mid', 'forest-ground'] }, 3: { key: 'pass', files: ['pass-back', 'pass-mid', 'pass-ground'] },
-  4: { key: 'down', files: ['road-back', 'road-mid', 'road-ground'] } }; // v0.17: night 4 on the road down (Art Pack 42)
+  4: { key: 'down', files: ['road-back', 'road-mid', 'road-ground'] }, // v0.17: night 4 on the road down (Art Pack 42)
+  5: { key: 'gate', files: ['gate-back', 'gate-mid', 'gate-ground'] } }; // v0.31: night 5 at the city gate (Art Pack 52)
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
@@ -620,8 +682,8 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
-  for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, gate: PLC[5].files, brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
+  for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt, T.road.stops[4].past[0]].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together // v0.31: and the gate's painting
   sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
   sets.mark = SECRET_ART; // v0.26
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
@@ -635,7 +697,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -689,7 +751,8 @@ function perfResult() {
   if (f.dn || f.re) Object.assign(out, { slowN: f.slow, msDark: f.dn ? r1(f.dsum / f.dn) : 0, darkN: f.dn, slowDark: f.dslow, darkMost: f.dmost, re: f.re, slowRe: f.rslow }); // v0.11.1, night 3: where its time goes
   return out;
 }
-function newRun() {
+function newRun(fight) {
+  RX = fight && NT.rx || MX; // v0.31: the gate's place in its night's fight (v0.31.1: the title, the smith and a memory's run stand him at the middle)
   S = {
     now: 0, fighters: [], shots: [], halves: [], parts: [], decals: [], floats: [], slashes: [], pending: [], cl: [], calls: [], disarms: 0, noBlood: -9,
     night: NT, waves: makeWaves(NT.seed, NT), wi: 0, wtimer: T.run.firstWave, idc: 0,
@@ -717,8 +780,11 @@ function climbAt(b) {
   return { off, up, clipB: GY - 4 + clamp((17 - off) / 17, 0, 1) * 44 };
 }
 // A fighter you can see can be cut. The one exception is a climber whose head is still under the roof's edge.
+const eaveDown = (e) => e.eave && e.state === 'walkh' && e.x <= T.place.gate.eave.hide - 22; // v0.31.1: out from behind the gatehouse on the eave: drawn, rimmed and queued behind, not yet touchable (hid)
 const hid = (e) => {
   if (e.hideX && e.state === 'walkh' && e.x > e.hideX) return true; // v0.12: still behind the cliff, on the ledge above his home
+  if (e.door && e.state === 'adv' && e.x > T.place.gate.out) return true; // v0.31: not yet wholly out of the gatehouse's leaf, in front of its light
+  if (e.eave && e.state === 'walkh') return true; // v0.31.1: walking down the eave his head runs off the top of a phone's screen; he can be struck from his crouch at its tip
   if (e.state !== 'climb') return false;
   const c = climbAt(e);
   if (painted(e)) { const P = NP[npose(e)]; return e.y + ndy(e, true) + (P.top - P.by) * nsc(e) > c.clipB - T.cut.climbShow; }
@@ -891,7 +957,8 @@ function spawn(it, vl, vr) {
     hopping: false, done: false, parry: -1, r };
   if (it.kit === 'armor') b.pl = { helm: 1, padF: 1, padR: 1, chest: 1 };
   if (it.kit === 'heavy') b.pl = { mask: 1, padF: 1, padR: 1, chest: 1 };
-  if (hermOn()) hermArrive(b, it, vl, vr); // v0.12: night 1's arrivals come from what the painting shows
+  if (NT.gate) gateArrive(b, it, vl, vr); // v0.31: one way in
+  else if (hermOn()) hermArrive(b, it, vl, vr); // v0.12: night 1's arrivals come from what the painting shows
   else if (placeOn() && (it.arr === 'drop' || it.arr === 'beam')) placeArrive(b, it, vl, vr); // v0.14: from the forest's boughs, the pass's ledges
   else if (it.arr === 'climb') { b.state = 'climb'; b.x = RX + s * (120 + it.j * 230); }
   else if (it.arr === 'drop') { b.x = s < 0 ? vl - 40 : vr + 40; b.y = b.gy = PY; b.state = 'walkh'; b.tx = s < 0 ? PLX - 24 : W - PLX + 24; b.land = RX + s * (100 + it.j * 130); }
@@ -1043,7 +1110,7 @@ const inSwing = (e) => e.state === 'strike' || (e.state === 'tell' && e.wt > 0 &
 const inView = (e) => e.x > VL + T.cut.view && e.x < VR - T.cut.view; // v0.12.1: at the hermitage too, before the cliff and his home (lit by his lamp, hermRims)
 function aheadDist(b) {
   let m = -1e3; const d = Math.abs(b.x - RX);
-  for (const o of S.fighters) { if (o === b || o.dead || o.disarmed || o.s !== b.s || hid(o) || o.state === 'leap') continue; const od = Math.abs(o.x - RX); if (od < d) m = m < 0 ? od : Math.min(m, od); }
+  for (const o of S.fighters) { if (o === b || o.dead || o.disarmed || o.s !== b.s || (hid(o) && !eaveDown(o)) || o.state === 'leap') continue; const od = Math.abs(o.x - RX); if (od < d) m = m < 0 ? od : NT.gate ? Math.max(m, od) : Math.min(m, od); } // v0.31: at the gate each man queues behind the one before him, so the column holds
   return m;
 }
 function toRecover(b, backstep) {
@@ -1066,9 +1133,10 @@ function updFighter(b, dt) {
     const dx = b.tx - b.x, mv = (st === 'run' ? M.runBeam : M.walkHigh) * dt; b.f = Math.sign(dx) || b.f; if (st === 'run') b.ph += dt * 5;
     if (Math.abs(dx) <= mv) { b.x = b.tx; b.state = 'cr'; b.st = 0; b.wt = st === 'run' ? 0.34 : 0.6; b.f = Math.sign(b.land - b.x) || b.f; snd.tell('hop'); }
     else b.x += Math.sign(dx) * mv;
+    if (b.eave) b.y = b.gy = eaveY(b.x); // v0.31: down the gate's eave, on its tiles
   }
   else if (st === 'cr') {
-    if (b.st >= b.wt) { const v0 = b.wt < 0.4 ? -250 : -200, tt = (-v0 + Math.sqrt(v0 * v0 + 2 * M.gravity * (GY - b.y))) / M.gravity; b.vy = v0; b.vx = (b.land - b.x) / tt; b.state = 'leap'; b.st = 0; snd.whiff(); }
+    if (b.st >= b.wt) { const v0 = b.eave ? -T.place.gate.eave.hop : b.wt < 0.4 ? -250 : -200, tt = (-v0 + Math.sqrt(v0 * v0 + 2 * M.gravity * (GY - b.y))) / M.gravity; b.vy = v0; b.vx = (b.land - b.x) / tt; b.state = 'leap'; b.st = 0; snd.whiff(); }
   }
   else if (st === 'leap') {
     b.vy += M.gravity * dt; b.x += b.vx * dt; b.y += b.vy * dt;
@@ -2590,6 +2658,7 @@ function drawNinja(b) {
   const P = NP[npose(b)], st = b.state, live = st === 'tell' || st === 'strike' || st === 'cr', tp = st === 'tell' ? clamp(b.st / b.wt, 0, 1) : (live ? 1 : 0), pu = 0.6 + 0.4 * Math.sin(now * 26);
   cx.save();
   if (st === 'climb') { const c = climbAt(b); cx.beginPath(); cx.rect(b.x - 130, GY - 300, 260, 300 + c.clipB - GY); cx.clip(); }
+  gateClip(b); // v0.31
   drawTies(b, P);
   const pv = npiv(b, P); blit(P.file, pv[0], pv[1], P.cx, P.cy, nsc(b), b.f);
   const kn = nKunai(b), ks = (T.paint.kunai * b.sc / K) / (KUNAI.tip[0] - KUNAI.grip[0]);
@@ -2613,6 +2682,7 @@ function drawFig(b) {
   const pn = fpn(b), P = FPOSE[b.kit].p[pn], s = fsc(b), st = b.state, live = st === 'tell' || st === 'strike', tp = st === 'tell' ? clamp(b.st / b.wt, 0, 1) : (live ? 1 : 0), pu = 0.6 + 0.4 * Math.sin(now * 26);
   cx.save();
   if (st === 'climb') { const c = climbAt(b); cx.beginPath(); cx.rect(b.x - 160, GY - 360, 320, 360 + c.clipB - GY); cx.clip(); }
+  gateClip(b); // v0.31
   const Wp = fWeapon(b, pn);
   if (st === 'strike' && Wp && b.st < T.paint.trail) { // the blow's sweep: from the wind-up's blade to the blow's, fading
     const W0 = fWeapon(b, 'tell'), a0 = steelPts(W0), a1 = steelPts(Wp), k = 1 - b.st / T.paint.trail;
@@ -3077,12 +3147,12 @@ function drawBTHud(hud) {
   let d = 0; for (const m of pk.marks) if (m.k === 'dis') d++;
   const n = pk.marks.length, all = d >= pk.total, txt = `disarmed ${d} · ${inkNight() ? 'marked' : 'cut'} ${n - d} of ${pk.total}`, y = hud.t + 24;
   cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 19px Georgia,serif';
-  cx.lineJoin = 'round'; cx.lineWidth = 6; cx.strokeStyle = 'rgba(8,8,16,0.8)'; cx.strokeText(txt, RX, y); cx.fillStyle = all ? '#fff4cf' : PAPER; cx.fillText(txt, RX, y);
+  cx.lineJoin = 'round'; cx.lineWidth = 6; cx.strokeStyle = 'rgba(8,8,16,0.8)'; cx.strokeText(txt, MX, y); cx.fillStyle = all ? '#fff4cf' : PAPER; cx.fillText(txt, MX, y);
   cx.restore();
   if (pk.ph === 'draw') { // v0.11: the seconds left: a ring round the fingertip shrinks, and a thin line under the count
     const l = S.trail[S.trail.length - 1], rem = btLeft();
     if (S.down && l) { cx.strokeStyle = rem < 0.25 ? 'rgba(255,110,100,0.9)' : 'rgba(255,216,138,0.8)'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(l.x, l.y, 9 + 17 * rem, 0, Math.PI * 2); cx.stroke(); }
-    cx.fillStyle = 'rgba(241,232,212,0.2)'; cx.fillRect(RX - 50, y + 17, 100, 3); cx.fillStyle = rem < 0.25 ? '#ff7a70' : '#ffd88a'; cx.fillRect(RX - 50, y + 17, 100 * rem, 3);
+    cx.fillStyle = 'rgba(241,232,212,0.2)'; cx.fillRect(MX - 50, y + 17, 100, 3); cx.fillStyle = rem < 0.25 ? '#ff7a70' : '#ffd88a'; cx.fillRect(MX - 50, y + 17, 100 * rem, 3);
   }
   for (const c of pk.clangs) { const a = clamp(1 - (now - c.t) / 1.2, 0, 1); if (a <= 0) continue; cx.globalAlpha = a; line([[c.x - 9, c.y - 9], [c.x + 9, c.y + 9]], 3, '#fff'); line([[c.x + 9, c.y - 9], [c.x - 9, c.y + 9]], 3, '#fff'); cx.globalAlpha = 1; }
 }
@@ -3208,7 +3278,7 @@ const lvWord = (lv) => inkWord('lvl', LV_NAME[lv].toUpperCase(), LV_INK[lv]);
 const LVY = 44, LVD = { top: 0 }; // the name's centre below the HUD's top; for the checks, the top of its ink
 function drawLevelName(hud) {
   const pk = S.pk; if (pk && pk.ph !== 'fall') return;
-  const y = hud.t + LVY, B = T.balance.name; LVD.top = y - CAP.lvl / 2; const high = S.fighters.some((e) => !e.dead && e.y < GY - 60 && Math.abs(e.x - RX) < 110); // a fighter on the higher roof behind it: it steps back
+  const y = hud.t + LVY, B = T.balance.name; LVD.top = y - CAP.lvl / 2; const high = S.fighters.some((e) => !e.dead && e.y < GY - 60 && Math.abs(e.x - MX) < 110); // a fighter on the higher roof behind it: it steps back
   cx.save(); if (high) cx.globalAlpha = 0.35;
   const br = S.lvBreak, q = br ? (now - br.t) * 15 : 99; // q: the break's age in frames of the sketch (15 a second)
   if (q < 16) { // shattered: triangles of the word fly apart, a pale ring
@@ -3220,17 +3290,17 @@ function drawLevelName(hud) {
       for (const t of [[A, Bq, Cc], [Bq, D, Cc]]) {
         const gx = (t[0][0] + t[1][0] + t[2][0]) / 3, gy = (t[0][1] + t[1][1] + t[2][1]) / 3, sp = 0.5 + rr() * 1.1, vx = (gx - Wd / 2) * 0.13 * sp + (rr() - 0.5) * 2, vy = (gy - Ht / 2) * 0.2 * sp - 2 - rr() * 3, w = (rr() - 0.5) * 0.35;
         const al = q < 8 ? 1 : Math.max(0, 1 - (q - 8) / 8); if (al <= 0) continue;
-        cx.save(); cx.globalAlpha = al0 * al; cx.translate(RX - Wd / 2 + gx + vx * q, y - Ht / 2 + gy + vy * q + 0.55 * q * q); cx.rotate(w * q); cx.translate(-gx, -gy);
+        cx.save(); cx.globalAlpha = al0 * al; cx.translate(MX - Wd / 2 + gx + vx * q, y - Ht / 2 + gy + vy * q + 0.55 * q * q); cx.rotate(w * q); cx.translate(-gx, -gy);
         cx.beginPath(); cx.moveTo(t[0][0], t[0][1]); cx.lineTo(t[1][0], t[1][1]); cx.lineTo(t[2][0], t[2][1]); cx.closePath(); cx.clip();
         cx.shadowColor = LV_GLOW[br.lv]; cx.shadowBlur = 4 * DS; cx.drawImage(I.c, 0, 0, Wd, Ht); cx.restore();
       }
     }
-    if (q < 3) { cx.globalAlpha = al0 * (0.8 - q * 0.25); cx.strokeStyle = PALE; cx.lineWidth = 2; cx.beginPath(); cx.arc(RX, y, 30 + q * 22, 0, 7); cx.stroke(); }
+    if (q < 3) { cx.globalAlpha = al0 * (0.8 - q * 0.25); cx.strokeStyle = PALE; cx.lineWidth = 2; cx.beginPath(); cx.arc(MX, y, 30 + q * 22, 0, 7); cx.stroke(); }
     cx.restore(); return;
   }
   const N = S.lvName, age = N ? now - N.t : 99; if (age > B[0] + B[1] + B[2]) { cx.restore(); return; }
   const I = lvWord(N.lv), u = clamp(age / B[0], 0, 1), al = 1 - clamp((age - B[0] - B[1]) / B[2], 0, 1), sc = age < 0.08 ? 1.12 : 1;
-  cx.globalAlpha *= al; cx.translate(RX, y); cx.scale(sc, sc);
+  cx.globalAlpha *= al; cx.translate(MX, y); cx.scale(sc, sc);
   cx.beginPath(); cx.rect(-I.W / 2, -I.H / 2, I.W * u, I.H); cx.clip(); // the brush lays the name down left to right
   cx.shadowColor = LV_GLOW[N.lv]; cx.shadowBlur = (N.lv > 1 || N.lv === -3 ? 9 : 5) * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H); cx.shadowBlur = 2 * DS; cx.drawImage(I.c, -I.W / 2, -I.H / 2, I.W, I.H);
   cx.restore();
@@ -3238,7 +3308,7 @@ function drawLevelName(hud) {
 function drawNoBlood() { // every hand on the roof touched in one bullet time, nobody cut: a pale flash and the words
   const k = (now - S.noBlood) / 1.8; if (k < 0 || k > 1) return;
   cx.fillStyle = `rgba(255,250,244,${0.6 * clamp(1 - k / 0.22, 0, 1)})`; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20);
-  cx.save(); cx.globalAlpha = clamp(1 - (k - 0.55) / 0.45, 0, 1) * clamp(k / 0.06, 0, 1); cx.translate(RX, 128 - 10 * ease(clamp(k / 0.5, 0, 1)));
+  cx.save(); cx.globalAlpha = clamp(1 - (k - 0.55) / 0.45, 0, 1) * clamp(k / 0.06, 0, 1); cx.translate(MX, 128 - 10 * ease(clamp(k / 0.5, 0, 1)));
   cx.font = 'italic bold 44px Georgia,serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round'; cx.lineWidth = 6; cx.strokeStyle = 'rgba(20,4,10,0.85)'; cx.strokeText('no blood', 0, 0); cx.fillStyle = '#fffaf2'; cx.fillText('no blood', 0, 0);
   cx.restore();
 }
@@ -3487,7 +3557,7 @@ function smoke(x, y, a0) {
   }
 }
 function incense(y) {
-  const I = T.incense, L = I.len, x0 = RX - L / 2, D = S.dawn, k = clamp(S.clock / NT.secs, 0, 1), dt = clamp(now - INC.at, 0, 0.1);
+  const I = T.incense, L = I.len, x0 = MX - L / 2, D = S.dawn, k = clamp(S.clock / NT.secs, 0, 1), dt = clamp(now - INC.at, 0, 0.1);
   INC.at = now; INC.wind = chs(INC.wind, -(S.rn.face || 1) * (0.6 + 0.8 * WINDN(CL.t / 30)), 1.5, dt); // the sash's wind (clothStep)
   cx.fillStyle = '#2a1a1c'; rrect(x0 - 10, y - 3.5, 10, 7.5, 2); cx.fill(); cx.fillStyle = 'rgba(206,196,186,0.6)'; cx.fillRect(x0 - 9, y - 3.5, 8, 1.6); // a little dish of ash
   cx.fillStyle = 'rgba(241,232,212,0.16)'; cx.fillRect(x0, y - I.w / 2, L, I.w); // faint: the whole night's length
@@ -3670,6 +3740,11 @@ function endTap(p, E) { // until the ending is ready nothing goes again; after t
 // For the sword saint the sky darkens and the moon dims, so the white character glows, with a soft halo and slow rays.
 const RAYS = (() => { const r = makeRng(5); return Array.from({ length: 14 }, () => [r(), r()]); })();
 const MOTES = (() => { const r = makeRng(7); return Array.from({ length: 22 }, () => [r(), r(), r(), r()]); })();
+// v0.31.1: the dawn's two columns beside the moon: the words (the way, the count, the memory's notice) and the seal's (the seal, its name, the
+// power's line, the secrets). At the gate the seal's stands on the sky left of the moon and the words go right, over the gatehouse.
+const gateDawn = () => !!NT.gate && !!placeOn() && placeOn().key === 'gate';
+function dawnCols(v) { const M = endMoon(1), l = (v.hud.l + M.x - M.r) / 2, r = (v.hud.r + M.x + M.r) / 2; return gateDawn() ? { words: r, seal: l } : { words: l, seal: r }; }
+const dawnRoom = (v, x) => { const M = endMoon(1); return 2 * Math.min(Math.abs(x - M.x) - M.r, x < M.x ? x - v.hud.l : v.hud.r - x) - 8; }; // a line's width in a column
 const endCam = (D) => { const c = D.lost ? T.dawn.lost.cam : T.dawn.cam; return ease((D.t - c[0]) / (c[1] - c[0])); };
 const endMoon = (c) => ({ x: MCX, y: MCY + T.ending.moonDy * c, r: MR * (1 + T.ending.zoom * c) });
 function endSky(M, fy, dk, lt, c) {
@@ -3686,7 +3761,7 @@ function endSky(M, fy, dk, lt, c) {
   if (lt > 0) { // first light: a bright band opening from the middle along the horizon, in front of the low moon, behind the roofs
     const hw = Math.max(2, lt * (Wd / 2 + 60)), ly = hy - 40;
     for (const [vy, a, c0, c1] of [[84, 0.8, '255,214,170', '255,160,110'], [20, 1, '255,250,232', '255,226,176']]) {
-      cx.save(); cx.translate(RX, ly); cx.scale(hw / 60, vy / 60); g = cx.createRadialGradient(0, 0, 0, 0, 0, 60);
+      cx.save(); cx.translate(MX, ly); cx.scale(hw / 60, vy / 60); g = cx.createRadialGradient(0, 0, 0, 0, 0, 60);
       g.addColorStop(0, `rgba(${c0},${a * lt})`); g.addColorStop(0.5, `rgba(${c1},${0.4 * a * lt})`); g.addColorStop(1, `rgba(${c1},0)`);
       cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 60, 0, 7); cx.fill(); cx.restore();
     }
@@ -3711,7 +3786,7 @@ function hudFade(ctx, E, v, a) { // the fight's HUD, fading as the night ends
 function drawEnd(ctx, E, v) {
   if (scOn()) { scDraw(ctx, E, v, S.dawn); return; } // v0.12 B
   cx = ctx; DS = v.s * E.dpr; IV = 0; RIMC = '#f6cfba';
-  const D = S.dawn, A = T.dawn, c = endCam(D), fy = T.ending.crane * c, M = endMoon(c);
+  const D = S.dawn, A = T.dawn, c = endCam(D), fy = (gateDawn() ? T.place.gate.crane : T.ending.crane) * c, M = endMoon(c);
   const dk = D.top === 'saint' ? sstep(D.changeAt, D.changeAt + T.ending.saint.dark, D.t) : 0, lt = D.lost ? 0 : sstep(A.light[0], A.light[1], D.t);
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
   const q = (x) => Math.round(x * 200), back = layerFor('back', E, v, `${q(c)}|${q(dk)}|${q(lt)}|${moonKey()}|${!!moonArt()}`, () => endSky(M, fy, dk, lt, c)), fore = layerFor('fore', E, v, 'fore' + NT.id + hermOn() + !!placeOn(), drawFore);
@@ -3959,13 +4034,13 @@ function scDark(SC) { // how dark the place is: the cut through the dark; the da
 }
 function scCaption(ctx, E, v, str, u, d, al = 1) { // a panel's line, under its foot: brushed in left to right just after the panel, gone with it; never over the painting
   const C = T.scene.caption, u0 = u - C.delay, end = d[0] + d[1] + d[2]; if (u0 < 0 || u > end) return;
-  const I = inkWord('caption', str), y = T.scene.panel.y + T.scene.panel.h / 2 + C.below, k = Math.min(1, (VR - VL - 24) / I.W), w = I.W * k, x0 = RX - w / 2;
+  const I = inkWord('caption', str), y = T.scene.panel.y + T.scene.panel.h / 2 + C.below, k = Math.min(1, (VR - VL - 24) / I.W), w = I.W * k, x0 = MX - w / 2;
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = al * (1 - sstep(d[0] + d[1], end, u));
   ctx.beginPath(); ctx.rect(x0, y - I.H, w * ease(u0 / C.in), 2 * I.H); ctx.clip(); ctx.drawImage(I.c, x0, y - I.H * k / 2, w, I.H * k); ctx.restore();
 }
 function scWords(ctx, E, v, u) { // TWENTY YEARS AGO, in the game's brushed capitals: wiped in left to right, held, faded
   const d = T.scene.full.words, W_ = T.scene.words; if (u < 0 || u > d[0] + d[1] + d[2]) return;
-  const I = inkWord('past', 'TWENTY YEARS AGO'), e = ease(u / d[0]), a = 1 - sstep(d[0] + d[1], d[0] + d[1] + d[2], u), x0 = RX - I.W / 2;
+  const I = inkWord('past', 'TWENTY YEARS AGO'), e = ease(u / d[0]), a = 1 - sstep(d[0] + d[1], d[0] + d[1] + d[2], u), x0 = MX - I.W / 2;
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = a;
   ctx.beginPath(); ctx.rect(x0, W_.y - I.H, I.W * e, 2 * I.H); ctx.clip(); ctx.drawImage(I.c, x0, W_.y - I.H / 2, I.W, I.H); ctx.restore();
 }
@@ -4051,7 +4126,7 @@ function panelShow(ctx, E, v, key, file, u, d, o = {}) {
   const im = ART.im[file].im, h = o.h || Pn.h, w = o.w || h * im.width / im.height, P = panelGet(key, file, w, h, o.also);
   if (u < 0) return P;
   const a = (o.a != null ? o.a : 1) * (1 - sstep(d[0] + d[1], total, u)), rev = clamp(u / d[0], 0, 1), content = o.content ? o.content(P, u) : null;
-  const X = Math.round(E.dpr * (v.ox + ((o.x != null ? o.x : RX) - w / 2) * v.s)), Y = Math.round(E.dpr * (v.oy + ((o.y != null ? o.y : Pn.y) - h / 2) * v.s));
+  const X = Math.round(E.dpr * (v.ox + ((o.x != null ? o.x : MX) - w / 2) * v.s)), Y = Math.round(E.dpr * (v.oy + ((o.y != null ? o.y : Pn.y) - h / 2) * v.s));
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
   if (rev >= 1 && !content) ctx.drawImage(P.full, X, Y);
   else {
@@ -4109,7 +4184,7 @@ function lineStep(dt) { // held: he stands, nothing comes, the incense waits; th
 function lineCut() { const L = S.line, d = T.story.line.d; L.t = Math.max(L.t, d[0] + d[1]); L.held = false; }
 function storyLine(ctx, E, v, str, u, d, y, al = 1) { // a line in the captions' brushed capitals, laid down left to right, held, faded; dark-edged so it reads on the moon
   const I = inkWord('line', str), end = d[0] + d[1] + d[2]; if (u <= 0 || u > end) return;
-  const k = Math.min(1, (VR - VL - 24) / I.W), w = I.W * k, h = I.H * k, x0 = RX - w / 2, D_ = v.s * E.dpr;
+  const k = Math.min(1, (VR - VL - 24) / I.W), w = I.W * k, h = I.H * k, x0 = MX - w / 2, D_ = v.s * E.dpr;
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = al * (1 - sstep(d[0] + d[1], end, u));
   ctx.beginPath(); ctx.rect(x0, y - h, w * ease(clamp(u / d[0], 0, 1)), 2 * h); ctx.clip();
   ctx.shadowColor = 'rgba(10,7,9,0.95)'; ctx.shadowBlur = 6 * D_; for (let i = 0; i < 2; i++) ctx.drawImage(I.c, x0, y - h / 2, w, h);
@@ -4256,8 +4331,21 @@ const GLYPH_WAY = [
   { pts: [[0.06, 0.44], [0.14, 0.43], [0.225, 0.41], [0.225, 0.41], [0.205, 0.5], [0.2, 0.56], [0.235, 0.64], [0.235, 0.68]], w: 0.05, seed: 353, end: 'stop', press: [[2, 0.2, 0.04]] },
   { pts: [[0.05, 0.75], [0.17, 0.73], [0.27, 0.735], [0.45, 0.8], [0.62, 0.845], [0.83, 0.83]], w: 0.06, seed: 359, end: 'sweep', press: [[4, 0.3, 0.08]], tail: 4 },
 ];
-const GLYPHS = { moon: GLYPH_MOON, storm: GLYPH_STORM, shadow: GLYPH_SHADOW, way: GLYPH_WAY };
-const GLYPH_OK = { moon: true, storm: true, shadow: true, way: true };
+// v0.31: 門 (gate), 8 strokes, two halves: 1 the left side, straight down; 2 the left half's top, turning down its right side to the box's foot;
+// 3, 4 the left box's middle and foot; 5 the right half's left side, down to its box's foot; 6 the right half's top, turning down the long
+// right side and hooking left at the foot; 7, 8 the right box's middle and foot.
+const GLYPH_GATE = [
+  { pts: [[0.16, 0.06], [0.158, 0.5], [0.155, 0.96]], w: 0.085, seed: 81, end: 'stop', press: [[0, 0.2, 0.04]] },
+  { pts: [[0.16, 0.075], [0.3, 0.072], [0.415, 0.068], [0.415, 0.068], [0.418, 0.25], [0.418, 0.43]], w: 0.072, seed: 83, end: 'stop', press: [[2, 0.22, 0.03]] },
+  { pts: [[0.175, 0.248], [0.3, 0.246], [0.405, 0.243]], w: 0.062, seed: 87, end: 'stop', press: [[2, 0.2, 0.05]] },
+  { pts: [[0.175, 0.42], [0.3, 0.418], [0.405, 0.415]], w: 0.062, seed: 89, end: 'stop', press: [[2, 0.2, 0.05]] },
+  { pts: [[0.585, 0.065], [0.584, 0.25], [0.582, 0.435]], w: 0.075, seed: 91, end: 'stop', press: [[0, 0.2, 0.04]] },
+  { pts: [[0.585, 0.075], [0.72, 0.071], [0.855, 0.066], [0.855, 0.066], [0.862, 0.3], [0.858, 0.7], [0.852, 0.935], [0.852, 0.935], [0.76, 0.865]], w: 0.085, seed: 93, end: 'hook', press: [[2, 0.24, 0.03], [6, 0.14, 0.03]], tail: 7 },
+  { pts: [[0.6, 0.248], [0.72, 0.246], [0.84, 0.243]], w: 0.062, seed: 97, end: 'stop', press: [[2, 0.2, 0.05]] },
+  { pts: [[0.6, 0.42], [0.72, 0.418], [0.84, 0.415]], w: 0.062, seed: 99, end: 'stop', press: [[2, 0.2, 0.05]] },
+];
+const GLYPHS = { moon: GLYPH_MOON, storm: GLYPH_STORM, shadow: GLYPH_SHADOW, way: GLYPH_WAY, gate: GLYPH_GATE };
+const GLYPH_OK = { moon: true, storm: true, shadow: true, way: true, gate: true };
 // the circle (ensō): one stroke from the lower left, round over the top and back down, closed as far as the score reaches
 const GLYPH_CIRCLE = [{ pts: [[0.2, 0.74], [0.1, 0.5], [0.18, 0.24], [0.43, 0.13], [0.68, 0.22], [0.78, 0.48], [0.7, 0.75], [0.46, 0.88], [0.27, 0.82]], w: 0.085, seed: 71, end: 'sweep', press: [[1, 0.12, 0.08]], tail: 6 }];
 const INK_TONES = { lost: ['#4f4a4d', '#837c7f'], ronin: ['#0a0709', '#33262c'], samurai: ['#5e0a13', '#a31b26'], saint: ['#f3d6c4', '#ffffff'] };
@@ -4557,7 +4645,7 @@ const swordReady = (id) => !!(SWORDS[id] && (SWORDS[id].kat || (SWA[id] && SWA[i
 const wornDef = () => { if (!NT || NT.id === 1) return KAT; const id = wornId(); swordLoad(id); return swordReady(id) && !SWORDS[id].kat ? SWORDS[id] : KAT; };
 function endWords(ctx, E, v, D) { // beside the character: the way, then the seal's name, who fell and who went home; the seal and (v0.11) its name under it
   const a = sstep(D.nameAt, D.nameAt + T.ending.text, D.t), b = sstep(D.textAt, D.textAt + T.ending.text, D.t); if (a <= 0) return;
-  const M = endMoon(1), hud = v.hud, lx = (hud.l + M.x - M.r) / 2, rx = (hud.r + M.x + M.r) / 2, y = 188;
+  const M = endMoon(1), hud = v.hud, C = dawnCols(v), lx = C.words, rx = C.seal, y = 188;
   const say = (txt, x, yy, font, col, al, boxes) => {
     cx.font = font; cx.globalAlpha = al; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.strokeStyle = 'rgba(8,6,8,0.85)'; cx.strokeText(txt, x, yy); cx.fillStyle = col; cx.fillText(txt, x, yy);
     const w = cx.measureText(txt).width, h = parseFloat(font.match(/(\d+)px/)[1]); boxes.push([x - w / 2, yy - h / 2, x + w / 2, yy + h / 2]);
@@ -4567,7 +4655,7 @@ function endWords(ctx, E, v, D) { // beside the character: the way, then the sea
     const sl = D.lost ? null : D.seal; D.said = D.poem || [wayLine(sl)];
     if (D.poem) { // v0.23: his poem, the longest line as large as the room left of the moon allows; no count line
       cx.font = `italic bold ${POEM.size}px Georgia,serif`;
-      const room = M.x - M.r - hud.l - 2 * POEM.pad, wmax = Math.max(...D.poem.map((l) => cx.measureText(l).width)), sz = Math.max(15, Math.min(POEM.size, Math.floor(POEM.size * room / wmax))), lh = sz * POEM.lead;
+      const room = dawnRoom(v, lx) + 8 - 2 * POEM.pad, wmax = Math.max(...D.poem.map((l) => cx.measureText(l).width)), sz = Math.max(15, Math.min(POEM.size, Math.floor(POEM.size * room / wmax))), lh = sz * POEM.lead;
       D.poem.forEach((l, i) => say(l, lx, y + 30 + (i - 1) * lh, `italic bold ${sz}px Georgia,serif`, PAPER, sstep(D.textAt + i * POEM.gap, D.textAt + i * POEM.gap + POEM.fade, D.t), boxes));
     } else if (sl) say(D.said[0], lx, y + 16, 'italic bold 22px Georgia,serif', SEAL_COL[sl][3], al, boxes); // the seal's way, in its colour; no score
     else say(D.said[0], lx, y + 16, 'bold 15px system-ui,sans-serif', PAPER, al, boxes);
@@ -4858,6 +4946,40 @@ function placeArrive(b, it, vl, vr) { // the roof's drop: out along a bough or l
   b.x = side < 0 ? vl - 40 : vr + 40; b.y = b.gy = py; b.tx = px; b.state = beam ? 'run' : 'walkh';
   b.land = beam ? RX - s * (80 + j * 70) : RX + s * (100 + j * 130);
 }
+// =====================================================================================================================================
+// v0.31 (prd-v0.31.md): night 5 at the city gate (Art Pack 52), drawn as the road down is. One way in: every man comes from the right, out of
+// the lit doorway (from behind its right leaf, untouchable until his whole figure is in front of the light), along the eave and down (only a
+// thrower), or up the moat's stepped bank. He stands a third in from the left, the blank wall at his back (T.place.gate.rx). The doorway's
+// light is laid in the kept picture; a frame adds only the fire-basket's flame. Should the paintings fail, the rooftop, the same men from the right.
+// =====================================================================================================================================
+function gateArrive(b, it, vl, vr) {
+  const G = T.place.gate, j = it.j, a = it.arr; b.s = 1; b.f = -1;
+  if (!placeOn()) { // the rooftop: from the right's roof or edge; a beam would land him behind the ronin, so he drops instead
+    if (a === 'climb') { b.state = 'climb'; b.x = RX + 120 + j * 230; }
+    else if (a === 'drop' || a === 'beam') { b.x = vr + 40; b.y = b.gy = PY; b.state = 'walkh'; b.tx = W - PLX + 24; b.land = RX + 100 + j * 130; }
+    else b.x = vr + 40;
+    return;
+  }
+  if (b.kit === 'throw' && (a === 'drop' || a === 'beam')) { b.eave = 1; b.state = 'walkh'; b.x = G.eave.from; b.y = b.gy = eaveY(b.x); b.tx = G.eave.perch; b.land = RX + 100 + j * 130; }
+  else if (a === 'climb' || a === 'drop') { b.state = 'climb'; b.x = lerp(G.bank[0], G.bank[1], j); }
+  else { b.door = 1; b.x = G.from; }
+}
+function eaveY(x) { const P = T.place.gate.eave.tiles; let i = 1; while (i < P.length - 1 && P[i][0] < x) i++; const [a, b] = [P[i - 1], P[i]]; return lerp(a[1], b[1], clamp((x - a[0]) / (b[0] - a[0]), 0, 1)); }
+// what of a man the gatehouse hides: on the paving, everything right of the doorway's right leaf; on the eave, everything inside the gatehouse
+const gateCut = (e) => (!NT.gate || !placeOn() ? Infinity : e.eave && e.state === 'walkh' ? T.place.gate.eave.hide : e.gy >= GY - 1 && e.state !== 'climb' && e.x > T.place.gate.door[1] - T.place.gate.reach ? T.place.gate.door[1] : Infinity); // only a man near enough to reach behind the leaf (a clip costs a frame dearly)
+function gateClip(e) { const c = gateCut(e); if (c === Infinity) return; cx.beginPath(); cx.rect(VL - 400, VT - 400, c - VL + 400, VB - VT + 800); cx.clip(); }
+function gateFx() { // the fire-basket's flame, wavering; returns the draws made (the doorway's light is laid once in the kept picture, gateBake)
+  const G = T.place.gate, dim = 1 - 0.65 * IV, fl = (k) => 1 - G.flick * (0.5 + 0.5 * Math.sin(now * (7.3 + k) + k) * Math.sin(now * (2.9 + k * 0.4) + 2 * k)), [fx, fy, fr, fa] = G.flame;
+  hermSprites(); cx.save(); cx.globalCompositeOperation = 'lighter';
+  cx.globalAlpha = fa * fl(0) * dim; cx.drawImage(HFX.glow, fx - fr, fy - fr, 2 * fr, 2 * fr); cx.globalAlpha = 0.9 * fa * fl(1) * dim; cx.drawImage(HFX.glow, fx - 7, fy - 9, 14, 18);
+  cx.restore(); return 2;
+}
+function gateBake(x, d) { // the doorway's light from within and on the paving before it, laid on the kept picture (d: its pixels per painting pixel)
+  const G = T.place.gate, q = d / T.herm.k, [gx, gy, gr, ga] = G.glow, [sx, sy, sw, sh, sa] = G.spill; hermSprites();
+  x.save(); x.setTransform(q, 0, 0, q, 0, -hermY0() * q); x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = ga; x.drawImage(HFX.glow, gx - gr, gy - gr * 1.3, 2 * gr, 2.6 * gr); x.globalAlpha = sa; x.drawImage(HFX.glow, sx - sw, sy - sh, 2 * sw, 2 * sh);
+  x.restore();
+}
 const PCV = {}; // each place's kept copies at the screen's pixel size: night, bullet time's tint, and the swaying strips cut out of them
 function tinted(c0) { const c = Object.assign(document.createElement('canvas'), { width: c0.width, height: c0.height }), x = c.getContext('2d'); x.drawImage(c0, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = T.herm.tint; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(c0, 0, 0); return c; }
 function placeCanvas(P, blood) {
@@ -4866,7 +4988,8 @@ function placeCanvas(P, blood) {
   const cut = Sw ? Sw.strips.map(([a, b]) => [Math.round(a * d), Math.round(b * d) - Math.round(a * d), Math.round(Sw.rows * d)]) : [];
   if (!C.night) {
     const c = Object.assign(document.createElement('canvas'), { width: Math.round(HERM.w * d), height: Math.round(HERM.h * d) }), x = c.getContext('2d');
-    P.files.forEach((f, i) => { x.drawImage(ART.im[f].im, 0, 0, c.width, c.height); if (!i) for (const [X, w, h] of cut) x.clearRect(X, 0, w, h); if (!i && T.place[P.key].lights) C.win = villageCut(c, x, d); }); // the swaying trunks are laid each frame
+    P.files.forEach((f, i) => { x.drawImage(ART.im[f].im, 0, 0, c.width, c.height); if (!i) for (const [X, w, h] of cut) x.clearRect(X, 0, w, h); if (!i && T.place[P.key].lights) C.win = villageCut(c, x, d); });
+    if (P.key === 'gate') gateBake(x, d); // v0.31 // the swaying trunks are laid each frame
     C.night = c;
     C.strips = cut.map(([X, w, h]) => { const q = Object.assign(document.createElement('canvas'), { width: w, height: h }); q.getContext('2d').drawImage(ART.im[P.files[0]].im, X / d, 0, w / d, h / d, 0, 0, w, h); return { c: q, b: tinted(q), x: X * T.herm.k / d, w: w * T.herm.k / d, h: h * T.herm.k / d }; });
   }
@@ -4942,6 +5065,8 @@ function placeFx() {
     windStreaks(g); // the storm's air, as on the roof
   } else if (P.key === 'down') {
     n += villageLights(villageFlick); // v0.17: the village's lights far below; nothing else moves
+  } else if (P.key === 'gate') {
+    n += gateFx(); // v0.31: the flame and the doorway's light
   } else {
     placeLanterns().forEach(([x, y], i) => { lantern(x, y, lanternLit(i)); n++; }); // the night's lanterns on the posts and cairns, behind the men
     const Sn = Pp.snow;
@@ -4957,8 +5082,14 @@ function placeFx() {
 }
 // a man before a dark mass of the place: rimmed on the light's side and round both flanks of it, wider toward the light (the moon; in the
 // forest, near the stone lantern, it)
-function placeZone(e) { const R = T.place[placeOn().key].rim; return R.up && e.gy < GY - R.up ? 1 : Math.max(1 - sstep(R.L[0], R.L[1], e.x), sstep(R.R[0], R.R[1], e.x)); } // v0.17: up: off the road, before the bough or the eave
-const climbClip = (e, f) => { if (e.state !== 'climb') { f(); return; } cx.save(); cx.beginPath(); cx.rect(e.x - 300, VT - 400, 600, climbAt(e).clipB - VT + 400); cx.clip(); f(); cx.restore(); }; // a climber's rim only above the edge
+function placeZone(e) { // v0.17: up: off the road, before the bough or the eave; v0.31: climb: a climber anywhere; out: where the light behind him ends the right's dark
+  const R = T.place[placeOn().key].rim; if ((R.up && e.gy < GY - R.up) || (R.climb && e.state === 'climb')) return 1;
+  return Math.max(1 - sstep(R.L[0], R.L[1], e.x), sstep(R.R[0], R.R[1], e.x) * (R.out ? 1 - sstep(R.out[0], R.out[1], e.x) : 1));
+}
+const climbClip = (e, f) => { // a climber's rim only above the edge; v0.31: none where the gatehouse hides him
+  const g = gateCut(e); if (e.state !== 'climb' && g === Infinity) { f(); return; }
+  cx.save(); cx.beginPath(); cx.rect(e.x - 300, VT - 400, Math.min(600, g - e.x + 300), (e.state === 'climb' ? climbAt(e).clipB : VB + 400) - VT + 400); cx.clip(); f(); cx.restore();
+};
 function placeRim(e, sil) {
   const R = T.place[placeOn().key].rim, my = midY(e); let lx = MCX, ly = MCY, col = R.col;
   if (R.warm) { const [wx, wy] = T.place.forest.lamp, u = 1 - clamp(Math.hypot(wx - e.x, wy - my) / R.near, 0, 1); col = lc(R.col, R.warm, u); lx = lerp(lx, wx, Math.min(1, 2 * u)); ly = lerp(ly, wy, Math.min(1, 2 * u)); }
@@ -4966,9 +5097,15 @@ function placeRim(e, sil) {
   climbClip(e, () => { sil(ux * R.lit, uy * R.lit, col); sil(-uy * w, ux * w, col); sil(uy * w, -ux * w, col); }); // the light's side and both flanks of it (three, not four: night 3's frame)
 }
 const placeClimb = (e) => e.state === 'climb' && !!placeOn(); // v0.15.1: drawn from his first frame, though he cannot be cut yet
-const placeLit = (e) => !e.dead && (!hid(e) || placeClimb(e)) && e.x > VL - 60 && e.x < VR + 60 && placeZone(e) > 0.02;
+const placeLit = (e) => !e.dead && (!hid(e) || placeClimb(e) || eaveDown(e)) && e.x > VL - 60 && e.x < VR + 60 && placeZone(e) > 0.02;
+const onPaving = (e) => e.gy >= GY - 1 && e.state !== 'climb' && e.state !== 'leap';
+function rimBuried(e, ms, near) { // another man on the paving stands on his spot (within near), as big or bigger and drawn over him: his rim is under that man's
+  if (!onPaving(e)) return false; const fs = S.fighters, i = fs.indexOf(e);
+  return ms.some((o) => o !== e && onPaving(o) && Math.abs(o.x - e.x) < near && (o.sc > e.sc + 0.01 || (Math.abs(o.sc - e.sc) <= 0.01 && (o.y > e.y || (o.y === e.y && fs.indexOf(o) > i)))));
+}
 function placeRims() { // night 2 (night 3's are made with the dark's, drawShadow)
-  const R = T.place[placeOn().key].rim, ms = S.fighters.filter(placeLit); if (!ms.length) return;
+  const R = T.place[placeOn().key].rim; let ms = S.fighters.filter(placeLit); if (!ms.length) return;
+  if (R.near) ms = ms.filter((e) => !rimBuried(e, ms, R.near)); // v0.31.1: in a backed-up column one rim stands for men stacked on one spot
   for (let i = 0; i < ms.length;) { const n = rimBatch(ms, i, placeRim); for (let k = i; k < i + n; k++) rimLay(ms[k], (1 - 0.5 * IV) * R.a * placeZone(ms[k])); i += n; }
 }
 // ---------- the brush in his hands: the piece at the katana's grip and scale, its tip where the blade's was; the tassel hangs from its knot
@@ -5409,7 +5546,7 @@ function giftBegin(D, had) { // the dawn at which a seal opens a power for the f
 }
 function giftDraw(ctx, E, v, D) { // the line, brushed in the seal's colour under its name, broken in two where it would not fit
   if (!D.gift || D.t < D.giftAt) return;
-  const L = T.power.line, M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, room = 2 * Math.min(x - M.x - M.r, v.hud.r - x) - 8, col = SEAL_COL[D.seal][3], tone = [col, hexLerp(col, PAPER, 0.3)]; // a shade paler than the seal's name: blood's red must read on the dark
+  const L = T.power.line, x = dawnCols(v).seal, room = dawnRoom(v, x), col = SEAL_COL[D.seal][3], tone = [col, hexLerp(col, PAPER, 0.3)]; // a shade paler than the seal's name: blood's red must read on the dark
   const str = POWER_LINE[D.gift], one = inkWord('gift', str, tone), ws = str.split(' '), half = Math.ceil(ws.length / 2);
   const rows = one.w <= room ? [str] : [ws.slice(0, half).join(' '), ws.slice(half).join(' ')], y0 = 174 + T.card.dawnName + L.below, u = clamp((D.t - D.giftAt) / L.at[1], 0, 1);
   cx = ctx; ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); DS = v.s * E.dpr;
@@ -5515,7 +5652,7 @@ function dawnSecrets(ctx, v, D, M) { // at dawn, on the dawn's moon: UNTOUCHED's
 }
 function marksDraw(ctx, E, v, D) { // at dawn: each secret's name beside the seal, where its stamp was; then the first-time lines (the flowers' boxes first)
   if (!D.marks || !D.marks.length) return;
-  const Mk = T.mark, M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 170, dx = T.card.dawn / 2 + Mk.side + Mk.dawn / 2, xs = D.marks.length > 1 ? [x - dx, x + dx] : [x + dx];
+  const Mk = T.mark, x = dawnCols(v).seal, y = 170, dx = T.card.dawn / 2 + Mk.side + Mk.dawn / 2, xs = D.marks.length > 1 ? [x - dx, x + dx] : [x + dx];
   const B = D.markBoxes = [...(D.flowerBoxes || [])]; // apart from D.boxes (the words' and the power line's), so each check reads its own
   cx = ctx; ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); DS = v.s * E.dpr;
   D.marks.forEach((k, i) => {
@@ -5525,7 +5662,7 @@ function marksDraw(ctx, E, v, D) { // at dawn: each secret's name beside the sea
     B.push([xs[i] - I.w / 2, ny - I.cap / 2, xs[i] + I.w / 2, ny + I.cap / 2]);
   });
   if (D.markNew.length && D.t >= D.markLineAt) { // brushed left to right, under the seal's name (and the power's line, if one opened)
-    const L = T.power.line, room = 2 * Math.min(x - M.x - M.r, v.hud.r - x) - 8, tone = ['#b3a596', '#fbf3e6'], y0 = 174 + T.card.dawnName + L.below + (D.gift ? 3 * L.gap : 0);
+    const L = T.power.line, room = dawnRoom(v, x), tone = ['#b3a596', '#fbf3e6'], y0 = 174 + T.card.dawnName + L.below + (D.gift ? 3 * L.gap : 0);
     D.markNew.forEach((k, i) => {
       const I = inkWord('gift', MARK_LINE[k], tone), kk = Math.min(1, room / I.w), yy = y0 + i * L.gap * 1.2, p = clamp((D.t - D.markLineAt - i * L.at[1]) / L.at[1], 0, 1); if (p <= 0) return;
       ctx.save(); ctx.beginPath(); ctx.rect(x - I.W * kk / 2, yy - I.H, I.W * kk * ease(p), 2 * I.H); ctx.clip();
@@ -5544,7 +5681,7 @@ const LADDER = ['void', 'light', 'wind', 'earth', 'sword', 'blood', 'fire']; // 
 const pauseRect = (E) => { const P = T.pause; return { x: E.w - P.w - P.pad - E.safe.right, y: E.safe.top + P.top, w: P.w, h: P.h }; };
 const pauseRows = (E) => { const P = T.pause; return ['resume', 'again', 'journey'].map((k, i) => ({ k, x: E.w / 2 - P.bw / 2, y: E.h / 2 + (i - 1) * P.row - P.bh / 2, w: P.bw, h: P.bh })); };
 const dawnRects = (E) => { const o = T.over, y = E.h - o.menuH - o.menuPad - E.safe.bottom; return { journey: { x: o.menuPad + E.safe.left, y, w: o.menuW, h: o.menuH }, again: { x: E.w - o.menuW - o.menuPad - E.safe.right, y, w: o.menuW, h: o.menuH } }; };
-const sealRect = (E, v) => { const D = S.dawn; if (!D || D.lost || !D.ways.length) return null; const M = endMoon(1), x = (v.hud.r + M.x + M.r) / 2, y = 174, r = T.card.dawn / 2 + 6; return { x: (x - r) * v.s + v.ox, y: (y - r) * v.s + v.oy, w: 2 * r * v.s, h: 2 * r * v.s }; }; // the dawn's seal (endWords), screen pixels
+const sealRect = (E, v) => { const D = S.dawn; if (!D || D.lost || !D.ways.length) return null; const x = dawnCols(v).seal, y = 174, r = T.card.dawn / 2 + 6; return { x: (x - r) * v.s + v.ox, y: (y - r) * v.s + v.oy, w: 2 * r * v.s, h: 2 * r * v.s }; }; // the dawn's seal (endWords), screen pixels
 const dawnReady = () => S.over && now - S.overAt > T.over.wait;
 const canPause = (E) => !S.lesson && !(S.duel && S.duel.over) && !S.pause && !portrait(E) && !dawnReady() && !scOn() && !p4On() && !crestHeld(); // v0.12 B: none during the scene; v0.15: nor the panels at night 4's dawn, nor the crest's moment
 const heldOn = (id) => { const o = {}; for (const k of Object.values(sealsGot(id))) o[k] = true; return o; };
@@ -5558,7 +5695,7 @@ function pauseDraw(ctx, E) {
   for (const r of pauseRows(E)) inkButton(ctx, E, r, r.k);
 }
 function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon with its name; those held on that night in full ink, the rest faint
-  const C = T.card, hh = LADDER.length * C.row + 20, x0 = RX - C.w / 2, y0 = H / 2 - hh / 2, ix = x0 + 26 + C.icon / 2;
+  const C = T.card, hh = LADDER.length * C.row + 20, x0 = MX - C.w / 2, y0 = H / 2 - hh / 2, ix = x0 + 26 + C.icon / 2;
   ctx.save(); ctx.fillStyle = 'rgba(6,2,8,0.7)'; ctx.fillRect(0, 0, E.w, E.h);
   ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); cx = ctx;
   cx.fillStyle = '#150b10'; rrect(x0, y0, C.w, hh, 12); cx.fill(); cx.strokeStyle = 'rgba(251,238,221,0.4)'; cx.lineWidth = 1.2; cx.stroke();
@@ -6142,7 +6279,7 @@ const play = {
   enter(E, o = {}) {
     EN = E; if (o.lesson) NT = NIGHTS[0]; // v0.7: the lesson is on night 1's rooftop
     if (o.duel) NT = NIGHTS[T.duel.stop - 1]; // v0.30: the duel is fought on its stop's ground
-    artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.pickId = null; this.cardId = null; this.state = newRun(); snd.init(); snd.hold(false); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
+    artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.pickId = null; this.cardId = null; this.state = newRun(!o.duel && !o.lesson); snd.init(); snd.hold(false); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
     INC.flakes = []; INC.burnt = 0; INC.at = 0; // v0.11: nothing of the night left by "again" falls into this one
     if (o.duel) { S.waves = []; S.pending = []; S.clock = 1e9; S.duel = duelBegin(); } // v0.30: one man, no incense, no waves
     else if (o.lesson) S.lesson = lessonBegin();
@@ -6150,7 +6287,7 @@ const play = {
     S.story = !!o.story && !o.lesson; // v0.15: entered the player's way (the road, the lesson's end, again): the story's beats run
     if (S.story && STORY.lines[NT.id] && !seenList('linesSeen').includes(NT.id)) lineBegin();
   },
-  exit() { snd.hold(false); snd.setPlaying(false); },
+  exit() { snd.hold(false); snd.setPlaying(false); RX = MX; },
   update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
   onPause() { if (S && !S.lesson && !S.pause && !(S.duel && S.duel.over) && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
   pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
@@ -6244,7 +6381,7 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, down: ART.down, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, down: ART.down, gate: ART.gate, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
     herm: () => ({ on: hermOn(), ink: inkNight(), fx: HFX.n, kneel: S.kneel ? kneelA() : 1, open: T.herm.open }), // v0.12
     place: () => { const P = placeOn(); return { on: P ? P.key : null, fx: PFX.n, lanterns: placeLanterns(), order: lanternOrder(), zone: (x) => (P ? placeZone({ x }) : 0), zoneOf: (e) => (P ? placeZone(e) : 0), lights: PCV.down && PCV.down.win ? PCV.down.win.length : 0 }; }, // v0.14; v0.17: zoneOf a man, the road's windows
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
@@ -6263,7 +6400,7 @@ const play = {
 // reached as faint marks, and the ronin standing at the night last played. A tap on an open stop: he walks the painted road there, the scroll
 // keeping him in view, and the night begins; the first time he reaches a place he passed on his walk out, its painting is brushed in for a breath.
 // If the painting never came, the journey is v0.6's town of rooftops (kept for that alone), and a tap on a rooftop begins its night at once.
-const JR = [[122, 300], [304, 262], [486, 222], [668, 184]]; // the fallback: each night's rooftop, its middle and its ridge (stage units)
+const JR = [[122, 300], [304, 262], [486, 222], [668, 184], [852, 150]]; // the fallback: each night's rooftop, its middle and its ridge (stage units); v0.31: the gate's at the castle's foot
 const nightOpen = (id) => EN.channel !== 'release' || id === 1 || Object.keys(sealsGot(id - 1)).length > 0 || nightSave(id).best > 0 || Object.keys(sealsGot(id)).length > 0; // v0.10: any seal, as any clear gives one
 const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
 const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
@@ -6488,8 +6625,8 @@ function memNoteDraw(ctx, E, x, y, s, N) { // the notice, its middle at screen (
   ctx.restore();
 }
 function memNotePlay(ctx, E, v) { // in the fight: at the top; at dawn: under the count lines, beside the moon
-  const N = S.memNote; let x = RX, y = T.mem.top;
-  if (N.where === 'dawn') { const M = endMoon(1); x = (v.hud.l + M.x - M.r) / 2; y = T.mem.dawn; }
+  const N = S.memNote; let x = MX, y = T.mem.top;
+  if (N.where === 'dawn') { x = dawnCols(v).words; y = T.mem.dawn; }
   memNoteDraw(ctx, E, v.ox + x * v.s, v.oy + y * v.s, v.s, N);
 }
 // a memory watched again: what of it can be shown (the panels whose paintings came; the crest's line alone while its painting is not shipped),
@@ -7041,6 +7178,10 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
     note: S.memNote ? { key: S.memNote.m.key, t: S.memNote.t, where: S.memNote.where, tell: S.memNote.tell || null } : null, tells: S.dawn && S.dawn.tells ? S.dawn.tells.map((q) => q.m.key + ':' + q.k) : [], // v0.16; v0.21
     p4: P4 ? { t: P4.t, on: P4.on, done: P4.done, Q: P4.Q.map((q) => q.f), caps: P4.Q.map((q) => q.cap), panels: Object.keys(PANELS), end: P4.end, wait: P4.w ? { f: P4.w.p.f, u: P4.w.u, mark: P4.w.u >= T.scene.read.mark.at } : null } : null, wpn: S.parts.filter((p) => p.k === 'wpn').map((p) => ({ w: p.w, stuck: p.stuck, crest: !!p.crest, fell: !!p.fell, rot: p.rot })) }; }, STORY,
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
+});
+Object.assign(play.geo, { // v0.31, for the checks and the stills: where he stands, the gate's numbers, a memory's captions in a telling
+  gate: () => ({ rx: RX, on: !!placeOn() && placeOn().key === 'gate', cut: (id) => { const e = S.fighters.find((f) => f.id === id); return e ? gateCut(e) : null; }, eaveY }),
+  memCaps: (key, tell) => memPanels(MEMS.find((m) => m.key === key), tell).map((q) => q.cap), tells: (key) => tellsOf(MEMS.find((m) => m.key === key)),
 });
 export const game = {
   slug: 'ronin',

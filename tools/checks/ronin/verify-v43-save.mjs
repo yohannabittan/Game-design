@@ -24,7 +24,7 @@ export default async function (t) {
     t.eq('v10 designer save: on loading, every field kept as it was and the two marks\' flags unspent', pick(s.data, KEYS), pick(V10_OUT, KEYS));
     t.eq('v10 designer save: stored as version 13 (v0.30), no night holds a mark', [s.__v, Object.values(s.data.nights).some((n) => 'marks' in n)], [13, false]);
     // the title draws his home with four scrolls dressed by the deepest seal (mercy's at equal depth)
-    t.eq('v10 designer save: the title\'s scrolls are light, blood, void (fire and void at equal depth: mercy\'s), sword', await P(g, () => [E.sceneName, E.game.scenes.menu.home, E.game.scenes.menu.scrolls]), ['menu', true, ['light', 'blood', 'void', 'sword']]);
+    t.eq('v10 designer save: the title\'s scrolls are light, blood, void (fire and void at equal depth: mercy\'s), sword, and the gate\'s still blank (v0.31: five nights)', await P(g, () => [E.sceneName, E.game.scenes.menu.home, E.game.scenes.menu.scrolls]), ['menu', true, ['light', 'blood', 'void', 'sword', null]]);
     t.eq('v10 designer save: the title counts six memories of six', await P(g, () => E.game.scenes.menu.shown), 6);
     // to the road and back to the title: nothing about the save changes but the road's own bookkeeping
     const before = JSON.stringify(pick((await rawOf(g)).data, ['nights', 'untouchedSeen', 'bloodlessSeen', 'dawnSeen', 'crestSeen', 'dawn4Seen', 'linesSeen']));

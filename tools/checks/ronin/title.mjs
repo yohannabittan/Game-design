@@ -13,11 +13,11 @@ export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
     let g = await open(t, { w, h, save: {} });
     let m = await M(g, () => ({ home: m.home, scrolls: m.scrolls, held: m.held, shown: m.shown }));
-    t.ok(`${w}x${h} fresh save: the hermitage, four blank scrolls, the brush, no count`, m.home === true && JSON.stringify(m.scrolls) === '[null,null,null,null]' && m.held === 'brush' && m.shown === 0, JSON.stringify(m));
+    t.ok(`${w}x${h} fresh save: the hermitage, five blank scrolls (v0.31: the gate's the fifth), the brush, no count`, m.home === true && JSON.stringify(m.scrolls) === '[null,null,null,null,null]' && m.held === 'brush' && m.shown === 0, JSON.stringify(m));
     await g.close();
     g = await open(t, { w, h, save: MIXED });
     m = await M(g, () => ({ home: m.home, scrolls: m.scrolls, held: m.held }));
-    t.ok(`${w}x${h} night 1 earth, night 2 blood (and earth), night 3 void (and sword), night 4 not cleared; the katana after the first dawn`, JSON.stringify(m.scrolls) === '["earth","blood","void",null]' && m.held === 'katana', JSON.stringify(m));
+    t.ok(`${w}x${h} night 1 earth, night 2 blood (and earth), night 3 void (and sword), night 4 not cleared; the katana after the first dawn`, JSON.stringify(m.scrolls) === '["earth","blood","void",null,null]' && m.held === 'katana', JSON.stringify(m));
     // a tap on a scroll begins, as a tap anywhere does
     const p = await M(g, () => m.scrollPt(1, E));
     await g.tap(p.x, p.y); await g.frames(4);
@@ -28,13 +28,13 @@ export default async function (t) {
   // ties go to mercy; a deeper blood beats a shallower mercy; fire everywhere
   let g = await open(t, { save: { lessonDone: true, nights: { 1: { best: 3, seals: { fire: 'fire', void: 'void' } }, 2: { best: 3, seals: { fire: 'blood', void: 'wind' } }, 3: { best: 3, seals: { fire: 'sword', void: 'wind', earth: 'earth' } }, 4: { best: 3, seals: { bogus: 'nothing' } } } } });
   let m = await M(g, () => m.scrolls);
-  t.eq('fire and void held: void (mercy on a tie); blood beats wind; wind beats sword on a tie; an unknown seal is no seal', JSON.stringify(m), '["void","blood","wind",null]');
+  t.eq('fire and void held: void (mercy on a tie); blood beats wind; wind beats sword on a tie; an unknown seal is no seal', JSON.stringify(m), '["void","blood","wind",null,null]');
   await g.close();
   g = await open(t, { w: 667, h: 375, save: FIRE });
-  t.eq('everything at fire: four scrolls of fire', JSON.stringify(await M(g, () => m.scrolls)), '["fire","fire","fire","fire"]');
+  t.eq('everything at fire (nights 1 to 4): four scrolls of fire, the gate\'s blank', JSON.stringify(await M(g, () => m.scrolls)), '["fire","fire","fire","fire",null]');
   // the scrolls are made once: 60 frames add none
   const made = await M(g, () => m.made()); await g.frames(60);
-  t.ok('the scrolls are made once and only laid down after (four made, none in 60 frames)', made === 4 && (await M(g, () => m.made())) === made, JSON.stringify({ made }));
+  t.ok('the scrolls are made once and only laid down after (five made, none in 60 frames)', made === 5 && (await M(g, () => m.made())) === made, JSON.stringify({ made }));
   // the title does not change the night a plain play scene gets (night 4), nor the one the journey picked
   const nt = await g.ev(() => { const E = window.__engine; E.setScene('play'); return E.game.scenes.play.state.night.id; });
   t.eq('after the title, a plain play scene is still night 4', nt, 4);
@@ -53,7 +53,7 @@ export default async function (t) {
 
   // an old save (version 9, before the memories' glows) shows its scrolls
   g = await open(t, { raw: { __v: 9, data: { lessonDone: true, dawnSeen: true, nights: { 1: { best: 5, seals: { earth: 'earth' } }, 3: { best: 5, seals: { fire: 'blood' } } }, roadSeen: [], linesSeen: [], crestSeen: false, dawn4Seen: false } } });
-  t.eq('a version-9 save: night 1 earth, night 3 blood', JSON.stringify(await M(g, () => m.scrolls)), '["earth",null,"blood",null]');
+  t.eq('a version-9 save: night 1 earth, night 3 blood', JSON.stringify(await M(g, () => m.scrolls)), '["earth",null,"blood",null,null]');
   await g.close();
 
   // the hermitage's paintings blocked: the rooftop title, no scrolls, the tap still begins

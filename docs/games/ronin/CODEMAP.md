@@ -5,7 +5,8 @@ One file, `games/ronin/src/game.js` (about 7,000 lines). Line numbers move with 
 | To change | Ask for |
 | --- | --- |
 | Any number | `TUNING` (`T.`): `balance`, `score`, `hand`, `cut`, `kill`, `paint`, `scene`, `road`, `place`, `herm`, `card`, `shadow`, `wind`, `lesson`, `focus`, `bt` |
-| A night: its men, length, levels, twist | `NIGHTS` (`lv` is `{ fire: [...], void: [...] }`, each side's three levels, `fire: null` on the brush night; `twist`: `wind`, `shadow`), `POOL`, `OPENING`, `pickNight` |
+| A night: its men, length, levels, twist | `NIGHTS` (`lv` is `{ fire: [...], void: [...] }`, each side's three levels, `fire: null` on the brush night; `twist`: `wind`, `shadow`; `gate`, `rx`: night 5), `POOL`, `OPENING`, `pickNight` |
+| Night 5, the city gate (v0.31) | `T.place.gate` (his place `rx`, the doorway, the eave, the bank, the rims, the flame and the doorway's light), `GATE_OPENING`, `GATE_POOL`, `gateWaves` (the column), `gateArrive` (one way in), `eaveY`, `gateCut`/`gateClip` (what the gatehouse hides), `gateFx`; the eave thrower is `hid` all his walk down, `eaveDown` (drawn, rimmed, queued behind) while he is out of the gatehouse; a column's stacked rims: `rimBuried` (`rim.near`); the dawn: `gateDawn`, `dawnCols` (the seal's column and the words' swap sides), `dawnRoom`, `place.gate.crane`; his place is `RX` (set by `newRun(fight)`, true only from `play.enter` for a night's fight, back to `MX` in `play.exit`); check `verify-v59-gate.mjs`; the words, incense and level name stand at `MX`; queueing at the gate: `aheadDist`; check `gate.mjs` (its `botNight` plays nights 1 to 4 the same way on any build); film `_film-gate.mjs` |
 | What a stroke does | `strokeTest`, `strokePiece`, `strokeUp`, `firstTouch`, `settleHalos` (a halo graze, and the thrower whose kunai was cut: `kunaiOwners`, `T.parryHome`) |
 | Kills and their kinds | `killFighter`, `rewardKill`, `cutKind`, `markKind` (the brush), `haloKill` |
 | Sending a man home | `disarm`, `goHome`, `cutPole`, `cutShot` (a kunai cut from the air) |
@@ -15,7 +16,7 @@ One file, `games/ronin/src/game.js` (about 7,000 lines). Line numbers move with 
 | Men: arriving, attacking | `spawn`, `updFighter`, `atkOf`, `rangeOf`, `hid` (not yet touchable), `climbAt`, `climbDy`, `ndy`, `fdy`, `nKunai`, `handW` |
 | Thrown kunai, the storm | `S.shots`, `windPath`, `drawShots` |
 | Bullet time | `S.pk` (marks), `T.bt`, the marks' drawing in the play render |
-| The places (nights 1 to 3) | `PLC`, `T.place`, `placeOn`, `placePut`, `placeFx`, `placeLit`, `placeClimb`; the hermitage: `HERM`, `T.herm`, `hermOn`, `hermCanvas`, `hermPaint` (his paintings), `HFX`; the top carried on at dawn: `topRow`, `hermTop`; the forest's swaying trunks: `swayStrips` |
+| The places (nights 1 to 3; 4 and 5 are in `PLC` too) | `PLC`, `T.place`, `placeOn`, `placePut`, `placeFx`, `placeLit`, `placeClimb`; the hermitage: `HERM`, `T.herm`, `hermOn`, `hermCanvas`, `hermPaint` (his paintings), `HFX`; the top carried on at dawn: `topRow`, `hermTop`; the forest's swaying trunks: `swayStrips` |
 | Rims on men in front of the dark | `rimBatch`, `rimLay`, `silOf`, `T.place.*.rim`, `T.herm.rim`; night 3's dark: `lanternLit`, `lanternLevel`, `lanternOrder`, `T.shadow` (cost is guarded by `tools/checks/ronin/darkcost.mjs`) |
 | The brush night | `inkNight`, `markKind`, `inkDown`, `S.kneel`, `kneelA` |
 | Painted figures and loading | `ART`, `artLoad`, `artSettled`, `RP` (the ronin's poses), `NP`/`FP` (the fighters'), `KAT`, `BRUSH`, `ronGeom` |
@@ -42,6 +43,7 @@ One file, `games/ronin/src/game.js` (about 7,000 lines). Line numbers move with 
 - A new field kept per night must be carried by `nightSave`, or `nightStore` drops it silently.
 - The dawn's `D.boxes` is read by position in `powers.mjs`; anything new drawn at dawn keeps boxes of its own (`D.markBoxes`).
 - Hooks added to `endBegin` and `drawEnd` sit on adjacent lines: two builds in flight will meet there at landing (keep both).
+- `RX` is not a constant since v0.31: only `play.enter` (not the duel or the lesson) passes `newRun(true)`; the title, the smith and a memory's run call `newRun()` and stand him at `MX`. Anything placed beside the dawn's moon takes its x from `dawnCols` (at the gate the columns change sides). anything that should stay at the stage's middle on night 5 (words, the incense, HUD-like drawing) uses `MX`.
 - The save version is pinned in `journey`, `marks`, `memories`, `night`, `road`, `smith`, `story`, `tellings`, `verify-balance`, `verify-v43-save`, `verify-v56-save` and `ways`.
 - The duel's man is not in `S.fighters`: anything that walks the men (rims, `nearestSide`, bullet time's marks) never sees him; the duel draws, faces and judges him itself.
 - A check that pins a man's state to `adv` must stand him outside his `rangeOf`: inside it the game starts his wind-up on the next frame and draws that, while the check's queries still see him walking (the v47 verifier's "walking halberdier").

@@ -155,9 +155,9 @@ export default async function (t) {
     // the not-yet stops: unlit marks with no moon, and a tap there starts nothing
     for (let i = 0; i < 4; i++) await drag(g, w * 0.9, h * 0.3, -w * 0.8, 8);
     await g.frames(60);
-    const gate = [(1185 - (await R(g)).off) * k(h), 232 * k(h)];
+    const gate = [(1380 - (await R(g)).off) * k(h), 218 * k(h)]; // v0.31: the city's heart (the gate is a stop now)
     await g.tap(gate[0], gate[1] - 20); await g.frames(5);
-    t.ok(`${tag}: a tap at the city gate (not yet) starts nothing`, (await sc(g)) === 'journey' && !(await R(g)).walk, '');
+    t.ok(`${tag}: a tap at the city's heart (not yet) starts nothing`, (await sc(g)) === 'journey' && !(await R(g)).walk, '');
     t.eq(`${tag}: the stops: no console errors`, g.errors(), []);
     await g.close();
   }
@@ -243,9 +243,9 @@ export default async function (t) {
     await g.close();
   }
 
-  // v0.15.1: the three places not yet reached are small unlit moons (the size of a stop's moon, dark and ringed, no character) and the seals of a
+  // v0.15.1: the places not yet reached (two since v0.31) are small unlit moons (the size of a stop's moon, dark and ringed, no character) and the seals of a
   // night with nothing earned sit on dark discs with a pale edge, at every stop and both sizes. Pixels are read from the drawn frame, the road
-  // slid by a real drag. The city gate's moon (x 1185) is half off at 667 x 375 when the road is at its right end: the scroll ends there.
+  // slid by a real drag. (v0.31: the city gate is the fifth stop now, lit; gate.mjs reads it.)
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const tag = `${w}x${h}`, g = await open(t, w, h), d = await g.ev(() => window.__engine.dpr);
     await drag(g, w * 0.2, h * 0.5, w * 3, 20, 4); await g.frames(120); // far right of the scroll's left end, then a fling's slowing
@@ -257,7 +257,7 @@ export default async function (t) {
     await drag(g, w * 0.9, h * 0.5, -w * 3, 20, 4); await g.frames(150);
     const r = await R(g), kk = k(h);
     // the three marks: moon centres at the stop's x and 98 above its point, the palace's kept 37 down from the top
-    const marks = [[1185, 134], [1380, 120], [1766, 37]], got = [];
+    const marks = [[1380, 120], [1766, 37]], got = []; // v0.31: the gate is lit now (gate.mjs)
     for (const [mx, my] of marks) {
       const sx = (mx - r.off) * kk, sy = my * kk, inX = (q) => q > 4 && q < w - 4;
       const probes = [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [24, 0], [10, 10], [10, -10]].map(([a, b]) => [sx + a * kk, sy + b * kk]).filter(([x, y]) => inX(x) && y > 4);
@@ -265,7 +265,7 @@ export default async function (t) {
       const ring = (await sweep(sx, sy, 32.5 * kk)).filter((_, i) => inX(sx + Math.cos(i * 0.5236) * 32.5 * kk));
       got.push({ mx, probes: probes.length, dark: cols.every((c) => Math.abs(c[0] - 28) < 14 && Math.abs(c[1] - 12) < 14 && Math.abs(c[2] - 18) < 14), ring: ring.map(lum).sort((a, b) => a - b)[Math.floor(ring.length / 2)] });
     }
-    t.ok(`${tag}: slid to its right end, the road shows the city gate, the city's heart and the palace as small unlit moons (dark discs of a stop's moon's size, ringed; the gate's half off the edge at 667)`, r.off > r.max - 2 && got.every((m) => m.probes >= 3 && m.dark), JSON.stringify({ off: r.off, max: r.max, got }));
+    t.ok(`${tag}: slid to its right end, the road shows the city's heart and the palace as small unlit moons (dark discs of a stop's moon's size, ringed)`, r.off > r.max - 2 && got.every((m) => m.probes >= 3 && m.dark), JSON.stringify({ off: r.off, max: r.max, got }));
     // the faint seals at night 2's stop (nothing earned): each on a disc darker than the dark it sits on, with a pale edge
     await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150); await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150);
     const r2 = await R(g), seals = [];
