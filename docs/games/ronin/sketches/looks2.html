@@ -71,6 +71,21 @@ function figAt(t) {
   if (t >= 1.0 && t < 1.35) { p = 'windup'; al = lerp(rad(-135), rad(-142), ease((t - 1) / .35)); }
   else if (t >= 1.35 && t < 2.2) { p = 'across'; const u = (t - 1.35) / .15; al = u < 1 ? lerp(rad(-128), rad(-5), easeOut(u)) : rad(-5) + Math.sin((t - 1.5) * 5) * 0.01; }
   else if (t >= 2.2 && t < 2.6) { p = 'ready'; al = lerp(rad(-5), rad(-6), ease((t - 2.2) / .4)); ghost = 1 - (t - 2.2) / .4; }
+  return figCore(t, p, al, ghost);
+}
+// three cuts in a row for the VOID sketches: [start s, blade angle at start, at end]; each is the same coil, sweep (0.15 s), hold, back
+const CUTS = [{ t0: 1.1, a0: rad(-128), a1: rad(-5) }, { t0: 2.0, a0: rad(40), a1: rad(-80) }, { t0: 2.9, a0: rad(-170), a1: rad(-30) }], LOOP2 = 6.2;
+function figCutsN(t, CUTS, LOOP2) {
+  t = ((t % LOOP2) + LOOP2) % LOOP2; let p = 'ready', al = rad(-6), ghost = 0;
+  for (const C of CUTS) { const u = t - C.t0;
+    if (u >= -.3 && u < 0) { p = 'windup'; al = lerp(C.a0 - .1, C.a0 - .2, ease((u + .3) / .3)); }
+    else if (u >= 0 && u < .5) { p = 'across'; const k = u / .15; al = k < 1 ? lerp(C.a0, C.a1, easeOut(k)) : C.a1 + Math.sin(u * 9) * .008; }
+    else if (u >= .5 && u < .8) { p = 'ready'; al = lerp(C.a1, rad(-6), ease((u - .5) / .3)); ghost = 1 - (u - .5) / .3; } }
+  return figCore(t, p, al, ghost);
+}
+const figCuts = (t) => figCutsN(t, CUTS, LOOP2);
+const CUTS5 = [...CUTS, { t0: 3.8, a0: rad(100), a1: rad(10) }, { t0: 4.7, a0: rad(-60), a1: rad(70) }], LOOP5 = 7.6, figCuts5 = (t) => figCutsN(t, CUTS5, LOOP5);
+function figCore(t, p, al, ghost) {
   const sy = p === 'ready' ? 1 + 0.006 * Math.sin(t * 2.4) : 1, P = RP[p], ay = GY + 3;
   const Wp = (q) => [RX + (q[0] - P.fx) * SC, ay - (P.by - q[1]) * SC * sy], ap = rad(P.a), T0 = Wp(P.T), H = [T0[0] - Math.cos(ap) * 6.5, T0[1] - Math.sin(ap) * 6.5];
   const u = [Math.cos(al), Math.sin(al)], gd = [H[0] + u[0] * 6.5, H[1] + u[1] * 6.5], cp = Math.cos(KPHI), sp = Math.sin(KPHI), sk = KSC * KW;
@@ -118,9 +133,9 @@ class Panel {
   raw(c) { c.setTransform(1, 0, 0, 1, 0, 0); }
   // advance the panel's own simulation to time t in fixed steps (so a recording and live play look the same)
   sim(t) { if (!this.opt.step) { return; } if (t < this.simT) { this.simT = -1; this.st = {}; if (this.opt.init) this.opt.init(this); }
-    if (this.simT < 0) { this.simT = 0; this.opt.step(this, figAt(0), 0, 0); } while (this.simT < t - 1e-6) { this.simT += 1 / FPS; this.opt.step(this, figAt(this.simT), this.simT, 1 / FPS); } }
+    if (this.simT < 0) { this.simT = 0; this.opt.step(this, (this.opt.figFn || figAt)(0), 0, 0); } while (this.simT < t - 1e-6) { this.simT += 1 / FPS; this.opt.step(this, (this.opt.figFn || figAt)(this.simT), this.simT, 1 / FPS); } }
   render(t, depth) {
-    this.depth = depth; const c = this.c, o = this.opt, F = figAt(t); let fx = 0, q0 = performance.now(); this.sim(t); fx += performance.now() - q0;
+    this.depth = depth; const c = this.c, o = this.opt, F = (o.figFn || figAt)(t); let fx = 0, q0 = performance.now(); this.sim(t); fx += performance.now() - q0;
     const f = this.fig.getContext('2d'); this.raw(f); f.clearRect(0, 0, this.fig.width, this.fig.height); this.T(f);
     if (o.paint) o.paint(this, F, f, t); else paintFig(f, F);
     this.raw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(this.bg, 0, 0);
@@ -478,7 +493,94 @@ OPTS.sl = {
   front(P, F, t) { const c = P.c, n = P.depth > .8 ? 7 : P.depth > .5 ? 5 : 3; for (let i = 0; i < n; i++) { const per = 3.2 + hsh(i) * 1.4, u = (t / per + hsh(i + 7)) % 1, Fb = figAt(t - u * per), sx = Fb.hat[0] + (hsh(i + 2) - .5) * (i % 2 ? 90 : 40), sy = Fb.hat[1] + (i % 2 ? 24 : 4), x = sx + Math.sin(t * .8 + i) * 5, y = sy - u * 70;
     c.globalAlpha = Math.sin(Math.PI * u) * .95; glowDot(c, x, y, 6, 6, '255,240,200', .5); c.fillStyle = '#fffaf0'; disc(c, x, y, 1.2 + hsh(i) * .8); } c.globalAlpha = 1; lineP(c, F.edge, 1.2, 'rgba(255,252,235,.95)'); }
 };
-const LIST = [['set', 'THE SET', [['sf', 'FIRE'], ['sb', 'BLOOD'], ['sl', 'LIGHT'], ['sv', 'VOID']]],
+
+// =========================================================== VOID II: no flame; geometry and light. Each cut leaves light behind it.
+const HA = figCuts(CUTS[0].t0 + .2).H, MC = [MCX, MCY], BL = BLADE;
+const envA = (age, life, hold) => { if (age < 0 || age > life) return 0; const r = ease(age / .07), f = age < hold ? 1 : 1 - ease((age - hold) / (life - hold)); return r * f; };
+const ua = (a) => [Math.cos(a), Math.sin(a)];
+function voidRest(P, F, t) { // his resting look: a fine exact white line on his outline, the blade's white edge, one thin vertical line of light behind him
+  const c = P.c; lineP(c, [[RX, -30], [RX, GY]], 3.2, 'rgba(120,150,200,.22)'); lineP(c, [[RX, -30], [RX, GY]], 1.1, 'rgba(255,255,255,.85)');
+  ringDraw(P, F, 'voidrest', [['#aac4e6', 2.8, 0], ['#ffffff', 1.4, 0]], t, false, 1); lineP(c, F.edge, 3, 'rgba(120,150,200,.35)'); lineP(c, F.edge, 1.3, '#ffffff'); }
+function voidFront(P, F, t) { const c = P.c; lineP(c, F.edge, 1.3, '#ffffff'); }
+function wedge(c, a0, a1, R, A) { // the fan the blade swept: from his hand, straight radii, soft fall-off outward, brightest at the edge it left last
+  const n = 10, ap = HA, g = c.createRadialGradient(ap[0], ap[1], 0, ap[0], ap[1], R), g2 = c.createRadialGradient(ap[0], ap[1], 0, ap[0], ap[1], R);
+  g.addColorStop(0, 'rgba(255,248,232,1)'); g.addColorStop(.3, 'rgba(255,248,232,.6)'); g.addColorStop(1, 'rgba(255,248,232,0)'); g2.addColorStop(0, 'rgba(20,30,70,.9)'); g2.addColorStop(1, 'rgba(20,30,70,0)');
+  const ccw = a1 < a0, sector = (s0, s1) => { c.beginPath(); c.moveTo(ap[0], ap[1]); c.arc(ap[0], ap[1], R, s0, s1, ccw); c.closePath(); c.fill(); };
+  c.fillStyle = g2; c.globalAlpha = .38 * A; sector(a0, a1);                                  // a darker sky inside the light, so white reads on the pale moon
+  c.fillStyle = g; const k = (a1 - a0) / n; for (let i = 0; i < n; i++) { c.globalAlpha = A * (.34 + .56 * (i + 1) / n); sector(a0 + k * i - k * .02, a0 + k * (i + 1)); }
+  c.globalAlpha = 1; for (const [a, w, col, al] of [[a0, 1, '#b6cdec', .7], [a1, 1.7, '#ffffff', .95]]) { const e = [ap[0] + Math.cos(a) * R, ap[1] + Math.sin(a) * R], l = c.createLinearGradient(ap[0], ap[1], e[0], e[1]); l.addColorStop(0, col); l.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = A * al; c.strokeStyle = l; c.lineWidth = w; c.beginPath(); c.moveTo(ap[0], ap[1]); c.lineTo(e[0], e[1]); c.stroke(); } c.globalAlpha = 1; }
+const cutPts = (C) => { const u0 = ua(C.a0), u1 = ua(C.a1); return [[HA[0] + u0[0] * BL, HA[1] + u0[1] * BL], [HA[0] + u1[0] * BL, HA[1] + u1[1] * BL]]; };
+function shaft(c, C, A, age) { // a moonbeam through the cut's line: a straight slit, a clean shaft falling along the moon's angle to the ground and a little beyond
+  let [p, q] = cutPts(C); const ex = (q[0] - p[0]) * .12, ey = (q[1] - p[1]) * .12; p = [p[0] - ex, p[1] - ey]; q = [q[0] + ex, q[1] + ey];
+  const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; const dx = .42, dy = .907; // the moon's slant: a fixed angle, the same for every cut
+  const far = (pt) => { const sLen = clamp((GY + 26 - pt[1]) / dy, 40, 420); return [pt[0] + dx * sLen, pt[1] + dy * sLen]; }, p2 = far(p), q2 = far(q), g = c.createLinearGradient(m[0], m[1], m[0] + dx * 260, m[1] + dy * 260);
+  g.addColorStop(0, 'rgba(255,248,232,.95)'); g.addColorStop(.7, 'rgba(255,248,232,.4)'); g.addColorStop(1, 'rgba(255,248,232,.12)');
+  const poly = () => { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineTo(q2[0], q2[1]); c.lineTo(p2[0], p2[1]); c.closePath(); };
+  c.globalAlpha = .26 * A; c.fillStyle = 'rgba(20,30,70,1)'; poly(); c.fill(); c.globalAlpha = .75 * A; c.fillStyle = g; poly(); c.fill();
+  c.globalAlpha = A * .8; lineP(c, [p, p2], 1, '#b6cdec'); lineP(c, [q, q2], 1, '#b6cdec'); c.globalAlpha = A; lineP(c, [p, q], 4, 'rgba(255,248,232,.4)'); lineP(c, [p, q], 1.7, '#ffffff'); // the bright core where the cut was
+  for (let i = 0; i < 5; i++) { const u = (age * .12 + hsh(i + C.t0 * 3)) % 1, w = (hsh(i * 3 + 1 + C.t0) * .8 + .1), X = lerp(lerp(p[0], q[0], w) , lerp(p2[0], q2[0], w), u * .8), Y = lerp(lerp(p[1], q[1], w), lerp(p2[1], q2[1], w), u * .8); c.globalAlpha = A * Math.sin(Math.PI * u) * .9; c.fillStyle = '#fff'; disc(c, X, Y, 1.2); }
+  c.globalAlpha = 1; }
+function rays(c, C, A) { // a piece of a sunburst: thin straight rays fanning from the moon, centred on the cut's own direction
+  const [p, q] = cutPts(C), psi = Math.atan2(q[1] - p[1], q[0] - p[0]), N = 9, R1 = 560, r0 = MR * .98, g = c.createRadialGradient(MC[0], MC[1], r0, MC[0], MC[1], R1);
+  g.addColorStop(0, 'rgba(255,248,232,1)'); g.addColorStop(.5, 'rgba(255,248,232,.45)'); g.addColorStop(1, 'rgba(255,248,232,0)');
+  for (let k = 0; k < N; k++) { const a = psi + (k / (N - 1) - .5) * rad(50), w = .8 * Math.PI / 180, wo = 1.9 * Math.PI / 180, wt = 1 - Math.abs(k / (N - 1) - .5) * 1.1;
+    for (const [col, ww, al] of [['rgba(20,30,70,1)', wo, .3], [g, w, .95]]) { c.globalAlpha = A * al * wt; c.fillStyle = col; c.beginPath(); c.moveTo(MC[0] + Math.cos(a - ww * .25) * r0, MC[1] + Math.sin(a - ww * .25) * r0); c.lineTo(MC[0] + Math.cos(a - ww) * R1, MC[1] + Math.sin(a - ww) * R1); c.lineTo(MC[0] + Math.cos(a + ww) * R1, MC[1] + Math.sin(a + ww) * R1); c.lineTo(MC[0] + Math.cos(a + ww * .25) * r0, MC[1] + Math.sin(a + ww * .25) * r0); c.closePath(); c.fill(); } }
+  c.globalAlpha = 1; }
+const voidOpt = (name, note, draw, life, hold) => ({ name, note, world: '', figFn: figCuts, loop: LOOP2,
+  behind(P, F, t) { const c = P.c; for (const C of CUTS) { const age = t - (C.t0 + .15), A = envA(age, life, hold); if (A > 0) draw(c, C, A, age, t); } voidRest(P, F, t); }, front: voidFront });
+OPTS.v1 = voidOpt('V1  THE SWEPT SECTOR', 'the fan the blade swept stays lit: straight radii, soft fall-off, brightest at the edge it left last; holds 1.5 s, overlaps add', (c, C, A) => wedge(c, C.a0, C.a1, 250, A), 1.6, .35);
+OPTS.v2 = voidOpt('V2  A MOONBEAM THROUGH THE CUT', 'the cut is a slit; a shaft of moonlight falls through it along the moon\'s angle to the ground, a bright core where the cut was, a few slow motes', (c, C, A, age) => shaft(c, C, A, age), 1.6, .35);
+OPTS.v3 = voidOpt('V3  RAYS FROM THE MOON', 'each cut lights a sector of long thin rays from the moon in its direction; they hold, and several cuts build toward a crown', (c, C, A) => rays(c, C, A), 3.2, 1.4);
+OPTS.vl = Object.assign({}, OPTS.sl, { name: 'LIGHT: THE FIRST HINT', note: 'its pale edge as before; each cut leaves a thin line of light that fades in about a third of VOID\'s time', figFn: figCuts, loop: LOOP2,
+  behind(P, F, t) { OPTS.sl.behind(P, F, t); const c = P.c; for (const C of CUTS) { const age = t - (C.t0 + .15), A = envA(age, .5, .08); if (A <= 0) continue; const pts = []; for (let k = 0; k <= 8; k++) pts.push(figCuts(C.t0 + .15 * k / 8).tip); c.globalAlpha = A; lineP(c, pts, 4, 'rgba(120,100,60,.3)'); lineP(c, pts, 1.8, '#fff3cf'); c.globalAlpha = 1; } } });
+
+// =========================================================== VOID III: the cut is a slit that light comes through, out to the screen's edge, as a sector
+const FARL = 1500;
+function cutGeo(C) { const [S, E] = cutPts(C), l = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1, d = [(E[0] - S[0]) / l, (E[1] - S[1]) / l], M = [(S[0] + E[0]) / 2, (S[1] + E[1]) / 2];
+  let n = [-d[1], d[0]]; if ((M[0] - HA[0]) * n[0] + (M[1] - HA[1]) * n[1] < 0) n = [-n[0], -n[1]]; // n: the side away from his hand, the way the blade bowed
+  return { S, E, d, n, M, a: Math.atan2(d[1], d[0]) }; }
+const pt = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k], rot2 = (d, a) => [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)];
+function tri(c, a, b, d) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.closePath(); c.fill(); }
+function poly4(c, a, b, d, e) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.lineTo(e[0], e[1]); c.closePath(); c.fill(); }
+const WH = (a) => `rgba(255,248,232,${a})`;
+function lg(c, p, q, stops) { const g = c.createLinearGradient(p[0], p[1], q[0], q[1]); for (const [o, col] of stops) g.addColorStop(o, col); return g; }
+function lineFade(c, p, q, w, col0, A) { c.globalAlpha = A; c.strokeStyle = lg(c, p, q, [[0, col0], [1, 'rgba(255,255,255,0)']]); c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); c.globalAlpha = 1; }
+function core(c, G, A, ext) { const p = ext ? pt(G.S, G.d, -FARL) : G.S, q = ext ? pt(G.E, G.d, FARL) : G.E; c.globalAlpha = A * .35; lineP(c, [G.S, G.E], 5, 'rgba(255,248,232,.6)'); c.globalAlpha = A; lineP(c, [G.S, G.E], 1.8, '#fff');
+  if (ext) { lineFade(c, G.E, q, 1.3, '#ffffff', A * .9); lineFade(c, G.S, p, 1.3, '#ffffff', A * .9); } c.globalAlpha = 1; }
+// each shape draws its light (white, additive) and its darker under-layer (navy, additive) into two small layers, and its thin cool edges and core straight onto the page
+const SHAPES = {
+  s1(w, n, c, G, A) { const a = 5 * Math.PI / 180, u1 = rot2(G.d, a), u2 = rot2(G.d, -a); w.fillStyle = lg(w, G.S, pt(G.S, G.d, 900), [[0, WH(.95 * A)], [.35, WH(.5 * A)], [1, WH(0)]]); tri(w, G.S, pt(G.S, u1, FARL), pt(G.S, u2, FARL));
+    n.fillStyle = lg(n, G.S, pt(G.S, G.d, 900), [[0, `rgba(20,30,70,${.5 * A})`], [1, 'rgba(20,30,70,0)']]); tri(n, G.S, pt(G.S, u1, FARL), pt(G.S, u2, FARL));
+    lineFade(c, G.S, pt(G.S, u1, 900), 1, '#b6cdec', A * .7); lineFade(c, G.S, pt(G.S, u2, 900), 1, '#b6cdec', A * .7); lineFade(c, G.S, pt(G.S, G.d, 1100), 1.6, '#ffffff', A); core(c, G, A, false); },
+  s2(w, n, c, G, A) { const k = 8, ang = 20 * Math.PI / 180, sg = Math.sign(G.d[0] * G.n[1] - G.d[1] * G.n[0]) || 1; // the side the blade bowed toward: n
+    for (let i = 0; i < k; i++) { const u1 = rot2(G.d, sg * ang * i / k), u2 = rot2(G.d, sg * ang * (i + 1) / k * 1.02), al = .9 - .75 * i / k; w.fillStyle = lg(w, G.S, pt(G.S, G.d, 900), [[0, WH(al * A)], [.4, WH(al * .5 * A)], [1, WH(0)]]); tri(w, G.S, pt(G.S, u1, FARL), pt(G.S, u2, FARL)); }
+    const e1 = rot2(G.d, sg * ang), all = [G.S, pt(G.S, G.d, FARL), pt(G.S, e1, FARL)]; n.fillStyle = lg(n, G.S, pt(G.S, G.d, 900), [[0, `rgba(20,30,70,${.45 * A})`], [1, 'rgba(20,30,70,0)']]); tri(n, all[0], all[1], all[2]);
+    lineFade(c, G.S, pt(G.S, e1, 1000), 1, '#b6cdec', A * .7); core(c, G, A, true); },
+  s3(w, n, c, G, A) { const a = 4 * Math.PI / 180; for (const sgn of [1, -1]) { const dd = [G.d[0] * sgn, G.d[1] * sgn], u1 = rot2(dd, a), u2 = rot2(dd, -a); w.fillStyle = lg(w, G.M, pt(G.M, dd, 800), [[0, WH(.95 * A)], [.4, WH(.5 * A)], [1, WH(.05 * A)]]); tri(w, G.M, pt(G.M, u1, FARL), pt(G.M, u2, FARL));
+    n.fillStyle = lg(n, G.M, pt(G.M, dd, 800), [[0, `rgba(20,30,70,${.5 * A})`], [1, 'rgba(20,30,70,0)']]); tri(n, G.M, pt(G.M, u1, FARL), pt(G.M, u2, FARL)); lineFade(c, G.M, pt(G.M, u1, 900), 1, '#b6cdec', A * .7); lineFade(c, G.M, pt(G.M, u2, 900), 1, '#b6cdec', A * .7); } core(c, G, A, true); },
+  s4(w, n, c, G, A, C) { band(w, n, c, G, A, MC); },
+  s5(w, n, c, G, A, C) { band(w, n, c, G, A, HA); }
+};
+function band(w, n, c, G, A, src) { // light from `src` through the slit S-E, drawn from the cut outward only
+  const rs = (p) => { const dx = p[0] - src[0], dy = p[1] - src[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }, uS = rs(G.S), uE = rs(G.E), Sf = pt(G.S, uS, FARL), Ef = pt(G.E, uE, FARL), dm = rs(G.M);
+  w.fillStyle = lg(w, G.M, pt(G.M, dm, 800), [[0, WH(.72 * A)], [.4, WH(.38 * A)], [1, WH(.05 * A)]]); poly4(w, G.S, G.E, Ef, Sf);
+  n.fillStyle = lg(n, G.M, pt(G.M, dm, 800), [[0, `rgba(20,30,70,${.28 * A})`], [1, 'rgba(20,30,70,0)']]); poly4(n, G.S, G.E, Ef, Sf);
+  lineFade(c, G.S, pt(G.S, uS, 1000), 1, '#b6cdec', A * .75); lineFade(c, G.E, pt(G.E, uE, 1000), 1, '#b6cdec', A * .75); core(c, G, A, false); }
+function layerOf(P, k) { if (!P[k]) P[k] = mk(P.cv.width, P.cv.height); const cv = P[k], x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, cv.width, cv.height); P.T(x); x.globalCompositeOperation = 'lighter'; return [cv, x]; }
+const sOpt = (key, name, note) => ({ name, note, world: '', figFn: figCuts5, loop: LOOP5,
+  behind(P, F, t) { const c = P.c, [lw, w] = layerOf(P, '_lw'), [ln, n] = layerOf(P, '_ln'); const live = [];
+    for (const C of CUTS5) { const age = t - (C.t0 + .15), A = envA(age, 2.0, .48); if (A > 0) { const G = cutGeo(C); SHAPES[key](w, n, c, G, A, C); live.push([G, A]); } }
+    P.raw(c); c.globalAlpha = .6; c.drawImage(ln, 0, 0); c.globalAlpha = .88; c.drawImage(lw, 0, 0); c.globalAlpha = 1; P.T(c);       // summed light is capped by the layers' own clamp and these alphas
+    for (const [G, A] of live) { const x = c; x.globalAlpha = 1; SHAPES[key + 'e'] ? SHAPES[key + 'e'](x, G, A) : 0; }
+    voidRest(P, F, t); }, front: voidFront });
+OPTS.s1 = sOpt('s1', 'S1  THE BEAM ALONG THE CUT', 'a thin ray from the stroke\'s start, through its end, to the screen\'s edge, widening about 10 degrees; a bright core line');
+OPTS.s2 = sOpt('s2', 'S2  THE LINE AND ONE LIT SIDE', 'the cut\'s line to both edges as a fine slit; on the side the blade bowed toward, a sector of 20 degrees opens from the stroke\'s start');
+OPTS.s3 = sOpt('s3', 'S3  BOTH WAYS', 'the line to both edges; from the middle of the cut a narrow bow-tie of light opens along it');
+OPTS.s4 = sOpt('s4', 'S4  THE MOON THROUGH THE SLIT', 'the wedge from the moon\'s centre through the stroke\'s two ends, lit from the cut outward to the screen\'s edge');
+OPTS.s5 = sOpt('s5', 'S5  FROM HIS HAND', 'the sector from his hand through the stroke\'s start and end, lit from the cut outward, the cut its bright inner edge');
+const LIST = [['void3', 'VOID III', [['s1', 'S1 BEAM'], ['s2', 'S2 SIDE'], ['s3', 'S3 BOTH'], ['s4', 'S4 MOON'], ['s5', 'S5 HAND']]],
+  ['void2', 'VOID II', [['v1', 'V1 SECTOR'], ['v2', 'V2 MOONBEAM'], ['v3', 'V3 RAYS'], ['vl', 'LIGHT LINE']]],
+  ['set', 'THE SET', [['sf', 'FIRE'], ['sb', 'BLOOD'], ['sl', 'LIGHT'], ['sv', 'VOID']]],
   ['fire3', 'FIRE III', [['fa1', 'A HEAT'], ['fa2', 'A HEAT BLACK'], ['fb1', 'B PARTICLES'], ['fb2', 'B BLACK'], ['fc1', 'C NOISE'], ['fc2', 'C BLACK']]],
   ['today', 'TODAY', [['blood', 'BLOOD'], ['fire', 'FIRE'], ['light', 'LIGHT'], ['void', 'VOID']]],
   ['fire', 'FIRE', [['fire1', 'BLACK FIRE'], ['fire2', 'HE IS THE FIRE'], ['fire3', 'SUN BEHIND'], ['fire4', 'BLACK FLAMES'], ['fire5', 'BLACK SUN']]],
@@ -491,7 +593,7 @@ const TODAY_AT = { blood: [0, 0], fire: [1, 0], light: [0, 1], void: [1, 1] };
 // ---- the page
 const $ = (id) => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d'), bar = $('bar'), cap = $('cap');
 const Q = {}; (location.hash.slice(1) + '&' + location.search.slice(1)).split('&').forEach((kv) => { const [k, v] = kv.split('='); if (k) Q[k] = decodeURIComponent(v || ''); });
-const STATE = { o: Q.o || 'sf', size: Q.size || 'close', depth: Q.depth ? +Q.depth : 2, t0: 0, panel: null };
+const STATE = { o: Q.o || 's1', size: Q.size || 'close', depth: Q.depth ? +Q.depth : 2, t0: 0, panel: null };
 const DEPTHS = [['LOW', .35], ['MID', .7], ['DEEP', 1]], CLOSE = { x: 289, y: 140, w: 296, h: 222 }, FULL = { x: 0, y: 0, w: W, h: H };
 function buildBar() { bar.innerHTML = ''; LIST.forEach(([g, label, items]) => { const s = document.createElement('span'); s.className = 'grp'; s.textContent = label; bar.appendChild(s);
   items.forEach(([k, name]) => { const b = document.createElement('button'); b.textContent = name; b.dataset.k = (g === 'today' ? 't:' : '') + k; b.onclick = () => pick(b.dataset.k); bar.appendChild(b); }); }); }
@@ -508,11 +610,11 @@ function layout() {
 }
 $('bSize').onclick = () => { STATE.size = STATE.size === 'game' ? 'close' : 'game'; pick(STATE.o); };
 $('bDepth').onclick = () => { STATE.depth = (STATE.depth + 1) % 3; pick(STATE.o); };
-function frame(now) { const P = STATE.panel; if (P) { const t = ((now - STATE.t0) / 1000) % LOOP; const o = P.render(t, DEPTHS[STATE.depth][1]); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o, 0, 0, cv.width, cv.height); } requestAnimationFrame(frame); }
+function frame(now) { const P = STATE.panel; if (P) { const t = ((now - STATE.t0) / 1000) % (P.opt.loop || LOOP); const o = P.render(t, DEPTHS[STATE.depth][1]); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o, 0, 0, cv.width, cv.height); } requestAnimationFrame(frame); }
 
 // ---- recording hooks: window.renderFrame(n) draws frame n of FRAMES (the loop at RFPS); ?rec=fire|blood|mercy lays three panels side by side
-const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { set: ['sf', 'sb', 'sl', 'sv'], fire4: [['sf', 0, 'red', 'LOW, red moon'], ['sf', 1, 'red', 'MID, red moon'], ['sf', 2, 'red', 'DEEP, red moon'], ['sf', 2, '', 'DEEP, pale moon'], ['sf', 2, 'dark', 'DEEP, against a dark mass'], ['sf', 1, 'dark', 'MID, against a dark mass']], fire: ['fire1', 'fire2', 'fire3'], fire3: ['fa1', 'fa2', 'fb1', 'fb2', 'fc1', 'fc2'], fire2: ['fire4', 'fire5'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
-window.FRAMES = REC ? Math.round(LOOP * RFPS) : 0;
+const REC = Q.rec || '', RFPS = +(Q.fps || 15), RSET = { void3: ['s1', 's2', 's3', 's4', 's5'], void2: ['v1', 'v2', 'v3'], set: ['sf', 'sb', 'sl', 'sv'], fire4: [['sf', 0, 'red', 'LOW, red moon'], ['sf', 1, 'red', 'MID, red moon'], ['sf', 2, 'red', 'DEEP, red moon'], ['sf', 2, '', 'DEEP, pale moon'], ['sf', 2, 'dark', 'DEEP, against a dark mass'], ['sf', 1, 'dark', 'MID, against a dark mass']], fire: ['fire1', 'fire2', 'fire3'], fire3: ['fa1', 'fa2', 'fb1', 'fb2', 'fc1', 'fc2'], fire2: ['fire4', 'fire5'], blood: ['blood1', 'blood2', 'blood3'], mercy: ['light2', 'void2'] }[REC];
+const RLOOP = REC === 'void3' ? LOOP5 : REC === 'void2' ? LOOP2 : LOOP; window.FRAMES = REC ? Math.round(RLOOP * RFPS) : 0;
 function startRec() {
   document.documentElement.classList.add('rec'); const R = +(Q.R || 1.6), v = Q.size === 'game' ? FULL : CLOSE, depth0 = Q.depth ? +Q.depth : 2; const ps = RSET.map((e) => { e = typeof e === 'string' ? [e] : e; const P = new Panel(e[0], v, R, e[2] || ''); P.dIdx = e[1] == null ? depth0 : e[1]; P.label = e[3] || P.opt.name; return P; });
   const gap = 6, lab = 26; const cols = ps.length > 4 ? 3 : ps.length, rows = Math.ceil(ps.length / cols), tw = Math.round(v.w * R), th = Math.round(v.h * R) + lab; cv.width = tw * cols + gap * (cols - 1); cv.height = th * rows; cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px'; $('stage').style.top = '0'; $('stage').style.alignItems = 'flex-start'; $('stage').style.justifyContent = 'flex-start';
