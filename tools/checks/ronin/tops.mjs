@@ -68,17 +68,13 @@ export default async function (t) {
     const changed = [...A.hash.keys()].filter((i) => A.hash[i] !== B.hash[i]), long = (r) => r >= 60;
     t.ok(`${tag}: every top piece loaded`, ok);
     t.eq(`${tag}: columns the top pieces changed, those one pixel all the way without them, with them`, [changed.length, changed.filter((i) => long(B.run[i])).length, changed.filter((i) => long(A.run[i])).length], WANT[`${n} ${w}x${h}`]);
-    if (w === 844) { // the pieces refused: the dawn is the base build's, and nothing in it is blank
-      const gb = await open(t, n, { w, h, root: base() }); await dawn(gb); const Z = await measure(gb, fyOf(n, T)); await gb.close();
-      t.ok(`${tag}: pieces refused, the dawn is the base build's pixel for pixel`, Z.whole === B.whole, `${Z.whole} vs ${B.whole}`);
-      t.eq(`${tag}: pieces refused, no blank pixel above the place`, B.blank, Z.blank);
-    }
+    if (w === 844) t.eq(`${tag}: pieces refused, no blank pixel above the place`, B.blank, 0); // (at its landing this also held the dawn pixel for pixel against ronin-v59, read from git's HEAD; a check must not depend on what HEAD is, so that line went with v0.32)
   }
   for (const n of [2, 4]) { // acceptance 3: the fight at 874 x 402, the tops off screen
     const out = [];
-    for (const root of [undefined, base()]) { const g = await open(t, n, { w: 874, h: 402, root }); await g.frames(40); out.push(await measure(g, 0)); await g.close(); }
+    for (const block of [undefined, PIECES[n]]) { const g = await open(t, n, { w: 874, h: 402, block }); await g.frames(40); out.push(await measure(g, 0)); await g.close(); } // with and without the pieces, on this build
     // the place's top edge stands 26 stage units down the 874 x 402 screen, and the old easing of its top rows into the carried row reached 36 more: the top 62 rows now show the painting (the PRD said "off screen"); below them the screen is the base build's
-    t.ok(`night ${n} fight at 874x402: below the top 62 rows the screen is the base build's pixel for pixel`, out[0].below === out[1].below, `${out[0].below} vs ${out[1].below}`);
+    t.ok(`night ${n} fight at 874x402: below the top 62 rows the screen is the same with and without the pieces, pixel for pixel`, out[0].below === out[1].below, `${out[0].below} vs ${out[1].below}`);
     t.ok(`night ${n} fight at 874x402: the top rows show the painting, not the repeated row`, out[0].whole !== out[1].whole);
   }
   for (const n of [1, 2, 3, 4, 5]) { // acceptance 4: a 4:3 screen shows the tops above the place in the fight

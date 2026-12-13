@@ -32,7 +32,7 @@ export default async function (t) {
     let s0 = await st(g), m, s1;
     t.ok(`${kit}: FIRE reached by a real cut at night 4's -80`, s0.on.fire, JSON.stringify(s0));
     let a = await put(g, { kit, dx: -200 }); await g.frames(2); s0 = await st(g);
-    const plates0 = (await man(g, a)).plates, hl = await handLine(g, a); await drag(g, hl[0], hl[1]);
+    const plates0 = (await man(g, a)).plates, hl = await handLine(g, a); await drag(g, hl[1], hl[0]); // v0.32 (Art Pack 53): from below, as his katana's guard now stands above and ahead of his fist
     m = await man(g, a); s1 = await st(g);
     if (kit === 'armor') t.ok(`${kit} at FIRE, whole (${plates0} plates): a stroke through his hand fells him (-1, CUT) though every plate is on him (RULES 9 is silent on plates; the cut is laid through his body nearest the hand; the heavy's raised two-handed grip is not reached by this steep stroke, not tested)`, (m === 'gone' || m.dead) && s1.bal === s0.bal - 1 && s1.home === s0.home, JSON.stringify({ m, s0, s1, plates0 }));
     // VOID

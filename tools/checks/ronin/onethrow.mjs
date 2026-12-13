@@ -1,6 +1,6 @@
 // v0.25 (prd-v0.25.md): a thrower throws once. His kunai lands or misses: he turns and runs off the way he came, untouchable, worth nothing,
 // not counted as sent home; his kunai cut from the air: he goes home as before (parry-home.mjs). Space starts bullet time when a tap would.
-// In bullet time everything that would end it (weaponCaps: blades, the club, plates still whole) carries a bright line; nothing else does.
+// In bullet time everything that would end it (weaponCaps: blades and the club; v0.32: no plate) carries a bright line; nothing else does.
 import { duel, put, shape, mid, cut, noLesson, tapStage } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
@@ -115,7 +115,7 @@ export default async function (t) {
     t.ok('Space in the lesson before its bullet-time step: nothing', !(await P(gl, () => !!S.pk)), '');
     await gl.close();
   }
-  // 5: what is lit is what ends it: blades and plates of men in it carry the line on nights 2, 3 (dark) and 4; a kunai in the fist, a
+  // 5: what is lit is what ends it: blades and clubs of men in it carry the line (v0.32: plates no longer) on nights 2, 3 (dark) and 4; a kunai in the fist, a
   // halberd's pole, a cracked plate and a man going home carry none; a line across a lit blade clangs, across a pole or kunai it does not
   for (const [w, h] of [[844, 390], [667, 375]]) for (const id of [3, 4]) {
     const g = await night(t, id, w, h);
@@ -136,14 +136,16 @@ export default async function (t) {
       for (const e of S.fighters) { if (e.kit === 'throw') { const k = geo.nKunai(e); if (k) unl.push({ what: 'kunai', on: lit((k.s[0] + k.s[2]) / 2, (k.s[1] + k.s[3]) / 2) }); } if (e.kit === 'spear') { const p = geo.poleWorld(e); if (p) unl.push({ what: 'pole', on: lit(p[0] * 0.4 + p[2] * 0.6, p[1] * 0.4 + p[3] * 0.6) }); } }
       return { out, unl, ph: S.pk && S.pk.ph };
     });
-    t.ok(`night ${id}, ${w}x${h}: in bullet time every blade${id === 4 ? ', club and plate' : ''} of a man in it is lit (${r.out.length} edges)`, r.ph === 'draw' && r.out.length >= (id === 4 ? 12 : 1) && r.out.every((o) => o.on), JSON.stringify(r.out.filter((o) => !o.on)));
+    t.ok(`night ${id}, ${w}x${h}: in bullet time every blade${id === 4 ? ' and club' : ''} of a man in it is lit, and no plate is among them (${r.out.length} edges)`, r.ph === 'draw' && r.out.length >= (id === 4 ? 12 : 1) && r.out.every((o) => o.on && !o.plate), JSON.stringify(r.out.filter((o) => !o.on)));
     t.ok(`night ${id}, ${w}x${h}: ${id === 4 ? 'the halberd\'s pole' : 'the kunai in his fist'} is not lit`, r.unl.length > 0 && r.unl.every((o) => !o.on), JSON.stringify(r.unl));
     if (id === 4) { // the pole is a hand: a line across it marks a disarm and bullet time goes on; then a line across the katana clangs and ends it
       const sp = ids[1], po = await shape(g, sp, 'pole');
       await cut(g, [po[0] * 0.5 + po[2] * 0.5, po[1] * 0.5 + po[3] * 0.5], Math.PI / 2, 40, 3); await g.frames(2);
       const s1 = await P(g, () => ({ ph: S.pk && S.pk.ph, clangs: S.pk ? S.pk.clangs.length : -1, k: S.pk && S.pk.marks.map((m) => m.k) }));
       t.ok(`night 4, ${w}x${h}: a line across the unlit pole does not end it`, s1.ph === 'draw' && s1.clangs === 0, JSON.stringify(s1));
-      const sw = await P(g, () => geo.weaponCaps(S.fighters.find((f) => f.id === arg)).find((c) => !c.id).s, ids[0]);
+      // re-aimed by the v0.32.1 builder: the armoured samurai's first cap now begins at his sword's guard, which is part of his hand (prd-v0.32.1 item 2),
+      // so a line across it met the guard first and marked a disarm; the middle cap of his blade is steel alone
+      const sw = await P(g, () => { const cs = geo.weaponCaps(S.fighters.find((f) => f.id === arg)).filter((c) => !c.id); return cs[Math.floor(cs.length / 2)].s; }, ids[0]);
       await cut(g, [(sw[0] + sw[2]) / 2, (sw[1] + sw[3]) / 2], Math.atan2(sw[3] - sw[1], sw[2] - sw[0]) + Math.PI / 2, 40, 3); await g.frames(1);
       const s2 = await P(g, () => ({ ph: S.pk && S.pk.ph, clangs: S.pk ? S.pk.clangs.length : -1 }));
       t.ok(`night 4, ${w}x${h}: a line across a lit blade clangs and ends it`, s2.ph !== 'draw', JSON.stringify(s2));
@@ -252,7 +254,7 @@ export default async function (t) {
       for (const u of [0.1, 0.5, 0.9]) {
         const p = srt[Math.round(u * (srt.length - 1))]; await place(kit, dx, cracked); await g.frames(2); await start();
         await g.stroke(p[0] - 9, p[1] - 9, [[0, 0, 0], [2, 18, 18]]); await g.frames(1); seen.lit++;
-        if (await live()) bad.push(`${tag}: a stroke through lit ${p} left it running`);
+        if (await live() && !(await g.ev(() => window.__engine.game.scenes.play.state.pk.marks.some((m) => m.k === 'dis')))) bad.push(`${tag}: a stroke through lit ${p} left it running`); // v0.32: unless it marked his hand first
       }
       const [bx1, by1, bx2, by2] = L.body || [0, 0, 0, 0], cands = [];
       for (let u = 0.1; u <= 0.95; u += 0.2) { const m = [bx1 + (bx2 - bx1) * u, by1 + (by2 - by1) * u]; cands.push([[m[0] - 30 * L.s, m[1]], [m[0] + 30 * L.s, m[1]]]); }

@@ -1,4 +1,5 @@
-// Verifier, v56 (prd-v0.29): the fight is judged the same whatever sword he wears. One seeded night 2, waves on, the same 120 recorded strokes and
+// Verifier, v56 (prd-v0.29): the fight is judged the same whatever sword he wears, if it is not blunt (v0.32, prd-v0.32 item 7: the practice
+// sword, w0, SWORDS.w0.blunt, cuts nobody; played the same way it kills none and the night goes otherwise). One seeded night 2, waves on, the same 120 recorded strokes and
 // taps (a tap every few strokes, so bullet time starts whenever the shuriken is full, and taps go on inside it), played wearing his katana and
 // each of the longest and widest swords. After every input the night is dumped (score, kills, sent home, hearts, clock, wave, the number, the
 // calls, every man and kunai, bullet time's phase and marks); the dumps must be identical. Set up directly (and said here): the save (wear.sword
@@ -41,5 +42,7 @@ export default async function (t) {
       const at = r.dumps.findIndex((d, i) => JSON.stringify(d) !== JSON.stringify(base.dumps[i]));
       t.ok(`${w}x${h} ${id}: every call, number, heart, kill and sent-home is the same as with his katana at every step (${r.dumps.length} inputs, ${r.bt} in bullet time)`, at < 0 && r.dumps.length === base.dumps.length, at < 0 ? '' : JSON.stringify({ at, katana: base.dumps[at], sword: r.dumps[at] }));
     }
+    const b = await night(t, w, h, 'w0'); // v0.32: the blunt one
+    t.ok(`${w}x${h} w0 (blunt): the same strokes kill nobody, and the night is not the katana's`, b.dumps.every((d) => d[1] === 0) && JSON.stringify(b.dumps) !== JSON.stringify(base.dumps), JSON.stringify({ kills: b.dumps.at(-1)[1], home: b.dumps.at(-1)[2] }));
   }
 }

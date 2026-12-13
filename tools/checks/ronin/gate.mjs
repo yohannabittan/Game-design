@@ -65,8 +65,8 @@ export async function botNight(g, n) {
   });
 }
 // measured on ronin-v57 (git HEAD before this build) with botNight, 844x390
-const V57 = { 1: { n: 1, bal: 8, kills: 47, home: 4, lives: 3, dawn: true }, 2: { n: 2, bal: -55, kills: 59, home: 2, lives: 3, dawn: true },
-  3: { n: 3, bal: -57, kills: 59, home: 1, lives: 3, dawn: true }, 4: { n: 4, bal: -72, kills: 72, home: 0, lives: 3, dawn: true } };
+const V57 = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -55, kills: 59, home: 2, lives: 3, dawn: true }, // v0.32 moved nights 1, 3 and 4 on purpose (arrivals outside reach, the breath after bullet time, one more thrower a wave): these are v0.32's own results, a pin against later change
+  3: { n: 3, bal: -62, kills: 68, home: 3, lives: 3, dawn: true }, 4: { n: 4, bal: -75, kills: 77, home: 2, lives: 2, dawn: true } }; // v0.32.1 moved night 4 on purpose (the heavy's and armoured samurai's guard is hand, a stroke into their body waits for it): was bal -80, kills 79, home 0
 
 export default async function (t) {
   // 1. the road: the fifth stop open after a seal on night 4, with 門 and GATE; without one a small unlit moon a tap leaves alone; nights 1 to 4
@@ -237,7 +237,7 @@ export default async function (t) {
   {
     const g = await open(t, { raw: SAVE(true) }), got = {};
     for (const n of [1, 2, 3, 4]) got[n] = await botNight(g, n);
-    t.eq('nights 1 to 4 played by the same strokes end with the same number, kills, sent home and hearts as on ronin-v57', got, V57);
+    t.eq('nights 1 to 4 played by the same strokes end with the same number, kills, sent home and hearts as pinned (v57 until v0.32 moved them on purpose)', got, V57);
     await g.close();
   }
 }

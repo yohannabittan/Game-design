@@ -14,7 +14,7 @@ const night = async (g, id = 4) => {
 const st = (g) => P(g, () => ({ bal: S.bal, kills: S.kills, home: S.disarms, on: geo.power().on, circles: geo.power().circles.map((c) => c.id) }));
 const man = (g, id) => P(g, () => { const e = S.fighters.find((f) => f.id === arg); return e ? { dead: !!e.dead, home: !!e.disarmed && !e.left, state: e.state } : 'gone'; }, id);
 const drag = async (g, A, B) => { const v = await P(g, () => [geo.toScreen(arg[0][0], arg[0][1]), geo.toScreen(arg[1][0], arg[1][1])], [A, B]); await g.stroke(v[0].x, v[0].y, [[0, 0, 0], [5, v[1].x - v[0].x, v[1].y - v[0].y], [8, v[1].x - v[0].x, v[1].y - v[0].y]]); await g.frames(4); };
-// geometry read from the man as he stands: the stroke to look for. ring: a chord across the circle at 19..22 from the fist's centre, touching
+// geometry read from the man as he stands: the stroke to look for. ring: a chord across the circle at 19..22 from the fist's centre (v0.32: 23..26 on the armoured samurai and the heavy), touching
 // nothing else of him before it (no steel, no plate, never inside his body; a graze on the way waits for the hand, as always). body: a straight line through his body (or head),
 // never nearer the fist than 30, touching no steel or plate.
 const find = (g, id, what) => P(g, () => {
@@ -23,10 +23,11 @@ const find = (g, id, what) => P(g, () => {
   const hard = (q) => edges.some((x) => seg(q, x.s) < (x.r || 6) + 3) || plates.some((c) => seg(q, c.s) < c.r + 3);
   if (!h) return null;
   if (arg.what === 'ring') {
-    for (const d of [20, 21, 19, 22]) for (let k = 0; k < 72; k++) { const a = k * Math.PI / 36, n = [Math.cos(a), Math.sin(a)], t = [-n[1], n[0]], c = [h[0] + n[0] * d, h[1] + n[1] * d];
+    const o = ['armor', 'heavy'].includes(e.kit) ? 4 : 0; // v0.32: their hand is 20 and their circle 28
+    for (const d of [20, 21, 19, 22].map((x) => x + o)) for (let k = 0; k < 72; k++) { const a = k * Math.PI / 36, n = [Math.cos(a), Math.sin(a)], t = [-n[1], n[0]], c = [h[0] + n[0] * d, h[1] + n[1] * d];
       const A = [c[0] - t[0] * 40, c[1] - t[1] * 40], B = [c[0] + t[0] * 40, c[1] + t[1] * 40]; let ok = true, inC = false;
       for (let i = 0; i <= 80 && ok; i++) { const q = [A[0] + (B[0] - A[0]) * i / 80, A[1] + (B[1] - A[1]) * i / 80], dh = Math.hypot(q[0] - h[0], q[1] - h[1]);
-        if (dh < 24) inC = true; if (inC) break; if (hard(q) || m.sd(q) < 2) ok = false; }
+        if (dh < 24 + o) inC = true; if (inC) break; if (hard(q) || m.sd(q) < 2) ok = false; }
       if (ok && inC) return { A, B, d }; }
     return null;
   }

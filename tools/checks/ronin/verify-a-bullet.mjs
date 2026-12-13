@@ -1,5 +1,5 @@
 // The verifier's bullet-time checks for v0.4 A3: rings on every weapon hand; the hand wins in either order; a clang ends it at once; nothing
-// resolves early; "no blood" only when earned; a man already disarmed, or one arriving mid-way, is not part of it; and how long it lasts
+// resolves early; "no blood" only when earned; a man already disarmed is not part of it (v0.32: one arriving mid-way is); and how long it lasts
 // once nothing is left to do.
 import { run, RX, mid, across } from './_verify-kit.mjs';
 
@@ -63,7 +63,7 @@ export default async function (t) {
     const end = await bt(g);
     t.ok('"no blood" is not shown unless every man on the roof was disarmed', !(end.noBlood > 0) || end.kills === 0 && end.dis === 3, JSON.stringify(end));
   }
-  // 4. a man already disarmed and running is not caught, has no ring and doesn't count; nor does one who arrives mid-way
+  // 4. a man already disarmed and running is not caught, has no ring and doesn't count; v0.32: one who arrives mid-way is
   {
     const g = await run(t);
     const a = await g.put('slash', RX + 120, { still: true }), b = await g.put('throw', RX - 200, { still: true });
@@ -76,7 +76,7 @@ export default async function (t) {
     t.ok('a man already running is not part of bullet time: one on the roof, one ring', s.total === 1 && s.rings.length === 1 && s.rings[0] === b, JSON.stringify(s));
     const n = await g.put('heavy', RX + 330); await g.frames(3);
     s = await bt(g);
-    t.ok('a man arriving mid-way is not caught: still one, one ring', s.total === 1 && !s.rings.includes(n), JSON.stringify(s));
+    t.ok('v0.32 (prd-v0.32 1): a man arriving mid-way is caught: two, two rings', s.total === 2 && s.rings.includes(n), JSON.stringify(s));
   }
   // 5. once everyone is cut, nothing is left to do: how long until the replay?
   for (const kits of [['throw'], ['throw', 'slash', 'brute']]) {

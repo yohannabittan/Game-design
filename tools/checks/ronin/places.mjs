@@ -17,8 +17,10 @@ async function open(t, { w = 844, h = 390, n = 2, waves = false, block = null, r
 }
 const night = async (g, n, waves = false) => { await g.ev(([n, waves]) => { const E = window.__engine, P = E.game.scenes.play; E.save.set('lessonDone', true); P.geo.pickNight(n); E.setScene('play'); const S = P.state; if (!waves) { S.waves = []; S.pending = []; S.wtimer = 1e9; } S.inv = 99; }, [n, waves]); await g.frames(3); };
 // where each arrival winds up on the rooftop (stage units from him, - left), the same on nights 2 and 3; measured with the places blocked
-const ROOF = { 'walk-1:0': -287, 'walk-1:1': -286, 'walk1:0': 287, 'walk1:1': 286, 'climb-1:0': -120, 'climb-1:1': -286, 'climb1:0': 120, 'climb1:1': 286,
-  'drop-1:0': -102, 'drop-1:1': -231, 'drop1:0': 102, 'drop1:1': 231, 'beam-1:0': 80, 'beam-1:1': 150, 'beam1:0': -80, 'beam1:1': -150 };
+// v0.32 (prd-v0.32 6): a thrower who climbs or drops comes down at least his range plus 30 from him (arrive.clear), so he walks in and winds
+// up at his range, as a walker does (before: climb 120, drop 102 and 231, beam 80 and 150)
+const ROOF = { 'walk-1:0': -287, 'walk-1:1': -286, 'walk1:0': 287, 'walk1:1': 286, 'climb-1:0': -286, 'climb-1:1': -286, 'climb1:0': 286, 'climb1:1': 286,
+  'drop-1:0': -285, 'drop-1:1': -284, 'drop1:0': 285, 'drop1:1': 284, 'beam-1:0': 285, 'beam-1:1': 284, 'beam1:0': -285, 'beam1:1': -284 };
 const PERCH = { 2: [[226, 123], [692, 146]], 3: [[108, 146], [778, 146]] };
 const POSTS = [[270, 278], [378, 289], [487, 282], [605, 288]];
 // how many of the rim's (dyed green) pixels the frame has in a box about the man (screen px)

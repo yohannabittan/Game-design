@@ -44,7 +44,9 @@ export default async function (t) {
         for (const y of [h[1], h[1] - 8, h[1] - 15]) { const t = geo.firstTouch(e, h[0] + e.f * 80, y, b[0] - e.f * 20, y, false); let k = 'none', u = 9; for (const q of ['steel', 'plate', 'hand', 'body']) if (t[q] && t[q].u < u) { u = t[q].u; k = q; } out.push(k); }
         return { pose: geo.fpn(e), out };
       }, { kit, ph });
-      t.ok(`${w}x${h}: the ${kit}'s low guard (${r.pose}): frontal strokes at the fist and up to 15 units above it meet the blade or a plate`, r.out.every((k) => k === 'steel' || k === 'plate'), JSON.stringify(r));
+      // moved by the v0.32.1 builder (prd-v0.32.1 item 2): the round guard in front of the fist is part of his hand now, so by the pose a frontal
+      // stroke at the fist may meet the hand (the guard) first; what is pinned is that none reaches his body
+      t.ok(`${w}x${h}: the ${kit}'s low guard (${r.pose}): frontal strokes at the fist and up to 15 units above it meet the blade, a plate or his hand (the guard), never his body`, r.out.every((k) => k === 'steel' || k === 'plate' || k === 'hand'), JSON.stringify(r));
     }
   }
   // a painting that will not load: that man is drawn in code with v0.4's hit tests for the session; the others stay painted; the night plays
