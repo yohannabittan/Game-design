@@ -1299,6 +1299,20 @@ The place is **the walled forecourt of the city's great gate, at night**. He has
 
 Nothing may imitate a known artwork, a real place, a real crest or any show's, film's or game's design. No writing anywhere.
 
+### Pack 53: Ronin, the heavy and the armoured samurai with their sword hands held clear (added 2026-12-13; about US$1.5; straight to finals; stop if the ledger would pass US$111.50)
+
+**For:** `docs/games/ronin/prd-v0.32.md`, item 4. The designer, after playing: "The samurai with the long sword and the armored samurai's it's really tough to disarm them ... I think the long sword holder should probably have his hands further out so he's easier to disarm without accidentally beheading". In the game a man is disarmed by a stroke on his sword hand. Today the heavy (the long-sword man in the ragged cloak and mask, `games/ronin/assets/heavy-*.webp`, finals in `docs/art/final/ronin/`) holds his fists against his chest in guard and over the back of his head in his wind-up, and the armoured samurai (`armoured-*`) winds up with his fist beside his helm: a thumb aiming for the hand cuts the body or the head.
+
+**Repaint these poses, and only these, with the sword hands held well clear:** the same figure, the same manner, the same size on the same canvas, the feet on the same rows and at the same x, the same facing; only the arms (and what must move with them) change. Use each existing pose as the reference (`images/edits`), as Pack 50 did for its head pieces. **Between the fists and the head, and between the fists and the body's outline, there must be open ground at least one and a half fists wide** (about 26 px at the figure's painted size of roughly 400 px tall), so that the two-fisted grip is its own shape against the sky. No weapon in the picture: the sword is a separate piece the game lays in his hands (as today), so paint the fists closed on nothing, one above the other, as the current poses do.
+1. `heavy-guard.png`: both arms extended forward at chest height, slightly bent, fists together out in front of him.
+2. `heavy-tell.png` (his wind-up): arms raised and **forward**, fists together high in front of and above his brow, clear sky between his fists and his hood; not behind the head.
+3. `heavy-strike.png`: arms fully extended forward and down at the end of the cut, fists in front of his hips, clear of his cloak.
+4. `heavy-walk.png`: as the guard, mid-stride.
+5. `armoured-tell.png` (his wind-up): the sword arm raised with the fist **forward of and above the helm's crest**, clear sky between fist and helm; the other fist out in front at the belt, clear of the body, as in his guard.
+6. `armoured-guard.png` only if, measured, the forward fist is not already 26 px clear of the body's outline: say which.
+
+**Sheet `docs/art/candidates/ronin/sheet-53.png`:** each new pose beside the old one at the same scale, on the night's red with the moon behind; then each at game size (the heavy about 165 px tall, the armoured about 150) with a 20 px circle drawn on the sword hand. **Handoff `docs/art/HANDOFF-ronin-pack53.md`**, measured by code from each new painting: the canvas size; the sword hand's centre (the upper fist of the two) in painting px; the clear distance from that fist's outline to the nearest pixel of head and of body; the feet's row and x against the old pose's; and anything about the pose that did not come out as asked. Files into `docs/art/final/ronin/` under the same names (the old ones are in git). No writing; nothing that imitates a known character or design.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
