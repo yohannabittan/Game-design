@@ -2,7 +2,7 @@
 // lesser cut -1 at any depth (v0.14.3), a neck cut or clean halving -2); the level against each night's three numbers; the
 // deeper levels opened by seals held (v0.27: gone, every level open on any save, each side its own numbers); his look easing and turning; each act's call-out in its side's ink with its ticks, grey when it moves
 // nothing; a level's name brushed top centre, and the word breaking when the number crosses 0; the seal at dawn in its way's place (deeper
-// replaces shallower); a cleared night brushed whole; the robe's copies inside his outline; the lesson keeps none; a v5 save mapped; night 2
+// replaces shallower); a cleared night brushed whole; the lesson keeps none (v0.34: the robe's copies are gone, his painting is never drawn over: looks.mjs); a v5 save mapped; night 2
 // is storm.
 import { duel, put, shape, mid, cut, noLesson } from './_kit.mjs';
 
@@ -84,8 +84,8 @@ export default async function (t) {
     const w = await P(g, () => geo.balance());
     await toDawn(g);
     const d = await P(g, () => ({ seal: S.dawn.seal, way: S.dawn.way, top: S.dawn.top, seals: (E.save.get('nights', {})[4] || {}).seals, lv: S.lv, red: geo.balance().sash }));
-    t.ok('then at +30 he is white: wind named, no red left on him', w.lv === 1 && w.name === 'wind' && d.lv === 1, JSON.stringify(w));
-    t.ok('dawn: the wind seal and no other, in void\'s place; he stays white', d.seal === 'wind' && d.way === 'void' && d.top === 'saint' && JSON.stringify(d.seals) === '{"void":"wind"}', JSON.stringify(d));
+    t.ok('then at +30 his look is at wind: wind named, nothing of blood left (v0.34: his robe no longer whitens)', w.lv === 1 && w.name === 'wind' && d.lv === 1, JSON.stringify(w));
+    t.ok('dawn: the wind seal and no other, in void\'s place; his look stays at wind', d.seal === 'wind' && d.way === 'void' && d.top === 'saint' && JSON.stringify(d.seals) === '{"void":"wind"}', JSON.stringify(d));
     t.eq('the words name the way by its seal (v0.10.1)', await P(g, () => ['void', 'light', 'wind', 'earth', 'sword', 'blood', 'fire'].map(geo.wayName)), ['the way of void', 'the way of light', 'the way of wind', 'the way of earth', 'the way of sword', 'the way of blood', 'the way of fire']);
     t.eq('dawn shows that one line and no second name', await P(g, () => geo.said()), ['the way of wind']);
     t.ok('the export line carries bal and lv', await P(g, () => { const r = E.ledger.entries.filter((e) => e.k === 'result').at(-1).d; return r.bal === 30 && r.lv === 1; }), '');
@@ -104,15 +104,6 @@ export default async function (t) {
     await g.until(() => window.__engine.game.scenes.play.state.over, 300);
     const l = await P(g, () => ({ lost: S.dawn.lost, seal: S.dawn.seal, strokes: S.dawn.strokes, n: S.dawn.n, seals: E.save.get('nights', {})[4]?.seals || {} }));
     t.ok('a lost night gives no seal, and is brushed only part way', l.lost && l.seal === null && !Object.keys(l.seals).length && l.strokes < l.n, JSON.stringify(l));
-  }
-  // 7: the robe's copies never cover a pixel his painting does not, any pose, at two scales (facing left is the same copy mirrored)
-  {
-    const g = await duel(t, { w: 844, h: 390, dpr: 2 });
-    for (const d of [0.161 * 0.97, 0.161 * 2.6]) {
-      const r = await P(g, () => geo.lookTest(arg), d);
-      const keys = Object.keys(r), bad = keys.filter((k) => r[k][0] > 0), empty = keys.filter((k) => r[k][1] === 0);
-      t.ok(`at ${d.toFixed(3)} device px per painting px: ten paintings by four copies (v0.12 B: the regard too), none outside his outline, none empty`, keys.length === 40 && !bad.length && !empty.length, JSON.stringify({ bad: bad.map((k) => [k, r[k]]), empty, n: keys.length }));
-    }
   }
   // 8: the lesson keeps no balance and shows no change
   {

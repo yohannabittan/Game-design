@@ -1,20 +1,21 @@
-// v0.20, the wild looks (prd-v0.20.md), as v0.27 (prd-v0.27.md) has them: no seal is needed, each look is worn at its level on any save.
-// Below the deep levels nothing is drawn differently (a fight at one level shallower than each, the same seed and real strokes, filmed with
-// the looks on and switched off, pixel for pixel); on a fresh save each look on at its level, off one level shallower, easing in over about
-// half a second (v0.20 pinned these behind a seal held, and the old thresholds: changed to the new truth); each look drawn (frames differ from the look off);
-// the men's weapon hands untouched by what is drawn behind them; night 1 (the brush) wears light; the frame cost of each, counted.
-// Set up directly (and said here): a fresh save (none of the old seals), the night's number, the men placed and held,
-// his invulnerability, T.wild.on (the switch); every cut is a real stroke.
+// v0.20, the wild looks (prd-v0.20.md), as v0.27 (prd-v0.27.md) has them: no seal is needed, each look is worn at its level on any save;
+// v0.34 (prd-v0.34.md, the deep looks) changed what they are, not when. At EARTH nothing is drawn differently (a fight, the same seed and real
+// strokes, filmed with the looks on and switched off, pixel for pixel); at the first level (SWORD, WIND) only BLOOD's rim and LIGHT's edge,
+// faint (v0.34: before, nothing); on a fresh save each look on at its level, off one level shallower, easing in over about half a second;
+// each look drawn (frames differ from the look off); the men's weapon hands untouched by what is drawn behind them; night 1 (the brush) wears
+// light; the frame cost of each, counted. Set up directly (and said here): a fresh save (none of the old seals), the night's number, the men
+// placed and held, his invulnerability, T.wild.on (the switch); every cut is a real stroke.
 import { createHash } from 'node:crypto';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const LOOK = { blood: [{}, -50, -30], fire: [{}, -90, -50], light: [{}, 70, 40], void: [{}, 110, 70] }; // a fresh save, the number at its level on night 4, one shallower (v0.27: light 65, void 105)
+const T_FAINT = 0.35; // TUNING.wild.faint, pinned
 const hash = async (g) => createHash('sha1').update(await g.page.screenshot()).digest('hex').slice(0, 12);
 async function night(t, nights, bal, o = {}) {
   const g = await t.boot({ slug: 'ronin', w: o.w || 844, h: o.h || 390 });
-  await g.ev(([nights, id, on]) => { const E = window.__engine; E.save.set('lessonDone', true); E.save.set('nights', nights); E.game.TUNING.wild.on = on; E.game.scenes.play.geo.pickNight(id); E.setScene('play'); }, [nights, o.id || 4, o.on ?? 1]);
+  await g.ev(([nights, id, on, still]) => { const E = window.__engine, T = E.game.TUNING; E.save.set('lessonDone', true); E.save.set('nights', nights); T.wild.on = on; if (still) for (const k in T.balance.acts) T.balance.acts[k] = 0; E.game.scenes.play.geo.pickNight(id); E.setScene('play'); }, [nights, o.id || 4, o.on ?? 1, !!o.still]);
   await g.frames(2); await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = arg; return 1; }, bal);
-  await g.frames(110); // the look eases a level each half second: fire and void are three away
+  await g.frames(240); // the look eases a level each half second: fire and void are three away; v0.34: and FIRE's poses bake, one frame a frame
   if (o.men !== false) for (const [kit, dx] of [['slash', -150], ['throw', 200]]) await P(g, () => { const b = geo.spawn({ kit: arg[0], s: arg[1] < 0 ? -1 : 1 }); b.x = 437 + arg[1]; b.speed = 0; b.gt = 99; b.state = 'tell'; b.wt = 100; b.st = 5; return 1; }, [kit, dx]);
   await g.frames(10);
   return g;
@@ -35,10 +36,16 @@ function install() { // counts what one frame asks of the 2D context (darkcost's
 const cost = async (g) => { await g.ev(install); await g.ev(() => { window.__wc.n = window.__wc.d = 0; window.__wc.on = true; }); await g.frames(1); return g.ev(() => { window.__wc.on = false; return [window.__wc.n, window.__wc.d]; }); };
 
 export default async function (t) {
-  // 1: at the first level of each side (sword -30, wind +40), which wears no look, nothing differs: the same fight with the looks on and switched off
-  for (const bal of [-30, 40]) {
-    const a = await night(t, {}, bal), ha = await fight(a), b = await night(t, {}, bal, { on: 0 }), hb = await fight(b);
-    t.eq(`a fresh save, the number at ${bal} (the first level): a fight's seven frames with the looks on and off are pixel-identical`, ha, hb);
+  // 1: at EARTH (0) nothing differs: the same fight with the looks on and switched off; at the first level of each side (sword -30, wind +40)
+  // only the faint edge is worn (v0.34; before v0.34 nothing was)
+  {
+    const a = await night(t, {}, 0, { still: true }), ha = await fight(a), b = await night(t, {}, 0, { on: 0, still: true }), hb = await fight(b); // the acts move nothing: a cut would lean him toward fire, and the faint edge with him
+    t.eq('a fresh save, the number at 0 (EARTH): a fight\'s seven frames with the looks on and off are pixel-identical', ha, hb);
+    await a.close(); await b.close();
+  }
+  for (const [bal, k] of [[-30, 'rb'], [40, 'rl']]) {
+    const a = await night(t, {}, bal), b = await night(t, {}, bal, { on: 0 }), L = await P(a, () => geo.looks());
+    t.ok(`the number at ${bal} (the first level): only the faint edge is worn (${k} ${L[k].toFixed(2)}, the deep looks 0) and it is drawn`, Math.abs(L[k] - T_FAINT) < 0.01 && !L.wb && !L.wf && !L.wl && !L.wv && (await hash(a)) !== (await hash(b)), JSON.stringify(L));
     await a.close(); await b.close();
   }
   // 2: each, on a fresh save: on at its level and drawn; off one shallower; eases; the men's weapon hands untouched; its cost

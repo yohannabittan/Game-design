@@ -54,12 +54,10 @@ const TUNING = {
   // v0.10, the balance: one number a night, up toward void, down toward fire. acts: what each act on a man moves it by (sent home +2; a parry +1,
   // once for each man; v0.11: CUT down -1, BEHEADED -2, BUTCHERED -3; a kunai cut from the air nothing); v0.14.3: every CUT counts, at any depth
   // (a cap on it left the number no way back down after a mistaken disarm); v0.11.3: a parry no higher than it, only the hand carries it on up. lead: how far his look
-  // has come toward the first step as the number reaches it; ease: seconds his look takes to move one step; white: how far the robe whitens at
-  // each step (0 to 3); rim: the pale rim's strength at the third; inset: how far inside his outline the white keeps (painting pixels), so the
-  // painted edge stays as an ink line; still: how much stiller the sash hangs at the third step of void; trail: the red trail's length behind
-  // the blade (s); eyes: the eyes' glow at each step of fire; spray: how much more red (fire) or less (void) a cut sprays; name: the level's name
-  // brushed top centre: in, hold, fade (s)
-  balance: { acts: { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 }, lead: 0.45, ease: 0.5, white: [0, 0.42, 0.72, 0.95], rim: 0.6, inset: 9, still: 0.85, trail: 0.32, eyes: [0, 0.4, 0.75, 1], spray: 0.45, name: [0.25, 1.1, 0.6] },
+  // has come toward the first step as the number reaches it; ease: seconds his look takes to move one step; still: how much stiller the sash
+  // hangs at the third step of void; trail: the red trail's length behind the blade (s); spray: how much more red (fire) or less (void) a cut
+  // sprays; name: the level's name brushed top centre: in, hold, fade (s)
+  balance: { acts: { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 }, lead: 0.45, ease: 0.5, still: 0.85, trail: 0.32, spray: 0.45, name: [0.25, 1.1, 0.6] },
   // v0.27 (prd-v0.27), the levels are the powers, each from the first time the night's number reaches it, to the night's end. heart: BLOOD's
   // hearts, all given back at once: each dark red spark lifts off where the act was (rise, s; up, stage units), then flies to its place
   // among the hearts (fly, s) on a path bowed up by arc, each a stagger after the one before; r: its size; pop: the heart's swell as it fills
@@ -69,9 +67,31 @@ const TUNING = {
   // long one is broken), [after the seal is pressed, brushing in] (s)
   power: { heart: { rise: 0.3, up: 26, fly: 0.65, arc: 70, r: 7, pop: 0.45, stagger: 0.12 }, circle: { r: 24, grow: 0.45, a: 0.85, spin: 0.6 },
     line: { cap: 12, below: 20, gap: 14, at: [0.35, 0.9] } },
-  // v0.20, the wild looks (sizes in stage units; a: alphas; rise: how far a spark climbs); on: 0 switches them off (the checks' baseline)
-  wild: { on: 1, blood: { coat: 0.75, drips: 3, mist: 0.85, eyeT: 0.3 }, fire: { tongues: 7, h: 24, body: 46, embers: 14, rise: 85, glow: 0.85 },
-    light: { halo: 44, a: 0.9, motes: 10, rise: 80, edge: 0.95 }, void: { ring: 240, a: 0.55, turn: 0.12, line: 0.95, trail: 0.4 } },
+  // v0.34 (prd-v0.34), the deep looks (sizes in stage units; colours and widths as the sketch, docs/games/ronin/sketches/looks2.html, has them).
+  // on: 0 switches them all off (the checks' baseline); faint: how much of BLOOD's rim and LIGHT's edge is there at the first level (SWORD,
+  // WIND), part of it before; ring: his outline grown, in layers [colour, grown by, raised by]; edge: lines along the blade's edge drawn under
+  // the blade [width, colour], and over it (top). blood: coat, the blade's red; drips, fall (units/s²), per (s); mist: its strength, size, drift, speed.
+  // fire: the flame is baked per pose as a loop of n frames at fps, in cells of cell units (cut into colour steps at 1 unit), from particles shed
+  // from his outline (tops, a share from his sides: side) that rise (up), sway (curl), live (life s), stretch into wisps (str) and narrow
+  // with height (bias, from y0 up over span units); lut: the steps [from, to, colour, shown in front]; fringe: the steps' strength over his
+  // edge, kept off his body further in than inset units; box: the flame's room beyond his outline (sides, above, below); burn: the ring on his outline, eaten by gaps that crawl up it (gap: their tile's width and height, the height it climbs a loop, and
+  // the gaps' size, units); live: the
+  // particles off his blade and sleeve in a cut (cap, per 1/30 s at most); embers; glow: the blade's dull red; blend: a new pose's flame
+  // takes over in this long (s). light: motes, how far they rise, their period; cut: the line where his blade's tip went, held and gone (s), kept
+  // while cutting for keep (s). void: the vertical line behind him [width, colour]; beam: its widening (degrees), half-width at the guard, how far it
+  // is drawn and its light fades, in (s), hold after the cut, out, kill (the oldest's fade when a fourth comes), at most max at once,
+  // the ghosts that follow it through a cut (their alphas, gap s, the share of its length they reach)
+  wild: { on: 1, faint: 0.35,
+    blood: { ring: [['#2a0408', 3.6, -1.1], ['#ff2a22', 2.6, -1.4], ['#ffc4b8', 1.3, -1.6]], edge: [[4, 'rgba(40,4,8,0.55)'], [2.4, 'rgba(255,60,50,0.9)'], [0.9, 'rgba(255,200,190,0.95)']],
+      coat: 0.82, drips: 4, fall: 120, per: 1.5, mist: 0.75, mistR: [62, 15], mistX: 70, mistT: 0.12 },
+    fire: { n: 16, fps: 15, cell: 2, seed: 4242, up: 1.5, curl: 1, life: 1.1, str: 3.6, tops: 8, side: 0.35, bias: 0.2, y0: 124, span: 100, warm: 2, bakeEvery: 3,
+      lut: [[0.09, 0.14, '#c8162a', 1], [0.14, 0.2, '#ff7a30', 1], [0.2, 0.27, '#fff0b8', 1], [0.27, 1.01, '#07030a', 0]], fringe: 0.5,
+      burn: [['#d8301e', 3.6], ['#ffe9a0', 2.4]], gap: [128, 24, 8], live: [24, 6], embers: 10, glow: [3.4, 'rgba(210,30,40,0.4)'], blend: 0.2, box: [14, 70, 4], inset: 5 },
+    light: { ring: [['#c9b88a', 3.4, -1.1], ['#fff1c8', 2.4, -1.3], ['#ffffff', 1.2, -1.5]], edge: [[4, 'rgba(120,100,60,0.35)'], [2.3, 'rgba(255,238,190,0.95)'], [0.9, '#ffffff']],
+      top: [1.2, 'rgba(255,252,235,0.95)'], motes: 7, rise: 70, per: 3.2, cut: [0.08, 0.42, 0.5] },
+    void: { ring: [['#aac4e6', 2.8, 0], ['#ffffff', 1.4, 0]], edge: [[3, 'rgba(120,150,200,0.35)'], [1.3, '#ffffff']], top: [1.3, '#ffffff'],
+      line: [[3.2, 'rgba(120,150,200,0.22)'], [1.1, 'rgba(255,255,255,0.85)']],
+      beam: { deg: 5, w0: 1.6, far: 1500, len: 900, in: 0.08, hold: 0.5, out: 1.2, kill: 0.15, max: 3, ghosts: [0.5, 0.34, 0.2, 0.1], gap: 0.04, ghostLen: 0.3 } } },
   impact: { frames: 2, perSec: 3 },
   focus: { perKill: 1 / 6, kunai: 0.5, pole: 0.5, whiff: 0.1, fizzleKeep: 0.4 }, // kunai, pole: share of a kill's focus
   // the acts' points (A4; v0.11: cut, behead, butcher), a disarm, a parry, a kunai cut from the air; the chain multiplies by 1 + chainStep per clean
@@ -550,7 +570,7 @@ const CROP = {
 // from pointing right) while the pose is held; es: the edge's side; sF, sN: the far and near sleeve openings the forearms start from; free: a
 // free forearm [cuff, hand]; one: he holds the katana one-handed; hip: where the scabbard crosses the sash; back: the back of his waist, where the
 // sash tails are pinned (measured on the painting, just inside its edge); M: the scabbard's mouth. v0.10: hat: ellipses [x, y, rx, ry, degrees] round
-// his hat and head, which the robe's blood and whitening leave dark; eye: where his eyes glow.
+// his hat and head (v0.34: the first is where LIGHT's motes and FIRE's embers rise from); eye: his eyes.
 const RP = {
   ready: { file: 'ronin-ready', fx: 509, by: 981, T: [520, 512], a: -6, es: 1, sF: [655, 430], sN: [345, 425], hip: [410, 480], back: [394, 495], hat: [[495, 115, 150, 80, 12]], eye: [526, 164] },
   windup: { file: 'ronin-windup', fx: 516, by: 924, T: [150, 95], a: -135, es: 1, sF: [165, 110], sN: [250, 60], hip: [470, 482], back: [406, 497], hat: [[450, 170, 125, 62, 20]], eye: [478, 203] },
@@ -1962,7 +1982,7 @@ function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cu
       R.tr.push({ tx: tp[0], ty: tp[1], mx: md[0], my: md[1], t: now });
     }
   }
-  while (R.tr.length && now - R.tr[0].t > 0.22 + T.wild.void.trail * wild('void')) R.tr.shift();
+  while (R.tr.length && now - R.tr[0].t > 0.22) R.tr.shift();
 }
 // v0.9: where the blade ends when the finger lifts: where the finger left it, or a little further along a flick's own line, never turned down.
 // After a parry it stays on the parry. Anything else (a stagger, being exposed) goes straight back to guard.
@@ -2459,46 +2479,14 @@ function pre(A, d, tint, ex = 0) { // ex: extra device pixels of height (his bre
   }
   return c;
 }
-function blit(file, x, y, ax, by, sc, f, sy = 1, tint, look) { // the painting's point (ax, by) at stage (x, y), sc stage units per painting pixel, mirrored when f < 0
-  const A = ART.im[file], d = sc * DS, h = Math.round(A.im.height / A.k * d), ex = Math.round((sy - 1) * h), c = look ? preLook(A, file, d, look) : pre(A, d, tint, ex), k = (h + ex) / h;
+function blit(file, x, y, ax, by, sc, f, sy = 1, tint) { // the painting's point (ax, by) at stage (x, y), sc stage units per painting pixel, mirrored when f < 0
+  const A = ART.im[file], d = sc * DS, h = Math.round(A.im.height / A.k * d), ex = Math.round((sy - 1) * h), c = pre(A, d, tint, ex), k = (h + ex) / h;
   cx.save(); cx.translate(x, y); cx.scale(f / DS, 1 / DS);
   const m = cx.getTransform();
   if (!m.b && !m.c && Math.abs(Math.abs(m.a) - 1) < 1e-6 && Math.abs(m.d - 1) < 1e-6) { // upright at the screen's own size: placed on whole pixels, a plain copy
     cx.setTransform(m.a, 0, 0, 1, Math.round(m.e), Math.round(m.f)); cx.drawImage(c, Math.round((A.x0 - ax) * d), Math.round((A.y0 - by) * d * k), c.width, h + ex);
   } else cx.drawImage(c, (A.x0 - ax) * d, (A.y0 - by) * d * k, c.width, h + ex);
   cx.restore();
-}
-// v0.10, his look. Each of his paintings has, at each screen size, four copies made once when first wanted: three with blood spattered on his
-// robe (b1 to b3, each more than the last) and one whitened (w). A frame lays one or two of them over the painting at an alpha: nothing is
-// painted pixel by pixel. Each copy is made from his own pixels, so nothing in it lies outside his outline; the white keeps T.balance.inset
-// inside it, so the painted edge stays as an ink line; his hat and head (the pose's hat ellipses) stay dark.
-const LOOKF = {};
-const lookPose = (file) => { if (!LOOKF[file]) for (const P of [...Object.values(RP), ...Object.values(FP), ...Object.values(SCP)]) LOOKF[P.file] = P; return LOOKF[file]; };
-function preLook(A, file, d, v) {
-  const key = 'look' + v + '@' + d.toFixed(4); if (A[key]) return A[key];
-  const base = pre(A, d), w = base.width, h = base.height, P = lookPose(file), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  const c = mk(), x = c.getContext('2d'), toP = (g) => g.setTransform(d, 0, 0, d, -A.x0 * d, -A.y0 * d);
-  x.drawImage(base, 0, 0);
-  if (v === 'w') { // his own painting turned to pale ink (its folds now the darker lines), kept clear of the edge
-    x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
-    x.globalCompositeOperation = 'multiply'; x.fillStyle = '#f2e7dc'; x.fillRect(0, 0, w, h);
-    x.globalCompositeOperation = 'destination-in'; x.drawImage(base, 0, 0);
-    const r = Math.max(1, T.balance.inset * d); for (let i = 0; i < 8; i++) x.drawImage(base, Math.round(Math.cos(i * Math.PI / 4) * r), Math.round(Math.sin(i * Math.PI / 4) * r));
-  } else { const sp = mk(), g = sp.getContext('2d'); toP(g); spatter(g, A, P, +v[1]); x.globalCompositeOperation = 'source-atop'; x.drawImage(sp, 0, 0); }
-  const hm = mk(), g = hm.getContext('2d'); toP(g); g.fillStyle = '#000'; // the hat and head: cut out, with a soft edge
-  for (let k = 5; k >= 0; k--) { g.globalAlpha = k ? 0.3 : 1; for (const [ex, ey, rx, ry, dg] of P.hat || []) { g.beginPath(); g.ellipse(ex, ey, rx * (1 + 0.05 * k), ry * (1 + 0.07 * k), rad(dg), 0, 7); g.fill(); } }
-  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(hm, 0, 0);
-  return (A[key] = c);
-}
-function spatter(g, A, P, n) { // blood on his robe, in painting pixels, seeded by the pose: the first `n` thirds of it, and at the third a soaked hem
-  const r = makeRng(31 + P.by + P.fx), x0 = A.x0, y0 = A.y0, x1 = x0 + A.im.width / A.k, y1 = P.by, top = Math.min(...(P.hat || [[0, y0, 0, 0]]).map((q) => q[1])), N = [0, 22, 52, 96];
-  for (let i = 0; i < N[n]; i++) { // a splash: a long smear along the line it flew, droplets thrown ahead of it, sometimes a run down the cloth
-    const cx_ = lerp(x0, x1, 0.2 + 0.8 * Math.pow(r(), 0.75)), cy_ = lerp(top, y1 - 60, Math.pow(r(), 0.85)), R = 7 + 18 * r() * r(), a = -0.6 + r() * 1.6, col = ['#6a0911', '#860c16', '#a3121c', '#b8161f'][Math.floor(r() * 4)];
-    g.fillStyle = col; g.beginPath(); g.ellipse(cx_, cy_, R * (1.6 + 1.4 * r()), R * (0.45 + 0.25 * r()), a, 0, 7); g.fill();
-    for (let k = 0, m = 4 + Math.floor(r() * 6); k < m; k++) { const t = 1.8 + 3 * r(), aa = a + (r() - 0.5) * 0.5; g.beginPath(); g.arc(cx_ + Math.cos(aa) * R * t, cy_ + Math.sin(aa) * R * t, R * (0.1 + 0.22 * r()), 0, 7); g.fill(); }
-    if (r() < 0.45) { g.strokeStyle = col; g.lineCap = 'round'; g.lineWidth = R * 0.28; g.beginPath(); g.moveTo(cx_, cy_); g.lineTo(cx_ + (r() - 0.5) * 6, cy_ + R * (1.5 + 3 * r())); g.stroke(); }
-  }
-  if (n >= 3) { const gr = g.createLinearGradient(0, lerp(top, y1, 0.5), 0, y1 - 55); gr.addColorStop(0, 'rgba(130,12,22,0)'); gr.addColorStop(1, 'rgba(130,12,22,0.75)'); g.fillStyle = gr; g.fillRect(x0, top, x1 - x0, y1 - 55 - top); }
 }
 function forearm(a, h, w) { // a black forearm with a slight bend, from the cuff to the hand, its top edge lit
   const e = bend(a, h, 3); line([a, e, h], w + 0.6, '#0a0709'); line([a, e, h], w, '#1b1117');
@@ -2523,57 +2511,32 @@ function chainDraw(p, c, fill) { // a tapered strip: black (v0.10: or the balanc
 }
 const SASH = { blood: ['#0a0709', '#6e0c15', '#9e121c', '#d0222e'], mercy: ['#0a0709', '#5e575a', '#b3aba6', '#f3ece5'] };
 const sashCol = () => { const r = blood(), m = mercy(); if (r < 0.01 && m < 0.01) return null; const tab = r > 0 ? SASH.blood : SASH.mercy, x = r > 0 ? r : m, i = Math.min(2, Math.floor(x)); return lc(tab[i], tab[i + 1], x - i); };
-function lookPaint(G) { // v0.10: his robe as the night stands: the blood copies (the step reached whole, the next coming in), or the white one; his eyes
-  const P = G.P, r = blood(), m = mercy(), a0 = cx.globalAlpha, put = (v, a) => { if (a <= 0.004) return; cx.globalAlpha = a0 * Math.min(1, a); blit(P.file, G.ax, G.ay, P.fx, P.by, T.paint.ronin, G.f, G.sy, null, v); };
-  if (r > 0.004) { const i = Math.floor(r); if (i >= 1) put('b' + Math.min(3, i), 1); if (i < 3) put('b' + (i + 1), r - i); }
-  else if (m > 0.004) put('w', stepsAt(T.balance.white, m));
-  cx.globalAlpha = a0;
-  if (r > 0.004 && P.eye) { // the eyes: a glow, and a burning slit
-    const e = stepsAt(T.balance.eyes, r), p = G.W(P.eye), R = 4 + 5 * e, gr = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R);
-    gr.addColorStop(0, `rgba(255,60,48,${0.9 * e})`); gr.addColorStop(0.35, `rgba(230,20,30,${0.45 * e})`); gr.addColorStop(1, 'rgba(200,0,20,0)'); cx.fillStyle = gr; cx.fillRect(p[0] - R, p[1] - R, R * 2, R * 2);
-    cx.globalAlpha = a0 * Math.min(1, e * 1.6); cx.fillStyle = e > 0.9 ? '#ffd2c4' : '#ff3a32'; cx.beginPath(); cx.ellipse(p[0], p[1], 1.6 + 0.6 * e, 0.75, 0, 0, 7); cx.fill(); cx.globalAlpha = a0;
-  }
-}
-function lookRim(G) { // void's side, behind him: a dark ink contour, so the paler he goes the more he still reads on the pale moon; at the third step a soft pale rim outside it
-  const m = mercy(); if (m <= 0.01) return; const a0 = cx.globalAlpha, k = clamp(m - 2, 0, 1) * T.balance.rim, wv = wild('void') * T.wild.void.line; // v0.20: void's look draws it in light
-  if (wv > 0.01 && wv > k * 0.55) { cx.globalAlpha = a0 * wv; blitRing(G, 'rim'); } else if (k > 0.01) { cx.globalAlpha = a0 * k * 0.55; blitRing(G, 'rim'); }
-  cx.globalAlpha = a0 * Math.min(1, m * 1.5); blitRing(G, 'edge'); cx.globalAlpha = a0;
-}
-// his silhouette grown by a few stage units, in one colour (edge: ink, 1.5 units; rim: pale, 3.2): made once per painting and screen size from
-// eight shifted copies of the tinted painting, so a frame draws it with one blit
-const RING = { edge: ['#0a0709', 1.5], rim: ['#fff2e4', 3.2] };
-function blitRing(G, kind) {
-  const P = G.P, A = ART.im[P.file], sc = T.paint.ronin, d = sc * DS, key = kind + '@' + d.toFixed(4);
-  if (!A[key]) {
-    const src = pre(A, d, RING[kind][0]), r = RING[kind][1] * DS, pad = Math.ceil(r) + 2, c = document.createElement('canvas'); c.width = src.width + 2 * pad; c.height = src.height + 2 * pad;
-    const x = c.getContext('2d'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.drawImage(src, pad + Math.cos(a) * r, pad + Math.sin(a) * r); }
-    A[key] = { c, pad };
-  }
-  const { c, pad } = A[key], h = Math.round(A.im.height / A.k * d), ex = Math.round((G.sy - 1) * h), k = (h + ex) / h;
-  cx.save(); cx.translate(G.ax, G.ay); cx.scale(G.f / DS, 1 / DS);
-  cx.drawImage(c, (A.x0 - P.fx) * d - pad, (A.y0 - P.by) * d * k - pad * k, c.width, c.height * k);
-  cx.restore();
+// his forearms (cuff, hand, width) and fists as a pose holds them: drawn on his painting, and grown for a look's ring
+function armsOf(G) {
+  const P = G.P; if (P.bare) return { arms: [], fists: [] };
+  const u = [Math.cos(G.al), Math.sin(G.al)], Fh = G.H, Rh = [Fh[0] - u[0] * 9, Fh[1] - u[1] * 9], arms = [], fists = [];
+  if (P.sF) arms.push([G.W(P.sF), Fh, 5]);
+  if (P.sN) arms.push([G.W(P.sN), Rh, 5]);
+  if (P.free) { const h = G.W(P.free[1]); arms.push([G.W(P.free[0]), h, 4.6]); fists.push(h); }
+  if (!P.one) fists.push(Rh);
+  fists.push(Fh);
+  return { arms, fists };
 }
 function drawRonPaint(G, o = {}) { // his painting, the sash tails on it, and his forearms and hands on it (the katana is drawn later, over the fighters)
   const P = G.P, a0 = cx.globalAlpha, sc = sashCol();
-  if (P.bare) { lookRim(G); blit(P.file, G.ax, G.ay, P.fx, P.by, T.paint.ronin, G.f, G.sy); lookPaint(G); if (o.cloth && CL.P) CL.P.forEach((p, j) => chainDraw(p, CHN[j], sc)); return; } // v0.5: the fall's paintings have their own hands
   if (o.ghost) { cx.globalAlpha = a0 * o.ghost; blit(P.file, G.ax, G.ay, P.fx, P.by, T.paint.ronin, G.f, G.sy, '#ff4048'); cx.globalAlpha = a0; return; }
   if (o.aura) { const ro = rimOff(G.ax), big = 1.7 + 0.7 * Math.sin(now * 6); cx.globalAlpha = a0 * o.aura; blit(P.file, G.ax + ro[0] * big, G.ay + ro[1] * big, P.fx, P.by, T.paint.ronin, G.f, G.sy, '#ffffff'); cx.globalAlpha = a0; }
-  lookRim(G);
   blit(P.file, G.ax, G.ay, P.fx, P.by, T.paint.ronin, G.f, G.sy);
-  lookPaint(G);
   if (o.cloth && CL.P) CL.P.forEach((p, j) => chainDraw(p, CHN[j], sc)); // over the hakama, as a sash tied at the back hangs
-  const u = [Math.cos(G.al), Math.sin(G.al)], Fh = G.H, Rh = [Fh[0] - u[0] * 9, Fh[1] - u[1] * 9];
-  if (P.sF) forearm(G.W(P.sF), Fh, 5);
-  if (P.sN) forearm(G.W(P.sN), Rh, 5);
-  if (P.free) { const h = G.W(P.free[1]); forearm(G.W(P.free[0]), h, 4.6); fist(h); }
-  if (!P.one) fist(Rh);
-  fist(Fh);
+  const { arms, fists } = armsOf(G);
+  for (const [a, h, w] of arms) forearm(a, h, w);
+  for (const h of fists) fist(h);
+  if (o.look && P.sF && !P.bare) { const wb = looksNow().hand; if (wb > 0) { cx.globalAlpha = a0 * wb; const a = G.W(P.sF); line([a, bend(a, G.H, 3), G.H], 5.4, 'rgba(140,10,22,0.88)'); cx.globalAlpha = a0; } } // v0.34: BLOOD's sword arm
 }
 function drawRonKatana(G, exp) { // the painted katana in his hands; v0.2.1's drawn one if its painting will not load
   if (G.bl <= 0 && !G.P.M) return;
   if (inkNight() && !swordOut()) { drawBrush(G, exp); return; } // v0.12: night 1 is fought with the brush (v0.12 B: until he takes up the katana at its dawn)
-  if (ART.kat.ok) { katPainted(G, exp, false, wornDef()); return; }
+  if (ART.kat.ok) { katPainted(G, exp, false, wornDef(), true); return; }
   KD = { painted: false, al: G.al, t: now };
   cx.save(); cx.translate(G.H[0], G.H[1]); cx.scale(K, K); bladeDraw({ hand: [0, 0], al: G.al, bl: G.bl / K, ef: G.es });
   if (exp > 0 && G.bl > 8) { const ux = Math.cos(G.al), uy = Math.sin(G.al), on = Math.sin(now * 46) > 0, L = G.bl / K; line([[ux * 7, uy * 7], [ux * L, uy * L]], on ? 6.5 : 4, on ? 'rgba(240,30,40,0.8)' : 'rgba(120,10,20,0.55)'); } // exposed: the blade flickers red
@@ -2587,7 +2550,7 @@ KAT.phi = KPHI;
 let KD = null;
 // v0.29: D, the sword he wears (SWORDS), laid by its guard where the katana's is, at the katana's scale, so a longer sword is longer
 const swordSc = (D) => (T.paint.blade - 6.5) / (D === KAT ? KLEN : T.smith.ref);
-function katPainted(G, exp, bare, D = KAT) { // bare: no fists on it (v0.5: the katana struck from his grip)
+function katPainted(G, exp, bare, D = KAT, look = false) { // bare: no fists on it (v0.5: the katana struck from his grip); look: the level's looks on it (v0.34)
   const KAT = D, KPHI = D.phi, A = ART.im[D.file], sc = swordSc(D), u = [Math.cos(G.al), Math.sin(G.al)];
   const gd = [G.H[0] + u[0] * 6.5, G.H[1] + u[1] * 6.5], es = G.es || 1, sy = Math.sign(es) * Math.max(Math.abs(es), T.paint.katRoll) * T.paint.katW; // es: the edge's side, its size the wrist's roll
   const cut = G.P.M ? Math.max(0, G.bl) : Infinity, cp = Math.cos(KPHI), sp = Math.sin(KPHI);
@@ -2604,16 +2567,24 @@ function katPainted(G, exp, bare, D = KAT) { // bare: no fists on it (v0.5: the 
   if (D.rim === 'pale') cx.globalAlpha = T.smith.rim; // v0.29: a dark sword's edge is pale, and fainter
   for (let i = 0; i < 8; i++) put(dark, Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r);
   cx.globalAlpha = 1;
+  const ed = KAT.edge.map(kw).filter((p) => along(p) <= cut), L = look ? bladeLooks() : null;
+  if (L && ed.length > 1) for (const [k, a] of [['blood', L.rb], ['light', L.rl], ['void', L.wv]]) if (a > 0) { cx.globalAlpha = a; for (const [w, col] of T.wild[k].edge) line(ed, w, col); cx.globalAlpha = 1; } // v0.34: the edge's own rim, under the blade
   put(pre(A, d));
-  const wb = wild('blood'); if (wb > 0) { cx.globalAlpha = wb * T.wild.blood.coat; put(pre(A, d, '#8a0812'), 0, 0, 1.5); cx.globalAlpha = 1; } // v0.20: the blade runs red
+  if (L && L.hand > 0) { cx.globalAlpha = L.hand * T.wild.blood.coat; put(pre(A, d, '#930a16'), 0, 0, 1.5); cx.globalAlpha = 1; } // v0.34: BLOOD's blade runs red (dull at FIRE)
+  if (L && L.lit > 0) { cx.globalAlpha = L.lit; put(pre(A, d, '#fffaf0'), 0, 0, 0); cx.globalAlpha = 1; } // v0.34: VOID in a cut: the whole blade light, from the guard
   if (exp > 0 && G.bl > 8) { const on = Math.sin(now * 46) > 0; cx.globalAlpha = on ? 0.8 : 0.5; put(pre(A, d, on ? '#f01e28' : '#780a14'), 0, 0, 1.5); cx.globalAlpha = 1; } // exposed: the blade flickers red
-  const ed = KAT.edge.map(kw).filter((p) => along(p) <= cut), bl = blood();
-  if (bl > 0.01 && ed.length > 1) { // v0.10: the edge wet red, and drops running off it
-    const e = stepsAt([0, 0.45, 0.75, 1], bl); line(ed, 1 + 0.9 * e, `rgba(196,18,30,${0.95 * e})`);
-    if (bl > 1) for (let j = 0; j < 3; j++) { const ph = (now * 0.55 + j * 0.37) % 1, q = ed[Math.min(ed.length - 1, 3 + j * 3)]; cx.fillStyle = `rgba(190,16,28,${(1 - ph) * Math.min(1, bl - 1)})`; disc(q[0], q[1] + 2 + 70 * ph * ph, 1.3 - 0.4 * ph); }
+  const bl = blood(), e = bl > 0.01 ? stepsAt([0, 0.45, 0.75, 1], bl) : 0;
+  if (e > 0.01 && ed.length > 1) { line(ed, 1.6, `rgba(226,24,40,${0.95 * e})`); line(ed.slice(2, 8), 0.6, `rgba(255,170,160,${0.75 * e})`); } // v0.10: the edge wet red (v0.34: as the sketch draws it)
+  if (L && ed.length > 1) {
+    if (L.wf > 0) { cx.globalAlpha = L.wf; line(ed, T.wild.fire.glow[0], T.wild.fire.glow[1]); }
+    if (L.rl > 0) { cx.globalAlpha = L.rl; line(ed, T.wild.light.top[0], T.wild.light.top[1]); }
+    if (L.wv > 0) { cx.globalAlpha = L.wv; line(ed, T.wild.void.top[0], T.wild.void.top[1]); }
+    if (L.lit > 0) { cx.globalAlpha = L.lit; line(ed, 1.6, '#ffffff'); }
+    cx.globalAlpha = 1;
   }
   const g = (now * 0.8) % 2.2; if (g < 1 && ed.length > 1) { const q = ed[Math.round(g * (ed.length - 1))]; cx.fillStyle = '#fff'; cx.globalAlpha = 0.9 * Math.sin(Math.PI * g); star(q[0], q[1], 5.5 * K); cx.globalAlpha = 1; } // the glint
   if (!bare) { fist(G.H); if (!G.P.one) fist([G.H[0] - u[0] * 9, G.H[1] - u[1] * 9]); } // his fists close over the wrap
+  if (L && L.hand > 0 && !bare) { cx.globalAlpha = L.hand; cx.fillStyle = 'rgba(150,12,24,0.95)'; disc(G.H[0], G.H[1], 3.6); cx.globalAlpha = 1; } // v0.34: BLOOD's sword hand
   KD = { painted: true, al: G.al, es: sy, gd, tip: kw(KAT.tip), cut, t: now, ed, file: D.file };
 }
 // v0.10: the red trail to the sword. Where the blade has been in the last T.balance.trail seconds, its outer half laid down in red behind it.
@@ -2628,12 +2599,11 @@ function bladeTrailPush(R) {
   while (B.length && now - B[0].t > T.balance.trail) B.shift();
 }
 function redTrail(R) {
-  const BTR = R.btr, r = blood(); if (r < 0.01 || BTR.length < 2 || S.pk) return; const e = stepsAt([0, 0.5, 0.8, 1], r); const wf = wild('fire');
+  const BTR = R.btr, r = blood(); if (r < 0.01 || BTR.length < 2 || S.pk) return; const e = stepsAt([0, 0.5, 0.8, 1], r);
   for (let i = 1; i < BTR.length; i++) {
     const p = BTR[i - 1], q = BTR[i], k = clamp(1 - (now - q.t) / T.balance.trail, 0, 1); if (k <= 0 || Math.hypot(q.tip[0] - p.tip[0], q.tip[1] - p.tip[1]) < 0.3) continue;
     cx.fillStyle = `rgba(150,8,20,${0.5 * k * e})`; cx.beginPath(); cx.moveTo(p.mid[0], p.mid[1]); cx.lineTo(p.tip[0], p.tip[1]); cx.lineTo(q.tip[0], q.tip[1]); cx.lineTo(q.mid[0], q.mid[1]); cx.closePath(); cx.fill();
     line([p.tip, q.tip], 1 + 3 * k * e, `rgba(230,30,40,${0.85 * k * e})`);
-    if (wf > 0) line([p.tip, q.tip], 0.8 + 1.6 * k, `rgba(255,176,64,${0.9 * k * wf})`); // v0.20: fire's look edges it with flame
   }
 }
 function fanDraw(G0, G) { // the swept sector between the last pose's blade and this one's
@@ -2643,65 +2613,252 @@ function fanDraw(G0, G) { // the swept sector between the last pose's blade and 
   cx.strokeStyle = 'rgba(255,248,244,0.8)'; cx.lineWidth = 1.1; cx.beginPath(); cx.arc(pv[0], pv[1], r1, from, from + d, d < 0); cx.stroke();
 }
 const smearOn = (R) => R.sm && now - R.sm.t < (R.sm.dur || T.paint.smear);
-function drawRonStanding(R, o) { // the ronin where he stands: a snap shows the last pose's ghost for a moment
+function drawRonStanding(R, o) { // the ronin where he stands, the level's looks behind and round him; a snap shows the last pose's ghost for a moment
+  lookBehind(R);
   if (smearOn(R)) { const a0 = cx.globalAlpha; cx.globalAlpha = a0 * 0.45 * (R.sm.dur ? 1 - (now - R.sm.t) / R.sm.dur : 1); drawRonPaint(R.sm.G); cx.globalAlpha = a0; }
-  wildBehind(R.g); drawRonPaint(R.g, { cloth: true, aura: o.aura ? 0.85 : 0 }); wildFront(R.g, R);
+  drawRonPaint(R.g, { cloth: true, aura: o.aura ? 0.85 : 0, look: true }); lookFront(R);
 }
-function drawRonBlade(R, o) { redTrail(R); if (smearOn(R) && !R.sm.dur) fanDraw(R.sm.G, R.g); drawRonKatana(R.g, o.exp); wildBlade(R); bladeTrailPush(R); }
-// v0.20, the wild looks: each (v0.27: on any save, no seal needed) is worn while the night's number stands at its level (POWER_OF) or
-// deeper, easing in as his look does (S.lv). Each is a few draws of small pieces made once (a soft dot of a colour, a flame), placed by the clock
-// alone, so nothing is kept and nothing random is drawn: blood and fire, a red-running blade, a mist, a red after-image of the eyes, flame
-// on the blade and off its tip, embers off his hat, the ground lit; light, a halo behind his hat, motes, the edge a line of light; void, the
-// seal's ring turning behind him, his outline in light (lookRim), a long white trail (drawBladeTrail). All of it under the men but the blade's.
+function drawRonBlade(R, o) { redTrail(R); if (smearOn(R) && !R.sm.dur) fanDraw(R.sm.G, R.g); drawRonKatana(R.g, o.exp); lookTrack(R); bladeTrailPush(R); }
+// v0.34 (prd-v0.34), the deep looks. His painted figure stays black at every level: nothing is laid on his body. A level is told by his edge,
+// his blade and the air round him, each side the same two devices a level apart: BLOOD a red rim, a red dripping blade and sword hand, a slow
+// mist; FIRE his outline burning black; LIGHT a pale edge, a bright blade edge, motes, a line of light where his blade's tip went; VOID a fine
+// white line, the blade's white edge, a vertical line of light behind him, and in a cut the whole blade light with a beam carrying it on to the
+// screen's edge. At the first level (SWORD, WIND) BLOOD's rim and LIGHT's edge are already faintly there. A deeper look takes over from the one
+// before it. Everything but his blade is drawn behind him, and so behind every man. Each look eases in as his look does (S.lv), follows the
+// number and not the powers (wild, POWER_OF), and is a look only: nothing here is read by judging.
 const wild = (k) => { if (!T.wild.on || !S || S.lesson) return 0; const [way, d] = POWER_OF[k]; if (way === 'fire' && NT.id === 1) return 0; return clamp((way === 'fire' ? blood() : mercy()) - d + 1, 0, 1); }; // the brush night never wears blood or fire
+const edgeOf = (way) => { if (!T.wild.on || !S || S.lesson || (way === 'fire' && NT.id === 1)) return 0; const x = way === 'fire' ? blood() : mercy(), f = T.wild.faint; return f * clamp(x, 0, 1) + (1 - f) * clamp(x - 1, 0, 1); };
+function looksNow() { // each look's strength now
+  const wb = wild('blood'), wf = wild('fire'), wl = wild('light'), wv = wild('void');
+  return { wb, wf, wl, wv, rb: edgeOf('fire') * (1 - wf), rl: edgeOf('void') * (1 - wv), mist: wb * (1 - wf), hand: wb * (1 - 0.5 * wf), motes: wl * (1 - wv) };
+}
+const brushed = () => inkNight() && !swordOut(); // night 1 is fought with the brush: the blade's looks are the painted katana's only
+function bladeLooks() { const L = looksNow(); L.lit = brushed() ? 0 : L.wv * beamLit(S.rn); return L; }
 const WSPR = {};
-const WGLOW = { ember: [[0, '255,244,190,1'], [0.22, '255,150,48,0.85'], [1, '255,110,30,0']], mote: [[0, '255,255,246,1'], [0.25, '255,226,156,0.7'], [1, '255,226,156,0']] };
-function wSprite(kind) { // 'flame'; an ember or a mote (a pale core in a glow); or a soft dot of the colour 'r,g,b'
+function wSprite(kind) { // a soft dot: 'r,g,b,a' fading to nothing; spr: the flame's density dot; rim and core: a live flame particle's lit fringe and black
+  // heart; ember: a black ember with a lit rim
   if (WSPR[kind]) return WSPR[kind];
-  const c = document.createElement('canvas'), x = c.getContext('2d');
-  if (kind === 'flame') { // three nested tongues, red to a pale core; drawn upright, its root at 52/64 down
-    c.width = 32; c.height = 64; x.shadowColor = '#ff5a14'; x.shadowBlur = 5;
-    for (const [w, top, col] of [[10, 3, '#d8301a'], [6.5, 20, '#ff9228'], [3.6, 34, '#ffeaa8']]) { x.fillStyle = col; x.beginPath(); x.moveTo(16, top); x.quadraticCurveTo(16 + w * 1.3, 52 - (52 - top) * 0.45, 16 + w, 52); x.arc(16, 52, w, 0, Math.PI); x.quadraticCurveTo(16 - w * 1.3, 52 - (52 - top) * 0.45, 16, top); x.fill(); x.shadowBlur = 0; }
-  } else { c.width = c.height = 64; const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [at, col] of WGLOW[kind] || [[0, kind + ',1'], [0.35, kind + ',0.5'], [1, kind + ',0']]) g.addColorStop(at, `rgba(${col})`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 32;
+  const stops = kind === 'spr' ? [[0, '255,255,255,1'], [0.35, '255,255,255,0.62'], [0.7, '255,255,255,0.2'], [1, '255,255,255,0']] : null;
+  if (kind === 'ember') { x.fillStyle = '#0a0409'; x.strokeStyle = '#ffd98a'; x.lineWidth = 3; x.beginPath(); x.arc(16, 16, 12.5, 0, 7); x.fill(); x.stroke(); }
+  else if (kind === 'rim' || kind === 'core') { const L = T.wild.fire.lut; x.fillStyle = kind === 'core' ? L[3][2] : L[0][2]; x.beginPath(); x.arc(16, 16, 16, 0, 7); x.fill(); if (kind === 'rim') { x.fillStyle = L[1][2]; x.beginPath(); x.arc(16, 16, 14.5, 0, 7); x.fill(); x.fillStyle = L[2][2]; x.beginPath(); x.arc(16, 16, 13, 0, 7); x.fill(); } }
+  else { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16), [r, gg, b, a] = kind.split(','); for (const [at, col] of stops || [[0, `${r},${gg},${b},${a}`], [1, `${r},${gg},${b},0`]]) g.addColorStop(at, `rgba(${col})`); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }
   return (WSPR[kind] = c);
 }
 const wDot = (col, x, y, rx, ry = rx) => cx.drawImage(wSprite(col), x - rx, y - ry, rx * 2, ry * 2);
-const wFlame = (x, y, h) => cx.drawImage(wSprite('flame'), x - h * 0.25, y - h * 0.81, h * 0.5, h);
 const wHat = (G) => (G.P.hat ? G.W(G.P.hat[0]) : [G.ax, G.ay - 130]);
-// sparks on a loop of their own: n of them, each rising `rise` over `per` seconds from a spot drawn again each time round
-function wSparks(n, per, seed, at, rise, put) { for (let i = 0; i < n; i++) { const P = per * (1 + 0.5 * hsh(seed + i)), q = now / P + hsh(seed + 40 + i), u = q % 1, c = Math.floor(q); put(at(hsh(seed + i * 13 + c * 7), hsh(seed + i * 29 + c * 3)), u, rise * u, i); } }
-function wildBehind(G) { // behind him and so behind every man: void's ring, light's halo, fire's lit ground, blood's mist
-  const wv = wild('void'), wl = wild('light'), wf = wild('fire'), wb = wild('blood'); if (!(wv || wl || wf || wb)) return;
-  const a0 = cx.globalAlpha, hat = wHat(G), ft = [G.ax, G.ay], ch = mix(hat, ft, 0.42), V = T.wild.void, L = T.wild.light;
-  if (wv > 0 && sealArt('void')) { const m = cx.getTransform(), c = sealSized('void', Math.max(8, Math.round(V.ring * Math.hypot(m.a, m.b)))); cx.save(); cx.translate(ch[0], ch[1]); cx.rotate(now * V.turn); cx.globalAlpha = a0 * wv * V.a; cx.drawImage(c, -V.ring / 2, -V.ring / 2, V.ring, V.ring); cx.restore(); }
-  if (wl > 0) { cx.globalAlpha = a0 * wl * L.a; wDot('255,226,160', hat[0], hat[1] - 6, L.halo); cx.globalAlpha = a0 * wl; cx.strokeStyle = '#ffe2a0'; cx.lineWidth = 2.2; cx.beginPath(); cx.arc(hat[0], hat[1] - 6, L.halo * 0.6, 0, 7); cx.stroke(); }
-  if (wf > 0) { const F = T.wild.fire; cx.globalAlpha = a0 * wf * F.glow * (0.85 + 0.15 * Math.sin(now * 9)); wDot('255,120,30', ft[0], ft[1] + 1, 62, 13); // the ground lit
-    cx.globalAlpha = a0 * wf; for (let i = 0; i < 5; i++) { const s = (i - 2) / 2; wFlame(hat[0] + s * 26, hat[1] + 26 + Math.abs(s) * 6, F.body * (0.7 + 0.3 * Math.sin(now * (9 + i) + i * 1.9)) * (1 - 0.3 * Math.abs(s))); } } // licking up behind his shoulders
-  if (wb > 0) for (let j = 0; j < 3; j++) { const u = (now * 0.3 + j / 3) % 1; cx.globalAlpha = a0 * wb * T.wild.blood.mist * Math.sin(Math.PI * u); wDot('140,8,20', ft[0] + (u * 2 - 1) * 30 + (j - 1) * 8, ft[1] - 6, 40, 14); }
-  cx.globalAlpha = a0;
-}
-function wildFront(G, R) { // on him, under the men: blood's after-image of his eyes as he turns, fire's embers, light's motes
-  const e = G.P.eye && G.W(G.P.eye); // where his eyes were before he turned: kept for the after-image
-  if (e) { if (R.wEf != null && R.wEf !== G.f && R.wEp) R.wEt = { t: now, p: R.wEp }; R.wEf = G.f; R.wEp = e; }
-  const wb = wild('blood'), wf = wild('fire'), wl = wild('light'); if (!(wb || wf || wl)) return;
-  const a0 = cx.globalAlpha, hat = wHat(G), ft = [G.ax, G.ay];
-  if (wb > 0 && e && R.wEt && now - R.wEt.t < T.wild.blood.eyeT) { const k = 1 - (now - R.wEt.t) / T.wild.blood.eyeT; cx.globalAlpha = a0 * wb * k; line([R.wEt.p, e], 0.6 + 2.4 * k, '#ff2a2a'); wDot('255,40,30', R.wEt.p[0], R.wEt.p[1], 6 * k + 2); }
-  if (wf > 0) { const F = T.wild.fire; wSparks(F.embers, 1.1, 11, (a, b) => [hat[0] + (a - 0.5) * 46, hat[1] + 4 + b * 26], F.rise, (p, u, r, i) => { const x = p[0] + Math.sin(now * 3 + i) * 6 * u, y = p[1] - r; cx.globalAlpha = a0 * wf * (1 - u) * Math.min(1, u * 8); wDot('ember', x, y, 6.5); }); }
-  if (wl > 0) { const L = T.wild.light; wSparks(L.motes, 3, 61, (a, b) => [ft[0] + (a - 0.5) * 90, ft[1] - 20 - b * 60], L.rise, (p, u, r, i) => { cx.globalAlpha = a0 * wl * 0.9 * Math.sin(Math.PI * u); const x = p[0] + Math.sin(now * 1.3 + i * 2) * 5; wDot('mote', x, p[1] - r, 6.5); }); }
-  cx.globalAlpha = a0;
-}
-function wildBlade(R) { // on the painted katana only (never the brush): blood's drips to the ground, fire's tongues and its trail's flames, light's edge
-  const k = KD; if (!k || !k.painted || k.t !== now || !k.ed || k.ed.length < 2) return;
-  const wb = wild('blood'), wf = wild('fire'), wl = wild('light'); if (!(wb || wf || wl)) return;
-  const a0 = cx.globalAlpha;
-  if (wb > 0 && k.tip[1] < GY) for (let j = 0; j < T.wild.blood.drips; j++) { const u = (now * 0.7 + j * 0.5) % 1; cx.globalAlpha = a0 * wb * (1 - 0.6 * u); cx.fillStyle = '#a3101c'; disc(k.tip[0], lerp(k.tip[1], GY, u * u), 2.4 - 0.7 * u); }
-  if (wf > 0) {
-    const F = T.wild.fire, n = F.tongues; cx.globalAlpha = a0 * wf;
-    for (let i = 0; i < n; i++) { const q = k.ed[Math.round((i + 0.6) / n * (k.ed.length - 1))]; wFlame(q[0], q[1], F.h * (0.65 + 0.35 * Math.sin(now * 14 + i * 2.1)) * (0.6 + 0.4 * i / n)); }
-    for (const b of R.btr) { const age = (now - b.t) / T.balance.trail; if (age < 1) { cx.globalAlpha = a0 * wf * (1 - age); wFlame(b.tip[0], b.tip[1], F.h * (1 - 0.5 * age)); } } // off the tip, where it has just been
+// a look's ring: his outline grown by a few units and raised a little, in layers (the outermost first), made once per painting, look and screen
+// size from twelve shifted copies of the tinted painting a layer, so a frame lays it with one blit; his forearms and fists are grown with it, in one layer
+function ringDraw(G, layers, a) {
+  if (a <= 0.004 || !layers.length) return;
+  const P = G.P, A = ART.im[P.file], d = T.paint.ronin * DS, key = 'ring' + layers.join() + '@' + d.toFixed(4), a0 = cx.globalAlpha;
+  if (!A[key]) {
+    const pad = Math.ceil(Math.max(...layers.map((L) => (L[1] + Math.abs(L[2])) * DS))) + 2, b = pre(A, d), c = document.createElement('canvas'); c.width = b.width + 2 * pad; c.height = b.height + 2 * pad;
+    const x = c.getContext('2d'); for (const L of layers) { const src = pre(A, d, L[0]), r = L[1] * DS; for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; x.drawImage(src, pad + Math.cos(an) * r, pad + Math.sin(an) * r + L[2] * DS); } }
+    A[key] = { c, pad };
   }
-  if (wl > 0) { cx.globalAlpha = a0 * wl; line(k.ed, 3.6, 'rgba(255,244,214,0.3)'); line(k.ed, 1.1, `rgba(255,253,240,${T.wild.light.edge})`); }
+  cx.globalAlpha = a0 * Math.min(1, a);
+  const { arms, fists } = armsOf(G);
+  const L = layers[Math.min(1, layers.length - 1)]; // the arms carry one layer, the look's own colour
+  cx.save(); cx.translate(0, L[2]); cx.beginPath(); for (const [p, q] of arms) { const m = bend(p, q, 3); cx.moveTo(p[0], p[1]); cx.lineTo(m[0], m[1]); cx.lineTo(q[0], q[1]); } cx.strokeStyle = L[0]; cx.lineWidth = 5.6 + 2 * L[1]; cx.lineCap = cx.lineJoin = 'round'; cx.stroke();
+  cx.fillStyle = L[0]; cx.beginPath(); for (const q of fists) { cx.moveTo(q[0] + 3.6 + L[1], q[1]); cx.arc(q[0], q[1], 3.6 + L[1], 0, 7); } cx.fill(); cx.restore();
+  const { c, pad } = A[key], h = Math.round(A.im.height / A.k * d), ex = Math.round((G.sy - 1) * h), k = (h + ex) / h;
+  cx.save(); cx.translate(G.ax, G.ay); cx.scale(G.f / DS, 1 / DS); cx.drawImage(c, (A.x0 - P.fx) * d - pad, (A.y0 - P.by) * d * k - pad * k, c.width, c.height * k); cx.restore();
   cx.globalAlpha = a0;
+}
+function lookBehind(R) { // behind him: VOID's beams and line, LIGHT's cut lines and motes, BLOOD's mist and drips, FIRE's flame, then the rings
+  const G = R.g; if (!G) return;
+  beamTrack(R, G.P.M == null && !brushed()); fireSpread(G);
+  const L = looksNow(); if (!(L.rb || L.rl || L.wb || L.wf || L.wl || L.wv) && !(R.vb && R.vb.length)) return;
+  const a0 = cx.globalAlpha, V = T.wild.void, LI = T.wild.light, B = T.wild.blood;
+  if (L.wv > 0 && R.vb) { for (const b of R.vb) beamDraw(b, L.wv); for (const [w, col] of V.line) { cx.globalAlpha = a0 * L.wv; line([[G.ax, VT - 30], [G.ax, GY]], w, col); } cx.globalAlpha = a0; }
+  const lw = L.wl * (1 - L.wv);
+  if (lw > 0 && R.lc) for (const c of R.lc) { const A = c.end == null ? 1 : (now - c.end < LI.cut[0] ? 1 : 1 - ease((now - c.end - LI.cut[0]) / LI.cut[1])); if (A <= 0 || c.pts.length < 2) continue; cx.globalAlpha = a0 * lw * A; line(c.pts, 4, 'rgba(120,100,60,0.3)'); line(c.pts, 1.8, '#fff3cf'); }
+  if (L.motes > 0) { const hat = wHat(G); for (let i = 0; i < LI.motes; i++) { const per = LI.per + hsh(i) * 1.4, u = (now / per + hsh(i + 7)) % 1, x = hat[0] + (hsh(i + 2) - 0.5) * (i % 2 ? 90 : 40) + Math.sin(now * 0.8 + i) * 5, y = hat[1] + (i % 2 ? 24 : 4) - u * LI.rise;
+    cx.globalAlpha = a0 * L.motes * Math.sin(Math.PI * u) * 0.95; wDot('255,240,200,0.5', x, y, 6); cx.fillStyle = '#fffaf0'; disc(x, y, 1.2 + hsh(i) * 0.8); } }
+  if (L.mist > 0) for (let j = 0; j < 4; j++) { const u = (now * B.mistT + j / 4) % 1; cx.globalAlpha = a0 * L.mist * B.mist * Math.sin(Math.PI * u); wDot('170,10,26,0.8', G.ax + (u * 2 - 1) * B.mistX + (j - 1.5) * 12, GY - 5 - Math.sin(j * 2.3) * 3, B.mistR[0], B.mistR[1]); }
+  if (L.hand > 0 && R.drip) dripsDraw(R, L.hand);
+  cx.globalAlpha = a0;
+  if (L.wf > 0) fireBehind(R, G, L.wf);
+  ringDraw(G, T.wild.blood.ring, L.rb); ringDraw(G, LI.ring, L.rl); ringDraw(G, V.ring, L.wv);
+}
+function lookFront(R) { const wf = wild('fire'); if (wf > 0 && R.g) fireFront(R.g, wf); } // FIRE's lit fringe, over his edge
+function lookTrack(R) { // after the blade is drawn: where its tip went (LIGHT's line), BLOOD's drips' starts, FIRE's live particles
+  const k = KD; if (!k || !k.painted || k.t !== now || !k.ed || k.ed.length < 10 || brushed()) return;
+  const C = T.wild.light.cut, on = cutting(R) && !S.pk;
+  if (!R.lc) R.lc = [];
+  for (const c of R.lc) if (c.end == null && (!on || c.sid !== R.sid)) c.end = now;
+  if (on && wild('light') > 0) { let c = R.lc.find((q) => q.sid === R.sid && q.end == null); if (!c) R.lc.push(c = { sid: R.sid, pts: [], ts: [], end: null }); c.pts.push(k.tip); c.ts.push(now); while (c.ts.length > 2 && now - c.ts[0] > C[2]) { c.ts.shift(); c.pts.shift(); } }
+  R.lc = R.lc.filter((c) => c.end == null || now - c.end < C[0] + C[1]);
+  if (wild('blood') > 0) { const B = T.wild.blood; if (!R.drip) R.drip = []; for (let i = 0; i < B.drips; i++) { const per = B.per + hsh(i) * 0.5, n = Math.floor(now / per + hsh(i + 5)), d = R.drip[i]; if (!d || d.n !== n) R.drip[i] = { n, p: k.ed[3 + (i * 2 + n) % 7].slice() }; } }
+  if (wild('fire') > 0) fireLive(R, k);
+}
+function dripsDraw(R, a) { // BLOOD: drops fall from where the blade's edge was as each began, and splash on the roof
+  const B = T.wild.blood, a0 = cx.globalAlpha;
+  R.drip.forEach((d, i) => { if (!d) return; const per = B.per + hsh(i) * 0.5, u = (now / per + hsh(i + 5)) % 1, tau = u * per, q = d.p, y = q[1] + 5 + B.fall * tau * tau;
+    if (y < GY + 2) { cx.globalAlpha = a0 * a; cx.fillStyle = '#8f0c1a'; cx.beginPath(); cx.ellipse(q[0], y, 1.5, 2.2 + tau * 1.6, 0, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,170,160,0.7)'; disc(q[0] - 0.5, y - 0.6, 0.45); }
+    else { const k = clamp((tau - Math.sqrt(Math.max(0, (GY - q[1]) / B.fall))) / 0.5, 0, 1); cx.globalAlpha = a0 * a * (1 - k) * 0.9; cx.fillStyle = '#8f0c1a'; cx.beginPath(); cx.ellipse(q[0], GY + 3, 2 + k * 6, 0.8 + k * 1.2, 0, 0, 7); cx.fill(); } });
+  cx.globalAlpha = a0;
+}
+// VOID's beams: when he cuts, his blade (its guard and its angle, as the pose he cuts in holds it, mirrored as he is) is carried on past its tip
+// to the screen's edge by a thin beam, following the blade through the cut with a few fading copies, then held where the cut left it and gone
+// (beamA). At most `max` at once: a further cut takes the oldest out by a quick fade. The finger's line is not read here.
+const beamA = (b) => { const B = T.wild.void.beam; let a = ease((now - b.t0) / B.in); if (b.end != null && now - b.end > B.hold) a *= 1 - ease((now - b.end - B.hold) / B.out); if (b.kill != null) a *= 1 - ease((now - b.kill) / B.kill); return Math.max(0, a); };
+const beamLit = (R) => (R && R.vb ? R.vb.reduce((m, b) => Math.max(m, beamA(b)), 0) : 0); // the blade is light while a beam of his shows
+function beamTrack(R, can) {
+  const B = T.wild.void.beam, G = R.g, on = can && R.mode === 'swing' && !S.pk; if (!R.vb) R.vb = [];
+  for (const b of R.vb) if (b.end == null && (!on || b.sid !== R.sid)) b.end = now;
+  if (on && wild('void') > 0) {
+    const u = [Math.cos(G.al), Math.sin(G.al)], gd = [G.H[0] + u[0] * 6.5, G.H[1] + u[1] * 6.5]; let b = R.vb.find((q) => q.sid === R.sid && q.end == null);
+    if (!b) { R.vb.push(b = { sid: R.sid, t0: now, h: [], end: null, kill: null }); const live = R.vb.filter((q) => q.kill == null); if (live.length > B.max) live[0].kill = now; }
+    if (!b.h.length || b.h[b.h.length - 1].t !== now) b.h.push({ t: now, gd, al: G.al });
+    while (b.h.length > 2 && now - b.h[1].t > B.gap * (B.ghosts.length + 1)) b.h.shift();
+  }
+  R.vb = R.vb.filter((b) => b.end == null || beamA(b) > 0);
+}
+const BEAM = { c: null, key: '' };
+function beamSprite() { // the beam as the sketch draws it, laid once along +x at the screen's own pixel size: a dark under-layer so it reads on the pale
+  // moon, its light, cool edges, a bright core and its halo, all fading to nothing at its length
+  const B = T.wild.void.beam, key = DS.toFixed(3); if (BEAM.key === key) return BEAM;
+  const th = Math.tan(B.deg * Math.PI / 360), hw = B.w0 + th * B.len + 3, c = document.createElement('canvas'); c.width = Math.ceil((B.len + 4) * DS); c.height = Math.ceil(2 * hw * DS);
+  const x = c.getContext('2d'); x.scale(DS, DS); x.translate(2, hw);
+  const near = (s) => [0, B.w0 * s], far = (s) => [B.len, (B.w0 + th * B.len) * s], lg = (stops) => { const g = x.createLinearGradient(0, 0, B.len, 0); for (const [o, col] of stops) g.addColorStop(o, col); return g; };
+  const quad = () => { x.beginPath(); [near(1), far(1), far(-1), near(-1)].forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.closePath(); x.fill(); };
+  const fade = (p, q, w, col, a) => { const g = x.createLinearGradient(p[0], p[1], q[0], q[1]); g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)'); x.globalAlpha = a; x.strokeStyle = g; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); };
+  x.fillStyle = lg([[0, 'rgba(20,30,70,0.32)'], [1, 'rgba(20,30,70,0)']]); quad();
+  x.fillStyle = lg([[0, 'rgba(255,248,232,0.9)'], [0.35, 'rgba(255,248,232,0.45)'], [1, 'rgba(255,248,232,0)']]); quad();
+  for (const s of [1, -1]) fade(near(s), far(s), 1, '#b6cdec', 0.7);
+  fade([0, 0], [B.len, 0], 1.7, '#ffffff', 1); fade([0, 0], [B.len, 0], 5, 'rgba(255,248,232,0.5)', 0.35);
+  return Object.assign(BEAM, { c, key, hw });
+}
+function beamOne(apex, al, A, k = 1) { // a thin beam from the guard along the blade, at strength A; k: the share of its length drawn (a ghost's is short)
+  const B = T.wild.void.beam, S_ = beamSprite(), a0 = cx.globalAlpha, th = Math.tan(B.deg * Math.PI / 360), c = S_.c; cx.save(); cx.translate(apex[0], apex[1]); cx.rotate(al); cx.globalAlpha = a0 * A;
+  for (const [u0, u1] of [[0, 0.3], [0.3, 1]]) { if (u0 >= k) break; const x0 = u0 * B.len, x1 = Math.min(u1, k) * B.len + (u1 < 1 ? 0 : 2), h = Math.min(S_.hw, B.w0 + th * x1 + 3); // a piece at a time, each only as wide as the beam has grown
+    cx.drawImage(c, Math.floor((x0 + 2) * DS), Math.floor((S_.hw - h) * DS), Math.ceil((x1 - x0) * DS), Math.ceil(2 * h * DS), x0, -h, x1 - x0, 2 * h); }
+  cx.restore();
+}
+function beamDraw(b, wv) {
+  const B = T.wild.void.beam, A = beamA(b) * wv, last = b.h[b.h.length - 1]; if (A <= 0 || !last) return;
+  if (b.end == null) B.ghosts.forEach((ga, j) => { const tk = now - (j + 1) * B.gap; let h = null; for (const q of b.h) if (q.t <= tk) h = q; if (h && Math.abs(wrapA(h.al - last.al)) > 0.01) beamOne(h.gd, h.al, A * ga, B.ghostLen); });
+  beamOne(last.gd, last.al, A);
+}
+// FIRE: his outline burns black. The flame is a loop baked once per pose, a frame at a time while FIRE is worn (fireBake), at one canvas
+// pixel a stage unit, facing right and drawn mirrored as he faces: particles shed from the tops and sides of his outline rise, sway and
+// stretch into wisps, are summed into a density and cut into colour steps (black inside, a lit fringe round it), with a ring on his outline
+// eaten by gaps that climb it. What is shed at each step repeats with the loop, and the gaps climb one tile a loop, so the loop is exact. A
+// frame lays one baked picture behind him and its fringe over his edge; in a cut a few live particles stream off his blade and sleeve, and
+// black embers rise off his hat and sleeve.
+const FLM = { pose: {}, gap: null, n: 0 };
+const NZ = (() => { const n = 64, r = makeRng(7), t = new Float32Array(n * n).map(() => r()), g = (X, Y) => t[(((Y % n) + n) % n) * n + (((X % n) + n) % n)];
+  const one = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return lerp(lerp(g(xi, yi), g(xi + 1, yi), u), lerp(g(xi, yi + 1), g(xi + 1, yi + 1), u), v); };
+  return (x, y, s) => 0.67 * one(x / s, y / s) + 0.33 * one(x * 2 / s + 17, y * 2 / s + 5); })(); // smooth value noise, features about s units
+const fireCanvas = (w, h, read) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return [c, c.getContext('2d', read ? { willReadFrequently: true } : undefined)]; };
+function fireSil(F, x, col) { // his silhouette in the pose, at rest, onto x (whose transform is set): painting, forearms, fists
+  const P = F.P, A = ART.im[P.file], sc = T.paint.ronin, keep = cx; cx = x;
+  x.drawImage(A.im, (A.x0 - P.fx) * sc, (A.y0 - P.by) * sc, A.im.width / A.k * sc, A.im.height / A.k * sc);
+  const { arms, fists } = armsOf(F.G); for (const [a, q, w] of arms) line([a, bend(a, q, 3), q], w + 0.6, '#000'); cx.fillStyle = '#000'; for (const q of fists) disc(q[0], q[1], 3.6);
+  cx = keep; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.globalCompositeOperation = 'source-over';
+}
+function firePose(p) { // the pose's flame rectangle, its outline's tops and sides, its ring, and its particles
+  if (FLM.pose[p]) return FLM.pose[p];
+  const C = T.wild.fire, P = RP[p] || FP[p], A = ART.im[P.file], sc = T.paint.ronin, G = ronGeom(p, 1, 0, 0, 1), cl = C.cell;
+  let x0 = (A.x0 - P.fx) * sc, y0 = (A.y0 - P.by) * sc, x1 = x0 + A.im.width / A.k * sc, y1 = y0 + A.im.height / A.k * sc;
+  const { arms, fists } = armsOf(G); for (const q of [...arms.flatMap((a) => [a[0], a[1]]), ...fists]) { x0 = Math.min(x0, q[0] - 6); x1 = Math.max(x1, q[0] + 6); y0 = Math.min(y0, q[1] - 6); }
+  x0 = Math.floor(x0 - C.box[0]); x1 = Math.ceil(x1 + C.box[0]); y0 = Math.floor(y0 - C.box[1]); y1 = Math.ceil(y1 + C.box[2]);
+  const F = { p, P, G, x0, y0, w: x1 - x0, h: y1 - y0, fr: [], k: 0, pt: [] };
+  const [m, mx] = fireCanvas(F.w / cl, F.h / cl, true); mx.setTransform(1 / cl, 0, 0, 1 / cl, -x0 / cl, -y0 / cl); fireSil(F, mx, '#000');
+  const a = mx.getImageData(0, 0, m.width, m.height).data, body = (i, j) => i >= 0 && j >= 0 && i < m.width && j < m.height && a[(j * m.width + i) * 4 + 3] > 110; F.tops = []; F.sides = [];
+  for (let j = 1; j < m.height - 1; j++) for (let i = 1; i < m.width - 1; i++) if (body(i, j)) { const X = x0 + (i + 0.5) * cl, Y = y0 + (j + 0.5) * cl; if (!body(i, j - 1)) F.tops.push(X, Y); else if (!body(i - 1, j) || !body(i + 1, j)) F.sides.push(X, Y); }
+  const [rc, rx] = fireCanvas(F.w, F.h, true), [sc2, sx] = fireCanvas(F.w, F.h);
+  for (const [col, r] of C.burn) { sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, sc2.width, sc2.height); sx.setTransform(1, 0, 0, 1, -x0, -y0); fireSil(F, sx, col); for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; rx.drawImage(sc2, Math.cos(an) * r, Math.sin(an) * r); } }
+  F.rd = rx.getImageData(0, 0, rc.width, rc.height).data; // read once, laid into each frame as it is baked
+  sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, sc2.width, sc2.height); sx.setTransform(1, 0, 0, 1, -x0, -y0); fireSil(F, sx, '#000'); // his outline shrunk by `inset`: the fringe stays off his body
+  const [ic, ix] = fireCanvas(F.w, F.h, true); ix.drawImage(sc2, 0, 0); ix.globalCompositeOperation = 'destination-in'; for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; ix.drawImage(sc2, Math.cos(an) * C.inset, Math.sin(an) * C.inset); }
+  F.in = ix.getImageData(0, 0, ic.width, ic.height).data;
+  return (FLM.pose[p] = F);
+}
+function fireStep(F, k, dt) { // one step of the pose's particles; what is shed depends only on k within the loop, so the loop repeats exactly
+  const C = T.wild.fire, q = k % (C.n * 2), r = makeRng(C.seed + q * 7919), tm = q * dt, pt = F.pt;
+  const add = (arr, o) => { if (!arr.length) return; const i = Math.floor(r() * arr.length / 2) * 2; pt.push(Object.assign({ x: arr[i] + (o.j ? (r() - 0.5) * 2 : 0), y: arr[i + 1] - (o.j ? 1 : 0), ag: 0 }, o.f())); };
+  for (let i = 0; i < C.tops; i++) add(F.tops, { j: 1, f: () => ({ vx: (r() - 0.5) * 8 * C.curl, vy: -(24 + r() * 26) * C.up, lf: C.life * (0.8 + 0.5 * r()), r: (5.2 + r() * 3.4) * 1.05, a: 0.55 + 0.25 * r() }) });
+  if (r() < C.side) add(F.sides, { j: 0, f: () => ({ vx: (r() - 0.5) * 14 * C.curl, vy: -(14 + r() * 16) * C.up, lf: C.life * 0.55 * (0.8 + 0.5 * r()), r: (4 + r() * 2) * 1.05, a: 0.4 }) });
+  F.pt = pt.filter((p) => { p.ag += dt; if (p.ag >= p.lf) return false;
+    const cxn = (NZ(p.x, p.y + tm * 18, 34) - 0.5) * 120 * C.curl, cyn = (NZ(p.x + 50, p.y + tm * 9, 28) - 0.5) * 36 * C.curl;
+    p.vx += (cxn - p.vx) * Math.min(1, dt * 3.2); p.vy += cyn * dt * 2.2; p.x += p.vx * dt; p.y += p.vy * dt; return true; });
+}
+function fireDensity(x, pts, ox, oy, cl) { // each particle a soft dot (and its wisp behind it, stretching as it ages), summed
+  const C = T.wild.fire, spr = wSprite('spr');
+  for (const p of pts) { const u = p.ag / p.lf, r = (p.r * Math.pow(1 - u, 0.95) + 0.5) / cl, al = p.a * (1 - u * 0.5), vl = Math.hypot(p.vx, p.vy) || 1, st = r * (0.3 + C.str * u * u), tx = -p.vx / vl * st, ty = -p.vy / vl * st, X = (p.x - ox) / cl, Y = (p.y - oy) / cl;
+    x.globalAlpha = al; x.drawImage(spr, X - r, Y - r, r * 2, r * 2); x.globalAlpha = al * 0.85; x.drawImage(spr, X + tx - r * 0.8, Y + ty - r * 0.8, r * 1.6, r * 1.6);
+    if (st > r * 1.6) { x.globalAlpha = al * 0.7; x.drawImage(spr, X + tx * 0.5 - r * 0.85, Y + ty * 0.5 - r * 0.85, r * 1.7, r * 1.7); } }
+  x.globalAlpha = 1;
+}
+function fireBake(F) { // the pose's next frame: two steps of its particles (after a warm-up the first time), their density cut into the colour steps
+  const C = T.wild.fire, dt = 1 / (C.fps * 2), cl = C.cell;
+  if (!F.k) for (; F.k < Math.round(C.warm / dt / (C.n * 2)) * C.n * 2; F.k++) fireStep(F, F.k, dt);
+  fireStep(F, F.k++, dt); fireStep(F, F.k++, dt);
+  if (!FLM.dc || FLM.dc.width < Math.ceil(F.w / cl) || FLM.dc.height < Math.ceil(F.h / cl)) { [FLM.dc, FLM.dx] = fireCanvas(F.w / cl + 8, F.h / cl + 8, true); [FLM.mc, FLM.mx] = fireCanvas(F.w + 16, F.h + 16, true); }
+  const x = FLM.dx, gw = Math.ceil(F.w / cl), gh = Math.ceil(F.h / cl), mw = Math.ceil(F.w), mh = Math.ceil(F.h);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, FLM.dc.width, FLM.dc.height); x.globalCompositeOperation = 'lighter';
+  fireDensity(x, F.pt, F.x0, F.y0, cl); x.globalCompositeOperation = 'source-over';
+  const mx = FLM.mx; mx.clearRect(0, 0, FLM.mc.width, FLM.mc.height); mx.imageSmoothingEnabled = true; mx.drawImage(FLM.dc, 0, 0, gw, gh, 0, 0, mw, mh);
+  const src = mx.getImageData(0, 0, mw, mh).data, [bc, bx] = fireCanvas(mw, mh), [fc, fx] = fireCanvas(mw, mh), bi = bx.createImageData(mw, mh), fi = fx.createImageData(mw, mh), bd = bi.data, fd = fi.data;
+  if (!FLM.lut) { FLM.lut = new Uint8Array(1024); FLM.lutF = new Uint8Array(1024); for (const [lo, hi, col, fr] of C.lut) { const c = [1, 3, 5].map((o) => parseInt(col.slice(o, o + 2), 16)); for (let i = Math.round(lo * 255); i < Math.min(256, Math.round(hi * 255)); i++) { FLM.lut.set([...c, 255], i * 4); if (fr) FLM.lutF.set([...c, 255], i * 4); } } }
+  const LB = FLM.lut, LF = FLM.lutF, [tw, th] = C.gap, ga = fireGap(), RD = F.rd, oy = Math.round(th * F.fr.length / C.n); // the ring, its gaps a frame further up
+  for (let j = 0; j < mh; j++) { const bias = C.bias * clamp((-C.y0 - (F.y0 + j + 0.5)) / C.span, 0, 1.3), gr = ((j + oy) % th) * tw;
+    for (let i = 0, o = j * mw * 4; i < mw; i++, o += 4) { const v = src[o + 3] / 255 - bias, k = (v <= 0 ? 0 : v >= 1 ? 255 : (v * 255) | 0) * 4;
+      if (F.in[o + 3] < 128) { fd[o] = LF[k]; fd[o + 1] = LF[k + 1]; fd[o + 2] = LF[k + 2]; fd[o + 3] = LF[k + 3]; }
+      const ra = RD[o + 3] * ga[gr + (i % tw)] / 65025; // the ring over the flame
+      if (ra > 0) { const fa = LB[k + 3] / 255, oa = ra + fa * (1 - ra); for (let c = 0; c < 3; c++) bd[o + c] = (RD[o + c] * ra + LB[k + c] * fa * (1 - ra)) / oa; bd[o + 3] = oa * 255; }
+      else { bd[o] = LB[k]; bd[o + 1] = LB[k + 1]; bd[o + 2] = LB[k + 2]; bd[o + 3] = LB[k + 3]; } } }
+  bx.putImageData(bi, 0, 0); fx.putImageData(fi, 0, 0); F.fr.push([bc, fc]);
+}
+function fireGap() { // the gaps that eat the ring: soft blotches (an alpha a pixel), a tile that repeats up and down every gap[1] units, so they climb the ring
+  // a tile a loop
+  if (FLM.gap) return FLM.gap;
+  const [tw, th, sz] = T.wild.fire.gap, cw = Math.round(tw / sz), ch = Math.round(th / sz), r = makeRng(11), t = new Float32Array(cw * ch).map(() => r()), g = (X, Y) => t[(((Y % ch) + ch) % ch) * cw + (((X % cw) + cw) % cw)], a = new Uint8Array(tw * th);
+  for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) { const X = i / sz, Y = j / sz, xi = Math.floor(X), yi = Math.floor(Y), u = X - xi, v = Y - yi, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    const n = lerp(lerp(g(xi, yi), g(xi + 1, yi), su), lerp(g(xi, yi + 1), g(xi + 1, yi + 1), su), sv), k = clamp((n - 0.36) / 0.14, 0, 1); a[j * tw + i] = 255 * k * k * (3 - 2 * k); }
+  return (FLM.gap = a);
+}
+const fireReady = (F) => F.fr.length >= T.wild.fire.n;
+function fireWant(p) { // bake one frame a call: the pose he stands in first, then the cut poses, then the rest
+  const want = [p, 'ready', 'across', 'down', 'up', 'windup', 'exposed', 'sheathe'].filter((q) => RP[q] || FP[q]);
+  for (const q of want) { const F = firePose(q); if (!fireReady(F)) { fireBake(F); return; } }
+}
+function fireSpread(G) { // v0.34.1: from the first step to the red side (any night but the first) one frame in bakeEvery bakes, none in bullet time or with a stroke down, so FIRE's flame is ready when it arrives
+  if (!T.wild.on || !S || S.lesson || NT.id === 1 || blood() <= 0 || !G || !(RP[G.p] || FP[G.p])) return;
+  if (S.pk || S.down || ++FLM.n % T.wild.fire.bakeEvery) return;
+  fireWant(G.p);
+}
+function fireAt(G, F, a, front) { // the pose's baked frame now, where he stands, mirrored as he faces
+  if (!fireReady(F) || a <= 0.004) return; const C = T.wild.fire, fr = F.fr[Math.floor(now * C.fps) % C.n][front ? 1 : 0], a0 = cx.globalAlpha;
+  cx.save(); cx.translate(G.ax, G.ay); cx.scale(G.f, G.sy); cx.globalAlpha = a0 * a * (front ? C.fringe : 1); cx.imageSmoothingEnabled = true; cx.drawImage(fr, F.x0, F.y0, fr.width, fr.height); cx.restore();
+}
+function fireBehind(R, G, wf) {
+  const C = T.wild.fire, p = G.p; if (!(RP[p] || FP[p])) return;
+  if (R.fp !== p) { R.fpOld = R.fp; R.fpT = now; R.fp = p; }
+  const F = firePose(p), k = R.fpOld && now - R.fpT < C.blend ? 1 - (now - R.fpT) / C.blend : 0;
+  if (k > 0) fireAt(G, firePose(R.fpOld), wf * k, false);
+  fireAt(G, F, wf, false);
+  const a0 = cx.globalAlpha;
+  if (R.fl && R.fl.length) { cx.globalAlpha = a0 * wf; for (const kind of ['rim', 'core']) for (const q of R.fl) { const u = q.ag / q.lf, r = q.r * Math.pow(1 - u, 0.7) * (kind === 'core' ? 0.72 : 1); cx.drawImage(wSprite(kind), q.x - r, q.y - r, r * 2, r * 2); } }
+  const hat = wHat(G), sl = G.P.sF ? G.W(G.P.sF) : hat; // black embers rising off his hat and sleeve
+  for (let i = 0; i < C.embers; i++) { const per = 1.5 + hsh(i) * 1.2, u = (now / per + hsh(i + 50)) % 1, n = Math.floor(now / per + hsh(i + 50)), s = i % 3 === 0 ? sl : [hat[0] + (hsh(i + n) - 0.5) * 60, hat[1] + 6 + hsh(i * 5 + n) * 30];
+    const x = s[0] + Math.sin(now * 1.4 + i) * 7 * u + (hsh(i + 9) - 0.5) * 14 * u, y = s[1] - 14 - u * (45 + hsh(i + 20) * 45), r = (1 + hsh(i + 7) * 1.6) * (1 - 0.55 * u);
+    cx.globalAlpha = a0 * wf * Math.min(1, u * 8) * (1 - u * u); const e = (r + 0.8) * 1.14; cx.drawImage(wSprite('ember'), x - e, y - e, e * 2, e * 2); }
+  cx.globalAlpha = a0;
+}
+function fireFront(G, wf) { const p = G.p; if (FLM.pose[p]) fireAt(G, FLM.pose[p], wf, true); }
+function fireLive(R, k) { // in a cut: particles shed off his blade's edge (more the faster it moves) and his sleeve, streaming back and up
+  const C = T.wild.fire, dt = clamp(now - (R.flT == null ? now : R.flT), 0, 0.05); R.flT = now; if (!R.fl) R.fl = []; if (!R.flR) R.flR = makeRng(C.seed);
+  const r = R.flR, G = R.g, prev = R.flE; R.flE = k.ed.map((q) => q.slice());
+  R.fl = R.fl.filter((q) => { q.ag += dt; if (q.ag >= q.lf) return false; q.vx *= Math.pow(0.4, dt); q.vy -= 30 * dt; q.x += q.vx * dt; q.y += q.vy * dt; return true; });
+  if (!cutting(R) || S.pk || !prev || dt <= 0 || !G || !G.P.sF) return;
+  const sp = Math.hypot(k.tip[0] - prev[prev.length - 1][0], k.tip[1] - prev[prev.length - 1][1]) / dt, n = Math.min(C.live[1], 1 + Math.round(sp / 90)) * dt * 30, sl = G.W(G.P.sF);
+  for (let i = 0; i < n + r() - 0.5 && R.fl.length < C.live[0]; i++) { const j = Math.floor(r() * Math.min(prev.length, k.ed.length)), u = r(), a = prev[j], b = k.ed[j];
+    R.fl.push({ x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u) - 1, vx: (b[0] - a[0]) / dt * 0.12 + (r() - 0.5) * 10, vy: (b[1] - a[1]) / dt * 0.12 - (16 + r() * 22) * C.up, ag: 0, lf: C.life * (0.6 + 0.4 * r()), r: 4 + r() * 2.5 }); }
+  if (r() < 0.5 && R.fl.length < C.live[0]) { const u = r(); R.fl.push({ x: lerp(sl[0], G.H[0], u), y: lerp(sl[1], G.H[1], u) - 2, vx: (r() - 0.5) * 10, vy: -(18 + r() * 20) * C.up, ag: 0, lf: C.life * (0.5 + 0.4 * r()), r: 4 + r() * 2 }); }
 }
 // the replay's dash: the cut-across painting, its hands on the stroke, the blade along it
 function dashGeom(x, y, ang) { const f = Math.cos(ang) >= 0 ? 1 : -1, H = ronGeom('across', f, 0, 0, 1).H; return ronGeom('across', f, x - H[0], y - H[1], 1, { al: ang }); }
@@ -2787,7 +2944,7 @@ function drawFig(b) {
 const midY = (e) => { if (figP(e)) { const P = fpz(e); return fW(e, P, mix(P.eye, P.hip, 0.5))[1]; } if (!painted(e)) return e.y - 34 * e.sc; const P = NP[npose(e)]; return nW(e, P, [P.cx, P.cy])[1] - 8 * e.sc / K; }; // where his rings centre
 const flav = () => { const bp = S && !S.pk && !S.lesson; return { r: bp ? stepsAt([0, 0.45, 0.75, 1], blood()) : 0, m: bp ? stepsAt([0, 0.45, 0.75, 1], mercy()) : 0 }; }; // v0.10: how far the juice takes each side's flavour
 function drawBladeTrail() {
-  const Tr = S.rn.tr; if (Tr.length < 2) return; const F = flav(), ink = inkNight(); const life = 0.2 + T.wild.void.trail * wild('void'); // v0.20: void's look leaves it long
+  const Tr = S.rn.tr; if (Tr.length < 2) return; const F = flav(), ink = inkNight(); const life = 0.2;
   for (let i = 1; i < Tr.length; i++) {
     const p = Tr[i - 1], q = Tr[i], k = clamp(1 - (now - q.t) / life, 0, 1); if (k <= 0) continue;
     if (ink) { cx.fillStyle = `rgba(10,7,9,${0.5 * k})`; cx.beginPath(); cx.moveTo(p.mx, p.my); cx.lineTo(p.tx, p.ty); cx.lineTo(q.tx, q.ty); cx.lineTo(q.mx, q.my); cx.closePath(); cx.fill(); line([[p.tx, p.ty], [q.tx, q.ty]], 1 + 2.6 * k, INK_HI + `${0.5 * k})`); continue; } // v0.12: the brush sweeps ink
@@ -7277,14 +7434,10 @@ Object.assign(play.geo, { // v0.4 B, for the check suite and the filming scripts
   // v0.6: the nights, the characters and the brush, the wind's paths and the dark, for the checks and the character sheet
   NIGHTS, GLYPHS, GLYPH_OK, glyphOf, brushBuild, brushDraw, inkTone: () => INK_TONES.ronin, nightOpen, nightSave, nightDim, shadeAt, lanternLit, gustAt, windPts, nightT,
   pickNight: (id) => { if (id != null) NT = nightOf(id); return NT.id; },
-  // v0.10, for the checks: the balance and his look; lookTest: per painting and copy, the pixels the copy covers that his painting does not
+  // v0.10, for the checks: the balance and his look
   endMoon: (c) => endMoon(c), wayName: (sl) => wayLine(sl), said: () => S.dawn && S.dawn.said, levelOf: (b, id) => levelOf(b, nightOf(id)), act: (kind, id) => award(kind, RX, 200, 1, 0, S.fighters.find((e) => e.id === id) || null),
   balance: () => ({ bal: balNow(), lv: S.lv, level: levelNow(), shown: S.lvShown, name: S.lvName && LV_NAME[S.lvName.lv], nameTop: LVD.top, broke: S.lvBreak && LV_NAME[S.lvBreak.lv], sash: sashCol(), moon: moonPale() }),
   calls: () => S.calls.map((c) => ({ kind: c.kind, str: c.str, ticks: c.ticks, empty: c.empty || 0, ink: !c.tone ? 'own' : c.tone === ACT_INK.void ? 'void' : c.tone === ACT_INK.fire ? 'fire' : 'none' })),
-  lookTest: (d) => { const out = {}; for (const f of Object.keys(LOOKF).length ? Object.keys(LOOKF) : [...Object.values(RP), ...Object.values(FP), ...Object.values(SCP)].map((P) => P.file)) { const A = ART.im[f]; if (!A) continue; lookPose(f);
-    const bd = pre(A, d).getContext('2d').getImageData(0, 0, pre(A, d).width, pre(A, d).height).data;
-    for (const v of ['b1', 'b2', 'b3', 'w']) { const c = preLook(A, f, d, v), ld = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let out_ = 0, on = 0; for (let i = 3; i < ld.length; i += 4) { if (ld[i] > 0 && bd[i] === 0) out_++; if (ld[i] > 0) on++; } out[f + ':' + v] = [out_, on]; } }
-    return out; },
   btr: () => { const B = S.rn.btr; return { n: B.length, live: B.filter((q, i) => i && now - q.t < T.balance.trail && Math.hypot(q.tip[0] - B[i - 1].tip[0], q.tip[1] - B[i - 1].tip[1]) >= 0.3).length, ahead: B.filter((q) => q.t > now).length, keys: new Set(B.map((q) => q.key)).size, now }; }, night: () => ({ cleared: nightCleared(), score: nightScore(), cas: nightCasualties(), dis: nightDisarmed() }), moon: (cap) => moonPale(cap), moonWork: () => ({ made: WORK.moon, md: WORK.md, kept: MOONT.size, art: !!moonArt(), bad: ART.moon.bad }), incense: () => INC.last, strokesFor, impactRect,
 });
 Object.assign(play.geo, { // v0.7, for the checks and the filming script: the lesson as it stands, its words, the skip and journey buttons
@@ -7297,6 +7450,10 @@ Object.assign(play.geo, { // v0.29, for the checks and the stills: the sword he 
 });
 Object.assign(play.geo, { // v0.18, for the checks and the stills: the powers as they stand, and the dawn's line
   wild: () => Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, wild(k)])), // v0.20
+  // v0.34: his painting as he stands, drawn onto x (its transform in stage units), and where his blade's guard, angle and sword arm are
+  ronSil: (x) => { const G = S.rn.g, P = G.P, A = ART.im[P.file], sc = T.paint.ronin, u = [Math.cos(G.al), Math.sin(G.al)]; x.save(); x.translate(G.ax, G.ay); x.scale(G.f, G.sy); x.drawImage(A.im, (A.x0 - P.fx) * sc, (A.y0 - P.by) * sc, A.im.width / A.k * sc, A.im.height / A.k * sc); x.restore(); return { p: G.p, f: G.f, H: G.H, al: G.al, gd: [G.H[0] + u[0] * 6.5, G.H[1] + u[1] * 6.5], sF: P.sF ? G.W(P.sF) : null }; },
+  // v0.34: each look's strength (looksNow), VOID's beams (strength, guard, angle), LIGHT's cut lines, FIRE's baked poses and live particles
+  looks: () => { const R = S.rn; return Object.assign(looksNow(), { lit: beamLit(R) * wild('void'), beams: (R.vb || []).map((b) => { const h = b.h[b.h.length - 1]; return { sid: b.sid, a: beamA(b) * wild('void'), gd: h && h.gd, al: h && h.al, end: b.end, kill: b.kill }; }), cuts: (R.lc || []).length, baked: Object.fromEntries(Object.entries(FLM.pose).map(([k, F]) => [k, F.fr.length])), live: (R.fl || []).length }); },
   power: () => { const P = S && S.pw; return P ? { on: Object.fromEntries(Object.keys(POWER_OF).map((k) => [k, powerOn(k)])), at: P.at, fly: P.fly.length, given: P.given, lives: S.lives, circles: S.fighters.filter((e) => !e.dead && circled(e)).map((e) => ({ id: e.id, hand: handW(e), r: handR(e) })) } : null; }, // v0.27
   handR: (id) => { const e = S.fighters.find((f) => f.id === id); return e ? handR(e) : null; },
   gift: () => (S && S.dawn ? { gift: S.dawn.gift || null, at: S.dawn.giftAt, t: S.dawn.t } : null), POWER_LINE,
