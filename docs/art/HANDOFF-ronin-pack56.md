@@ -54,7 +54,7 @@ Most of those points are off the canvas (the pole is two heads longer than he is
 
 **What does not read, plainly.**
 - **The plates are black on black.** On the black coat the shoulder and thigh guards show only by their pale rim, their red lacing and where they step outside the coat's outline; the chest piece reads best (the lame bands and the skirt break the outline). At game size on the sheet all three read as armour, the shoulder guard least. The game may want a hair of light on them, or to lay them under the coat's rim.
-- **The painted guard's own near shoulder sits where the plate hangs; no shoulder was drawn for a plate.** The shoulder plate is a flat panel (it reads as a skirt of lames if you flip it by eye), because the brief asked for lames hung from a top edge.
+- **The shoulder guard is a flat panel of lames hung from a straight top edge** (as asked), so on its own it looks more like a short skirt than a shoulder piece; it reads as a shoulder guard only once turned and laid on the shoulder.
 - **Rush:** the model drew a long airborne stride, not a crouched run; at game size he reads as running in hard, body low, fists back, and the held fists are clear of the head (about 80 px). The halberd laid along the fist line passes over his torso, behind his head.
 - **Lunge:** fists together at the end of the arms, clear of the head (the head is 380 px from them). A pole through the grip crosses the shoulder and the banner stub's pole; draw it behind him or lower the grip a little.
 - **Slide:** both feet are on the ground, heels forward, leaning back about 35 degrees; at game size it reads as thrown back rather than skidding, because of the arms. Its hat is turned away so the face is hidden: the `eye` point is a guess.
