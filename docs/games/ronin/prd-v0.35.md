@@ -40,6 +40,15 @@ The nights, the number, the powers, the seals, the smith, the road, the story, t
 11. Frame time in the duel at 4x throttle within 1.5 ms of `ronin-v62`'s duel.
 12. `RULES.md` 13b rewritten to say what the duel is now; `CODEMAP.md` updated; `duel.mjs` and the `verify-v58-*` files corrected where they pin the old rule, and run; `npm run smoke` exits 0; `node tools/codemap.mjs ronin --check` passes.
 
+## Amended 2026-12-16, from the designer's notes after the build began
+
+The designer: "Boss fight to make it less static can we have more of it in bullet time? ... maybe it's like he rushes in and you have to bat his blade three times and then you can strike him and rather than having him wind up we have him attack fast but in bullet time so we have time to bat his blade as it swings, also if we go this way we need haptic feedback when you hit the blade". And their export of a try on `ronin-v62` (`playtests/2026-12-16-export.md`): in the lessons they struck his hand twelve times and each time got "not what was asked: nothing", then lost 3 hearts in 8 s with both bars empty.
+
+A. **He attacks fast, and time slows as his blade swings.** In place of a long wind-up: he rushes in at full speed with a short tell, and as his weapon begins its swing inside reach the world slows (bullet time's look and sound, `duel.swing.slow`, first value 0.25 of full speed) for the length of the swing, so the player has `duel.swing.real` (first value 0.75 s of real time, never under `minWind` 0.55 s) to bat the blade. Batted: time snaps back with the clang and he is thrown back. Not batted: time snaps back and the blow lands. The slowing is the tell: his weapon is lit as in bullet time and nothing else needs reading. A stroke before the slowing begins does nothing to his weapon (no TOO EARLY exposure any more: there is no long wind-up to be early in); a feint is a swing that stops short inside the slowing (a stroke at it is FOOLED as today). PERFECT is a bat in the last `perfect` of the slowed swing. Knives in the air are slowed the same way when they near him.
+B. **The lessons never refuse a stroke the fight would count.** The line says what each thing does as it is struck (hand: MERCY; a plate: ARMOUR FIRST; the body where a plate is gone: THE END); every stroke in a lesson's break does what it does in the fight. A lesson is passed by seeing each once, or moved on after `lesson.tries`; nothing is "not what was asked".
+C. **A buzz on the blade:** `E.haptic` at each bat (short), at the break (longer) and at a blow taken. (It does nothing on an iPhone in a browser today; that is an engine question for a later step.)
+D. Acceptance 4 becomes: every swing gives at least `minWind` of real time between the slowing beginning (on screen) and the blow landing. Acceptance 2 stands.
+
 ## Open, taken the simplest way
 
 - A hit taken gives him one guard mark back; whether that is too harsh is for play.

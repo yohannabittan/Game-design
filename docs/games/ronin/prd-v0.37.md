@@ -1,0 +1,39 @@
+# Ronin v0.37: from the designer's notes: bullet time when you choose it, kunai that do not block, throwers that give time
+
+Status: locked 2026-12-16. The designer's notes after playing `ronin-v62` (`playtests/2026-12-16-export.md`): "Bullet time ; stop auto triggering so I can bullet time the most people, bullet timing just 1 is a bad feeling"; "The wind level actually the curving kunai is a bit unnecessary imo, at this early stage it adds unnecessary difficulty although it is cool"; "Kunai : should kunai blades be able to block disarms at all? Or should that blocking power be a feature of the more advanced weapons and armour"; "Kunai throwers ; some spend very little time before throwing which makes it quite hard to disarm them"; "if you reach fire can you only burn with black Amaterasu flames I think this makes sense"; "the particle fire for fire mode is epic I love it".
+
+What is true today (`RULES.md` 3, 4, 5, 7): with the shuriken full, **any tap anywhere** starts bullet time (a touch lifted within 14 px and 0.4 s), and in bullet time any tap sheathes at once; in a busy fight a thumb that barely moves is a tap. A thrower's kunai in his fist is steel: a stroke that meets it outside his swing bounces and exposes the ronin. On night 2 gusts bend kunai in the air. At FIRE a felled man bleeds as at any level.
+
+## What the player gets
+
+1. **Bullet time starts when you choose it: the shuriken is the button.** With the shuriken full, bullet time starts only by a tap **on the shuriken** (top left): a target of at least 64 x 64 screen px round it, inside the safe area, that no man or heart sits under. A tap anywhere else does nothing at all (no bullet time, no whiff, no sound). In bullet time, sheathing early is a tap on the shuriken too; a tap elsewhere does nothing; a short line still marks what it crossed, as today. Everything else about bullet time is today's (who is in it, what ends it, the replay, the breath after). Space on a keyboard is unchanged. Full, the shuriken shows that it is a button: it pulses and its line reads TAP.
+2. **The first lesson's bullet-time step teaches the shuriken:** its ring and ghost tap are on the shuriken.
+3. **A kunai in the fist is the hand.** A stroke that meets a thrower's kunai while it is in his fist, at any moment, disarms him as a stroke on his hand does (DISARMED, sent home; at FIRE it fells him, as a hand does there). It never bounces a stroke and never exposes the ronin. A kunai in the air is as today (cut in two; its thrower goes home). Blocking is for swords, clubs, poles and plates.
+4. **Throwers give time.** From the moment a thrower can first be struck to the moment his first kunai leaves his hand there is at least `thrower.minSeen` (first value 1.0 s), on every night and by every way he arrives; his glint shows for all of his wind-up. The report says what the shortest was before.
+5. **Night 2's wind no longer bends kunai.** The gusts stay as the night's look and sound (streaks, leaves, his sash); a kunai flies straight. The bending stays in the code, off for night 2 (`wind.bend`), for a later night.
+6. **At FIRE the fallen burn.** A man felled once FIRE is reached is consumed by FIRE's own black flame with its lit fringe: his body and its pieces burn away as they fall, over about 0.8 s, with a few black wisps rising; no blood from him, none left on the ground. How he was cut (CUT, BEHEADED, BUTCHERED), the points and the number are as today; only what is seen changes. Within the cost below.
+
+## Beside other builds
+
+Two builders are working at the same time in other worktrees from the same starting build: the duel's rework (`prd-v0.35.md`) and the sixth night (`prd-v0.36.md`). They land first; this lands last, three ways. To keep the merge clean: do not touch the duel's code (its own slow-time tap is brought to the shuriken in a later step), the save, the road, or the nights' data other than night 2's wind; keep each change in the functions that own it (`tryTrigger`, `strokeTest` and the thrower's steel, the thrower's wind-up, `windPath`, the fall's drawing).
+
+## Out of bounds
+
+The powers (the designer's stasis for WIND and corrosion for BLOOD are being talked through first). The duel. Night 6. The save. `engine.js`. No new art files.
+
+## Acceptance (real taps and strokes through the input path, literals)
+
+1. Shuriken full, men on screen: a tap in the field, a tap on a man, a tap on the hearts and ten quick short touches across the field each start nothing and cost nothing; a tap on the shuriken starts bullet time. Not full: a tap on it does nothing. At 667x375, 844x390 and 874x402 the target is at least 64 x 64 screen px and nothing judged is under it.
+2. In bullet time: a tap in the field does not sheathe; a tap on the shuriken sheathes once something is marked; with nothing marked it does what today's tap does there.
+3. The first lesson's bullet-time step is passed by tapping the shuriken and cannot be passed by a tap elsewhere.
+4. A stroke on a thrower's kunai in his fist while he walks, stands, winds up and swings: each disarms him; none bounces; the ronin is never exposed by a thrower. At FIRE each fells him.
+5. Over each whole seeded night with nobody touched: the shortest time from a thrower first being strikable to his first release is at least 1.0 s (the figure for each night, before and after).
+6. Night 2: every kunai's path is a straight line (measured) through gusts; the gusts are still drawn.
+7. At FIRE a felled man leaves no blood and is gone by 1 s after he falls; below FIRE the fall is unchanged pixel for pixel on the same strokes. Frame time at FIRE with four men burning at once at 4x throttle within 1.5 ms of `ronin-v62`'s at FIRE with four men falling.
+8. Nights 1, 3, 4 and 5 with the same recorded strokes that touch no thrower and use no tap: the same number, fallen, sent home and hearts as on `ronin-v62` (said as a table; night 2 differs by its kunai).
+9. `RULES.md` (3, 4, 5, 7, the nights, the lesson, FIRE) and `CODEMAP.md` updated; a check `notes37.mjs`; older checks that start bullet time by a tap in the field, strike a kunai in the fist, or pin night 2's kunai, corrected and run; `npm run smoke` exits 0; `node tools/codemap.mjs ronin --check` passes.
+
+## Open, taken the simplest way
+
+- Whether the shuriken's corner is a comfortable reach in a fight is for the designer's play; the alternative (a tap anywhere, but only with at least two men in it) is one number away and is not built.
+- A thrower parried in his swing no longer exists as a case: any stroke on his kunai disarms him.
