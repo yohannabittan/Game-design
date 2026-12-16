@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v62';
+const CACHE_VERSION = 'ronin-v63';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -59,12 +59,20 @@ const ASSETS = [
   './assets/gate-mid.webp',
   './assets/gate-ground.webp',
   './assets/past-gate.webp',
+  './assets/palace-back.webp', // v0.36: night 6's palace hall, three layers, the lord on his dais, and the painting of the hall he walked out of
+  './assets/palace-mid.webp',
+  './assets/palace-ground.webp',
+  './assets/lord-seated.webp',
+  './assets/lord-point.webp',
+  './assets/lord-raise.webp',
+  './assets/past-hall.webp',
   './assets/hermitage-top.webp', // v0.33: each place carried up for the dawn (Art Pack 54)
   './assets/forest-top-back.webp',
   './assets/forest-top-mid.webp',
   './assets/pass-top.webp',
   './assets/road-top.webp',
   './assets/gate-top.webp',
+  './assets/palace-top.webp',
   './assets/brush.webp', // v0.12: his brush on night 1, and its tassel
   './assets/brush-tassel.webp',
   './assets/katana-wrapped.webp', // v0.12 B: night 1's dawn: the sword taken from the rock, and the past in panels

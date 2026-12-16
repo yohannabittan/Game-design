@@ -192,7 +192,7 @@ export default async function (t) {
   // 6 (v0.22): the painted scrolls are used; blocked, the code-drawn ones stay and a tap still plays an earned memory
   g = await open(t, { save: { lessonDone: true, last: 4, roadSeen: [1, 2, 3, 4], dawnSeen: true } }); await title(g);
   t.ok('v0.22: both scroll paintings loaded and used (ART.scroll.ok)', (await M(g)).scroll === true, JSON.stringify((await M(g)).scroll));
-  t.eq('v0.22: the road lists seven scrolls, earned and tied alike (v0.31: the gate\'s the seventh)', (await M(g)).list.length, 7);
+  t.eq('v0.22: the road lists eight scrolls, earned and tied alike (v0.31: the gate\'s the seventh; v0.36: the hall\'s the eighth)', (await M(g)).list.length, 8);
   t.eq('v0.22: no console errors with the paintings', g.errors(), []);
   await g.close();
   g = await open(t, { save: { lessonDone: true, last: 4, roadSeen: [1, 2, 3, 4], dawnSeen: true }, block: ['memory-scroll', 'memory-scroll-tied'] }); await title(g);

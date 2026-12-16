@@ -257,7 +257,7 @@ export default async function (t) {
     await drag(g, w * 0.9, h * 0.5, -w * 3, 20, 4); await g.frames(150);
     const r = await R(g), kk = k(h);
     // the three marks: moon centres at the stop's x and 98 above its point, the palace's kept 37 down from the top
-    const marks = [[1380, 120], [1766, 37]], got = []; // v0.31: the gate is lit now (gate.mjs)
+    const marks = [[1380, 120]], got = []; // v0.31: the gate is lit now (gate.mjs); v0.36: the palace is a stop too (palace.mjs), the heart the one left
     for (const [mx, my] of marks) {
       const sx = (mx - r.off) * kk, sy = my * kk, inX = (q) => q > 4 && q < w - 4;
       const probes = [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [24, 0], [10, 10], [10, -10]].map(([a, b]) => [sx + a * kk, sy + b * kk]).filter(([x, y]) => inX(x) && y > 4);
@@ -265,7 +265,7 @@ export default async function (t) {
       const ring = (await sweep(sx, sy, 32.5 * kk)).filter((_, i) => inX(sx + Math.cos(i * 0.5236) * 32.5 * kk));
       got.push({ mx, probes: probes.length, dark: cols.every((c) => Math.abs(c[0] - 28) < 14 && Math.abs(c[1] - 12) < 14 && Math.abs(c[2] - 18) < 14), ring: ring.map(lum).sort((a, b) => a - b)[Math.floor(ring.length / 2)] });
     }
-    t.ok(`${tag}: slid to its right end, the road shows the city's heart and the palace as small unlit moons (dark discs of a stop's moon's size, ringed)`, r.off > r.max - 2 && got.every((m) => m.probes >= 3 && m.dark), JSON.stringify({ off: r.off, max: r.max, got }));
+    t.ok(`${tag}: slid to its right end, the road shows the city's heart as a small unlit moon (v0.36: the palace is a stop now; a dark disc of a stop's moon's size, ringed)`, r.off > r.max - 2 && got.every((m) => m.probes >= 3 && m.dark), JSON.stringify({ off: r.off, max: r.max, got }));
     // the faint seals at night 2's stop (nothing earned): each on a disc darker than the dark it sits on, with a pale edge
     await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150); await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150);
     const r2 = await R(g), seals = [];

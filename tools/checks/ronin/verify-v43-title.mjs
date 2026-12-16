@@ -6,12 +6,12 @@ const ready = (g) => g.until(() => { const E = window.__engine; return E.sceneNa
 
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    // 1. a fresh save: the title is his home with four blank scrolls and the brush; the corner buttons do their jobs and do not begin; a tap
+    // 1. a fresh save: the title is his home with a blank scroll for each night (six, v0.36) and the brush; the corner buttons do their jobs and do not begin; a tap
     // on a scroll begins; the lesson comes, runs to its end and night 1 follows
     {
       const g = await t.boot({ slug: 'ronin', w, h });
       t.ok(`${w}x${h} fresh: the title gets ready`, await ready(g));
-      t.eq(`${w}x${h} fresh: his home, four blank scrolls, the brush in his hand, no memories counted`, await P(g, () => [M.home, M.scrolls, M.held, M.shown]), [true, [null, null, null, null, null], 'brush', 0]);
+      t.eq(`${w}x${h} fresh: his home, six blank scrolls, the brush in his hand, no memories counted`, await P(g, () => [M.home, M.scrolls, M.held, M.shown]), [true, [null, null, null, null, null, null], 'brush', 0]);
       const sb = await P(g, () => M.soundRect(E)); const m0 = await P(g, () => E.audio.muted);
       await g.tap(sb.x + sb.w / 2, sb.y + sb.h / 2); await g.frames(3);
       t.eq(`${w}x${h} fresh: the sound button toggles sound and the title stays`, await P(g, () => [E.audio.muted, E.sceneName]), [!m0, 'menu']);
@@ -35,7 +35,7 @@ export default async function (t) {
     {
       const g = await t.boot({ slug: 'ronin', w, h, raw: { __v: 3, data: { best: 900, bestBT: 2 } } });
       await ready(g);
-      t.eq(`${w}x${h} a best with no seal on night 4: the title hangs scrolls without error`, [await P(g, () => [M.home, M.scrolls]), g.errors()], [[true, [null, null, null, null, null]], []]);
+      t.eq(`${w}x${h} a best with no seal on night 4: the title hangs scrolls without error`, [await P(g, () => [M.home, M.scrolls]), g.errors()], [[true, [null, null, null, null, null, null]], []]);
       await g.close();
     }
     // 3. the hermitage's images blocked: the rooftop title, and it still begins

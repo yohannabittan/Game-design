@@ -31,7 +31,7 @@ export default async function (t) {
   let g = await open(t, { save: { ...ALL, nights: { 1: { best: 9, seals: { fire: 'sword', void: 'wind' } }, 2: { best: 9, seals: { fire: 'sword', earth: 'earth', void: 'wind' } }, 3: { best: 9, seals: { void: 'wind' } }, 4: { best: 9, seals: { fire: 'sword' } } } } });
   await title(g);
   let m = await M(g);
-  t.ok('no blood or light: every memory has only its plain telling (no dots)', Object.entries(m.tells).every(([q, k]) => k.join() === 'plain' || (q === 'gate' && !k.length)) /* v0.31: the gate's not earned in this save */, JSON.stringify(m.tells));
+  t.ok('no blood or light: every memory has only its plain telling (no dots)', Object.entries(m.tells).every(([q, k]) => k.join() === 'plain' || ((q === 'gate' || q === 'hall') && !k.length)) /* v0.31: the gate's not earned in this save; v0.36: nor the hall's */, JSON.stringify(m.tells));
   let [x, y] = await at(g, scr(0, 0)); await g.tap(x, y); await g.frames(5);
   m = await M(g);
   t.ok('no blood or light: Twenty years ago replays in today\'s words, no small seals', m.play && m.play.tell === 'plain' && JSON.stringify(m.play.caps) === JSON.stringify(PLAIN) && !m.play.seals.length, JSON.stringify(m.play));
@@ -50,7 +50,7 @@ export default async function (t) {
     g = await open(t, { w, h, save: BL }); await title(g);
     m = await M(g);
     t.ok(`${tag}: blood on night 2 opens the blood telling of Twenty years ago and the forest; light on night 4 the mercy telling of stop 4's three; the pass none`,
-      JSON.stringify(m.tells) === '{"twenty":["plain","blood"],"forest":["plain","blood"],"pass":["plain"],"down":["plain","mercy"],"crest":["plain","mercy"],"students":["plain","mercy"],"gate":[]}', JSON.stringify(m.tells));
+      JSON.stringify(m.tells) === '{"twenty":["plain","blood"],"forest":["plain","blood"],"pass":["plain"],"down":["plain","mercy"],"crest":["plain","mercy"],"students":["plain","mercy"],"gate":[],"hall":[]}', JSON.stringify(m.tells));
     const r0 = await R(g);
     [x, y] = await at(g, scr(0, 0)); await g.tap(x, y); await g.frames(5);
     m = await M(g);

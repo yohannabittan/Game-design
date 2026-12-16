@@ -43,7 +43,7 @@ export default async function (t) {
       await g.ev((sv) => { const E = window.__engine; E.save.set('nights', sv); E.setScene('journey'); }, SAVE);
       await g.frames(25); c1 = await count(g);
       const n = c1.art - c0.art + c1.icon - c0.icon;
-      t.ok(`${tag}: on the journey ${what} (15 places over 5 nights: the gate is open and shows its three places)`, pick({ art: c1.art - c0.art, icon: c1.icon - c0.icon }) && n === 15, JSON.stringify([c0, c1]));
+      t.ok(`${tag}: on the journey ${what} (18 places over 6 nights: the gate and the palace are open and show their three places)`, pick({ art: c1.art - c0.art, icon: c1.icon - c0.icon }) && n === 18, JSON.stringify([c0, c1]));
 
       c0 = c1; await moonAt(g, 3); await g.tap(...mid(await P(g, () => geo.jSeals(3)))); await g.frames(3); c1 = await count(g); // v0.13: night 4's stop brought into view first
       t.ok(`${tag}: on the card of the seven ${what} (7 each frame)`, (await P(g, () => geo.jCard())) === 4 && pick({ art: c1.art - c0.art, icon: c1.icon - c0.icon }) && (c1.art + c1.icon - c0.art - c0.icon) % 7 === 0, JSON.stringify([c0, c1]));
