@@ -51,6 +51,18 @@ D. Acceptance 4 becomes: every swing gives at least `minWind` of real time betwe
 E. **Three bats, as the designer said** ("you have to bat his blade three times and then you can strike him"): his guard is 3, 4 and 5 marks by stage (the builder had raised it to 4, 5, 6 to reach 45 s; the orchestrator set it back at review). With that a careful win takes 42 to 52 s, so acceptance 5's range is 38 to 75 s.
 F. **His weapon clear of the corner.** On the left side his raised halberd's far end lay under the shuriken in some swings and feints (found at review, at 844x390 and 874x402): fixed in a round after the build, and the screen check samples every blow of every stage on both sides.
 
+## v0.35.1: after the verifier (2026-12-16)
+
+An independent verifier drove the build with real strokes (`verify-v64-*.mjs`): the rule holds (every blow gives at least 0.55 s of slowed time on screen at every stage, side and size; careful wins 43 to 52 s; never batting loses in 5.5 s; the lessons refuse nothing; no stuck state, no free win). It found these, fixed in a round before landing:
+
+1. **A bat has no hit-stop, shake or flash:** a comment swallowed the rest of its line. Put back: each bat has its spark, a small shake and a short hit-stop; the break its larger ones.
+2. **A knife in the air when he breaks can take a heart during the break** (the second of two knives, or any knife flying when the shuriken breaks him). When he breaks, every knife in the air falls harmless.
+3. **The export's per-break field is cut at 80 characters** by the engine's ledger. The per-break detail is already whole in the `duel_line`s; the cut field is dropped and a count kept.
+4. **The tip of his blade is 1 to 5 px off the right edge** as the overhead's slowed swing begins on the right. Brought inside the view.
+5. **A break made by the shuriken or a knife cut buzzes as a break** (45 ms).
+6. **The feint has no bite, and a hit is punished twice** (the verifier's scripted players: batting the instant time slows wins fastest; a clumsy player loses in 8 to 14 s because each blow taken also gives him a guard mark back). So: **being fooled by a feint gives him one guard mark back** (never above full); **a blow taken no longer does.**
+7. **He is faced after a cross even with a thumb held down.**
+
 ## Open, taken the simplest way
 
 - A hit taken gives him one guard mark back; whether that is too harsh is for play.
