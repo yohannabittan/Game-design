@@ -177,6 +177,11 @@ const TUNING = {
     // v0.8, the other five painted: five: each man's height in his guard (stage units, before his few percent); wlen: his weapon from the fist
     // to its tip (stage units), as long as v0.4's drawn one reached, so his steel sits where it did; trail: the strike's sweep (seconds)
     five: { slash: 145, spear: 150, brute: 175, armor: 150, heavy: 170 }, wlen: { slash: 88, spear: 180, brute: 104, armor: 88, heavy: 150 }, trail: 0.16, sashW: 14, cap: 30 }, // sashW: the half-width of the armoured samurai's red sash and the heavy's orange one (painting pixels), drawn: the surest place to cut him; cap (v0.32.1): the butt cap of a sword's painted grip (piece pixels), kept at the end when the grip is carried back to the rear fist
+  // v0.39, the men's walk (Art Pack 57): his three walking paintings played 1, 2, 3, 2, a painting to each half step of ground he covers
+  // (his hops too, so his legs keep going); hold: he walks on this long (s) after he last moved, so a man edging along a queue does not flicker
+  // to his guard; stride: that ground against his painted step (1: the feet keep pace with the ground); bob: how
+  // far the passing painting (2) is drawn higher (stage units; drawn only: nothing judged moves)
+  walk: { stride: 1, bob: 2, hold: 0.15 },
   perfLog: { on: true, slowMs: 25, busy: 6, gapMs: 250, skipSecs: 1, bin: 0.5, bins: 240, reWin: 3 }, // reWin (v0.11.1): frames after a repaint of the dark its cost is looked for in; the phone's frame time, written on the night's ledger line (read only: never feeds the game)
   // v0.6, 風: the first gust (night seconds), each gust's length and the still air between (s); show: a gust blows this long, seen, before it
   // bends a kunai; ramp: its rise and fall; bend: the most a kunai's path bows at mid-flight (stage units, rising into a headwind, dropping
@@ -415,7 +420,8 @@ const TUNING = {
   // his ground between rushes (he begins there, crosses to it and steps back to it), near the view's edge; edge: never further (his back
   // stays in the view at 667x375); throw: how far a parry throws him back (he slides, throwT); again: the longest he waits after a throw before
   // he comes again; guard: his guard's marks by stage (a parry takes one, a PERFECT two, a knife cut one; a blow landed gives one back);
-  // platePad: a plate is met this far outside its drawn edge; openKa, staggerKa: his weapon's turn in a break and a stagger (degrees);
+  // platePad: a plate is met this far outside its drawn edge; plateArt (v0.39): a plate's painting fills its capsule's width (w) and length
+  // with its ends (h) at most, keeping its shape; rim: a pale line round it (stage units; 0: none) in rimCol; openKa, staggerKa: his weapon's turn in a break and a stagger (degrees);
   // perfect: a bat this late in his swing (real seconds), a break by it perfectK as long;
   // minWind: no swing shorter in real time (no feint's swing nor a knife's glint either); stage: his speed by stage; intro: a move shown first,
   // this much slower; hand: his fist's reach while open, from the break's start to its end; open: the break (break: how long; strokes: how
@@ -434,7 +440,7 @@ const TUNING = {
   // pole's single point fills half of one); mark: the stage strokes; word:
   // the line's height; ledger (v0.30.1): the duel's lines the export may hold in all, and the latest try's blow-by-blow lines at most; road:
   // the student on the road (offset from the stop, touch box w and h, painting scale); blunt (v0.32.1): the red bar with the practice sword
-  duel: { stop: 4, seed: 30, hearts: 3, need: 36, plates: [1, 2, 1], platePad: 5, dist: 200, near: 222, nearL: 45, nearR: 14, far: 280, edge: 352, throw: 130, again: 0.35, guard: [3, 4, 5],
+  duel: { stop: 4, seed: 30, hearts: 3, need: 36, plates: [1, 2, 1], platePad: 5, plateArt: { w: 1, h: 1, rim: 0.6, rimCol: '#f6cfba' }, dist: 200, near: 222, nearL: 45, nearR: 14, far: 280, edge: 352, throw: 130, again: 0.35, guard: [3, 4, 5],
     openKa: -50, staggerKa: 40, perfect: 0.19, perfectK: 1.5, minWind: 0.55, stage: [1, 0.92, 0.82], intro: 1.45, hand: [34, 18],
     open: { break: 2.2, strokes: 3, tail: 0.3, lesson: 7 }, expose: { early: 0.4, fool: 0.8, body: 0.4 },
     charge: { parry: 0.15, perfect: 0.3, knife: 0.15 }, slow: { secs: 3.2, speed: 0.32, ramp: 0.1, out: 0.25 }, hold: { perfect: 0.1, crack: 0.05, off: 0.09, brk: 0.16 },
@@ -634,6 +640,12 @@ const CROP = {
   'brute-guard': [186, 44, 0.5], 'brute-walk': [192, 53, 0.5], 'brute-tell': [227, 25, 0.5], 'brute-strike': [58, 294, 0.5], 'brute-reel': [90, 70, 0.5],
   'armoured-guard': [169, 91, 0.5], 'armoured-walk': [183, 67, 0.5], 'armoured-tell': [198, 67, 0.5], 'armoured-strike': [55, 104, 0.5], 'armoured-reel': [106, 81, 0.5],
   'heavy-guard': [80, 20, 0.5], 'heavy-walk': [120, 24, 0.5], 'heavy-tell': [152, 45, 0.5], 'heavy-strike': [51, 13, 0.5], 'heavy-reel': [28, 57, 0.5], // the heavy repainted in armour (Pack 37 step 3); v0.32: guard, walk, tell repainted (Pack 53), the armoured samurai's too
+  // v0.39 (Art Pack 57): each man's second and third walking paintings; (Pack 56) the student's rush, lunge and slide (rescaled by their z in
+  // FPOSE) and his three plates
+  'swordsman-walk2': [271, 26, 0.5], 'swordsman-walk3': [147, 26, 0.5], 'spearman-walk2': [189, 137, 0.5], 'spearman-walk3': [91, 137, 0.5],
+  'brute-walk2': [229, 53, 0.5], 'brute-walk3': [182, 53, 0.5], 'armoured-walk2': [346, 69, 0.5], 'armoured-walk3': [162, 69, 0.5],
+  'heavy-walk2': [171, 26, 0.5], 'heavy-walk3': [123, 26, 0.5], 'spearman-rush': [114, 36, 0.5], 'spearman-lunge': [12, 293, 0.5], 'spearman-slide': [105, 14, 0.5],
+  'plate-shoulder': [126, 81, 0.25], 'plate-chest': [171, 59, 0.25], 'plate-thigh': [144, 57, 0.25],
   'swordsman-katana': [64, 187, 0.34], 'armoured-katana': [27, 163, 0.34], 'brute-club': [64, 152, 0.34], 'heavy-nodachi': [2, 147, 0.26], 'spearman-halberd': [48, 172, 0.36],
   'lord-seated': [40, 160, 0.3], 'lord-point': [40, 160, 0.3], 'lord-raise': [40, 160, 0.3], // v0.36: the lord, his three paintings cut to one box
   'ninja-run-1': [80, 236, 0.5], 'ninja-run-2': [130, 212, 0.5], 'ninja-reel': [174, 158, 0.5], 'ninja-tell': [124, 120, 0.5], 'ninja-strike': [94, 240, 0.5], 'ninja-kunai': [84, 160, 0.25],
@@ -796,7 +808,9 @@ const LORD = { seated: 'lord-seated', point: 'lord-point', raise: 'lord-raise' }
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
 const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false }, lord: { ok: false, bad: false }, tops: { herm: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false } }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
-  five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } } }; // v0.8: each of the five loads, or falls back, on his own
+  five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.8: each of the five loads, or falls back, on his own
+  steps: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.39: each man's walk2 and walk3, or his one walking painting
+  dpose: { ok: false, bad: false }, plates: { ok: false, bad: false } }; // v0.39: the student's rush, lunge and slide (or his old poses); his painted plates (or the drawn ones)
 // The painted shuriken (the focus meter), cropped to its 256 px file: c, r: its hub and the reach of its longest tip; tip: the first hook tip's
 // angle from straight up (degrees, clockwise); lean: how far a blade's body sits counter-clockwise of its tip, so a lit wedge holds the whole blade.
 const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
@@ -808,18 +822,20 @@ function artLoad() {
   for (const k in TOPS) sets['top-' + k] = TOPS[k]; // v0.33: each place's top piece, or that place keeps its repeated row
   sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
   sets.mark = SECRET_ART; // v0.26
-  for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
+  for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).filter((p) => !XPOSE[p]).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
+  for (const k in FPOSE) sets['steps-' + k] = WALKX.map((p) => `${FIGF[k]}-${p}`); // v0.39: his own set, so a failed load keeps his one walking painting
+  sets.dpose = DPX.map((p) => `spearman-${p}`); sets.plates = DZN.map((z) => `plate-${z}`);
   for (const k in sets) {
-    const F = ART[k] || ART.five[k] || ART.past[k] || ART.tops[k.slice(4)], files = sets[k]; let left = files.length;
+    const F = ART[k] || ART.five[k] || ART.past[k] || ART.tops[k.slice(4)] || ART.steps[k.slice(6)], files = sets[k]; let left = files.length;
     for (const f of files) {
       const im = new Image();
-      im.onload = () => { if (F.bad) return; const c = CROP[f] || [0, 0, 1]; ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--left === 0) { if (k === 'nin') buildMasks(new Set(Object.values(NP).map((p) => p.file)), T.paint.ninja); else if (FPOSE[k]) buildMasks(sets[k].slice(0, -1), T.paint.five[k] / FPOSE[k].h); F.ok = true; } };
+      im.onload = () => { if (F.bad) return; const c = CROP[f] || [0, 0, 1]; ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--left === 0) { if (k === 'nin') buildMasks(new Set(Object.values(NP).map((p) => p.file)), T.paint.ninja); else if (FPOSE[k]) buildMasks(sets[k].slice(0, -1), T.paint.five[k] / FPOSE[k].h); else if (k.startsWith('steps-')) buildMasks(files, T.paint.five[k.slice(6)] / FPOSE[k.slice(6)].h); else if (k === 'dpose') buildMasks(files, T.paint.five.spear / FPOSE.spear.h); F.ok = true; } };
       im.onerror = () => { F.bad = true; F.ok = false; };
       im.src = `assets/${f}.webp`;
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.palace, ART.lord, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.past)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.palace, ART.lord, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.steps), ART.dpose, ART.plates, ...Object.values(ART.past)];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -1047,6 +1063,23 @@ const FWPN = {
   'spearman-halberd': { grip: [800, 268], tip: [1934, 180], butt: 55, pole: [[800, 268], [1300, 268], 20], steel: [[1303, 270, 52], [1351, 281, 41], [1495, 291, 42], [1639, 290, 41], [1783, 274, 40], [1879, 239, 28], [1934, 182, 4]] },
   'brute-club': { grip: [230, 262], tip: [1455, 262], butt: 70, steel: [[420, 264, 30], [700, 264, 40], [900, 262, 66], [1200, 258, 78], [1440, 258, 70]] },
 };
+// v0.39 (Art Pack 57): walk2 (the passing step) and walk3 (the other foot forward) keep walk's points, as the handoff kept everything above
+// the belt from walk's own pixels. sl: his painted step, how far a planted foot goes back from walk's front foot to walk3's back foot (pixels)
+const WALKX = ['walk2', 'walk3'], WALK4 = ['walk', 'walk2', 'walk3', 'walk2'], STEPPX = { slash: 538, spear: 485, brute: 493, armor: 458, heavy: 420 };
+for (const k in FPOSE) { const w = FPOSE[k].p.walk; w.sl = STEPPX[k]; for (const p of WALKX) FPOSE[k].p[p] = { ...w }; }
+// v0.39 (Art Pack 56): the student runs in for the overhead (rush), lunges in for the thrust, is thrown back (slide). Points measured on their
+// own canvases (the handoff), ox just behind his hip as guard's is; then all scaled by z, with their crops, so his hat is the size it is in his guard
+const DPX = ['rush', 'lunge', 'slide'], XPOSE = { walk2: 1, walk3: 1, rush: 1, lunge: 1, slide: 1 }; // XPOSE: loaded on their own (artLoad)
+Object.assign(FPOSE.spear.p, {
+  rush: { z: 1.16, ox: 591, by: 879, top: 44, kn: [363, 95], ka: -54, eye: [775, 310], hip: [611, 490] },
+  lunge: { z: 1.16, ox: 479, by: 879, top: 301, kn: [977, 509], ka: -1, eye: [625, 420], hip: [499, 610] },
+  slide: { z: 1.1, ox: 442, by: 879, top: 22, kn: [162, 85], ka: 180, eye: [335, 205], hip: [462, 477] },
+});
+for (const pn of DPX) {
+  const P = FPOSE.spear.p[pn], z = P.z, c = CROP[`spearman-${pn}`];
+  for (const q of ['ox', 'by', 'top']) P[q] *= z; for (const q of ['kn', 'eye', 'hip']) P[q] = P[q].map((v) => v * z);
+  CROP[`spearman-${pn}`] = [c[0] * z, c[1] * z, c[2] / z];
+}
 for (const k in FPOSE) for (const pn in FPOSE[k].p) FPOSE[k].p[pn].file = `${FIGF[k]}-${pn}`;
 const fpn = (e) => { // which painting: the walk pair only while he moves; the wind-up also for the climb and the drop; reel when knocked, staggered or disarmed
   if (e.pose) return e.pose; // v0.30: the duel's student is posed by his fight
@@ -1056,8 +1089,12 @@ const fpn = (e) => { // which painting: the walk pair only while he moves; the w
   if (st === 'strike') return 'strike';
   if (st === 'knock' || st === 'stagger' || st === 'reel') return 'reel';
   const mv = e.hopping || e.rush || st === 'walkh' || st === 'run' || st === 'flee' || (e.x0 != null && e.x0 !== e.x);
-  return mv && Math.sin(e.ph) <= 0 ? 'walk' : 'guard';
+  if (!(ART.steps[e.kit] && ART.steps[e.kit].ok)) return mv && Math.sin(e.ph) <= 0 ? 'walk' : 'guard'; // his one walking painting, as before v0.39
+  if (!mv && !(now - (e.mvT ?? -9) < T.walk.hold)) return 'guard'; // v0.39: a man edging up behind another keeps walking, not flickering to his guard
+  return WALK4[Math.floor((e.wd || 0) / wHalf(e)) % 4];
 };
+const wHalf = (e) => FPOSE[e.kit].p.walk.sl * fsc(e) * T.walk.stride / 2; // v0.39: the ground one walking painting covers: half his step
+const wBob = (e) => (fpn(e) === 'walk2' && ART.steps[e.kit] && ART.steps[e.kit].ok ? T.walk.bob * e.sc / (K * T.fighters[e.kit].size) : 0);
 const figP = (e) => !!FPOSE[e.kit] && ART.five[e.kit].ok;
 const fpz = (e) => FPOSE[e.kit].p[fpn(e)];
 const fsc = (e) => T.paint.five[e.kit] / FPOSE[e.kit].h * e.sc / (K * T.fighters[e.kit].size); // stage units per painting pixel
@@ -1288,6 +1325,7 @@ function updFighter(b, dt) {
   if (b.touchAt == null && !hid(b)) b.touchAt = now; // v0.32: when he could first be touched (arrive.rest)
   if (b.atk === 'throw' && !b.thrown && !(b.pal && hid(b)) && (b.seen || (b.x > VL && b.x < VR && handW(b)))) b.seen = (b.seen || 0) + dt; // v0.37: how long he has been strikable and disarmable on screen (given)
   if (b.thrown && !b.disarmed && !S.lesson && !S.shots.some((k) => k.by === b) && !kunaiOwners.some((o) => o.e === b)) leave(b); // v0.25: one throw; once it is resolved he goes
+  if (b.x0 != null && b.state !== 'knock' && b.x0 !== b.x) { b.wd = (b.wd || 0) + Math.abs(b.x - b.x0); b.mvT = now; } // v0.39: the ground he has covered (his walk's paintings follow it, through his hops too), and when he last moved
   b.x0 = b.x; // v0.8: where he stood, so a painted man shows his walk only while he moves
   b.st += dt; b.ph += dt * 9;
   const st = b.state, A = atkOf(b), M = T.move, d = Math.abs(b.x - RX);
@@ -3057,6 +3095,7 @@ function drawFig(b) {
   cx.save();
   if (st === 'climb') { const c = climbAt(b); cx.beginPath(); cx.rect(b.x - 160, GY - 360, 320, 360 + c.clipB - GY); cx.clip(); }
   gateClip(b); // v0.31
+  const bob = wBob(b); if (bob) cx.translate(0, -bob); // v0.39: the passing step drawn a little higher
   const Wp = fWeapon(b, pn);
   if (st === 'strike' && Wp && b.st < T.paint.trail) { // the blow's sweep: from the wind-up's blade to the blow's, fading
     const W0 = fWeapon(b, 'tell'), a0 = steelPts(W0), a1 = steelPts(Wp), k = 1 - b.st / T.paint.trail;
@@ -5817,7 +5856,7 @@ function silOf(b, kn = false) { // his shape, as sil(dx, dy, tint): moved by (dx
     const P = NP[npose(b)], pv = npiv(b, P), k = kn && nKunai(b), ks = (T.paint.kunai * b.sc / K) / (KUNAI.tip[0] - KUNAI.grip[0]);
     return (dx, dy, tint) => { blit(P.file, pv[0] + dx, pv[1] + dy, P.cx, P.cy, nsc(b), b.f, 1, tint); if (k) { cx.save(); cx.translate(k.g[0] + dx, k.g[1] + dy); cx.rotate(k.a); blit(KUNAI.file, 0, 0, KUNAI.grip[0], KUNAI.grip[1], ks, 1, 1, tint); cx.restore(); } };
   }
-  if (figP(b)) { const P = fpz(b), Wp = fWeapon(b); return (dx, dy, tint) => { cx.save(); cx.translate(dx, dy); if (Wp) pieceAt(Wp, tint); blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), b.f, 1, tint); cx.restore(); }; } // v0.8 joined: a painted man's rim
+  if (figP(b)) { const P = fpz(b), Wp = fWeapon(b), bob = wBob(b); return (dx, dy, tint) => { cx.save(); cx.translate(dx, dy - bob); if (Wp) pieceAt(Wp, tint); blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), b.f, 1, tint); cx.restore(); }; } // v0.8 joined: a painted man's rim
   const P = pose(b); return (dx, dy, tint) => { cx.save(); cx.translate(b.x + dx, b.y + dy); cx.scale(b.f * b.sc, b.sc); GC = tint; fighterShapes(b, P); cx.restore(); };
 }
 const swingGlint = (e) => !e.dead && !S.pk && ((e.state === 'tell' && e.wt > 0 && e.st >= e.wt * leadOf(e)) || (e.state === 'strike' && !e.done));
@@ -6284,16 +6323,27 @@ const DPL = {
   tell: [[448, 262, 452, 338, 48], [384, 302, 392, 426, 74], [522, 540, 614, 626, 40]],
   strike: [[652, 404, 682, 466, 46], [592, 438, 476, 520, 66], [536, 590, 628, 642, 38]],
   reel: [[480, 268, 496, 344, 44], [392, 290, 428, 418, 70], [528, 470, 672, 522, 38]],
+  // v0.39: walk2 has his legs together under him; rush, lunge and slide (Art Pack 56) measured on their own canvases, then scaled by their z
+  walk2: [[512, 296, 522, 368, 48], [422, 322, 426, 448, 74], [436, 560, 476, 652, 40]], walk3: [[512, 296, 522, 368, 48], [422, 322, 426, 448, 74], [462, 560, 520, 652, 40]],
+  rush: [[580, 215, 590, 285, 44], [628, 305, 575, 455, 72], [650, 480, 790, 500, 40]],
+  lunge: [[570, 445, 575, 510, 44], [540, 440, 500, 600, 70], [560, 610, 690, 630, 40]],
+  slide: [[420, 250, 440, 315, 42], [370, 270, 440, 420, 70], [490, 480, 610, 580, 40]],
 };
-// v0.35: which of his paintings each moment of the fight shows: one painting, a pair stepped in turn (move.step), or one per blow. A later step
-// (Art Pack 56: his painted run, lunge and slide) adds its paintings here, each with its plates in DPL.
+for (const pn of DPX) DPL[pn] = DPL[pn].map((c) => c.map((v) => v * FPOSE.spear.p[pn].z));
+// v0.35: which of his paintings each moment of the fight shows: one painting, paintings stepped in turn (move.step), or one per blow; each
+// with its plates in DPL. v0.39: he walks in his three walking paintings, runs in for the overhead (rush), lunges in for the thrust and is
+// thrown back in a slide; a painting that did not load is the one it replaced (DSUB: walk, guard, walk, guard is v0.35's pair)
 const DPOSE = {
-  pace: ['walk', 'guard'], back: ['walk', 'guard'], leave: ['walk', 'guard'], knife: ['walk', 'guard'],
-  rush: { chop: 'walk', chopQ: 'walk', chopF: 'walk', lesson: 'walk', sweep: 'strike', thrust: 'guard' },
+  pace: WALK4, back: WALK4, leave: WALK4, knife: WALK4,
+  rush: { chop: 'rush', chopQ: 'rush', chopF: 'rush', lesson: 'rush', sweep: 'strike', thrust: 'lunge' },
   wind: { chop: 'tell', chopQ: 'tell', chopF: 'tell', lesson: 'tell', sweep: 'strike', thrust: 'guard' },
-  strike: 'strike', thrown: 'reel', open: 'guard', stagger: 'guard', feint: 'tell', hitch: 'guard', crouch: 'strike', leap: 'walk', stage: 'guard',
+  strike: 'strike', thrown: 'slide', open: 'guard', stagger: 'guard', feint: 'tell', hitch: 'guard', crouch: 'strike', leap: 'walk', stage: 'guard',
 };
-const dPose = (D, k, blow) => { const p = DPOSE[k]; return typeof p === 'string' ? p : Array.isArray(p) ? p[Math.floor(D.stepT / T.duel.move.step) % 2] : p[blow] || 'guard'; };
+const DSUB = { walk2: 'guard', walk3: 'walk', rush: 'walk', lunge: 'guard', slide: 'reel' };
+const dPose = (D, k, blow) => {
+  const p = DPOSE[k], n = typeof p === 'string' ? p : Array.isArray(p) ? p[Math.floor(D.stepT / T.duel.move.step) % p.length] : p[blow] || 'guard';
+  return !DSUB[n] || (WALKX.includes(n) ? ART.steps.spear : ART.dpose).ok ? n : DSUB[n];
+};
 // the strings he chains, by stage (data: each a list of moves; makeRng picks one each string, never the same twice running); v0.35: he crosses
 // after every break, and in the third stage also in the middle of a string
 const DPLANS = [
@@ -6744,9 +6794,27 @@ function duelLedger(D, res) {
 }
 // ---------- the picture
 const dSlot = (kind, i) => { const M = T.duel.bar; return [kind === 'w' ? RX - M.mid - i * M.gap : RX + M.mid + i * M.gap, M.y]; };
-function dPlateDraw(c, a, d, k, ghost) { // a lacquered plate along its capsule (a at its top): a shoulder guard of lames, a breastplate, a thigh guard
+const PLB = [[134, 89, 759, 834], [179, 67, 656, 887], [152, 65, 718, 907]]; // v0.39: each plate painting's box on its canvas (x, y, w, h; Art Pack 56)
+const dPlateSc = (c, d, len) => { const Q = T.duel.plateArt, B = PLB[d]; return Math.min(2 * c.r * Q.w / B[2], (len + 2 * c.r) * Q.h / B[3]); }; // stage units per plate canvas pixel
+function dPlatePaint(c, d, len) { // v0.39: his plate's painting, its middle on the capsule's, hanging along it, as large as fits the capsule (plateArt)
+  const Q = T.duel.plateArt, B = PLB[d], A = ART.im['plate-' + DZN[d]], dd = dPlateSc(c, d, len) * DS;
+  const x = (A.x0 - B[0] - B[2] / 2) * dd, y = (A.y0 - B[1] - B[3] / 2) * dd;
+  cx.save(); cx.scale((S.duel ? S.duel.e.f : 1) / DS, 1 / DS);
+  if (Q.rim) { const rc = pre(A, dd, Q.rimCol), o = Q.rim * DS; for (const [ox, oy] of [[o, 0], [-o, 0], [0, o], [0, -o]]) cx.drawImage(rc, x + ox, y + oy); }
+  cx.drawImage(pre(A, dd), x, y); cx.restore();
+}
+function dPlateDraw(c, a, d, k, ghost) { // a lacquered plate along its capsule (a at its top): a shoulder guard of lames, a breastplate, a thigh guard; v0.39: painted
   const ang = Math.atan2(c.s[3] - c.s[1], c.s[2] - c.s[0]) - Math.PI / 2, len = Math.hypot(c.s[2] - c.s[0], c.s[3] - c.s[1]), w = c.r, h = len / 2 + c.r * 0.55;
   cx.save(); cx.translate((c.s[0] + c.s[2]) / 2, (c.s[1] + c.s[3]) / 2); cx.rotate(ang); cx.globalAlpha *= a;
+  if (ART.plates.ok) dPlatePaint(c, d, len);
+  else dPlateCode(w, h, d);
+  if (k > 0 && !ghost) { cx.save(); cx.shadowColor = '#ff5a40'; cx.shadowBlur = 6 * DS; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    const cr = S.duel ? S.duel.plates[d].cr : duelCracks();
+    for (let i = 0; i < Math.min(3, k + (k > 1 ? 1 : 0)); i++) { const sc = 0.7 + 0.35 * k; cx.strokeStyle = '#ffe2cc'; cx.lineWidth = Math.max(1, w * (0.06 + 0.03 * k)); cx.beginPath(); cr[i].forEach((q, j) => { const x = q[0] * w * sc * 1.3, y = q[1] * h * sc * 1.3; if (j) cx.lineTo(x, y); else cx.moveTo(x, y); }); cx.stroke(); }
+    cx.restore(); }
+  cx.restore();
+}
+function dPlateCode(w, h, d) { // v0.35's drawn plate (the painting's fallback)
   const lac = '#1c1a26', rim = '#e2d6c0', lace = '#9b2a2e', mt = d === 1 ? 0.92 : 0.86;
   cx.fillStyle = lac; cx.beginPath();
   if (d === 0) { cx.moveTo(-w * 0.8, -h); cx.quadraticCurveTo(0, -h - w * 0.3, w * 0.8, -h); cx.lineTo(w, h); cx.quadraticCurveTo(0, h + w * 0.25, -w, h); }
@@ -6756,11 +6824,6 @@ function dPlateDraw(c, a, d, k, ghost) { // a lacquered plate along its capsule 
   const rows = d === 1 ? 4 : 3; cx.lineWidth = Math.max(0.8, w * 0.05);
   for (let i = 1; i <= rows; i++) { const y = -h + 2 * h * i / (rows + 1), ww = w * (d === 1 ? mt : 0.75 + 0.2 * i / rows); cx.strokeStyle = 'rgba(226,214,192,0.35)'; cx.beginPath(); cx.moveTo(-ww, y); cx.lineTo(ww, y); cx.stroke();
     cx.fillStyle = lace; for (let j = -2; j <= 2; j++) disc(j * ww * 0.38, y + 1.2, Math.max(0.9, w * 0.06)); }
-  if (k > 0 && !ghost) { cx.save(); cx.shadowColor = '#ff5a40'; cx.shadowBlur = 6 * DS; cx.lineCap = 'round'; cx.lineJoin = 'round';
-    const cr = S.duel ? S.duel.plates[d].cr : duelCracks();
-    for (let i = 0; i < Math.min(3, k + (k > 1 ? 1 : 0)); i++) { const sc = 0.7 + 0.35 * k; cx.strokeStyle = '#ffe2cc'; cx.lineWidth = Math.max(1, w * (0.06 + 0.03 * k)); cx.beginPath(); cr[i].forEach((q, j) => { const x = q[0] * w * sc * 1.3, y = q[1] * h * sc * 1.3; if (j) cx.lineTo(x, y); else cx.moveTo(x, y); }); cx.stroke(); }
-    cx.restore(); }
-  cx.restore();
 }
 function duelWorld() { // the man, his plates, the tells, the knives, the teaching marks: drawn among the men
   const D = S.duel, e = D.e, Q = T.duel;
@@ -7049,7 +7112,7 @@ const play = {
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
-    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, down: ART.down, gate: ART.gate, palace: ART.palace, lord: ART.lord, tops: ART.tops, brush: ART.brush, seals: ART.seals, scene: ART.scene }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
+    cloth: () => CL.P && CL.P.map((p) => p.map((q) => q.slice())), art: () => ({ ron: ART.ron, nin: ART.nin, shu: ART.shu, kat: ART.kat, fall: ART.fall, five: ART.five, herm: ART.herm, paint: ART.paint, forest: ART.forest, pass: ART.pass, down: ART.down, gate: ART.gate, palace: ART.palace, lord: ART.lord, tops: ART.tops, brush: ART.brush, seals: ART.seals, scene: ART.scene, steps: ART.steps, dpose: ART.dpose, plates: ART.plates }), sealN: () => ({ ...SEALN, made: SEALPX.size }), kat: () => KD,
     herm: () => ({ on: hermOn(), ink: inkNight(), fx: HFX.n, kneel: S.kneel ? kneelA() : 1, open: T.herm.open }), // v0.12
     place: () => { const P = placeOn(); return { on: P ? P.key : null, fx: PFX.n, lanterns: placeLanterns(), order: lanternOrder(), zone: (x) => (P ? placeZone({ x }) : 0), zoneOf: (e) => (P ? placeZone(e) : 0), lights: PCV.down && PCV.down.win ? PCV.down.win.length : 0 }; }, // v0.14; v0.17: zoneOf a man, the road's windows
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
@@ -7061,10 +7124,19 @@ const play = {
         word: D.word && D.word.s, line: dLine(D), lives: S.lives, focus: S.focus, exp: S.rn.exp, ts: S.ts, hs: S.hs, inv: S.inv, ready: duelReady(), fly: D.fly.length,
         gd: D.gd, rf: D.rf, rt: D.rt, rushT: D.rushT, feint: D.feint, guard: D.guard, gmax: dGmax(D), bs: D.bs, nb: D.nb, br: D.br.map((b) => ({ ...b, st: b.st.slice() })), face: S.rn.face, down: !!S.down, dy: D.dy, // v0.35
         marks: Array.from({ length: dGmax(D) }, (_, i) => dMarkAt(D, i)), Q: { dist: T.duel.dist, near: T.duel.near, far: T.duel.far, edge: T.duel.edge, throw: T.duel.throw, again: T.duel.again, need: T.duel.need } }; },
+    plateArt: (z, n = 400) => { // v0.39, for the checks: stage points of the painted plate z's opaque pixels as drawn now (about n), and its capsule
+      const D = S.duel, e = D.e, c = dPlates(e)[z], A = ART.im['plate-' + DZN[z]], B = PLB[z], len = Math.hypot(c.s[2] - c.s[0], c.s[3] - c.s[1]), sc = dPlateSc(c, z, len);
+      const ang = Math.atan2(c.s[3] - c.s[1], c.s[2] - c.s[0]) - Math.PI / 2, co = Math.cos(ang), si = Math.sin(ang), m = [(c.s[0] + c.s[2]) / 2, (c.s[1] + c.s[3]) / 2];
+      const cv = document.createElement('canvas'); cv.width = A.im.width; cv.height = A.im.height; const x = cv.getContext('2d'); x.drawImage(A.im, 0, 0); const px = x.getImageData(0, 0, cv.width, cv.height).data, out = [];
+      const st = Math.max(1, Math.round(Math.sqrt(cv.width * cv.height / n)));
+      for (let j = 0; j < cv.height; j += st) for (let i = 0; i < cv.width; i += st) if (px[(j * cv.width + i) * 4 + 3] > 128) {
+        const lx = e.f * (A.x0 + i / A.k - B[0] - B[2] / 2) * sc, ly = (A.y0 + j / A.k - B[1] - B[3] / 2) * sc; out.push([m[0] + lx * co - ly * si, m[1] + lx * si + ly * co]); }
+      return { pts: out, cap: c, pad: T.duel.platePad };
+    },
     duelSet: (o) => { const D = S.duel; if (o.seen) for (const k of o.seen) D.seen[k] = true; if (o.plan) D.plan = o.plan.slice(); if (o.focus != null) S.focus = o.focus; if (o.inv != null) S.inv = o.inv; if (o.stage) { D.stage = o.stage; D.guard = dGmax(D); } if (o.side) { D.e.s = o.side; D.e.f = -o.side; } if (o.guard != null) D.guard = o.guard; return true; }, // for the checks: what a check sets up directly, said in it
     duelSdf: (x, y) => pframe(S.duel.e)(x, y),
     shu: () => shuRect(EN, play.view), shuHid, burns: () => (S.burns || []).map((c) => ({ t: c.burn, fl: c.fl.length, pieces: S.halves.filter((h) => h.cp === c).length })), // v0.37
-    bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, weaponCaps, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
+    bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, weaponCaps, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, wHalf, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
 };
 // ---------- the journey (v0.13): the road. One long painting (Art Pack 40), from his hermitage by the falls to the palace, slides under the
 // thumb; on it, each night's stop (its small moon with its character, its word, and beside it its three places for seals), the stops not yet

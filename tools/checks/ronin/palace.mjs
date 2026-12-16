@@ -50,7 +50,7 @@ const man = (g, id) => P(g, () => { const e = S.fighters.find((f) => f.id === ar
 // thrower's fist is his hand and no longer bounces a stroke; a thrower waits 1.6 s; a man up high under the shuriken's button cannot be struck);
 // night 2's kunai fly straight but the bot's strokes land the same. Were on ronin-v62: 3: bal -62, kills 69, home 4; 4: bal -74, kills 77, home 2; 5: bal -61, kills 66, home 2
 const NIGHTS = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -56, kills: 60, home: 2, lives: 3, dawn: true }, 3: { n: 3, bal: -56, kills: 67, home: 6, lives: 3, dawn: true },
-  4: { n: 4, bal: -71, kills: 76, home: 3, lives: 3, dawn: true }, 5: { n: 5, bal: -59, kills: 65, home: 3, lives: 2, dawn: true } };
+  4: { n: 4, bal: -71, kills: 76, home: 3, lives: 3, dawn: true }, 5: { n: 5, bal: -65, kills: 67, home: 1, lives: 3, dawn: true } }; // v0.39 moved night 5 on purpose (a walking man is judged on the walking painting drawn): was bal -59, kills 65, home 3, lives 2
 
 export default async function (t) {
   // 1. the road: the sixth stop open after a seal on night 5, with 殿 and PALACE; without one a small unlit moon a tap leaves alone; the city's

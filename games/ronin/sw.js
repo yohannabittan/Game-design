@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v65';
+const CACHE_VERSION = 'ronin-v66';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -132,6 +132,23 @@ const ASSETS = [
   './assets/heavy-tell.webp',
   './assets/heavy-strike.webp',
   './assets/heavy-reel.webp',
+  // v0.39: the men's second and third walking paintings; the student's rush, lunge and slide, and his three plates
+  './assets/swordsman-walk2.webp',
+  './assets/swordsman-walk3.webp',
+  './assets/spearman-walk2.webp',
+  './assets/spearman-walk3.webp',
+  './assets/brute-walk2.webp',
+  './assets/brute-walk3.webp',
+  './assets/armoured-walk2.webp',
+  './assets/armoured-walk3.webp',
+  './assets/heavy-walk2.webp',
+  './assets/heavy-walk3.webp',
+  './assets/spearman-rush.webp',
+  './assets/spearman-lunge.webp',
+  './assets/spearman-slide.webp',
+  './assets/plate-shoulder.webp',
+  './assets/plate-chest.webp',
+  './assets/plate-thigh.webp',
   './assets/swordsman-katana.webp',
   './assets/spearman-halberd.webp',
   './assets/brute-club.webp',
