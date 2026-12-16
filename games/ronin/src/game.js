@@ -90,7 +90,7 @@ const TUNING = {
   wild: { on: 1, faint: 0.35,
     blood: { ring: [['#2a0408', 3.6, -1.1], ['#ff2a22', 2.6, -1.4], ['#ffc4b8', 1.3, -1.6]], edge: [[4, 'rgba(40,4,8,0.55)'], [2.4, 'rgba(255,60,50,0.9)'], [0.9, 'rgba(255,200,190,0.95)']],
       coat: 0.82, drips: 4, fall: 120, per: 1.5, mist: 0.75, mistR: [62, 15], mistX: 70, mistT: 0.12 },
-    fire: { n: 16, fps: 15, cell: 2, seed: 4242, up: 1.5, curl: 1, life: 1.1, str: 3.6, tops: 8, side: 0.35, bias: 0.2, y0: 124, span: 100, warm: 2, bakeEvery: 3,
+    fire: { n: 16, fps: 15, cell: 2, seed: 4242, up: 1.5, curl: 1, life: 1.1, str: 3.6, tops: 8, side: 0.35, bias: 0.2, y0: 124, span: 100, warm: 2, bakeEvery: 3, bakeSlow: 30, near: 1.2,
       lut: [[0.09, 0.14, '#c8162a', 1], [0.14, 0.2, '#ff7a30', 1], [0.2, 0.27, '#fff0b8', 1], [0.27, 1.01, '#07030a', 0]], fringe: 0.5,
       burn: [['#d8301e', 3.6], ['#ffe9a0', 2.4]], gap: [128, 24, 8], live: [24, 6], embers: 10, glow: [3.4, 'rgba(210,30,40,0.4)'], blend: 0.2, box: [14, 70, 4], inset: 5,
       // v0.37, the fallen burn (burnStep, burnDraw): his pieces fade out over dur (s) under black flame shed for emit s at rate a second from
@@ -3003,7 +3003,8 @@ function fireWant(p) { // bake one frame a call: the pose he stands in first, th
 }
 function fireSpread(G) { // v0.34.1: from the first step to the red side (any night but the first) one frame in bakeEvery bakes, none in bullet time or with a stroke down, so FIRE's flame is ready when it arrives
   if (!T.wild.on || !S || S.lesson || NT.id === 1 || blood() <= 0 || !G || !(RP[G.p] || FP[G.p])) return;
-  if (S.pk || S.down || ++FLM.n % T.wild.fire.bakeEvery) return;
+  const C = T.wild.fire; // v0.40: a bake is about 5 ms, so at SWORD (blood() 1) one frame in bakeSlow bakes; from BLOOD on, FIRE a step away, one in bakeEvery
+  if (S.pk || S.down || ++FLM.n % (blood() > C.near ? C.bakeEvery : C.bakeSlow)) return;
   fireWant(G.p);
 }
 function fireAt(G, F, a, front) { // the pose's baked frame now, where he stands, mirrored as he faces
