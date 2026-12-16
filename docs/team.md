@@ -135,7 +135,10 @@ Scripts are not team members: they have no AI in them, cost nothing, and change 
   - at the edges: against a wall, at the ring's limit, with no gold, with a full belt, mid-swap, right after another move;
   - quick, sloppy and repeated input, not only clean strokes.
 - **Watch it move.** Film each thing the step changed (`node tools/film.mjs --help`: set the moment with flags, play a script of strokes and throws, get a GIF and a contact sheet; for your own checks, `scene()` in `tools/checks/scene.mjs`) and look at it frame by frame: limbs, weapons, text that overlaps, things that float.
-- **Run the game's whole suite** under `tools/checks/`, and `npm run smoke`.
+- **Drive it as a player does:** real strokes, taps and keys through the input path, never the game's inner functions (a verifier that called one reported a hole real strokes do not have). Leave the finger down in at least one check per stroke rule.
+- **Run the check files your brief names and every file that mentions a name the step changed** (grep `tools/checks/<slug>/`), and `npm run smoke`. The landing runs the whole suite, one at a time on the shared machine; don't run it yourself unless the brief says so.
+- **Frame time:** the check clock fakes `performance.now`, so time batches of frames from Node (or `performance.mark().startTime` in the page) over three repeats. Change one thing between the two scenes you compare and say what else differs. The rig draws in software: it finds a large cost and which function holds it; the phone's export is the judge of how it feels.
+- **Your time box is the brief's.** At the box, report what you have and what you did not reach.
 - **Add the checks worth keeping to the suite.** Don't change the game.
 - **Report:** each problem with a frame or GIF and the steps to see it, most serious first; what you couldn't check; and what in your card or brief was wrong or out of date.
 
