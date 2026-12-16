@@ -237,4 +237,7 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-16,Ronin v0.38: a second button: stasis and corrosion,build,claude-opus-5-5,180,,,,one icon beside the shuriken following the side; fills from its side acts only; stasis stops the men and calls the next wave; corrosion melts armour not blades; stacks with bullet time
 2026-12-16,Ronin art Pack 58: his pose taking the heart to his mouth,art,claude-sonnet-5-5,15,yes,,,one pose of the ronin for BLOOD moment
 2026-12-16,Ronin v0.35 fix: his weapon clear of the corner; guard pins,build,claude-sonnet-5-5,30,yes,,,the halberd far end under the shuriken on the left in swings and feints; the checks pins for a guard of 3 4 5
-2026-12-16,Ronin v0.35 verifier: the duel is a fight,verify,claude-opus-5-5,60,,,,real strokes against the reworked duel: rush and slowed swing; guard and break; sides; lessons; screens; frame time
+2026-12-16,Ronin v0.35 verifier: the duel is a fight,verify,claude-opus-5-5,60,yes,,,real strokes against the reworked duel: rush and slowed swing; guard and break; sides; lessons; screens; frame time
+2026-12-16,Ronin v0.35.1: the duel after its verifier,build,claude-sonnet-5-5,40,yes,,,the bat hit-stop and shake put back; knives fall when he breaks; the export field; blade tip in view; break buzz; fooled gives a mark back and a hit no longer does; faced after a cross
+2026-12-16,Ronin v0.37.1: throwers wait 1.6 s; the lesson teaches a sword,build,claude-sonnet-5-5,30,yes,,,minSeen 1.6; the first lesson blade step taught with a swordsman; noHand removed
+2026-12-16,Ronin v0.37 verifier: the shuriken button; kunai; the lesson,verify,claude-opus-5-5,60,,,,real taps and strokes against v0.37 and v0.37.1
