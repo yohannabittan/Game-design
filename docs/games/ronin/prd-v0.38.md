@@ -19,12 +19,13 @@ What is true today (`RULES.md`, the powers): WIND and SWORD, the first level on 
 7. **Shown, not told:** the first time on a save the icon fills, it pulses and its line reads TAP; after that it only pulses. The moment a power is used has its own short sound and a small hit-stop.
 8. **BLOOD's hearts come from a heart.** The designer, 2026-12-16: "If we're going to do blood thirsty heart recovery I think we should consider having the character eat an enemy heart ... when you hit blood you just get an animation where he grabs a butchered guys heart and eats it and it refills the hearts obviously not that you need to do it by hand leaving yourself open". So the power is today's (the first time BLOOD is reached on a night, every lost heart comes back, once) and only its moment changes: from the man whose fall brought him to BLOOD a small red heart (drawn in code: a dark red glow with a bright core, beating twice) lifts and flies to his hand; he takes it to his mouth (the painted pose `ronin-eat`, Art Pack 58; if it is missing, his standing pose with the glow going to his head) and the hearts fill as it goes out, with a red edge to the screen and a low beat. It takes about `power.eat` (first value 0.9 s), the world slowed to a crawl for it and **nothing can hurt him while it plays**; it is never a thing the player does by hand. With no heart lost, it plays the same and the three hearts swell. In place of today's sparks.
 8b. **Everything else stays:** LIGHT's circles, FIRE and VOID. At FIRE the bloodlusty icon is there; at VOID the merciful one.
+8c. **In the duel the shuriken is the button too** (moved here from `prd-v0.39.md`): slowed time from the full shuriken starts only by a tap on the shuriken's button, as in the nights since v0.37; a tap elsewhere does nothing; its line reads TAP. There is still no second button in the duel.
 9. **A key for desktops:** E does what a tap on the icon does (Space stays the shuriken).
 10. **The export** gains, per night, how many times each power was used and how many men were in each.
 
 ## Out of bounds
 
-The duel (no second button there). The save. The nights' men and waves. The levels' numbers. `engine.js`. No new art files but `ronin-eat` (Art Pack 58's one pose, converted as his other poses are); the two icons are drawn in code, in the shuriken's manner.
+The duel but for its shuriken button (8c). The save. The nights' men and waves. The levels' numbers. `engine.js`. No new art files but `ronin-eat` (Art Pack 58's one pose, converted as his other poses are); the two icons are drawn in code, in the shuriken's manner.
 
 ## Acceptance (real taps and strokes through the input path, literals)
 
@@ -37,6 +38,7 @@ The duel (no second button there). The save. The nights' men and waves. The leve
 7. Both buttons and the hearts are whole and apart at 667x375, 844x390 and 874x402, each target at least 64 x 64 screen px, nothing judged under either.
 8. With the second button never tapped, nights 1 to 6 play exactly as on the build before this one (the same recorded strokes, the same result).
 9. Frame time with twelve men stopped, and with six men's armour melting, at 4x throttle within 1.5 ms of the same moment without the power.
+10a. In the duel a tap in the field with the shuriken full starts nothing; a tap on the shuriken's button slows time and breaks his guard as today's tap does.
 10. Reaching BLOOD with one heart left: the heart rises from the man who fell, he eats, three hearts show by the end of it; a blow timed to land during it does not; the fight goes on at once after; with the painted pose blocked it still plays. A still and a GIF of it.
 11. `RULES.md` and `CODEMAP.md` updated; a check `power2.mjs`; stills and a GIF of each power alone and stacked with bullet time in `docs/games/ronin/frames-v38/`; `npm run smoke` exits 0; `node tools/codemap.mjs ronin --check` passes.
 
