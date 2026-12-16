@@ -48,6 +48,8 @@ A. **He attacks fast, and time slows as his blade swings.** In place of a long w
 B. **The lessons never refuse a stroke the fight would count.** The line says what each thing does as it is struck (hand: MERCY; a plate: ARMOUR FIRST; the body where a plate is gone: THE END); every stroke in a lesson's break does what it does in the fight. A lesson is passed by seeing each once, or moved on after `lesson.tries`; nothing is "not what was asked".
 C. **A buzz on the blade:** `E.haptic` at each bat (short), at the break (longer) and at a blow taken. (It does nothing on an iPhone in a browser today; that is an engine question for a later step.)
 D. Acceptance 4 becomes: every swing gives at least `minWind` of real time between the slowing beginning (on screen) and the blow landing. Acceptance 2 stands.
+E. **Three bats, as the designer said** ("you have to bat his blade three times and then you can strike him"): his guard is 3, 4 and 5 marks by stage (the builder had raised it to 4, 5, 6 to reach 45 s; the orchestrator set it back at review). With that a careful win takes 42 to 52 s, so acceptance 5's range is 38 to 75 s.
+F. **His weapon clear of the corner.** On the left side his raised halberd's far end lay under the shuriken in some swings and feints (found at review, at 844x390 and 874x402): fixed in a round after the build, and the screen check samples every blow of every stage on both sides.
 
 ## Open, taken the simplest way
 
