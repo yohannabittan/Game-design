@@ -113,6 +113,7 @@ Before writing an acceptance list, a shard brief or a review focus, the orchestr
 3. **Does it run per attempt, or once?** Heavy checks run once per batch (a sector, a release), in the background, never inside an authoring loop.
 4. **Is it judging a feeling?** Fun, difficulty and readability are judged by the designer's playtest and export. A simulation of a human is a guess, used only to set a starting point, as with the star bars in Recoil v0.8 B2.
 5. **Is the thing shipped or thrown away?** Prototypes get the smoke test and a few scripted facts. Shipped games get a review. Neither gets proving it does not need.
+6. **Is it a frame time measured on the rig?** The rig draws in software and its noise is 2 to 5 ms, so an acceptance list never carries a millisecond line. A frame-time step asks for the largest cost and the function that holds it; whether the game feels slow is read from the designer's export, which carries the phone's frame times (retro 2026-12-16).
 
 **Red flags to raise with the designer before dispatching:**
 - a per-item time-box over about 20 minutes;
