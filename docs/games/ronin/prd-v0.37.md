@@ -42,6 +42,18 @@ The builder measured before changing anything, and two things came out:
 
 Also noted, left as built: a man up high whose figure lies under the shuriken's button cannot be struck until he is clear of it (a thrower crouched on the pass's left ledge); the `_film-*` and `_verify-*` scripts outside the suite still tap the field.
 
+## v0.37.2: after the verifier (2026-12-16)
+
+An independent verifier drove the build with real taps and strokes (`verify-v65-*.mjs`). What the step asked for holds: the button's reach matches its 72 x 72 square to a pixel at every size and nothing else starts or sheathes bullet time; 279 strokes on kunai in fists over ten nights and settings all disarmed (felled at FIRE) and none bounced; the shortest thrower's wait is 1.617 s over every whole night (1.03 to 1.05 before); night 2's 62 kunai fly dead straight. It found these, fixed in a round before landing:
+
+1. **Severe: cut men no longer fall apart, at every level, on every night.** In `drawHalf` the new FIRE code was put on the same line as the piece's transform, after a `//` comment, so the translate and rotate are commented out: a cut man stands whole where he was cut and fades. Put the transform back on its own line. **A permanent check that does not need another build:** after a cut, the drawn pieces are apart and moving (below FIRE and at FIRE), on a painted night and on night 1's ink.
+2. **The lesson's swordsman holds his blade through the ronin's head.** He stands so close that his katana passes through the ronin's face while the line reads HIS BLADE STOPS YOURS, and the player must stroke over the ronin to strike it. He stands and holds his sword so the whole blade is in clear air between the two men, with room for a thumb's stroke across it that touches neither figure.
+3. **The lesson's blade step can loop for ever on strokes at his hand.** A strike on his sword hand disarms him (as on the nights) and the step starts again, without end. The step is passed by seeing the blade stop a stroke and then dealing with him by any true means (a cut round the blade, or his hand); strokes that do neither count toward the step's "moves on after a few tries", so no stroke can hold a player there.
+4. **At FIRE a butchery can land on a man who is no longer drawn.** A burning man's pieces can be cut only while they are still mostly drawn (`wild.fire.fall.cut`, first value the first 0.4 s).
+5. **The lesson's bullet-time step waits for ever if the player never finds the shuriken.** After a few seconds, or a few taps elsewhere, the hint grows (the ring on the shuriken larger and brighter, the line names it: THE SHURIKEN, TOP LEFT); it still passes only by the shuriken, and the lesson's skip is as today.
+
+Not a fault: with nobody touched, night 4 now ends a few seconds sooner, because a climber's kunai lands 0.5 s later, outside the breath after the first hit; that follows from the 1.6 s rule.
+
 ## Open, taken the simplest way
 
 - Whether the shuriken's corner is a comfortable reach in a fight is for the designer's play; the alternative (a tap anywhere, but only with at least two men in it) is one number away and is not built.
