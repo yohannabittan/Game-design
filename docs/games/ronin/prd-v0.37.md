@@ -33,6 +33,15 @@ The powers (the designer's stasis for WIND and corrosion for BLOOD are being tal
 8. Nights 1, 3, 4 and 5 with the same recorded strokes that touch no thrower and use no tap: the same number, fallen, sent home and hearts as on `ronin-v62` (said as a table; night 2 differs by its kunai).
 9. `RULES.md` (3, 4, 5, 7, the nights, the lesson, FIRE) and `CODEMAP.md` updated; a check `notes37.mjs`; older checks that start bullet time by a tap in the field, strike a kunai in the fist, or pin night 2's kunai, corrected and run; `npm run smoke` exits 0; `node tools/codemap.mjs ronin --check` passes.
 
+## v0.37.1: at review (2026-12-16)
+
+The builder measured before changing anything, and two things came out:
+
+1. **A second was already given.** On `ronin-v62` the shortest time from a thrower's kunai being drawn (so he can be disarmed) to his first throw was already 1.03 to 1.05 s on nights 1 to 4 (2.53 on night 5); the quick ones are the climbers, whose kunai appears only as they stand. So `thrower.minSeen` 1.0 changes nothing the designer would feel ("some spend very little time before throwing which makes it quite hard to disarm them"). **`thrower.minSeen` is 1.6 s**, counted from when he can be disarmed. Acceptance 5 becomes: at least 1.6 s on every night.
+2. **The lesson must not teach what the nights now contradict.** The first lesson's steps 2 and 4 are built on a thrower's kunai stopping the stroke ("HIS BLADE STOPS YOURS."), and the build left them with a kunai that still blocks there, while on every night a kunai in the fist is now his hand. The lesson's blade steps are taught with a man whose weapon does block on the nights (a sword), or reworked so that everything the lesson shows is true in the nights; its words stay as few. The first lesson still passes from a fresh save by a first-time player's strokes, in order.
+
+Also noted, left as built: a man up high whose figure lies under the shuriken's button cannot be struck until he is clear of it (a thrower crouched on the pass's left ledge); the `_film-*` and `_verify-*` scripts outside the suite still tap the field.
+
 ## Open, taken the simplest way
 
 - Whether the shuriken's corner is a comfortable reach in a fight is for the designer's play; the alternative (a tap anywhere, but only with at least two men in it) is one number away and is not built.
