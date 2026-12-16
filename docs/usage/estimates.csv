@@ -236,4 +236,5 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-16,Ronin art Pack 57: the walks as three paintings each,art,claude-sonnet-5-5,30,yes,,,two more walk paintings for each of five men with the fists held in place; checked as a loop
 2026-12-16,Ronin v0.38: a second button: stasis and corrosion,build,claude-opus-5-5,180,,,,one icon beside the shuriken following the side; fills from its side acts only; stasis stops the men and calls the next wave; corrosion melts armour not blades; stacks with bullet time
 2026-12-16,Ronin art Pack 58: his pose taking the heart to his mouth,art,claude-sonnet-5-5,15,yes,,,one pose of the ronin for BLOOD moment
-2026-12-16,Ronin v0.35 fix: his weapon clear of the corner; guard pins,build,claude-sonnet-5-5,30,,,,the halberd far end under the shuriken on the left in swings and feints; the checks pins for a guard of 3 4 5
+2026-12-16,Ronin v0.35 fix: his weapon clear of the corner; guard pins,build,claude-sonnet-5-5,30,yes,,,the halberd far end under the shuriken on the left in swings and feints; the checks pins for a guard of 3 4 5
+2026-12-16,Ronin v0.35 verifier: the duel is a fight,verify,claude-opus-5-5,60,,,,real strokes against the reworked duel: rush and slowed swing; guard and break; sides; lessons; screens; frame time

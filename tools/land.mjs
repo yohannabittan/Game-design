@@ -343,8 +343,9 @@ if (o.recipe && o.recipe.length) {
 const quiet = (label, cmd, args, ok) => {
   step(label, `${cmd} ${args.join(' ')}`);
   if (DRY) return;
-  const r = run(cmd, args, { timeout: 40 * 60 * 1000 });
-  if (r.code !== 0) { console.error(fails(r.out) + tail(r.out)); die(`${label} failed (exit ${r.code}); nothing was committed or pushed`); }
+  const t0 = Date.now(), LIMIT = 100 * 60 * 1000; // a suite beside working agents has taken over 40 minutes
+  const r = run(cmd, args, { timeout: LIMIT });
+  if (r.code !== 0) { console.error(fails(r.out) + tail(r.out)); die(`${label} ${Date.now() - t0 >= LIMIT - 5000 ? 'ran out of time (100 minutes; no check is known to have failed)' : `failed (exit ${r.code})`}; nothing was committed or pushed`); }
   console.log(`      ${lastLine(r.out) || 'ok'}`);
 };
 if (exists(indexPath)) { quiet('code index', 'node', ['tools/codemap.mjs', slug]); touch(indexPath); }
