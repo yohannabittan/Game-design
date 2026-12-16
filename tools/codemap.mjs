@@ -5,8 +5,8 @@
 //                                                 TUNING's blocks. Generated, never edited: run it after every landing.
 //   node tools/codemap.mjs <slug> --where <word>  prints where a word is declared, which TUNING blocks carry it, and
 //                                                 which functions use it (with counts), in place of a dozen greps.
-//   node tools/codemap.mjs <slug> --check         exits 1 if INDEX.md is out of date, or if RECIPES.md names code that no
-//                                                 longer exists. `npm run smoke` runs this for every game with an INDEX.md
+//   node tools/codemap.mjs <slug> --check         exits 1 if INDEX.md is out of date, if RECIPES.md names code that no
+//                                                 longer exists, or if a line holds code after a // comment. `npm run smoke` runs this for every game with an INDEX.md
 //                                                 (in the main checkout; a builder's worktree only gets a note), and
 //                                                 `tools/worktree.sh land` regenerates the index, so neither can go stale.
 // Reads every .js under games/<slug>/src except engine.js, so it works for one game.js or for modules (ADR-0024).
@@ -117,8 +117,13 @@ function deadNames(doc) { // doc: RECIPES.md (where to touch) or RULES.md (the r
   return [...dead];
 }
 const deadRecipeNames = () => deadNames('RECIPES.md'), deadRuleNames = () => deadNames('RULES.md');
+// Code swallowed by a comment: a // comment followed on its own line by what reads as statements (a call, a semicolon,
+// then another call or an assignment). Twice on 2026-12-16 a builder wrote new code after a comment and so switched it off.
+const SWALLOW = /\/\/[^'"]*[a-zA-Z_.]+\([^)]*\); *[A-Za-z_.]+ *(=|\()/;
+const swallowed = () => files.flatMap((f) => f.lines.map((l, i) => (SWALLOW.test(l) ? `${f.rel}:${i + 1}` : '')).filter(Boolean));
 if (flag === '--check') {
-  const fresh = existsSync(dest) && readFileSync(dest, 'utf8') === out, dead = deadRecipeNames(), deadR = deadRuleNames();
+  const fresh = existsSync(dest) && readFileSync(dest, 'utf8') === out, dead = deadRecipeNames(), deadR = deadRuleNames(), sw = swallowed();
+  if (sw.length) { console.log(`FAIL ${slug}: code after a // comment on the same line, so it never runs: ${sw.join(', ')}`); process.exit(1); }
   if (!fresh) console.log(`STALE ${slug}: INDEX.md is out of date; run node tools/codemap.mjs ${slug}`);
   if (dead.length) console.log(`STALE ${slug}: RECIPES.md names code that no longer exists: ${dead.join(', ')}`);
   if (deadR.length) console.log(`STALE ${slug}: RULES.md names code that no longer exists: ${deadR.join(', ')}`);
