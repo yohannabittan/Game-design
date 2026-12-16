@@ -3,7 +3,7 @@
 // Set up directly (and said here): the save (lessonDone, lines seen, nights 1 to 4 sealed so w0 is open, wear.sword), the night picked
 // (geo.pickNight), the waves off, the men placed (_kit.put), his hearts held (S.inv), the shuriken set (S.focus), and for VOID the power given
 // (S.pw.at.void, as reaching it would); for the dawn, the incense put out (S.clock) once three men are disarmed.
-import { put } from './_kit.mjs';
+import { put, tapShu } from './_kit.mjs';
 
 const ALL = { 1: { seals: { void: 'void', earth: 'earth' } }, 2: { seals: { void: 'void', earth: 'earth', fire: 'fire' } }, 3: { seals: { void: 'void', earth: 'earth', fire: 'fire' } }, 4: { seals: { void: 'void', earth: 'earth', fire: 'fire' } } };
 const save = (wear) => ({ __v: 13, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], linesSeen: [1, 2, 3, 4, 5], crestSeen: true, dawn4Seen: true, memGlow: [], untouchedSeen: true, bloodlessSeen: true, last: 2, nights: ALL, wear: { sword: wear }, duels: {}, duelSeen: [] } });
@@ -57,7 +57,7 @@ export default async function (t) {
     const s4 = await st(g);
     // bullet time: one line across three bodies, then a touch on one hand
     await clear(g); const bt = [await put(g, { kit: 'slash', dx: 120 }), await put(g, { kit: 'slash', dx: -130 }), await put(g, { kit: 'throw', dx: 200 })]; await g.frames(2);
-    await P(g, () => { S.focus = 1; return 1; }); await g.tap(w * 0.5, h * 0.12);
+    await P(g, () => { S.focus = 1; return 1; }); await tapShu(g); // v0.37: the shuriken is the button
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 120);
     const q = []; for (const id of bt) q.push(await body(g, id));
     // re-aimed by the v0.32.1 builder (prd-v0.32.1 acceptance): at 0.7 of the way from hip to eye this line ran within a swordsman's hand disc

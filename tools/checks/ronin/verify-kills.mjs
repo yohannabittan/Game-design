@@ -1,6 +1,6 @@
 // v0.11 A, the verifier's: by real strokes, one long zig-zag through a man is one CUT, strokes through close neighbours never butcher
 // one by accident, three slow strokes are not BUTCHERED, and three screen-widths of line in bullet time end nothing.
-import { duel, put, into } from './_kit.mjs';
+import { duel, put, into, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const mk = (g, id) => P(g, () => geo.marks(S.fighters.find((f) => f.id === arg)).chest, id);
@@ -32,7 +32,7 @@ export default async function (t) {
   }
   { // bullet time: a man marked, then three screen-widths of line: still drawing; it resolves on its seconds
     const g = await duel(t, {}); const id = await put(g, { kit: 'throw', dx: 170, tell: 0.05 });
-    await P(g, () => { S.focus = 1; S.inv = 99; return 1; }); await g.tap(422, 30);
+    await P(g, () => { S.focus = 1; S.inv = 99; return 1; }); await tapShu(g); // v0.37: the shuriken is the button
     await g.until(() => { const pk = window.__engine.game.scenes.play.state.pk; return pk && pk.ph === 'draw'; }, 120);
     const c = await mk(g, id); const m = await P(g, () => geo.toScreen(arg[0], arg[1]), c);
     await g.stroke(m.x - 40, m.y, [[0, 0, 0], [4, 80, 10]]);

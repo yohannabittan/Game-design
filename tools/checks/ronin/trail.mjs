@@ -1,5 +1,5 @@
 // v0.10.1: the blade's red trail never stays on the screen: after any run of strokes, at any look, across nights, it is gone within its life.
-import { duel, noLesson } from './_kit.mjs';
+import { duel, noLesson, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const fire = (g) => P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = -200; S.lv = -3; return 1; });
@@ -36,7 +36,7 @@ export default async function (t) {
     }
     t.ok('at each of the seven looks, eight fast strokes leave nothing half a second after', !left.length, JSON.stringify(left));
     await fire(g); await P(g, () => { S.focus = 1; return 1; });
-    const v = await g.ev(() => window.__engine.game.scenes.play.geo.toScreen(437, 120)); await g.tap(v.x, v.y);
+    await tapShu(g); // v0.37: the shuriken is the button
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 60);
     await strokes(g, 3, 6);
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 600); await g.frames(30);

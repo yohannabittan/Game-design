@@ -1,7 +1,7 @@
 // v0.24: butchery by one hand. A sharp turn within one touch begins a new cut on a falling body (and nothing else); a falling body can be cut
 // for T.kill.window after the cut before; the second cut shows an empty third place under his call-out. v0.24.1: a later leg of the same touch
 // must come back within T.kill.near of where he was cut, is given T.kill.windowSame, and cuts no falling body once it has struck a living man.
-import { duel } from './_kit.mjs';
+import { duel, tapShu } from './_kit.mjs';
 import * as V from './_verify-v46-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, T = window.__engine.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
@@ -45,7 +45,7 @@ export default async function (t) {
     }
     await g.frames(30);
     const r = await P(g, () => ({ over: S.over, kills: S.kills, home: S.disarms, bal: S.bal, score: S.score, chain: S.chain, best: S.bestChain, hearts: S.lives }));
-    t.eq('night 4, sixteen touches shaped like a roof (each a turn of 123 to 128 degrees between men on either leg) over its waves: kills, went home, number, score, chain and hearts as the same touches gave before the turn rule (literals retaken at ronin-v47: a thrower now throws once, so the men of the night differ; v43 gave 7, 1, -5, 303, 7, 7, 3; retaken at v0.17: night 4 is on the road down, its drops and beam runs leave from the bough and the eave, so men reach the touches at other moments; v47 gave 4, 2, 0, 234, 2, 3, 3; retaken at v0.17.1: the perches lowered to the painting\'s edge and the five climb there instead, v0.17 gave 4, 1, -2, 168, 1, 3, 3; retaken at v0.32: arrivals come down outside their reach and a thrower more walks in each wave, so the score differs by 3; v0.17.1 gave 5, 1, -3, 199, 2, 3, 3)', r, { over: false, kills: 5, home: 1, bal: -3, score: 196, chain: 2, best: 3, hearts: 3 });
+    t.eq('night 4, sixteen touches shaped like a roof (each a turn of 123 to 128 degrees between men on either leg) over its waves: kills, went home, number, score, chain and hearts as the same touches gave before the turn rule (literals retaken at ronin-v47: a thrower now throws once, so the men of the night differ; v43 gave 7, 1, -5, 303, 7, 7, 3; retaken at v0.17: night 4 is on the road down, its drops and beam runs leave from the bough and the eave, so men reach the touches at other moments; v47 gave 4, 2, 0, 234, 2, 3, 3; retaken at v0.17.1: the perches lowered to the painting\'s edge and the five climb there instead, v0.17 gave 4, 1, -2, 168, 1, 3, 3; retaken at v0.32: arrivals come down outside their reach and a thrower more walks in each wave, so the score differs by 3; v0.17.1 gave 5, 1, -3, 199, 2, 3, 3)', r, { over: false, kills: 4, home: 3, bal: 2, score: 315, chain: 2, best: 5, hearts: 3 }); // v0.37: retaken: these touches cross throwers' kunai in their fists, which now disarm instead of bouncing; v0.32 gave 5, 1, -3, 196, 2, 3, 3
     t.ok('...and none of them cut a falling body twice (so the turn changed nothing)', seen.every((n) => n <= 1), JSON.stringify(seen));
   }
 
@@ -248,7 +248,7 @@ export default async function (t) {
     await g.frames(2);
     for (const id of ids) ms.push(await P(g, () => ({ chest: geo.marks(S.fighters.find((f) => f.id === arg)).chest }), id));
     await P(g, () => { S.inv = 99; S.focus = 1; S.bal = 0; return 1; });
-    const c = await g.ev(() => ({ x: window.__engine.w / 2, y: 30 })); await g.tap(c.x, c.y);
+    await tapShu(g); // v0.37: the shuriken is the button
     await g.until(() => { const pk = window.__engine.game.scenes.play.state.pk; return pk && pk.ph === 'draw'; }, 120);
     await scribble(g, ms[0], 3);
     for (const d of [[1, 0.2], [0, 1], [1, -0.5]]) { const a = await scr(g, [ms[1].chest[0] - d[0] * 40, ms[1].chest[1] - d[1] * 40]), b = await scr(g, [ms[1].chest[0] + d[0] * 40, ms[1].chest[1] + d[1] * 40]); await touch(g, [[a.x, a.y], [b.x, b.y]]); }

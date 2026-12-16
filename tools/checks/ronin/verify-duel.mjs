@@ -48,8 +48,8 @@ export default async function (t) {
     await g.cut([[eb.body[0] + 45, y], [eb.body[0] - 45, y]], 2); await g.frames(2);
     t.ok('a body stroke while exposed does nothing', !(await g.f(b)).dead, '');
     await g.full(); await g.S(() => { S.rn.exp = 0.4; S.rn.expMax = 0.5; return 1; });
-    await g.press(RX, 80, 2, 1);
-    t.eq('exposed, a tap with a full shuriken starts bullet time', (await g.r()).pk, 'in');
+    await g.shu(2, 1); // v0.37: the shuriken is the button
+    t.eq('exposed, a tap on the shuriken (full) starts bullet time', (await g.r()).pk, 'in');
   }
   // 6. a plate exposes, drops, and the next cut kills; the sash kills at once (the armoured samurai and, v0.8 Pack 37 step 3, the heavy's painted armour)
   {
@@ -106,7 +106,7 @@ export default async function (t) {
     await g.frames(180); t.eq('a full shuriken waits', (await g.r()).focus, 1);
     await g.S(() => { S.waves = [{ items: [{ kit: 'throw', s: 1, arr: 'walk', d: 0, j: 0.5, seed: 3 }], gap: 1 }]; S.wi = 0; S.wtimer = 0.05; return 1; });
     const a = await g.put('slash', RX + 200, { still: true }), b = await g.put('throw', RX - 200, { still: true });
-    await g.press(RX, 60); r = await g.r();
+    await g.shu(); r = await g.r();
     t.eq('a tap starts bullet time', r.pk, 'in');
     await g.frames(200); r = await g.r();
     t.ok('bullet time brings no new fighters', r.wi === 0 && r.n === 2, `wave ${r.wi}, fighters ${r.n}`);
@@ -114,7 +114,7 @@ export default async function (t) {
     const ea = await g.f(a), s = ea.sw;
     await g.cut([[s[0] - 20, s[1] - 30], [s[0] - 20, s[1] + 30]], 3);
     r = await g.r(); t.ok('a blade stops the bullet-time stroke, cuts nobody, and the clang ends bullet time (v0.4 A3)', r.pk === 'fall' && r.marks === 0, JSON.stringify(r));
-    await g.frames(100); await g.S(() => { S.focus = 1; return 1; }); await g.press(RX, 60); await g.frames(40);
+    await g.frames(100); await g.S(() => { S.focus = 1; return 1; }); await g.shu(); await g.frames(40);
     // cut the ninja, then a long scribble: v0.11 A2b, the line's length ends nothing; the seconds do
     const eb = await g.f(b), y = eb.body[1] - 14;
     await g.cut([[eb.body[0] + 40, y], [eb.body[0] - 40, y]], 3);
@@ -163,18 +163,20 @@ export default async function (t) {
     id = await g.put('slash', RX + 200, { still: true }); await g.full(); await g.frames(1);
     e = await g.f(id); await g.press(e.body[0], (e.body[1] + e.body[3]) / 2, 3, 1);
     let r = await g.r();
-    t.ok('with a full shuriken, a wobbly tap on a fighter starts bullet time', r.pk === 'in', `it killed him instead (kills ${r.kills}, bullet time ${r.pk})`);
+    t.ok('v0.37: with a full shuriken, a wobbly tap on a fighter neither kills him nor starts bullet time (only the shuriken does)', r.pk === null && !(await g.f(id)).dead, `kills ${r.kills}, bullet time ${r.pk}`);
+    await g.shu(3, 1); r = await g.r();
+    t.ok('with a full shuriken, a wobbly tap on the shuriken starts bullet time', r.pk === 'in', `bullet time ${r.pk}`);
     await g.S(() => { S.fighters = []; S.rn.exp = 0; S.pk = null; S.ts = 1; S.focus = 1; return 1; });
     id = await g.put('slash', RX + 200, { still: true }); await g.frames(1);
     e = await g.f(id); const m = mid(e.sw); await g.press(m[0], m[1], 2, 2);
     r = await g.r();
-    t.ok('with a full shuriken, a wobbly tap near a katana starts bullet time', r.pk === 'in' && r.exp === 0, `it clanked: exposed ${r.exp.toFixed(2)}, bullet time ${r.pk}`);
+    t.ok('v0.37: with a full shuriken, a wobbly tap near a katana does not clank and does not start bullet time', r.pk === null && r.exp === 0, `exposed ${r.exp.toFixed(2)}, bullet time ${r.pk}`);
   }
   // bullet time with everyone cut: the replay should not wait out the clock
   {
     const g = await run(t);
     const a = await g.put('throw', RX + 150, { still: true }), b = await g.put('throw', RX - 150, { still: true });
-    await g.full(); await g.frames(1); await g.press(RX, 60);
+    await g.full(); await g.frames(1); await g.shu();
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     const ea = await g.f(a), y = (ea.body[1] + ea.body[3]) / 2;
     await g.cut([[RX - 220, y], [RX + 220, y]], 8);
@@ -186,7 +188,7 @@ export default async function (t) {
     const g = await run(t);
     await g.S(() => { S.lives = 1; S.inv = 0; S.score = 40; return 1; });
     const a = await g.put('throw', RX - 150, { still: true }); await g.put('slash', RX + 70, { still: true, tell: 0.5 });
-    await g.full(); await g.frames(1); await g.press(RX, 60);
+    await g.full(); await g.frames(1); await g.shu();
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     const ea = await g.f(a), y = ea.body[1] - 14;
     await g.cut([[ea.body[0] + 40, y], [ea.body[0] - 40, y]], 3);

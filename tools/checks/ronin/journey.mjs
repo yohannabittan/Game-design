@@ -3,7 +3,7 @@
 // kunai cut from the air is a deflect; the lanterns go out on time and a fighter in the dark is rim, eyes and glint, his glint drawn; unlocking
 // in the release channel; seals and bests per night across a reload, a v0.5 save on night 4; each ending's character; the export line.
 import { createHash } from 'node:crypto';
-import { boot, put, noLesson } from './_kit.mjs';
+import { boot, put, noLesson, tapShu } from './_kit.mjs';
 import { moonAt, startNight } from './_road.mjs'; // v0.13: the journey is the road
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
@@ -61,7 +61,7 @@ export default async function (t) {
       dumps.push(await g.ev(() => { const S = window.__engine.game.scenes.play.state, r = (v) => Math.round(v * 100) / 100; return [S.score, S.kills, S.disarms, S.lives, r(S.clock), S.wi, S.over ? 1 : 0, S.fighters.map((e) => [e.kit, r(e.x), r(e.y), e.state]), S.shots.map((s) => [r(s.x), r(s.y)])]; }));
       if (dumps.at(-1)[6]) break;
     }
-    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), 'bba9d042fbe6'); // v0.32 moved night 4 on purpose (arrivals outside reach, the wind-up's rest, one more thrower a wave): retaken, was e269be2b91dc. // v0.17.1: the road's perches lowered to the painting's edge (f1b09da7cfba before) and the five there climb the wall instead of dropping, so those men reach the fight at other frames; v0.17: night 4 is on the road down: a drop or beam arrival now goes out along the pine's bough or the guard post's eave and leaps from there, not from the higher roof, so those men reach the fight at other frames (with the road's arrivals switched off the hash is v0.24's 022a133185be); v0.24: a falling body can be cut for 0.6 s, not 0.45, so one of these straight strokes now meets one (with the window at 0.45 the hash is v0.11's 587f7e08a348, the turn and reach changing nothing here); v0.11: every ninja throws and the kills have new names, so these strokes' night changes by design (v0.10's was 9ca698ca1ad8); v0.8: the painted five's hit zones change these strokes' night by design (v0.5's was 7686f121dbd1)
+    t.eq('night 4 plays exactly as v0.5 did for the same strokes', createHash('sha1').update(JSON.stringify(dumps)).digest('hex').slice(0, 12), 'e1bfc82789d0'); // v0.37 moved night 4 on purpose (a stroke on a thrower's kunai in his fist disarms him instead of bouncing, and a thrower up high under the shuriken's button cannot be struck there): retaken, was bba9d042fbe6. // v0.32 moved night 4 on purpose (arrivals outside reach, the wind-up's rest, one more thrower a wave): retaken, was e269be2b91dc. // v0.17.1: the road's perches lowered to the painting's edge (f1b09da7cfba before) and the five there climb the wall instead of dropping, so those men reach the fight at other frames; v0.17: night 4 is on the road down: a drop or beam arrival now goes out along the pine's bough or the guard post's eave and leaps from there, not from the higher roof, so those men reach the fight at other frames (with the road's arrivals switched off the hash is v0.24's 022a133185be); v0.24: a falling body can be cut for 0.6 s, not 0.45, so one of these straight strokes now meets one (with the window at 0.45 the hash is v0.11's 587f7e08a348, the turn and reach changing nothing here); v0.11: every ninja throws and the kills have new names, so these strokes' night changes by design (v0.10's was 9ca698ca1ad8); v0.8: the painted five's hit zones change these strokes' night by design (v0.5's was 7686f121dbd1)
     await g.close();
   }
 
@@ -72,9 +72,10 @@ export default async function (t) {
     const gs = await P(g, () => { const out = []; for (const q of S.gusts) { let first = null; for (let x = q.t0; x < q.t1; x += 1 / 120) if (geo.gustAt(x, true)) { first = x; break; } out.push({ t0: q.t0, seen: geo.gustAt(q.t0 + 0.05, false), first }); } return out; });
     t.ok('every gust is seen at once and bends nothing before it has blown 0.6 s', gs.length >= 5 && gs.every((q) => q.seen !== 0 && (q.first === null || q.first - q.t0 >= 0.6 - 1e-6)), JSON.stringify(gs.slice(0, 3)));
     // a thrower on each side, in a held gust: each kunai's path is decided at the throw, the same on a replay; it bends gently; cut, it is a parry
-    const throwPair = async (cut) => {
+    // v0.37: night 2's kunai fly straight (wind.bend 0); the bending stays in the code for a later night, so it is checked here turned on (bend 30, set directly)
+    const throwPair = async (cut, bend = 30) => {
       const r = await boot({ slug: 'ronin', w: 844, h: 390 });
-      await r.ev(() => { const E = window.__engine; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }); await r.frames(2);
+      await r.ev((bend) => { const E = window.__engine; E.game.TUNING.wind.bend = bend; E.game.scenes.play.geo.pickNight(2); E.setScene('play'); }, bend); await r.frames(2);
       await P(r, () => { const tau = geo.nightT(); S.waves = []; S.pending = []; S.gusts = [{ t0: tau, t1: tau + 9, d: 1 }]; return 1; });
       await r.frames(50);
       const ids = [await put(r, { kit: 'throw', dx: -255 }), await put(r, { kit: 'throw', dx: 255 })];
@@ -93,8 +94,9 @@ export default async function (t) {
       t.eq('night 2 in a gust: no console errors', r.errors(), []);
       await r.close(); return { paths, res };
     };
-    const a = await throwPair(true), b = await throwPair(false);
-    t.ok('in a gust both kunai bend, one up into the wind and one down with it, no more than TUNING.wind.bend', a.paths.every((p) => p && Math.abs(p.A) > 5 && Math.abs(p.A) <= 30.001) && Math.sign(a.paths[0].A) !== Math.sign(a.paths[1].A), JSON.stringify(a.paths));
+    const a = await throwPair(true), b = await throwPair(false), z = await throwPair(false, 0);
+    t.ok('v0.37: as shipped (wind.bend 0) in the same gust neither kunai has a path: both fly straight', z.paths.length === 2 && z.paths.every((p) => p === null), JSON.stringify(z.paths));
+    t.ok('turned on (bend 30), in a gust both kunai bend, one up into the wind and one down with it, no more than TUNING.wind.bend', a.paths.every((p) => p && Math.abs(p.A) > 5 && Math.abs(p.A) <= 30.001) && Math.sign(a.paths[0].A) !== Math.sign(a.paths[1].A), JSON.stringify(a.paths));
     t.ok('the bend shifts where it arrives by less than the ronin\'s width', a.paths.every((p) => Math.abs(p.p1[1] - (326 - 58)) <= 30), JSON.stringify(a.paths.map((p) => p.p1)));
     t.eq('a kunai\'s path is decided at the throw: the same on a replay of the night', JSON.stringify(a.paths), JSON.stringify(b.paths));
     t.ok('a bent kunai cut from the air is a parry (v0.10.1)', a.res.after.cut === a.res.before.cut + 1 && a.res.after.score > a.res.before.score, JSON.stringify(a.res));
@@ -118,7 +120,7 @@ export default async function (t) {
     const body = await pixel(g, ...spot.body), glint = await pixel(g, ...spot.tip), side = await pixel(g, 200, 110);  // v0.14: the dark sampled in the open sky left of the middle (the pass's flank at 80, 300 is black in any light)
     t.ok(`${w}x${h}: in the dark his body is dark and the glint on his blade, in its swing, is bright in the drawn frame`, body < 60 && glint > 200 && side < 40, JSON.stringify({ body, glint, side }));
     // bullet time lights the roof
-    await P(g, () => { S.focus = 1; return 1; }); const c = await P(g, () => geo.toScreen(437, 200)); await g.tap(c.x, c.y); await g.frames(30);
+    await P(g, () => { S.focus = 1; return 1; }); await tapShu(g); await g.frames(30); // v0.37: the shuriken is the button
     const bt = await P(g, () => ({ pk: !!S.pk, shade: geo.shadeAt(200, 110) })), sideBT = await pixel(g, 200, 110);
     t.ok(`${w}x${h}: bullet time lights the whole place (v0.14: sampled in the sky beyond the pass's left flank, not on the rooftop's roof)`, bt.pk && bt.shade === 0 && sideBT > side, JSON.stringify({ bt, side, sideBT }));
     t.eq(`${w}x${h}: night 3: no console errors`, g.errors(), []);

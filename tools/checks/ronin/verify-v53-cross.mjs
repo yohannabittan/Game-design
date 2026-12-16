@@ -4,7 +4,7 @@
 // Set up directly (and said here): the save (lessonDone), night 2 picked, the waves off, his invulnerability, the night's number set one act
 // short of the threshold, the men placed and held, the shuriken filled, a thrower let go to throw. The line of each stroke is found from the
 // men's paintings (where their bodies, hands and steel are); every act is a real stroke through the input path.
-import { duel, put } from './_kit.mjs';
+import { duel, put, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const night = async (g, id = 2) => {
@@ -22,8 +22,8 @@ const legs = (g, id, k) => P(g, () => { const e = S.fighters.find((f) => f.id ==
   const h = geo.handW(e), a = Math.PI / 2 + (e.x < 437 ? 0.5 : -0.5), u = [Math.cos(a), Math.sin(a)]; return [[h[0] - u[0] * 35, h[1] - u[1] * 35], [h[0] + u[0] * 35, h[1] + u[1] * 35]]; }, { id, k });
 // one stroke: man a's legs, up over everyone's heads, across, and down into man b's legs
 const through = async (g, a, ka, b, kb) => { const A = await legs(g, a, ka), B = await legs(g, b, kb); await path(g, [A[0], A[1], [A[1][0], 30], [B[0][0], 30], B[0], B[1]]); };
-const bt = async (g, fn) => { await P(g, () => { S.focus = 1; return 1; }); const c = await P(g, () => geo.toScreen(437, 110)); await g.tap(c.x, c.y);
-  await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 60); await fn(); await g.frames(2); await g.tap(c.x, c.y);
+const bt = async (g, fn) => { await P(g, () => { S.focus = 1; return 1; }); await tapShu(g);
+  await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 60); await fn(); await g.frames(2); await tapShu(g); // v0.37: the shuriken is the button
   await g.until(() => !window.__engine.game.scenes.play.state.pk, 240); await g.frames(4); };
 
 export default async function (t) {

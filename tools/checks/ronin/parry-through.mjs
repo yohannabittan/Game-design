@@ -1,6 +1,6 @@
 // v0.11.3 (prd-v0.11.3.md): a stroke that cuts a thrower's kunai AND reaches him judges him as it did before: he is cut (or marked in bullet
 // time and cut when it settles), with PARRY for the kunai; he goes home only when that stroke did nothing else to him.
-import { duel, put, shape, mid, into, tapStage, noLesson } from './_kit.mjs';
+import { duel, put, shape, mid, into, noLesson, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 async function night(t, w = 844, h = 390) {
@@ -44,7 +44,7 @@ export default async function (t) {
     const g = await night(t);
     const m = await put(g, { kit: 'throw', dx: 230 }); await winds(g, m);
     await kunai(g, 190);
-    await P(g, () => { S.focus = 1; return 1; }); await tapStage(g, [437, 120]);
+    await P(g, () => { S.focus = 1; return 1; }); await tapShu(g); // v0.37
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     const k = (await P(g, () => geo.shots()))[0], body = await shape(g, m, 'body');
     await into(g, [k.x, k.y], mid(body), 25, 6);
@@ -61,7 +61,7 @@ export default async function (t) {
     const g = await night(t);
     const m = await put(g, { kit: 'throw', dx: 230 }); await winds(g, m);
     await kunai(g, 190);
-    await P(g, () => { S.focus = 1; return 1; }); await tapStage(g, [437, 120]);
+    await P(g, () => { S.focus = 1; return 1; }); await tapShu(g); // v0.37
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     const k = (await P(g, () => geo.shots()))[0];
     const v = await g.ev(([x, y]) => { const G = window.__engine.game.scenes.play.geo; return [G.toScreen(x, y - 30), G.toScreen(x, y + 30)]; }, [k.x, k.y]);

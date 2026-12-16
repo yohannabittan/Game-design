@@ -1,7 +1,7 @@
 // v0.11 B (prd-v0.11.md, B. Acceptance 1 to 4): the pause button top right, in the safe area and clear of the HUD; a tap on it pauses and is
 // never a cut or the bullet-time tap (v0.17.1: on the lift; a touch begun on it that moves away is a stroke, and cuts); paused, nothing moves (in the fight and in bullet time) and resume carries on with no jump; a stroke in
 // hand ends cleanly; "again" and "journey" write nothing; the page hidden pauses. The dawn and the journey: seals.mjs.
-import { boot, put } from './_kit.mjs';
+import { boot, put, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
@@ -60,7 +60,7 @@ export default async function (t) {
     const id0 = await P(g, () => S.strokeId); await g.stroke(300, 150, [[0, 0, 0], [4, 120, 60]]); await g.frames(2);
     t.ok('after resume a stroke is a stroke', (await P(g, () => S.strokeId)) === id0 + 1 && !(await P(g, () => geo.paused())), '');
     // paused in bullet time
-    await P(g, () => { S.focus = 1; return 1; }); await g.tap(300, 150); await g.frames(20);
+    await P(g, () => { S.focus = 1; return 1; }); await tapShu(g); await g.frames(20); // v0.37: the shuriken is the button
     const inBT = await P(g, () => !!S.pk);
     await tapR(g, r); const b0 = await still(g); await g.frames(240); const b1 = await still(g);
     t.ok('paused in bullet time: ten seconds and nothing moved, bullet time\'s own clock included', inBT && b0 === b1 && JSON.parse(b0).pk, b0.slice(0, 160));

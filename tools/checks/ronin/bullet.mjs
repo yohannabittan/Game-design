@@ -1,7 +1,7 @@
 // Bullet time (PRD 15.9, 15.10): six clean kills fill the shuriken and it waits for a tap; bullet time slows the fighters on screen to a
 // fifth and brings no new ones; blades stop the stroke; v0.11: its seconds, not its line, end it; when it ends the strokes replay at full speed, the sheath
 // clicks, the cut ones fall and the score counts.
-import { duel, put, fighter, shape, mid, cut, into, outside, tapStage, S } from './_kit.mjs';
+import { duel, put, fighter, shape, mid, cut, into, outside, tapShu, S } from './_kit.mjs';
 
 const bt = (g) => S(g, (S) => ({ ph: S.pk && S.pk.ph, ts: S.ts, focus: +S.focus.toFixed(3), marks: S.pk ? S.pk.marks.length : 0, clangs: S.pk ? S.pk.clangs.length : 0, down: S.down, n: S.fighters.length, wi: S.wi, score: S.score }));
 const reach = (ph) => `() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === '${ph}'; }`;
@@ -16,13 +16,13 @@ export default async function (t) {
       if (i === 4) t.ok(`${w}x${h}: five kills leave the shuriken short`, (await bt(g)).focus < 1, JSON.stringify(await bt(g)));
     }
     t.eq(`${w}x${h}: six clean kills fill the shuriken`, (await bt(g)).focus, 1);
-    await tapStage(g, [437, 150]);
+    await tapShu(g); // v0.37: the shuriken is the button
     t.eq(`${w}x${h}: a tap with nobody on the roof does nothing`, (await bt(g)).ph, null);
     await g.frames(180);
     const a = await put(g, { kit: 'throw', dx: 330, move: true }), b = await put(g, { kit: 'slash', dx: -200, tell: 0.1 });
     t.ok(`${w}x${h}: it waits, full, until a tap`, (await bt(g)).focus === 1 && (await bt(g)).ph === null);
     await S(g, (S) => { S.waves = [{ items: [{ kit: 'throw', s: 1, arr: 'walk', d: 0, j: 0.5, seed: 3 }], gap: 9 }]; S.wi = 0; S.wtimer = 0.05; return true; });
-    await tapStage(g, [437, 150]);
+    await tapShu(g); // v0.37: the shuriken is the button
     t.eq(`${w}x${h}: the tap starts bullet time`, (await bt(g)).ph, 'in');
     await g.until(reach('draw'), 60);
     const x0 = (await fighter(g, a)).x; await g.frames(30); const x1 = (await fighter(g, a)).x;
@@ -42,7 +42,7 @@ export default async function (t) {
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 200);
     // the swordsman's blade stops a stroke drawn into it, and the clang ends bullet time at once (v0.4 A3); nothing was cut, so it fizzles
     await S(g, (S) => { S.focus = 1; return true; });
-    await tapStage(g, [437, 150]); await g.until(reach('draw'), 60);
+    await tapShu(g); await g.until(reach('draw'), 60); // v0.37: the shuriken is the button
     const sw = await shape(g, b, 'sword'), bb = await shape(g, b, 'body');
     await into(g, outside(bb, mid(sw), 40), mid(sw), 15, 3);
     const c = await S(g, (S) => ({ ph: S.pk && S.pk.ph, fizzle: !!(S.pk && S.pk.fizzle), clangs: S.pk && S.pk.clangs.length })), fb = await fighter(g, b);
@@ -55,7 +55,7 @@ export default async function (t) {
   const g = await duel(t, {});
   const ids = [await put(g, { kit: 'throw', dx: -130 }), await put(g, { kit: 'throw', dx: 110 }), await put(g, { kit: 'throw', dx: 220 })];
   await S(g, (S) => { S.focus = 1; return true; });
-  await tapStage(g, [437, 120]);
+  await tapShu(g); // v0.37: the shuriken is the button
   await g.until(reach('draw'), 60);
   const ys = await g.ev(() => window.__engine.game.scenes.play.state.fighters.map((e) => e.y - 30 * e.sc));
   await into(g, [437 - 180, ys[0]], [437 + 240, ys[0]], 0, 10);

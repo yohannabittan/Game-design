@@ -18,6 +18,8 @@ export async function run(t, o = {}) {
   };
   // a thumb tap at a stage point, with an optional jitter in screen px
   g.press = async (x, y, jx = 0, jy = 0) => { const p = await g.scr(x, y); await g.down(p.x, p.y, 9); await g.frames(1); if (jx || jy) await g.move(p.x + jx, p.y + jy, 9); await g.frames(1); await g.up(p.x + jx, p.y + jy, 9); await g.frames(1); };
+  // v0.37: a thumb tap on the shuriken's button (bullet time's only tap), with an optional jitter in screen px
+  g.shu = async (jx = 0, jy = 0) => { const r = await g.ev(() => window.__engine.game.scenes.play.geo.shu()), x = r.x + r.w / 2, y = r.y + r.h / 2; await g.down(x, y, 9); await g.frames(1); if (jx || jy) await g.move(x + jx, y + jy, 9); await g.frames(1); await g.up(x + jx, y + jy, 9); await g.frames(1); };
   // a fighter placed at x; still: he neither walks nor hops; tell: the share of his wind-up already done
   g.put = (kit, x, o = {}) => g.S(() => {
     const e = geo.spawn({ kit: arg.kit, s: arg.x > 437 ? 1 : -1 }); e.x = arg.x;

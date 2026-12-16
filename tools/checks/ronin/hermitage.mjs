@@ -5,7 +5,7 @@
 // kneels at the start and stands before the first man can be reached; a frame's place work is a handful of small draws over the kept
 // picture; an old save with a fire seal on night 1 keeps it; with the place's paintings blocked night 1 is the rooftop and plays.
 import { boot } from '../exact.mjs';
-import { put, cut, into, tapStage } from './_kit.mjs';
+import { put, cut, into, tapShu } from './_kit.mjs';
 
 const geo = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 async function open(t, { w = 844, h = 390, n = 1, waves = false, block = false, save } = {}) {
@@ -62,10 +62,10 @@ export default async function (t) {
   t.ok('a stroke on his hand disarms him, and the number rises by two', st.dis === 1 && st.bal === 2, JSON.stringify(st));
   await g.frames(60);
   id = await put(g, { kit: 'throw', dx: 150 });
-  const k = await geo(g, () => { const e = S.fighters.find((q) => q.id === arg); const s = geo.steelEdges(e)[0]; return s && s.s; }, id);
+  const k = await geo(g, () => { const e = S.fighters.find((q) => q.id === arg); const n = geo.nKunai(e); return n && n.s; }, id);
   if (k) { await cut(g, [k[0] + (k[2] - k[0]) * 0.85, k[1] + (k[3] - k[1]) * 0.85], Math.PI / 2, 24); await g.frames(2); } // near its tip, clear of his fist
-  st = await geo(g, () => ({ exp: S.rn.exp > 0 || S.exposures > 0, alive: S.fighters.some((e) => e.id === arg && !e.dead) }), id);
-  t.ok('a stroke on his kunai, before his swing, is stopped by the steel', !!k && st.exp && st.alive, JSON.stringify({ k, st }));
+  st = await geo(g, () => ({ exp: S.rn.exp > 0 || S.exposures > 0, dis: S.fighters.some((e) => e.id === arg && e.disarmed && !e.dead) }), id);
+  t.ok('v0.37: a stroke on his kunai, before his swing, is his hand: disarmed, the ronin not exposed (it was stopped by the steel)', !!k && !st.exp && st.dis, JSON.stringify({ k, st }));
 
   // 4. a kunai cut from the air: a parry, as ever; the number never went below 0
   await night(g, 1); await geo(g, () => { S.kneel = null; return 1; });
@@ -95,7 +95,7 @@ export default async function (t) {
   // 5. bullet time: the hand and the body are marked, never the head; what it cuts resolves in ink
   await night(g, 1); await geo(g, () => { S.kneel = null; S.focus = 1; return 1; });
   const a = await put(g, { kit: 'throw', dx: -180, tell: 0.2 }), b = await put(g, { kit: 'throw', dx: 95, tell: 0.2 });
-  await tapStage(g, [437, 120]);
+  await tapShu(g); // v0.37: the shuriken is the button
   for (let i = 0; i < 60 && (await geo(g, () => S.pk && S.pk.ph)) !== 'draw'; i++) await g.frames(1);
   const ma = await geo(g, () => geo.marks(S.fighters.find((e) => e.id === arg)), a), mb = await geo(g, () => geo.marks(S.fighters.find((e) => e.id === arg)), b);
   await cut(g, ma.head, 0.1, 40); await cut(g, mb.chest, Math.PI / 2 + 0.3, 60);

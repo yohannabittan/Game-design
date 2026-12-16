@@ -2,7 +2,7 @@
 // goes on over a plate. Real taps (the shuriken) and strokes (lines) through the input path.
 // Set up directly (and said here): night 4's ground with the waves off, the men placed (_kit.put) or spawned (geo.spawn, a climber), the
 // shuriken filled (S.focus = 1), his hearts held (S.inv). Aim points are read from the game's own geometry (hand, plates, sword).
-import { put } from './_kit.mjs';
+import { put, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, G = P.geo, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const scr = (g, p) => g.ev(([x, y]) => window.__engine.game.scenes.play.geo.toScreen(x, y), p);
@@ -18,7 +18,7 @@ async function fresh(g) {
 }
 async function openBT(g, w, h) {
   await P(g, () => { S.focus = 1; S.inv = 999; return 1; });
-  await g.tap(w * 0.5, h * 0.12);
+  await tapShu(g); // v0.37: the shuriken is the button
   return g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 120);
 }
 const bt = (g) => P(g, () => S.pk ? { ph: S.pk.ph, total: S.pk.total, marks: S.pk.marks.map((m) => [m.e.id, m.k]) } : null);

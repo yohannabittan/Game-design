@@ -60,8 +60,8 @@ export default async function (t) {
     }
     const off = Object.keys(ROOF).filter((k) => dist[k] == null || Math.abs(dist[k] - ROOF[k]) > 3);
     t.ok(`night ${n}: every arrival from both sides winds up where the rooftop's does (within 3)`, !bad.length && !off.length, JSON.stringify({ bad: bad.slice(0, 3), off: off.map((k) => [k, dist[k], ROOF[k]]) }));
-    const P = PERCH[n], perchOk = perch.length === 8 && perch.every((q) => { const p = q.k.startsWith('beam') ? (q.k.includes('-1:') ? P[1] : P[0]) : (q.k.includes('-1:') ? P[0] : P[1]); return q.x === p[0] && q.y === p[1] && !q.hid; });
-    t.ok(`night ${n}: a man about to drop crouches on the ${n === 2 ? 'bough' : 'ledge'} (a roof beam's runner on the far one), in view`, perchOk, JSON.stringify(perch));
+    const P = PERCH[n], perchOk = perch.length === 8 && perch.every((q) => { const p = q.k.startsWith('beam') ? (q.k.includes('-1:') ? P[1] : P[0]) : (q.k.includes('-1:') ? P[0] : P[1]); return q.x === p[0] && q.y === p[1] && q.hid === (n === 3 && p[0] < 200); }); // v0.37: the pass's left ledge (x 108) lies under the shuriken's button at 844x390: a man crouched there is untouchable (shuHid)
+    t.ok(`night ${n}: a man about to drop crouches on the ${n === 2 ? 'bough' : 'ledge'} (a roof beam's runner on the far one), in view${n === 3 ? ' (v0.37: untouchable on the left ledge, under the shuriken\'s button)' : ''}`, perchOk, JSON.stringify(perch));
     await g.close();
   }
 

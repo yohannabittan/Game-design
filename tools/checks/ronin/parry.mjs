@@ -1,4 +1,4 @@
-// v0.10.1 (prd-v0.10.1 section 4 and its amendment): a ninja's kunai parry is about twice as forgiving, in time (his window opens at
+// v0.37: a kunai in the fist no longer parries; it is his hand (below). v0.10.1 (prd-v0.10.1 section 4 and its amendment): a ninja's kunai parry is about twice as forgiving, in time (his window opens at
 // T.kunaiLead of his wind-up, not T.parryLead) and in space (T.cut.kunaiParry, not kunaiHit, once he swings); a stroke before his window, or
 // well clear of his kunai, still does not parry; other fighters' windows are as they were. A thrown kunai cut from the air is a parry: PARRY,
 // pale, one tick and +1 once for each man who throws; v0.11.3: and he goes home.
@@ -13,20 +13,21 @@ async function past(g, s, off) {
   await g.stroke(v[0].x, v[0].y, [[0, 0, 0], [4, v[1].x - v[0].x, v[1].y - v[0].y]]);
 }
 export default async function (t) {
-  const tries = [ // [kit, share of wind-up, units clear of his steel, parries?]
-    ['throw', 0.3, 0, true], ['throw', 0.1, 0, false], ['throw', 0.3, 8, true], ['throw', 0.3, 16, false], ['throw', 0.7, 3, true], ['throw', 0.7, 8, true],
+  // v0.37: a thrower's kunai in his fist is his hand: a stroke on it, before or in his window, within its reach (kunaiHit, kunaiParry once he
+  // swings) disarms him and never parries (notes37.mjs); the swordsman's window is as it was
+  const tries = [ // [kit, share of wind-up, units clear of his steel, parries? (a thrower: disarmed?)]
+    ['throw', 0.3, 0, true], ['throw', 0.1, 0, true], ['throw', 0.3, 8, true], ['throw', 0.7, 3, true], ['throw', 0.7, 8, true],
     ['slash', 0.4, 0, false], ['slash', 0.7, 0, true],
   ];
-  const got = [];
   for (const [kit, tell, off, want] of tries) {
     const g = await duel(t, {}); await noLesson(g); await quiet(g);
     const id = await put(g, { kit, dx: 120, tell });
-    const e = (await shape(g, id, 'edges'))[0];
-    const p0 = await P(g, () => S.parries);
+    const e = kit === 'throw' ? { s: await P(g, () => geo.nKunai(S.fighters.find((f) => f.id === arg)).s, id) } : (await shape(g, id, 'edges'))[0];
+    const p0 = await P(g, () => [S.parries, S.disarms]);
     await past(g, e.s, off); await g.frames(3);
-    const p = (await P(g, () => S.parries)) - p0;
-    got.push([kit, tell, off, p === 1]);
-    t.ok(`${kit} at ${tell} of his wind-up, a stroke ${off} units clear of his steel: ${want ? 'a parry' : 'no parry'}`, (p === 1) === want, JSON.stringify({ p, e }));
+    const [p, d] = (await P(g, () => [S.parries, S.disarms])).map((v, i) => v - p0[i]);
+    if (kit === 'throw') t.ok(`thrower at ${tell} of his wind-up, a stroke ${off} units clear of his kunai: disarmed, no parry`, d === 1 && p === 0, JSON.stringify({ p, d, e }));
+    else t.ok(`${kit} at ${tell} of his wind-up, a stroke ${off} units clear of his steel: ${want ? 'a parry' : 'no parry'}`, (p === 1) === want, JSON.stringify({ p, e }));
     await g.close();
   }
   // the numbers, before and after

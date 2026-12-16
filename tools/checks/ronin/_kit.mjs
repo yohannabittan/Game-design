@@ -51,3 +51,5 @@ export const outside = (body, p, d = 50) => { const m = mid(body), L = Math.hypo
 export const tapStage = async (g, p) => { const v = await g.ev(([x, y]) => window.__engine.game.scenes.play.geo.toScreen(x, y), p); await g.tap(v.x, v.y); };
 // v0.11: the dawn's "again" button, tapped (a touch anywhere else no longer goes again)
 export const again = async (g) => { const r = await g.ev(() => window.__engine.game.scenes.play.againRect(window.__engine)); await g.tap(r.x + r.w / 2, r.y + r.h / 2); };
+// v0.37: bullet time starts (and sheathes early) only by a tap on the shuriken (top left): its button's middle, or a point dx, dy px from it
+export const tapShu = async (g, dx = 0, dy = 0) => { const r = await g.ev(() => window.__engine.game.scenes.play.geo.shu()); await g.tap(r.x + r.w / 2 + dx, r.y + r.h / 2 + dy); };

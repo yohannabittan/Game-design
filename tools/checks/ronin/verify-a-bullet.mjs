@@ -4,7 +4,7 @@
 import { run, RX, mid, across } from './_verify-kit.mjs';
 
 const bt = (g) => g.S(() => S.pk ? { ph: S.pk.ph, t: +S.pk.t.toFixed(3), total: S.pk.total, marks: S.pk.marks.map((m) => [m.e.id, m.k]), dead: S.fighters.filter((e) => e.dead).length, dis: S.fighters.filter((e) => e.disarmed).length, rings: S.fighters.filter((e) => e.peak && geo.handW(e)).map((e) => e.id), noBlood: S.noBlood } : { ph: null, noBlood: S.noBlood, dis: S.disarms, kills: S.kills });
-async function start(g) { await g.full(); await g.press(RX, 60); await g.until(() => window.__engine.game.scenes.play.state.pk && window.__engine.game.scenes.play.state.pk.ph === 'draw', 60); }
+async function start(g) { await g.full(); await g.shu(); await g.until(() => window.__engine.game.scenes.play.state.pk && window.__engine.game.scenes.play.state.pk.ph === 'draw', 60); }
 const hand = (g, id) => g.S(() => geo.handW(S.fighters.find((e) => e.id === arg)), id);
 // a stroke through a disc at p, across, approaching from above (vertical, 50 long)
 const down = (p) => [[p[0], p[1] - 25], [p[0], p[1] + 25]]; // short: a longer chop clangs on the brute's raised club
@@ -85,7 +85,7 @@ export default async function (t) {
     await g.frames(5); await start(g);
     for (const id of ids) { const f = await g.f(id), l = [f.body[0], Math.max(f.body[1], f.body[3]) - 12]; await g.cut([[l[0] - 30, l[1]], [l[0] + 30, l[1]]], 3); }
     const s0 = await bt(g), t0 = await g.S(() => S.now);
-    await g.press(RX, 60); // the player has drawn what they want: a tap sheathes at once (A1d)
+    await g.shu(); // the player has drawn what they want: a tap sheathes at once (A1d)
     await g.until(() => window.__engine.game.scenes.play.state.pk.ph !== 'draw', 1200);
     const t1 = await g.S(() => S.now);
     t.ok(`${kits.length} on the roof, all cut, none disarmed: a tap and the replay follows within a second (it waited ${(t1 - t0).toFixed(1)} s)`, t1 - t0 < 1 && s0.marks.length === kits.length, JSON.stringify(s0.marks));

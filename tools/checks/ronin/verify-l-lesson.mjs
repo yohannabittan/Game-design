@@ -2,7 +2,8 @@
 // bullet time scores nothing, and the lesson-4 stroke in the wind-up that once left nobody on the roof.
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const menuReady = async (g) => { for (let i = 0; i < 100 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await g.frames(1); } };
-import { startNight } from './_road.mjs'; // v0.13: the journey is the road
+import { startNight } from './_road.mjs';
+import { tapShu } from './_kit.mjs'; // v0.13: the journey is the road
 async function night(t, { w = 844, h = 390, raw, n = 1 } = {}) { // title, journey, the night's rooftop, as a thumb does it
   const g = await t.boot({ slug: 'ronin', w, h, raw });
   await menuReady(g); await g.tap(w / 2, h / 2); await g.frames(40);
@@ -25,8 +26,8 @@ export default async function (t) {
   for (const when of ['draw', 'zip']) {
     const g = await night(t);
     await P(g, () => geo.lessonGo(4)); await held3(g);
-    await g.tap(420, 330); await g.frames(40);
-    if (when === 'zip') { const h = await P(g, () => geo.handW(S.fighters[0])); await cutAt(g, h, Math.PI / 2, 30); await g.tap(20, 370); await g.frames(12); }
+    await tapShu(g); await g.frames(40); // v0.37: the shuriken is the button
+    if (when === 'zip') { const h = await P(g, () => geo.handW(S.fighters[0])); await cutAt(g, h, Math.PI / 2, 30); await tapShu(g); await g.frames(12); }
     const r = await P(g, () => geo.lessonSkip(E)); await g.tap(r.x + r.w / 2, r.y + r.h / 2); await g.frames(2);
     t.eq(`skip mid bullet time (${when}): a fresh night 1`, await fresh(g), FRESH);
   }
@@ -34,9 +35,9 @@ export default async function (t) {
   {
     const g = await night(t, { raw: { __v: 5, data: { bestBT: 1 } } });
     await P(g, () => geo.lessonGo(4)); await held3(g);
-    await g.tap(420, 330); await g.frames(40);
+    await tapShu(g); await g.frames(40); // v0.37: the shuriken is the button
     for (const h of await P(g, () => S.fighters.map((f) => geo.handW(f)))) { await cutAt(g, h, Math.PI / 2, 30); await g.frames(3); }
-    await g.tap(20, 370); await g.frames(150);
+    await tapShu(g); await g.frames(150);
     const r = await P(g, () => ({ nb: S.noBlood > 0, score: S.score, best: S.bestBT, saved: E.save.get('bestBT', 0) }));
     t.eq('lesson 5, three hands: no blood, no score, bestBT kept', r, { nb: true, score: 0, best: 1, saved: 1 });
   }
@@ -47,12 +48,12 @@ export default async function (t) {
   }
   // a fresh save on nights 2-4 (the dev channel opens them all) never starts the lesson
   for (const n of [2, 3, 4]) { const g = await night(t, { n }); t.eq(`fresh save, night ${n}: no lesson`, !!(await lesson(g)), false); }
-  // lesson 4: a stroke through his kunai's tip in the wind-up, before he is held, parries and kills him in one stroke; the lesson takes the parry,
-  // says "again, at full speed", and nobody ever comes (only skip gets out)
+  // lesson 4: a stroke through his kunai's tip in the wind-up, before he is held, disarms him (v0.37: his kunai in the fist is his hand); the lesson
+  // brings a new man, and the roof is never left empty
   {
     const g = await night(t);
     await P(g, () => geo.lessonGo(3)); await g.frames(2);
-    const e = await P(g, () => geo.steelEdges(S.lesson.e)[0].s);
+    const e = await P(g, () => geo.nKunai(S.lesson.e).s);
     await cutAt(g, [e[2], e[3]], Math.PI / 2, 50); await g.frames(300);
     const l = await lesson(g), live = await P(g, () => S.fighters.some((f) => f === S.lesson.e && !f.dead && !f.disarmed));
     t.ok('lesson 4: a stroke in the wind-up never leaves the roof empty', l.i !== 3 || (l.e != null && live), JSON.stringify(l));

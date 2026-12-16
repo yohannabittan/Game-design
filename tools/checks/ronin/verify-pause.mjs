@@ -1,5 +1,5 @@
 // v0.11 B verifier: pause under careless thumbs. Literals only.
-import { duel, put, S } from './_kit.mjs';
+import { duel, put, S, tapShu } from './_kit.mjs';
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const snap = (g) => P(g, () => JSON.stringify({ now: S.now, clock: S.clock, f: S.fighters.map((e) => [e.id, e.x, e.y, e.state, e.st]), k: S.shots.map((k) => [k.x, k.y]), pk: S.pk && [S.pk.ph, S.pk.t], hs: S.hs, bal: S.bal, inc: S.clock }));
@@ -49,7 +49,7 @@ export default async function (t) {
   for (const ph of ['in', 'draw', 'zip', 'rest', 'fall']) {
     const id = await put(b, { kit: 'throw', dx: 150 }); void id;
     await P(b, () => { S.focus = 1; S.inv = 1e9; return 1; });
-    await b.tap(437 * 0.9, 150); await b.frames(1);
+    await tapShu(b); await b.frames(1); // v0.37: the shuriken is the button
     let ok = await P(b, () => !!S.pk);
     if (!ok) { t.ok('bt started for ' + ph, false, ''); continue; }
     if (ph !== 'in') {

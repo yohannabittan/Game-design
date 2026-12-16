@@ -135,7 +135,7 @@ export default async function (t) {
     const b = await run(t);
     const RN = [RX + 150, RX - 170, RX + 290];
     const ids = [await b.put('slash', RN[0], { still: true }), await b.put('throw', RN[1], { still: true }), await b.put('throw', RN[2], { still: true })];
-    await b.frames(5); await b.full(); await b.press(RX, 60);
+    await b.frames(5); await b.full(); await b.shu();
     await b.until(() => window.__engine.game.scenes.play.state.pk && window.__engine.game.scenes.play.state.pk.ph === 'draw', 60);
     const f0 = await b.f(ids[0]), h0 = await b.S(() => geo.handW(S.fighters.find((e) => e.id === arg)), ids[0]);
     await b.cut([[h0[0], h0[1] - 25], [h0[0], h0[1] + 25]], 3);

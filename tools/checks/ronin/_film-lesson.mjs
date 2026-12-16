@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { boot } from '../exact.mjs';
 import { tapStage, into } from './_kit.mjs';
-import { L, menuReady, toNight1, tapRoof1, waitStep, man, cutBody, cutKunai, cutHand, cutAcross } from './_lesson-kit.mjs';
+import { L, menuReady, toNight1, tapRoof1, waitStep, man, cutBody, cutKunai, cutSteel, cutHand, cutAcross } from './_lesson-kit.mjs';
 
 const OUT = process.argv[2] || 'docs/games/ronin/frames-v07';
 mkdirSync(OUT, { recursive: true });
@@ -17,7 +17,7 @@ for (const [w, h] of [[667, 375], [844, 390]]) {
   const g = await boot({ slug: 'ronin', w, h }), shot = (n) => g.page.screenshot({ path: join(OUT, `${n}-${w}x${h}.png`) });
   await menuReady(g); await g.tap(w / 2, h / 2); await g.frames(40); await shot('journey');
   await tapRoof1(g); await waitStep(g, 0); await g.frames(40); await shot('lesson1');
-  await go(g, 1); await g.frames(10); const m = await man(g); await cutKunai(g, m); await g.frames(16); await shot('lesson2');
+  await go(g, 1); await g.frames(10); const m = await man(g); await cutSteel(g, m); await g.frames(16); await shot('lesson2');
   await go(g, 2); await g.frames(40); await shot('lesson3');
   await go(g, 3); await g.frames(40); await shot('lesson4');
   await go(g, 4); await g.until(() => window.__engine.game.scenes.play.state.fighters.filter((f) => f.held).length === 3, 600); await g.frames(10);
@@ -51,7 +51,7 @@ const wait = async (n) => { await g.frames(n); await flush(); };
 await g.tap(W / 2, H / 2); await wait(45); // the title, then the journey
 await tapRoof1(g); await waitStep(g, 0); await wait(60); // 1: reads, then draws through him
 await cutBody(g, await man(g), 6); await wait(10); await waitStep(g, 1); await flush();
-await wait(60); await cutAcross(g, await man(g), 0.1); await wait(10); // 2: strikes his kunai by the fist: steel blocks, he is open, he comes
+await wait(60); await cutSteel(g, await man(g), 0.3); await wait(10); // 2: strikes the swordsman's blade: steel blocks, he is open, he comes
 await waitStep(g, 1); await flush(); await wait(50); await cutBody(g, await man(g), 6); await wait(10); // goes round it
 await waitStep(g, 2); await flush(); await wait(60); await cutBody(g, await man(g), 6); await wait(10); // 3: the wrong stroke: cuts him down
 await waitStep(g, 2); await flush(); await wait(40); await cutHand(g, await man(g), 5); await wait(10); // then the hand

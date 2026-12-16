@@ -1,8 +1,9 @@
 // v0.7, prd-v0.7.md section 2b: no step is left with nobody to act on (every step's man killed, disarmed or taken off the roof at every phase);
-// the blade lessons (2 and 4) offer only the blade, fist included, and the words that follow are right; lesson 5's tap waits for its three men,
-// who show no glint; the "no hand" flag never reaches a night, even after skip at any moment in lessons 2 and 4.
-import { into } from './_kit.mjs';
-import { menuReady, toNight1, man, cutKunai, shot, cutShotAt } from './_lesson-kit.mjs';
+// v0.37.1: lesson 2 is a swordsman (his blade clanks and opens the ronin, as in a night), every ninja in the lesson is disarmed by a stroke on his fist
+// or his kunai in it, as in a night, and no ninja is steel; lesson 5's tap waits for its three men, who show no glint; skip at any moment in
+// lessons 2 and 4 leaves the night as it is.
+import { into, tapShu } from './_kit.mjs';
+import { menuReady, toNight1, man, cutKunai, cutSteel, shot, cutShotAt } from './_lesson-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const start = async (t) => { const g = await t.boot({ slug: 'ronin', w: 844, h: 390 }); await menuReady(g); await toNight1(g); await g.frames(30); return g; };
@@ -34,21 +35,32 @@ export default async function (t) {
     await g.close();
   }
 
-  // 2. the blade lessons: no hand disc; a stroke at his fist or the blade beside it is steel (a clank in 2, a parry in 4); the hand in 3 and 5
+  // 2. v0.37.1: lesson 2's man is a swordsman, the ninja's kunai in his fist is his hand in every step; a clank in 2 is the sword's
   {
     const g = await start(t);
-    const hands = [];
-    for (const i of [0, 1, 2, 3]) { await P(g, () => geo.lessonGo(arg), i); await g.frames(i === 3 ? 30 : 2); hands.push(await P(g, () => !S.lesson.e.noHand)); }
-    await P(g, () => geo.lessonGo(4)); await g.until(() => window.__engine.game.scenes.play.state.fighters.filter((f) => f.held).length === 3, 900);
-    hands.push(await P(g, () => S.fighters.every((f) => !f.noHand)));
-    t.eq('the hand is offered in lessons 1, 3 and 5, not in 2 and 4', hands, [true, false, true, false, true]);
+    const kits = [];
+    for (const i of [0, 1, 2, 3]) { await P(g, () => geo.lessonGo(arg), i); await g.frames(i === 3 ? 30 : 2); kits.push(await P(g, () => S.lesson.e.kit)); }
+    t.eq('the lesson draws a ninja in lessons 1, 3 and 4 and a swordsman in 2', kits, ['throw', 'slash', 'throw', 'throw']);
 
-    for (const u of [0, 0.15, 0.3]) { // lesson 2: his fist and the blade beside it
+    for (const u of [0.3, 0.6, 0.9]) { // lesson 2: along his sword
       await P(g, () => geo.lessonGo(1)); await g.frames(2);
       const m = await man(g), d0 = await P(g, () => [S.disarms, S.exposures || 0]);
-      await across(g, m, u); await g.frames(10);
+      await cutSteel(g, m, u, 5); await g.frames(10);
       const r = await P(g, () => ({ d: S.disarms - arg[0], x: (S.exposures || 0) - arg[1], line: S.lesson.line.str }), d0);
-      t.ok(`lesson 2: a stroke across his kunai ${u ? `at ${u} of its length` : 'through his fist'} clanks, never disarms`, r.d === 0 && r.x === 1 && r.line === 'STEEL BLOCKS. YOU ARE OPEN.', JSON.stringify(r));
+      t.ok(`lesson 2: a stroke across his sword at ${u} of its length clanks, never disarms`, r.d === 0 && r.x === 1 && r.line === 'STEEL BLOCKS. YOU ARE OPEN.', JSON.stringify(r));
+    }
+    {
+      await P(g, () => geo.lessonGo(1)); await g.frames(2);
+            await cutSteel(g, await man(g), 0.7, 5); await g.frames(150);
+      const r = await P(g, () => ({ lives: S.lives, hurts: S.lesson.hurts }));
+      t.ok('lesson 2: the opened ronin is swung at and nothing is lost', r.lives === 3 && r.hurts >= 1, JSON.stringify(r));
+    }
+    for (const u of [0, 0.5, 1]) for (const i of [2, 3]) { // lessons 3 and 4: a stroke on his kunai in the fist is his hand: he is disarmed, no clank
+      await P(g, () => geo.lessonGo(arg), i); await g.frames(i === 3 ? 4 : 2);
+      const m = await man(g), d0 = await P(g, () => [S.disarms, S.exposures || 0]);
+      await across(g, m, u); await g.frames(10);
+      const r = await P(g, () => ({ d: S.disarms - arg[0], x: (S.exposures || 0) - arg[1] }), d0);
+      t.ok(`lesson ${i + 1}: a stroke across his kunai at ${u} of its length disarms him, no clank`, r.d === 1 && r.x === 0, JSON.stringify(r));
     }
     for (const lead of [-8, 0, 8]) { // lesson 4 (v0.10.1), held: a stroke through the kunai in the air, a little either side of it, parries
       await P(g, () => geo.lessonGo(3)); await g.until(() => window.__engine.game.scenes.play.state.lesson.f.held, 300);
@@ -74,18 +86,18 @@ export default async function (t) {
   {
     const g = await start(t);
     await P(g, () => geo.lessonGo(4)); await g.frames(2);
-    await g.tap(420, 330); await g.frames(3);
+    await tapShu(g); await g.frames(3); // v0.37: the shuriken is the button
     const early = await P(g, () => ({ pk: !!S.pk, focus: S.focus, again: !!S.lesson.f.again, bt: !!S.lesson.f.bt }));
     t.eq('lesson 5: a tap before the men are held starts nothing and spends nothing', early, { pk: false, focus: 1, again: false, bt: false });
     await g.until(() => window.__engine.game.scenes.play.state.fighters.filter((f) => f.held).length === 3, 900);
     const gl = await P(g, () => S.fighters.map((f) => f.state === 'tell' && f.wt > 0 && f.st >= f.wt * T.kunaiLead));
     t.eq('lesson 5: the held men show no parry glint', gl, [false, false, false]);
-    await g.tap(420, 330); await g.frames(3);
+    await tapShu(g); await g.frames(3); // v0.37: the shuriken is the button
     t.ok('lesson 5: once they are held, the tap begins bullet time on all three', await P(g, () => !!S.pk && S.pk.total === 3), '');
     await g.close();
   }
 
-  // 4. the flag never reaches a night: skip at any moment of lessons 2 and 4, then night 1's men all offer the hand
+  // 4. skip at any moment of lessons 2 and 4, then night 1's men all offer the hand
   {
     const g = await start(t); const leaks = [];
     for (const [i, wait, act] of [[1, 0, null], [1, 2, null], [1, 30, null], [1, 2, 'clank'], [1, 2, 'body'], [3, 0, null], [3, 6, null], [3, 30, null], [3, 30, 'parry']]) {
@@ -97,10 +109,10 @@ export default async function (t) {
       await g.frames(2);
       const r = await P(g, () => geo.lessonSkip(E)); await g.tapRect(r); await g.frames(2);
       let n = 0;
-      for (let k = 0; k < 6; k++) { await g.frames(60); const q = await P(g, () => ({ lesson: !!S.lesson, flagged: S.fighters.filter((f) => f.noHand).length, armed: S.fighters.filter((f) => !f.dead && !f.disarmed && !geo.hid(f) && f.state === 'adv').map((f) => !!geo.handW(f)) })); if (q.lesson || q.flagged) leaks.push([i, wait, act, q]); n += q.armed.filter(Boolean).length; }
+      for (let k = 0; k < 6; k++) { await g.frames(60); const q = await P(g, () => ({ lesson: !!S.lesson, armed: S.fighters.filter((f) => !f.dead && !f.disarmed && !geo.hid(f) && f.state === 'adv').map((f) => !!geo.handW(f)) })); if (q.lesson) leaks.push([i, wait, act, q]); n += q.armed.filter(Boolean).length; }
       if (!n) leaks.push([i, wait, act, 'no man in the night offered a hand']);
     }
-    t.eq('skip at any moment in lessons 2 and 4: no fighter in the night is without his hand', leaks, []);
+    t.eq('skip at any moment in lessons 2 and 4: every man in night 1 offers his hand', leaks, []);
     await g.close();
   }
 }

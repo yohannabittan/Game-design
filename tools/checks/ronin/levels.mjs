@@ -6,7 +6,7 @@
 // Set up directly (and said here): the save (lessonDone, and seals for the old-save case), the night picked, the waves off, his invulnerability,
 // the night's number set just short of a threshold (the crossing itself is always a real stroke), his hearts, the men placed and held, the
 // shuriken filled, the clock run down for the dawn. Every act on a man is a real stroke through the input path.
-import { duel, put, into, cut } from './_kit.mjs';
+import { duel, put, into, cut, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const night = async (g, id = 2, nights = {}) => { // a fresh night with no waves
@@ -189,7 +189,7 @@ export default async function (t) {
   // 7: bullet time at FIRE and at VOID: a hand's mark is read as a cut, a body's as sent home
   {
     const g = await duel(t, {});
-    const bt = async (fn) => { await P(g, () => { S.focus = 1; return 1; }); const c = await P(g, () => geo.toScreen(437, 120)); await g.tap(c.x, c.y); await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 60); await fn(); await g.frames(2); await g.tap(c.x, c.y); await g.until(() => !window.__engine.game.scenes.play.state.pk, 200); await g.frames(4); };
+    const bt = async (fn) => { await P(g, () => { S.focus = 1; return 1; }); await tapShu(g); await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 60); await fn(); await g.frames(2); await tapShu(g); await g.until(() => !window.__engine.game.scenes.play.state.pk, 200); await g.frames(4); }; // v0.37: the shuriken is the button
     await night(g, 2); await setBal(g, -64); await cutOne(g, 150);
     const F = await put(g, { kit: 'slash', dx: -110 }); await g.frames(2); const f0 = await st(g);
     await bt(async () => { const h = await P(g, () => geo.handW(S.fighters.find((e) => e.id === arg)), F); await cut(g, h, Math.PI / 2 + 0.5, 70); });

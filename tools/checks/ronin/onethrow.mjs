@@ -1,7 +1,7 @@
 // v0.25 (prd-v0.25.md): a thrower throws once. His kunai lands or misses: he turns and runs off the way he came, untouchable, worth nothing,
 // not counted as sent home; his kunai cut from the air: he goes home as before (parry-home.mjs). Space starts bullet time when a tap would.
 // In bullet time everything that would end it (weaponCaps: blades and the club; v0.32: no plate) carries a bright line; nothing else does.
-import { duel, put, shape, mid, cut, noLesson, tapStage } from './_kit.mjs';
+import { duel, put, shape, mid, cut, noLesson, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const OPEN = { 1: { seals: { fire: 'fire', void: 'void' } }, 2: { seals: { fire: 'blood', void: 'light' } }, 3: { seals: { fire: 'sword', void: 'wind' } } };
@@ -86,10 +86,10 @@ export default async function (t) {
     const set = async (w, h) => { const g = await night(t, 3, w, h); await put(g, { kit: 'slash', dx: 160, tell: 0.1 }); await put(g, { kit: 'throw', dx: -220 }); await P(g, () => { S.focus = 1; S.readyAt = -9; return 1; }); await g.frames(2); return g; };
     for (const [w, h] of [[844, 390], [667, 375]]) {
       const g1 = await set(w, h), g2 = await set(w, h);
-      await tapStage(g1, [437, 120]); await g1.frames(1);
+      await tapShu(g1); await g1.frames(1); // v0.37: the shuriken is the button
       await g2.frames(2); await g2.page.keyboard.down(' '); await g2.frames(2);
       const a = await after(g1), b = await after(g2);
-      t.ok(`${w}x${h}: Space with the shuriken full starts bullet time as a tap does`, a.ph && JSON.stringify(a) === JSON.stringify(b), JSON.stringify({ tap: a, space: b }));
+      t.ok(`${w}x${h}: Space with the shuriken full starts bullet time as a tap on the shuriken does`, a.ph && JSON.stringify(a) === JSON.stringify(b), JSON.stringify({ tap: a, space: b }));
       // held: the repeat does not start it again once it is over
       await P(g2, () => { S.pk.limit = 0.05; return 1; });
       await g2.until(() => !window.__engine.game.scenes.play.state.pk, 400);

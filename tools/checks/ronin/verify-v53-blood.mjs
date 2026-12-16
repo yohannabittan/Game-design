@@ -4,7 +4,7 @@
 // Set up directly (and said here): the save (lessonDone), night 2 picked, the waves off, the night's number one cut short of BLOOD, his hearts,
 // his invulnerability (taken away where a blow must land), the men placed and held (a swordsman set late in his wind-up with the game's own
 // wind), the shuriken filled. Every act on a man is a real stroke; pause and "again" are real taps.
-import { duel, put, again } from './_kit.mjs';
+import { duel, put, again, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const night = async (g, id = 2) => {
@@ -46,7 +46,7 @@ export default async function (t) {
     const g = await duel(t, {});
     await night(g); await P(g, () => { S.lives = 1; S.bal = -34; S.focus = 1; return 1; });
     const n = await put(g, { kit: 'throw', dx: 150, tell: 0.05 });
-    const c = await P(g, () => geo.toScreen(437, 110)); await g.tap(c.x, c.y);
+    await tapShu(g); // v0.37: the shuriken is the button
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 60);
     await chestStroke(g, n, 5); await g.frames(2);
     await blowIn(g); // in bullet time the world runs at a fifth: wait for his blow

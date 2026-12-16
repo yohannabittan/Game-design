@@ -1,6 +1,6 @@
 // v0.11.2, the painted moon: it is the moon on all four nights, in bullet time, at dawn and on the menu, at both phone sizes; a frame draws at
 // most one moon image (two only in bullet time's fade), from tints made once and kept; with the painting blocked the code moon is drawn and the night plays.
-import { duel, put, tapStage, S, noLesson } from './_kit.mjs';
+import { duel, put, S, noLesson, tapShu } from './_kit.mjs';
 import { startNight, moonAt } from './_road.mjs';
 
 const mw = (g) => g.ev(() => window.__engine.game.scenes.play.geo.moonWork());
@@ -24,7 +24,7 @@ export default async function (t) {
     await put(g, { kit: 'slash', dx: 200, tell: 0.1 });
     await S(g, (S) => { S.focus = 1; return 1; }); await g.frames(2);
     const m0 = await mw(g); let most = 0, sawIn = false;
-    await tapStage(g, [437, 150]);
+    await tapShu(g); // v0.37: the shuriken is the button
     for (let i = 0; i < 40; i++) { await g.frames(1); const r = await mw(g); most = Math.max(most, r.md); const ph = await S(g, (S) => S.pk && S.pk.ph); if (ph) sawIn = true; }
     const m1 = await mw(g);
     t.ok(`${w}x${h}: bullet time's moon is painted; its fade draws at most two moon images a frame and makes at most one tint`, sawIn && m1.art && most <= 2 && m1.made - m0.made <= 1 && m1.kept <= 6, JSON.stringify({ sawIn, most, made: m1.made - m0.made, kept: m1.kept }));

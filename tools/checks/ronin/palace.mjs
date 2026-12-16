@@ -4,8 +4,7 @@
 // every man down a stair or a rope, only throwers and swordsmen by the ropes, every signal true and shown for its lead (its lantern or its
 // ropes), the two-way waves in order, the hand-written opening; a man on a stair or a rope untouchable until wholly shown and touchable from
 // then on; the lord never struck, his seat empty at a won dawn and kept through a lost night; the levels and the seal in night 6's place; the
-// tellings and the scroll; the rims; nights 1 to 5 played by the same strokes end as on ronin-v62 (each from a fresh page, measured on v62 and
-// on this build with `botNight`: equal). Set up directly (and said here): saves, the channel, the night picked, the waves off where one man is
+// tellings and the scroll; the rims; nights 1 to 5 played by the same strokes end as pinned (each from a fresh page with `botNight`, v0.37's own). Set up directly (and said here): saves, the channel, the night picked, the waves off where one man is
 // placed, his invulnerability where a night must run untouched, the clock run down for a dawn, the night's number set for the levels' seals, a
 // man's slide or run held still where a stroke is timed against him. Every cut is a real stroke through the input path; every tap a real tap.
 import { cut } from './_kit.mjs';
@@ -47,9 +46,11 @@ const inkOf = (g, id) => g.ev((id) => {
 const one = (g, kit, way, j = 0.5) => P(g, () => { S.fighters = []; S.shots = []; const [kit, way, j] = arg; const b = geo.spawn({ kit, s: way === 'R' ? 1 : -1, arr: way === 'rope' ? 'rope' : 'stair', j }); return b.id; }, [kit, way, j]);
 const man = (g, id) => P(g, () => { const e = S.fighters.find((f) => f.id === arg); return e ? { st: e.state, x: e.x, y: e.y, dead: !!e.dead || !!e.disarmed, hid: geo.hid(e) } : null; }, id);
 
-// measured on ronin-v62 and on this build, each night from a fresh page with botNight at 844x390 (equal on both)
-const V62 = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -56, kills: 60, home: 2, lives: 3, dawn: true }, 3: { n: 3, bal: -62, kills: 69, home: 4, lives: 3, dawn: true },
-  4: { n: 4, bal: -74, kills: 77, home: 2, lives: 3, dawn: true }, 5: { n: 5, bal: -61, kills: 66, home: 2, lives: 2, dawn: true } };
+// measured on this build (v0.37, at 844x390), each night from a fresh page with botNight. v0.37 moved nights 3, 4 and 5 on purpose (a kunai in a
+// thrower's fist is his hand and no longer bounces a stroke; a thrower waits 1.6 s; a man up high under the shuriken's button cannot be struck);
+// night 2's kunai fly straight but the bot's strokes land the same. Were on ronin-v62: 3: bal -62, kills 69, home 4; 4: bal -74, kills 77, home 2; 5: bal -61, kills 66, home 2
+const NIGHTS = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -56, kills: 60, home: 2, lives: 3, dawn: true }, 3: { n: 3, bal: -56, kills: 67, home: 6, lives: 3, dawn: true },
+  4: { n: 4, bal: -71, kills: 76, home: 3, lives: 3, dawn: true }, 5: { n: 5, bal: -59, kills: 65, home: 3, lives: 2, dawn: true } };
 
 export default async function (t) {
   // 1. the road: the sixth stop open after a seal on night 5, with 殿 and PALACE; without one a small unlit moon a tap leaves alone; the city's
@@ -164,6 +165,7 @@ export default async function (t) {
     await g.close();
   }
 
+  // v0.37.3: a rope man is held at the swordsmen's mark (x 330), clear of the shuriken's button (a thrower's rope hangs near it, where he is untouchable lower: `notes37.mjs`)
   // 5. a man on a stair can't be struck before he is wholly below the gallery's floor and can be from then on; a man on a rope can't before
   // he is wholly on screen and can be from then on (his run or slide held still; a real stroke down through what is drawn of him)
   for (const [w, h] of [[844, 390], [667, 375]]) {
@@ -174,7 +176,7 @@ export default async function (t) {
         const id = await one(g, kit, way);
         const at = await P(g, () => { // where his hid turns: the stair's x, or the rope's height, stepped in half units
           const e = S.fighters[0], [way, k] = arg, Pp = T.place.palace;
-          if (way === 'rope') { let y = -200; e.y = y; while (geo.hid(e) && y < 400) e.y = y += 0.5; e.y = y + k * 3; return { y: e.y, flip: y }; }
+          if (way === 'rope') { let y = -200; e.x = 330; e.y = y; while (geo.hid(e) && y < 400) e.y = y += 0.5; e.y = y + k * 3; return { y: e.y, flip: y }; }
           const st = Pp.stairs[way === 'L' ? 0 : 1], u = (x) => (x - st[0]) / (st[2] - st[0]); let x = st[0];
           const put = (x) => { e.x = x; e.y = st[1] + (st[3] - st[1]) * u(x); };
           put(x); while (geo.hid(e) && Math.abs(x - st[2]) > 1) put(x += 0.5 * Math.sign(st[2] - st[0])); put(x + k * 3 * Math.sign(st[2] - st[0])); return { x: e.x, flip: x };
@@ -270,10 +272,10 @@ export default async function (t) {
     await g.close();
   }
 
-  // 11. nights 1 to 5, each from a fresh page, played by the same strokes, end as on ronin-v62
+  // 11. nights 1 to 5, each from a fresh page, played by the same strokes, end as pinned (v0.37's own numbers)
   {
     const got = {};
     for (const n of [1, 2, 3, 4, 5]) { const g = await open(t, { raw: SAVE(true) }); got[n] = await botNight(g, n); await g.close(); }
-    t.eq('nights 1 to 5, each from a fresh page, played by the same strokes end with the same number, kills, sent home and hearts as on ronin-v62', got, V62);
+    t.eq('nights 1 to 5, each from a fresh page, played by the same strokes end with the pinned number, kills, sent home and hearts (v0.37 moved 3, 4 and 5 from ronin-v62 on purpose)', got, NIGHTS);
   }
 }

@@ -1,7 +1,7 @@
 // Steel (PRD 15.4-15.8): a stroke on his blade in the swing parries; on his raised steel before the glint it bites back, for that weapon's
 // time, and strokes in that time do nothing, though a tap still spends a full shuriken; a plate bites back, drops and leaves him open to the
 // next cut; the sash cuts at once; cutting the halberd's pole is never punished and disarms him (v0.4: he runs, untouchable); a thrown kunai can be cut, and one that isn't costs a heart.
-import { duel, put, fighter, shape, mid, cut, into, outside, tapStage, S } from './_kit.mjs';
+import { duel, put, fighter, shape, mid, cut, into, outside, tapShu, S } from './_kit.mjs';
 
 const ronin = (g) => S(g, (S) => ({ exp: +S.rn.exp.toFixed(3), expMax: S.rn.expMax, exposures: S.exposures || 0, parries: S.parries, lives: S.lives, kills: S.kills, pk: S.pk && S.pk.ph }));
 const clear = (g) => S(g, (S) => { S.fighters = []; S.shots = []; S.rn.exp = 0; S.lives = 3; S.inv = 0; return true; });
@@ -38,16 +38,18 @@ export default async function (t) {
     // and a tap with a full shuriken still starts bullet time
     await S(g, (S) => { S.focus = 1; return true; });
     const stillExposed = (await ronin(g)).exp > 0;
-    await tapStage(g, [437, 120]);
+    await tapShu(g); // v0.37: the shuriken is the button
     r = await ronin(g);
-    t.ok(`${w}x${h}: a tap while exposed still starts bullet time`, stillExposed && r.pk === 'in' && r.exp === 0, JSON.stringify(r));
+    t.ok(`${w}x${h}: a tap on the shuriken while exposed still starts bullet time`, stillExposed && r.pk === 'in' && r.exp === 0, JSON.stringify(r));
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 900);
     await clear(g);
   }
 
   // each weapon's exposed time (PRD 7): a stroke from outside onto the steel in his hand
   const g = await duel(t, {});
-  for (const [kit, want, dx] of [['throw', 0.3, 130], ['slash', 0.5, 130], ['spear', 0.7, 190], ['brute', 0.7, 150], ['heavy', 0.7, 170]]) {
+  await clear(g);
+  t.eq('v0.37: a thrower\'s kunai in his fist is no steel (it is his hand: notes37.mjs)', await shape(g, await put(g, { kit: 'throw', dx: 130, tell: 0.1 }), 'edges'), []);
+  for (const [kit, want, dx] of [['slash', 0.5, 130], ['spear', 0.7, 190], ['brute', 0.7, 150], ['heavy', 0.7, 170]]) {
     await clear(g);
     const id = await put(g, { kit, dx, tell: 0.1 });
     const edges = await shape(g, id, 'edges'), body = await shape(g, id, 'body');

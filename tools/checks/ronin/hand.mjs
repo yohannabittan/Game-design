@@ -1,7 +1,7 @@
 // The hand (PRD v0.4, build A): a stroke that first touches a fighter's weapon hand disarms him (the weapon flies, he reels and runs off the
 // way he came, no blood) on every kind, both sizes, both facings; disarmed, he has no hand, can't be cut or hurt you, and leaves; the ninja's
 // kunai holds still through the run; a blow that lands springs him back before a full tell; grown men; what each cut scores, and the chain.
-import { duel, S } from './_kit.mjs';
+import { duel, S, tapShu } from './_kit.mjs';
 
 const geo = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, T = window.__engine.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const pin = (g, o) => geo(g, () => { const e = geo.spawn({ kit: arg.kit, s: arg.dx < 0 ? -1 : 1 }); e.x = 437 + arg.dx; e.speed = 0; e.gt = 99; e.ph = arg.ph || 0; if (arg.state) { e.state = arg.state; e.st = arg.st || 0; e.wt = 100; } e.marked = true; return e.id; }, o);
@@ -99,8 +99,8 @@ export default async function (t) {
   id = await pin(g, { kit: 'throw', dx: 190, ph: 1.5 });
   const kn = await geo(g, () => geo.nKunai(S.fighters[0]).s); await geo(g, () => { S.fighters[0].marked = false; S.fighters[0].held = true; return 1; }); // v0.11: held, a thrower this close does not wind up
   await stroke(g, [kn[2] - 80, kn[3] + 1], [kn[2] + 10, kn[3] + 1], 3); await g.frames(2);
-  r = await geo(g, () => ({ chain: S.chain, exp: S.rn.exp }));
-  t.ok('a clank on his kunai breaks the chain (v0.10: unseen, no shatter)', r.chain === 0 && r.exp > 0, JSON.stringify(r));
+  r = await geo(g, () => ({ chain: S.chain, exp: S.rn.exp, dis: S.fighters[0] && S.fighters[0].disarmed }));
+  t.ok('v0.37: a stroke on his kunai is his hand: disarmed, the chain grows, no clank (it broke the chain before)', r.chain === 6 && r.exp === 0 && r.dis, JSON.stringify(r));
   const counts = await geo(g, () => ({ kills: S.kills, disarms: S.disarms }));
   t.ok('the night counts casualties and the disarmed', counts.disarms >= 2 && counts.kills >= 2, JSON.stringify(counts));
 
@@ -109,7 +109,7 @@ export default async function (t) {
   const bt = async (list, plan) => {
     await geo(g, () => { S.fighters = []; S.calls = []; S.focus = 1; S.inv = 99; S.noBlood = -9; S.pk = null; S.ts = 1; return 1; });
     const ids = []; for (const o of list) ids.push(await geo(g, () => { const e = geo.spawn({ kit: 'throw', s: arg.dx < 0 ? -1 : 1 }); e.x = 437 + arg.dx; e.speed = 0; e.gt = 99; e.ph = arg.ph; e.held = true; return e.id; }, o)); // v0.11: held in his run
-    const v = await g.ev(() => window.__engine.game.scenes.play.geo.toScreen(437, 110)); await g.tap(v.x, v.y);
+    await tapShu(g); // v0.37: the shuriken is the button
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     for (const [i, what] of plan) {
       const f = await geo(g, () => { const e = S.fighters.find((q) => q.id === arg); return { h: geo.handW(e), b: geo.bodySeg(e) }; }, ids[i]);

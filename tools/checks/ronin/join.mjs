@@ -44,9 +44,9 @@ export default async function (t) {
     const g = await run(t);
     await g.S(() => { S.inv = 99; S.impLog = []; return 1; });
     const ids = [await g.put('slash', RX + 150, { still: true }), await g.put('brute', RX - 170, { still: true }), await g.put('throw', RX + 290, { still: true })];
-    await g.frames(5); await g.full(); await g.press(RX, 60);
+    await g.frames(5); await g.full(); await g.shu();
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
-    await g.press(RX, 60); await g.frames(3);
+    await g.shu(); await g.frames(3);
     const early = await g.S(() => S.pk && S.pk.ph);
     t.ok('in bullet time, a tap before anything is marked does nothing: it goes on', early === 'draw', String(early));
     for (const id of ids.slice(0, 2)) await g.cut(down(await hand(g, id)), 3);
@@ -55,7 +55,7 @@ export default async function (t) {
     const m = await g.S(() => S.pk.marks.map((q) => q.k).sort().join(','));
     t.eq('two hands, one body: marks', m, 'cut,dis,dis');
     const t0 = await g.S(() => S.now);
-    await g.press(RX, 60);
+    await g.shu();
     await g.until(() => window.__engine.game.scenes.play.state.pk.ph !== 'draw', 200);
     const t1 = await g.S(() => S.now);
     t.ok('a tap ends bullet time at once: the replay starts', t1 - t0 < 0.3, `${(t1 - t0).toFixed(2)} s`);
@@ -68,7 +68,7 @@ export default async function (t) {
     const g = await run(t);
     await g.S(() => { S.inv = 99; S.impLog = []; return 1; });
     const id = await g.put('slash', RX + 150, { still: true });
-    await g.frames(5); await g.full(); await g.press(RX, 60);
+    await g.frames(5); await g.full(); await g.shu();
     await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
     await g.cut(down(await hand(g, id)), 3);
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 900);

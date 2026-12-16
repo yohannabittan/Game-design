@@ -4,7 +4,7 @@
 // Set up directly (and said here): night 4's ground with the waves off; the shuriken filled (S.focus = 1); his hearts held (S.inv) until the
 // blow is due, then let go (S.inv = 0); the striker placed (_kit.put) inside his range at that moment, already in his blow one frame before it
 // lands (state strike, st just under its hit time); a thrower likewise, his kunai leaving his hand that frame.
-import { put } from './_kit.mjs';
+import { put, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, G = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 async function stroke(g, a, b, fr = 4) { const A = await P(g, () => G.toScreen(arg[0], arg[1]), a), B = await P(g, () => G.toScreen(arg[0], arg[1]), b); await g.stroke(A.x, A.y, [[0, 0, 0], [fr, B.x - A.x, B.y - A.y]]); }
@@ -14,7 +14,7 @@ async function oneBT(g, w, h) {
   await g.frames(2);
   const id = await put(g, { kit: 'slash', dx: -170 });
   await P(g, () => { S.focus = 1; return 1; });
-  await g.tap(w * 0.5, h * 0.12);
+  await tapShu(g); // v0.37: the shuriken is the button
   await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.pk && S.pk.ph === 'draw'; }, 120);
   const hd = await P(g, () => G.marks(S.fighters.find((q) => q.id === arg)).hand, id);
   await stroke(g, [hd[0] - 10, hd[1] - 40], [hd[0] + 4, hd[1] + 14]);

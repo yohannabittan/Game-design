@@ -1,5 +1,5 @@
 // v0.11 A: the three kinds of kill (CUT -1, BEHEADED -2, BUTCHERED -3 for three strokes on one man), a CUT counting at any depth (v0.14.3), bullet time's three marks on every kind of fighter and what each stroke of it becomes, and throwers that never leap or throw unseen.
-import { duel, put, into, cut as cutStroke } from './_kit.mjs';
+import { duel, put, into, cut as cutStroke, tapShu } from './_kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, T = window.__engine.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const marks = (g, id) => P(g, () => { const e = S.fighters.find((f) => f.id === arg); const m = geo.marks(e); return { head: m.head, r: m.r, chest: m.chest, hand: m.hand }; }, id);
@@ -70,7 +70,7 @@ export default async function (t) {
     const ids = [await put(g, { kit: 'throw', dx: -170, tell: 0.05 }), await put(g, { kit: 'slash', dx: 160, tell: 0.05 }), await put(g, { kit: 'throw', dx: 280, tell: 0.05 })];
     const ms = []; for (const id of ids) ms.push(await marks(g, id));
     await P(g, () => { S.inv = 99; S.focus = 1; S.bal = 0; return 1; });
-    const c = await g.ev(() => ({ x: window.__engine.w / 2, y: 30 })); await g.tap(c.x, c.y);
+    await tapShu(g); // v0.37: the shuriken is the button
     await g.until(() => { const pk = window.__engine.game.scenes.play.state.pk; return pk && pk.ph === 'draw'; }, 120);
     await flick(g, ms[0].head, [-1, 0.1], 25); // through the first one's head, from in front (his raised hand is behind it)
     for (const d of [[1, 0.2], [0, 1], [1, -0.5]]) await flick(g, ms[1].chest, d, 40); // three across the swordsman
@@ -129,7 +129,7 @@ export default async function (t) {
     {
       const g = await duel(t, {}); await ninja(g, 170);
       await P(g, () => { S.focus = 1; return 1; });
-      const c = await g.ev(() => ({ x: window.__engine.w / 2, y: 30 })); await g.tap(c.x, c.y);
+      await tapShu(g); // v0.37: the shuriken is the button
       await g.until(() => { const pk = window.__engine.game.scenes.play.state.pk; return pk && pk.ph === 'draw'; }, 120);
       await g.down(200, 200, 3); await g.frames(1); await g.move(230, 230, 3); await g.frames(20);
       const left = () => P(g, () => ({ rem: geo.btLeft(), ph: S.pk && S.pk.ph, t: S.pk && S.pk.t, lim: S.pk && S.pk.limit, down: S.down }));

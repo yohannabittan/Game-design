@@ -2,8 +2,8 @@
 // stroke resets only that step's fighter; nothing costs a heart, scores or writes to the export; lesson 3's ring on the fist and none in a
 // night; lesson 4 (v0.10.1) is a throw held in the air, then again at two-thirds speed, and moves on kindly after three misses; lesson 5 resolves through bullet time and offers a
 // bloodless try once more; the words fit above the fighters at both sizes; night 1 begins fresh, and plays the same after the lesson.
-import { noLesson, tapStage, into } from './_kit.mjs';
-import { L, scene, menuReady, toNight1, waitStep, man, cutBody, cutKunai, cutHand, shot, cutShotAt } from './_lesson-kit.mjs';
+import { noLesson, tapStage, tapShu, into } from './_kit.mjs';
+import { L, scene, menuReady, toNight1, waitStep, man, cutBody, cutKunai, cutSteel, cutHand, shot, cutShotAt } from './_lesson-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const run = (g) => P(g, () => ({ lives: S.lives, score: S.score, clock: S.clock, focus: S.focus, results: E.ledger.entries.filter((e) => e.k === 'result').length, bestBT: E.save.get('bestBT', 0) }));
@@ -75,9 +75,9 @@ export default async function (t) {
     // lesson 2: going round first asks for the blade; the clank shows "you are open", and his blow does nothing
     m = await man(g); await cutBody(g, m); await g.frames(3);
     t.eq('lesson 2: a cut that goes round it first asks for his blade', (await L(g)).next || (await L(g)).line, 'NOW STRIKE HIS BLADE.');
-    await waitStep(g, 1); m = await man(g); await cutKunai(g, m); await g.frames(10); // the clank's hit-stop first
+    await waitStep(g, 1); m = await man(g); await cutSteel(g, m); await g.frames(10); // the clank's hit-stop first
     const op = await P(g, () => ({ line: geo.lesson().line, exp: S.rn.exp > 0 }));
-    t.ok('lesson 2: a stroke on the kunai clanks, the ronin is open, and the words say so', op.exp && op.line === 'STEEL BLOCKS. YOU ARE OPEN.', JSON.stringify(op));
+    t.ok('lesson 2 (v0.37.1: a swordsman): a stroke on his sword clanks, the ronin is open, and the words say so', op.exp && op.line === 'STEEL BLOCKS. YOU ARE OPEN.', JSON.stringify(op));
     await waitStep(g, 2);
     t.eq('lesson 2 passes once both are seen', (await L(g)).line, 'STRIKE HIS HAND, AND HE RUNS.');
     // lesson 3
@@ -115,11 +115,16 @@ export default async function (t) {
     t.eq('lesson 5: the shuriken is full', (await run(g)).focus, 1);
     await g.until(() => window.__engine.game.scenes.play.state.fighters.filter((f) => f.held).length === 3, 600);
     await tapStage(g, [437, 120]); await g.frames(3);
-    t.ok('lesson 5: a tap begins bullet time with the three held where they stand', await P(g, () => !!S.pk && S.pk.total === 3 && S.fighters.every((f) => f.held)), '');
+    const off = await P(g, () => ({ pk: !!S.pk, focus: S.focus }));
+    t.ok('lesson 5 (v0.37): a tap in the field does not begin bullet time and costs nothing', !off.pk && off.focus === 1, JSON.stringify(off));
+    const shu = await P(g, () => { const r = geo.shu(), v = E.game.scenes.play.view, sx = (v.hud.l + 28) * v.s + v.ox, sy = (v.hud.t + 66) * v.s + v.oy; return { r, in: sx > r.x && sx < r.x + r.w && sy > r.y && sy < r.y + r.h }; });
+    t.ok('lesson 5: its ring and ghost tap are on the shuriken, inside its button', shu.in, JSON.stringify(shu));
+    await tapShu(g); await g.frames(3);
+    t.ok('lesson 5: a tap on the shuriken begins bullet time with the three held where they stand', await P(g, () => !!S.pk && S.pk.total === 3 && S.fighters.every((f) => f.held)), '');
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 900); await g.frames(2);
     t.eq('lesson 5: nobody disarmed: "try for the hands", once more', (await L(g)).next || (await L(g)).line, 'TRY FOR THE HANDS.');
     await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.focus === 1 && S.fighters.filter((f) => f.held).length === 3; }, 900);
-    await tapStage(g, [437, 120]); await g.frames(30);
+    await tapShu(g); await g.frames(30); // v0.37: the shuriken is the button
     const hands = await P(g, () => S.fighters.map((e) => geo.handW(e)));
     // v0.12: two on one side and one on the other (on the roof two stand right; at the hermitage two stand left): one stroke through the pair, nearest first, then the one
     const rt = hands.filter((p) => p[0] > 437), lf = hands.filter((p) => p[0] < 437), sd = rt.length === 2 ? 1 : -1, two = (sd > 0 ? rt : lf).sort((a, b) => sd * (a[0] - b[0])), one = sd > 0 ? lf : rt;
@@ -197,6 +202,6 @@ export default async function (t) {
     };
     const a = await night(true), b = await night(false);
     t.eq('night 1 after the lesson judges the same strokes exactly as without it', a, b);
-    t.ok('and they were a kill, a disarm and a clank', b[0][1] === 1 && b[1][2] === 1 && b[2][3] === 1, JSON.stringify(b));
+    t.ok('and they were a kill, a disarm and (v0.37: a kunai in the fist is his hand; it was a clank) a second disarm, no clank', b[0][1] === 1 && b[1][2] === 1 && b[2][2] === 2 && b[2][3] === 0, JSON.stringify(b));
   }
 }

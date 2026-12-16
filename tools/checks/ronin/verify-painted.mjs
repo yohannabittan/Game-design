@@ -1,7 +1,7 @@
 // The verifier's checks for Ronin v0.3 (prd-v0.3.md section 5), written from the acceptance list: the cut pose on the frame the finger
 // moves, even for a short sloppy flick; the sash never changing a whole night that an auto-player fights through (bullet time included);
 // a painting that arrives late or never; and a stroke that clearly crosses a running ninja's body is not punished on his kunai.
-import { duel, put, fighter } from './_kit.mjs';
+import { duel, put, fighter, tapShu } from './_kit.mjs';
 import { startNight } from './_road.mjs';
 
 const pose = (g) => g.ev(() => { const P = window.__engine.game.scenes.play, r = P.geo.ron(); return { p: r && r.p, mode: P.state.rn.mode }; });
@@ -47,7 +47,7 @@ export default async function (t) {
       // off the screen's edge, began on the pause button and paused the night (v0.17); he is cut once he has dropped
       const tg = await g.ev(() => { const P = window.__engine.game.scenes.play, S = P.state; if (S.over) return null; if (S.focus >= 1 && !S.pk) return { tap: true }; let b = null; for (const e of S.fighters) if (!e.dead && !P.geo.hid(e) && !['walkh', 'run', 'cr'].includes(e.state) && Math.abs(e.x - 437) < 400 && (!b || Math.abs(e.x - 437) < Math.abs(b.x - 437))) b = e; return b ? { x: b.x, y: b.y - 50 } : { idle: 1 }; });
       if (!tg) break;
-      if (tg.tap) { const c = await scr(g, [437, 120]); await g.tap(c.x, c.y); continue; }
+      if (tg.tap) { await tapShu(g); continue; } // v0.37: the shuriken is the button
       if (tg.idle) continue;
       const a = await scr(g, [tg.x - 40, tg.y - 10]), b = await scr(g, [tg.x + 40, tg.y + 10]);
       if (await g.ev((a) => { const E = window.__engine; return E.hit(E.game.scenes.play.geo.pauseRect(E), a); }, a)) continue;

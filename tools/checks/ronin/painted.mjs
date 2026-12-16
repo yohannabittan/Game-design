@@ -1,6 +1,6 @@
 // The painted ronin and ninja (PRD v0.3, section 5): painted from the first frame; a stroke puts him in a cut pose on the frame the finger
 // moves; his forearms reach his sleeves; a stroke through any visible part of a painted ninja kills him in every pose and arrival, one that
-// misses his painting by more than the cut radius does not; the kunai he holds is steel; the cut splits along the stroke; the sash changes
+// misses his painting by more than the cut radius does not; the kunai he holds is his hand (v0.37; it was steel); the cut splits along the stroke; the sash changes
 // nothing about play; with a painting that will not load, the game plays with v0.2's drawn figure.
 import { duel, S } from './_kit.mjs';
 
@@ -85,15 +85,16 @@ export default async function (t) {
     t.ok(`a stroke wide of his painting by more than the cut radius does not cut him (${name})`, await alive(g, id) && (await S(g, (S) => S.rn.exp)) === 0);
   }
 
-  // 6. the kunai in his fist is steel: before the glint it bites back (0.3 s), in the swing it parries
-  for (const [name, o, want] of [['run-1', { ph: 1.5 }, 'exposed'], ['run-2', { ph: -1.5 }, 'exposed'], ['tell before the glint', { state: 'tell', st: 10 }, 'exposed'], ['tell in the swing', { state: 'tell', st: 80 }, 'parried']]) {
+  // 6. v0.37: the kunai in his fist is his hand (it was steel: before the glint it bit back 0.3 s, in the swing it parried): a stroke onto its tip
+  // disarms him, in his run, before the glint and in his swing, and never exposes the ronin
+  for (const [name, o] of [['run-1', { ph: 1.5 }], ['run-2', { ph: -1.5 }], ['tell before the glint', { state: 'tell', st: 10 }], ['tell in the swing', { state: 'tell', st: 80 }]]) {
     await clear(g);
     const id = await pin(g, { dx: 170, ...o });
     const s = await geo(g, () => { const e = S.fighters.find((x) => x.id === arg), k = geo.nKunai(e).s, b = geo.bodySeg(e), m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], t = [k[2], k[3]], L = Math.hypot(t[0] - m[0], t[1] - m[1]); return [[t[0] + (t[0] - m[0]) / L * 45, t[1] + (t[1] - m[1]) / L * 45], [t[0] - (t[0] - m[0]) / L * 3, t[1] - (t[1] - m[1]) / L * 3]]; }, id);
     await geo(g, () => { const e = S.fighters[0]; e.marked = false; if (e.state === 'adv') e.held = true; return 1; }); // v0.11: a thrower this close winds up at once; held, he stays in his run
     await stroke(g, s[0], s[1], 3);
     const r = await geo(g, () => ({ exp: S.rn.expMax, open: S.rn.exp > 0, st: S.fighters[0] && S.fighters[0].state, dead: !S.fighters.length || S.fighters[0].dead }), id);
-    t.ok(`a stroke onto the painted kunai (${name}) is steel: ${want}`, !r.dead && (want === 'exposed' ? r.open && r.exp === 0.3 : !r.open && (r.st === 'knock' || r.st === 'recover')), JSON.stringify(r));
+    t.ok(`a stroke onto the painted kunai (${name}) is his hand: disarmed, not exposed`, !r.dead && !r.open && r.st === 'reel', JSON.stringify(r));
     await g.frames(40);
   }
 
