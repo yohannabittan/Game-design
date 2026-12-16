@@ -240,5 +240,6 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-16,Ronin v0.35 verifier: the duel is a fight,verify,claude-opus-5-5,60,yes,,,real strokes against the reworked duel: rush and slowed swing; guard and break; sides; lessons; screens; frame time
 2026-12-16,Ronin v0.35.1: the duel after its verifier,build,claude-sonnet-5-5,40,yes,,,the bat hit-stop and shake put back; knives fall when he breaks; the export field; blade tip in view; break buzz; fooled gives a mark back and a hit no longer does; faced after a cross
 2026-12-16,Ronin v0.37.1: throwers wait 1.6 s; the lesson teaches a sword,build,claude-sonnet-5-5,30,yes,,,minSeen 1.6; the first lesson blade step taught with a swordsman; noHand removed
-2026-12-16,Ronin v0.37 verifier: the shuriken button; kunai; the lesson,verify,claude-opus-5-5,60,,,,real taps and strokes against v0.37 and v0.37.1
+2026-12-16,Ronin v0.37 verifier: the shuriken button; kunai; the lesson,verify,claude-opus-5-5,60,yes,,,real taps and strokes against v0.37 and v0.37.1
 2026-12-16,Ronin v0.39: the men walk; painted armour and rush poses; the duel shuriken button,build,claude-opus-5-5,150,yes,,122,three walk paintings for five men; the student plates painted; rush lunge and slide poses; the duel slow-time from the shuriken button
+2026-12-16,Ronin v0.38 verifier: the second button; stasis; corrosion; the eaten heart,verify,claude-opus-5-5,60,,,,real taps and strokes against v0.38 merged onto v66
