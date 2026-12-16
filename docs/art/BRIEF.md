@@ -1370,6 +1370,14 @@ Nothing may imitate a known artwork, a real place, a real person, a real crest o
 
 Nothing may imitate a known artwork or any show's, film's or game's design. No writing.
 
+### Pack 58: Ronin, one pose of him: taking something to his mouth (added 2026-12-16; about US$0.3; straight to final; stop if the ledger would pass US$116.50)
+
+**For:** `docs/games/ronin/prd-v0.38.md`, item 8. The designer, 2026-12-16: when he reaches BLOOD "you just get an animation where he grabs a butchered guys heart and eats it and it refills the hearts". The heart itself is drawn by the game as a red glow; this pack is only his pose. The designer is away; nothing waits for a pick. If the image service refuses the picture, note it, make at most one further try, and go on.
+
+**One painting, `docs/art/final/ronin/ronin-eat.png`,** made as his other poses were (`ronin-ready.png` as the reference, `images/edits`; the Pack that made `ronin-ready`, `-windup`, `-cut-*`, `-exposed`, `-sheathe` and its handoff say how: the same man, hat, robe, manner, canvas, scale, ground line and keying): **he stands as in `ronin-ready`, his sword lowered in his right hand at his side, his head tipped back under the straw hat, and his free left hand raised to his mouth, fingers closed around something small** (the hand at his mouth is empty in the painting or holds only a dark small shape; the game lays its red glow there). Seen from the same side as `ronin-ready`. No sword in the picture if his other poses have none (the game lays it on his fist). No blood, no writing.
+
+**Sheet `docs/art/candidates/ronin/sheet-58.png`:** `ronin-ready` and `ronin-eat` side by side at game size over the forest's place and at 3x. **Handoff `docs/art/HANDOFF-ronin-pack58.md`:** the file's size, his base point and scale as his other poses give them, and measured by code: his sword fist, the hand at his mouth (where the glow goes), his hat's boxes and his eye point as `RP` in `games/ronin/src/game.js` holds them for the other poses.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.

@@ -17,13 +17,14 @@ What is true today (`RULES.md`, the powers): WIND and SWORD, the first level on 
 5. **Blood: corrosion** (`power2.corrode.secs`, first value 5 s). **Armour melts; blades do not** (the designer). Every plate and helm on every man on screen, and on every man who arrives while it lasts, runs off him and is gone for good: he can be cut, beheaded and butchered like an unarmoured man, and a stroke on where a plate was does not bounce. His sword, club or pole is untouched: it still blocks, he still fights. Its look: dark red, wet: a red ring goes out from him, the plates sag and drip away.
 6. **Stacking with bullet time is the point.** Bullet time started during stasis has both waves in it (the stopped men and the newcomers). Bullet time started during corrosion finds the armoured men bare. While bullet time is open the stasis's clock waits.
 7. **Shown, not told:** the first time on a save the icon fills, it pulses and its line reads TAP; after that it only pulses. The moment a power is used has its own short sound and a small hit-stop.
-8. **Everything else stays:** LIGHT's circles, BLOOD's hearts, FIRE and VOID. At FIRE the bloodlusty icon is there; at VOID the merciful one.
+8. **BLOOD's hearts come from a heart.** The designer, 2026-12-16: "If we're going to do blood thirsty heart recovery I think we should consider having the character eat an enemy heart ... when you hit blood you just get an animation where he grabs a butchered guys heart and eats it and it refills the hearts obviously not that you need to do it by hand leaving yourself open". So the power is today's (the first time BLOOD is reached on a night, every lost heart comes back, once) and only its moment changes: from the man whose fall brought him to BLOOD a small red heart (drawn in code: a dark red glow with a bright core, beating twice) lifts and flies to his hand; he takes it to his mouth (the painted pose `ronin-eat`, Art Pack 58; if it is missing, his standing pose with the glow going to his head) and the hearts fill as it goes out, with a red edge to the screen and a low beat. It takes about `power.eat` (first value 0.9 s), the world slowed to a crawl for it and **nothing can hurt him while it plays**; it is never a thing the player does by hand. With no heart lost, it plays the same and the three hearts swell. In place of today's sparks.
+8b. **Everything else stays:** LIGHT's circles, FIRE and VOID. At FIRE the bloodlusty icon is there; at VOID the merciful one.
 9. **A key for desktops:** E does what a tap on the icon does (Space stays the shuriken).
 10. **The export** gains, per night, how many times each power was used and how many men were in each.
 
 ## Out of bounds
 
-The duel (no second button there). The save. The nights' men and waves. The levels' numbers. `engine.js`. No new art files (the two icons are drawn in code, in the shuriken's manner).
+The duel (no second button there). The save. The nights' men and waves. The levels' numbers. `engine.js`. No new art files but `ronin-eat` (Art Pack 58's one pose, converted as his other poses are); the two icons are drawn in code, in the shuriken's manner.
 
 ## Acceptance (real taps and strokes through the input path, literals)
 
@@ -36,10 +37,11 @@ The duel (no second button there). The save. The nights' men and waves. The leve
 7. Both buttons and the hearts are whole and apart at 667x375, 844x390 and 874x402, each target at least 64 x 64 screen px, nothing judged under either.
 8. With the second button never tapped, nights 1 to 6 play exactly as on the build before this one (the same recorded strokes, the same result).
 9. Frame time with twelve men stopped, and with six men's armour melting, at 4x throttle within 1.5 ms of the same moment without the power.
-10. `RULES.md` and `CODEMAP.md` updated; a check `power2.mjs`; stills and a GIF of each power alone and stacked with bullet time in `docs/games/ronin/frames-v38/`; `npm run smoke` exits 0; `node tools/codemap.mjs ronin --check` passes.
+10. Reaching BLOOD with one heart left: the heart rises from the man who fell, he eats, three hearts show by the end of it; a blow timed to land during it does not; the fight goes on at once after; with the painted pose blocked it still plays. A still and a GIF of it.
+11. `RULES.md` and `CODEMAP.md` updated; a check `power2.mjs`; stills and a GIF of each power alone and stacked with bullet time in `docs/games/ronin/frames-v38/`; `npm run smoke` exits 0; `node tools/codemap.mjs ronin --check` passes.
 
 ## Open, taken the simplest way
 
-- **BLOOD's hearts stay** beside corrosion; whether that is too much for the red side is for play.
+- **BLOOD's hearts stay** beside corrosion, now by the eaten heart; whether that is too much for the red side is for play.
 - **How long, how fast it fills:** first numbers above; the designer's to tune by play.
 - **Whether two buttons in one corner are comfortable in a fight** is for play; the second could move to the other top corner by one number.
