@@ -31,7 +31,7 @@ export function inAt(p, c, out = 60, past = 12) { const [ux, uy] = norm(p[0] - c
 // Returns the numbers of the try.
 export async function plain(g, policy = 'white', { maxFrames = 60 * 240, parryAt = 0.5, onFrame, swipe = false, stubborn = false } = {}) {
   const out = { blows: [], knives: [], strokes: 0, end: null, secs: 0, hearts: 0, stages: [], minWind: 9, stuck: null, misses: 0 };
-  let lastBlow = null, struckOpen = -1, openSeen = 0, lastKn = 0, idleSince = 0, lastPh = '';
+  let lastBlow = null, lastStroke = -9, lastKn = 0, idleSince = 0, lastPh = '';
   for (let f = 0; f < maxFrames; f++) {
     const d = await D(g);
     if (!d) { out.end = 'left'; break; }
@@ -39,8 +39,8 @@ export async function plain(g, policy = 'white', { maxFrames = 60 * 240, parryAt
     if (d.over) { out.end = d.over; out.secs = d.fightT; out.hearts = d.lives; out.n = d.n; out.white = d.white; out.red = d.red; out.stage = d.stage; break; }
     if (!out.stages.includes(d.stage)) out.stages.push(d.stage);
     // a new blow: note its wind-up (the time the player has to see it)
-    if (d.ph === 'wind' && (!lastBlow || lastBlow.t0 !== d.fightT - d.t || lastPh !== 'wind')) {
-      if (lastPh !== 'wind') { lastBlow = { tk: d.tk, stage: d.stage, wdur: d.wdur, lead: d.lead, t0: d.fightT - d.t, intro: d.intro, parried: false }; out.blows.push(lastBlow); if (!d.intro && d.tk !== 'lesson') out.minWind = Math.min(out.minWind, d.wdur); }
+    if (d.ph === 'swing' && (!lastBlow || lastBlow.t0 !== d.fightT - d.t || lastPh !== 'swing')) {
+      if (lastPh !== 'swing') { lastBlow = { tk: d.tk, stage: d.stage, wdur: d.wdur, lead: d.lead, t0: d.fightT - d.t, intro: d.intro, parried: false }; out.blows.push(lastBlow); if (!d.intro && d.tk !== 'lesson') out.minWind = Math.min(out.minWind, d.wdur); }
     }
     lastPh = d.ph;
     if (d.kn.length > lastKn) for (let i = lastKn; i < d.kn.length; i++) out.knives.push({ stage: d.stage, at: d.fightT, x: d.kn[i][0], vx: d.kn[i][2] });
@@ -52,7 +52,7 @@ export async function plain(g, policy = 'white', { maxFrames = 60 * 240, parryAt
     const kn = d.kn.find((k) => Math.abs(k[0] - 437) < 150 && Math.abs(k[0] - 437) > 40);
     if (kn) { const ahead = [kn[0] + kn[2] * 0.03, kn[1] + kn[3] * 0.03]; await sweep(g, [ahead[0], ahead[1] - 45], [ahead[0], ahead[1] + 45], 2); out.strokes++; continue; }
     if (d.ph === 'stagger') { const sd = Math.sign(c[0] - 437) || 1; await sweep(g, [c[0] - sd * 70, c[1] - 30], [c[0] + sd * 40, c[1] + 20], 3); out.strokes++; await g.frames(2); continue; }
-    if (d.open > 0 && struckOpen !== openSeen && (policy !== 'none' || d.openKind === 'lesson')) {
+    if (d.open > 0 && d.openT > 0.25 && d.fightT - lastStroke > 0.25 && d.bs < (d.openKind === 'lesson' ? 1 : 3) && (policy !== 'none' || d.openKind === 'lesson')) { // v0.35 (builder): a break takes up to three strokes, at a human's pace (was one stroke an opening)
       // in the lessons it learns what is still to learn (plates, the body, then the hand), unless stubborn; else the policy
       let want = policy;
       if (d.openKind === 'lesson' && !stubborn) want = (!d.seen.plate && d.plates.some((p) => p.on)) || !d.seen.body ? 'red' : 'white';
@@ -67,12 +67,10 @@ export async function plain(g, policy = 'white', { maxFrames = 60 * 240, parryAt
         const pm = z == null ? c : mid(d.plateAt[z].s);
         [a, b] = [[pm[0] + sd * 55, pm[1] - 25], [pm[0] - sd * 4, pm[1] + 2]]; // from behind him, where his fist is not
       }
-      if (d.openKind !== 'lesson') struckOpen = openSeen;
+      lastStroke = d.fightT;
       await sweep(g, a, b, 3); out.strokes++; await g.frames(1);
       continue;
     }
-    if (!(d.open > 0)) openSeen = d.fightT; // a new opening is told apart by its start
-    if (d.open > 0 && d.openT < 0.02) { openSeen = d.fightT; }
     if (d.win && lastBlow && !lastBlow.parried) {
       const tot = d.lead + d.hitT;
       if (d.toBlow <= tot * parryAt + 0.04) {
@@ -87,6 +85,6 @@ export async function plain(g, policy = 'white', { maxFrames = 60 * 240, parryAt
   if (!out.end) { const d = await D(g); out.end = 'timeout'; out.secs = d && d.fightT; out.hearts = d && d.lives; out.state = d && { ph: d.ph, line: d.line, white: d.white, red: d.red, plates: d.plates, stage: d.stage }; }
   return out;
 }
-export const ALLSEEN = ['parry', 'white', 'plate', 'body', 'tap', 'knifecut', 'sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap'];
+export const ALLSEEN = ['parry', 'white', 'plate', 'body', 'tap', 'knifecut', 'sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap', 'guard']; // v0.35 (builder): 'guard', the new rule's line shown
 export const FRESH4 = { __v: 13, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: true, memGlow: [], last: 3, nights: { 1: { best: 9, seals: { void: 'light' } }, 2: { best: 9, seals: { fire: 'blood' } }, 3: { best: 9, seals: { earth: 'earth' } } }, wear: { sword: 'e1' }, duels: {}, duelSeen: [] } };
 export async function enterDuel(g) { await g.ev(() => { window.__engine.setScene('play', { duel: true }); }); await g.until(() => window.__engine.game.scenes.play.geo.art().five.spear.ok, 600); await g.frames(5); }

@@ -398,38 +398,51 @@ const TUNING = {
     // fine (v0.29.1): the flame blade's points put in this far apart at most, so its edges tear finer than the finger's points; steps: how many
     // steps a line's colours fade in (one path each, not a stroke a segment)
     line: { life: [0.26, 0.025], ink: [1.6, 8.5], spat: 4, ember: 120, crystal: [4, 12], mote: 26, fine: 7, steps: 4 } },
-  // v0.30, a student's duel (the sketch's "game", "fair" and "full"; stage units and seconds). stop: the road's stop he waits at; seed: his
-  // strings' generator (one per try, from the try's count); need: each bar's length (v0.30.1: 18, was 12); plates: strokes each takes (shoulder, chest, thigh); dist:
-  // from the ronin; platePad: a plate is met this far outside its drawn edge (a thumb's slack); knock: how far a parry pushes him; openKa, staggerKa: his weapon's turn then (degrees); lead: the parry window before the
-  // blow lands (introLead for a move shown first); perfect: a parry this late, its opening perfectK as long; minWind: no wind-up shorter;
-  // stage: his speed by stage (v0.30.1: no tell, a feint's false wind-up and a knife's glint included, under minWind); intro: a move shown first, this much slower; wideK: what a stroke in the wide opening counts; hand: his fist's
-  // reach while open, from the opening's start to its end; open: how long each opening lasts; expose: how long the ronin is helpless after
-  // each mistake; charge: what fills the shuriken; slow: the tap's slowed time (s, speed, ease in, ease out); hold: hit-stops; lesson: the
-  // first blow's wind-up and window, before and after a first parry, and (v0.30.1) the blows a lesson waits before it moves on; blows: each blow's painting, wind-up, time to land, lunge, pull back,
-  // lean, sound, tell, weapon turn in wind-up and strike; feint: the false wind-up and the hitch before the true blow; knife: speeds by stage,
-  // its tell, the second knife's delay; leap: time, height, crouch; stageBeat: step back, its time, the stillness; gap: the pauses of his
-  // turn; end: the spared man's kneel and bow, his walk off, the sheathe's start and each card's; bar: the bars at the foot (y, gap from the
-  // middle, between marks, size; v0.30.1 narrowed for 18 a side); mark: the stage strokes; word: the line's height; ledger (v0.30.1): the duel's
-  // lines the export may hold in all, and the latest try's blow-by-blow lines at most (the older tries keep their two); road: the student on the road (offset from the stop,
-  // touch box w and h, painting scale); blunt (v0.32.1): the red bar with the practice sword worn: its alpha, and the stroke through it (rise, width)
-  duel: { stop: 4, seed: 30, hearts: 3, need: 18, plates: [2, 3, 2], platePad: 5, dist: 210, knock: 30, openKa: -50, staggerKa: 40,
-    lead: 0.7, introLead: 0.9, perfect: 0.19, perfectK: 1.5, minWind: 0.55, stage: [1, 0.92, 0.82], intro: 1.45, wideK: 2, hand: [34, 18],
-    open: { mid: 0.6, last: 0.8, wide: 1.5, knife: 0.55, slow: 1.1, lesson: 7 }, expose: { early: 0.4, fool: 0.8, body: 0.4 },
-    charge: { parry: 0.15, perfect: 0.3, knife: 0.15 }, slow: { secs: 3.2, speed: 0.32, ramp: 0.1, out: 0.25 }, hold: { perfect: 0.1, crack: 0.05, off: 0.09 },
-    lesson: { wind: [1.7, 1.3], lead: [1.05, 0.85], tries: 3 },
+  // v0.30, a student's duel (stage units and seconds); v0.35, the duel is a fight (prd-v0.35.md). stop: the road's stop he waits at; seed: his
+  // strings' generator (one per try, from the try's count); need: each bar's length; plates: strokes each takes (shoulder, chest, thigh);
+  // nearR: on his right a little nearer too (v0.35.1: the raised blade's tip stays inside the view); nearL: on his left the swing is fought this much nearer the ronin (near and dist less it), so his raised halberd's far end never comes under the shuriken (v0.35, 2026-12-16);
+  // dist: from the ronin where a blow is struck from (then the strike's lunge); near: where a rush ends and the wind-up's last steps begin; far:
+  // his ground between rushes (he begins there, crosses to it and steps back to it), near the view's edge; edge: never further (his back
+  // stays in the view at 667x375); throw: how far a parry throws him back (he slides, throwT); again: the longest he waits after a throw before
+  // he comes again; guard: his guard's marks by stage (a parry takes one, a PERFECT two, a knife cut one; a blow landed gives one back);
+  // platePad: a plate is met this far outside its drawn edge; openKa, staggerKa: his weapon's turn in a break and a stagger (degrees);
+  // perfect: a bat this late in his swing (real seconds), a break by it perfectK as long;
+  // minWind: no swing shorter in real time (no feint's swing nor a knife's glint either); stage: his speed by stage; intro: a move shown first,
+  // this much slower; hand: his fist's reach while open, from the break's start to its end; open: the break (break: how long; strokes: how
+  // many count; tail: how long he stays open after the last, or after a lesson's asked stroke; lesson: a lesson's break); expose: how long
+  // the ronin is helpless after each mistake; charge: what fills the shuriken; slow: the tap's slowed time (s, speed, ease in, ease out);
+  // hold: hit-stops (brk: the break); lesson: the first blows' swing (real seconds), before and after a first parry, the blows a lesson waits
+  // before it moves on, his guard in the lessons, his rush's speed there; swing (v0.35, amended): his swing in slowed time: the world's
+  // speed, its real length (times the blow's k and the stage's speed), a feint's; move (v0.35): rush speeds by kind (run: the overhead, slide: the
+  // sweep, lunge: the thrust), the throw's slide, the step back after a blow lands, the reel back at a break and its time, his pacing speed
+  // and width between blows, the run's bob, the time of one step (DPOSE's pairs); blows: the swing's length (k), lunge, lean,
+  // sound, tell, weapon turn at the swing's start and end, the rush's kind (his painting for each moment is DPOSE); feint: (unused), the
+  // hitch before the true blow, how far he steps back in it, how far its swing goes before it stops; knife: speeds by stage, near: slowed time this near, its tell, the second knife's delay; leap: time, height,
+  // crouch, a cross's time; stageBeat: the step back's time, the stillness; gap: his first pause, after a landing; gmark: his guard's marks
+  // (size, apart, above his head, never higher than top below the view's top); end: the spared man's kneel and bow, his walk off, the
+  // sheathe's start and each card's; bar: the bars at the foot (y, gap from the middle, between marks, size; v0.35: points to a mark, a
+  // pole's single point fills half of one); mark: the stage strokes; word:
+  // the line's height; ledger (v0.30.1): the duel's lines the export may hold in all, and the latest try's blow-by-blow lines at most; road:
+  // the student on the road (offset from the stop, touch box w and h, painting scale); blunt (v0.32.1): the red bar with the practice sword
+  duel: { stop: 4, seed: 30, hearts: 3, need: 36, plates: [1, 2, 1], platePad: 5, dist: 200, near: 222, nearL: 45, nearR: 14, far: 280, edge: 352, throw: 130, again: 0.35, guard: [3, 4, 5],
+    openKa: -50, staggerKa: 40, perfect: 0.19, perfectK: 1.5, minWind: 0.55, stage: [1, 0.92, 0.82], intro: 1.45, hand: [34, 18],
+    open: { break: 2.2, strokes: 3, tail: 0.3, lesson: 7 }, expose: { early: 0.4, fool: 0.8, body: 0.4 },
+    charge: { parry: 0.15, perfect: 0.3, knife: 0.15 }, slow: { secs: 3.2, speed: 0.32, ramp: 0.1, out: 0.25 }, hold: { perfect: 0.1, crack: 0.05, off: 0.09, brk: 0.16 },
+    lesson: { swing: [1.6, 1.2], tries: 5, guard: 2, run: 0.5 }, swing: { slow: 0.25, real: 0.75, feint: 0.6 },
+    move: { run: 420, slide: 460, lunge: 600, throwT: 0.38, back: 0.42, reel: 40, reelT: 0.28, pace: 60, paceW: 30, bob: 6, step: 0.16 },
     blows: {
-      chop: { pose: 'tell', wind: 0.95, hit: 0.12, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 },
-      sweep: { pose: 'strike', wind: 0.9, hit: 0.13, lunge: 60, coil: -8, lean: 0, snd: 'hop', tell: 'low', ka: -40, kaS: 8 },
-      thrust: { pose: 'guard', wind: 0.6, hit: 0.07, lunge: 88, coil: -26, lean: -0.05, snd: 'tink', tell: 'aim', ka: 0, kaS: 0 },
-      chopQ: { pose: 'tell', wind: 0.62, hit: 0.1, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 },
-      chopF: { pose: 'tell', wind: 0.55, hit: 0.1, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 },
-      lesson: { pose: 'tell', wind: 1.7, hit: 0.12, lunge: 34, coil: 0, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0 } },
-    feint: [0.5, 0.38], strikeRest: 0.2,
-    knife: { v: [400, 400, 470], intro: 1.6, r: 22, reach: 22, tell: 0.62, second: 0.3, after: 0.15, after2: 0.4 },
-    leap: { secs: 0.55, h: 150, crouch: 0.4 }, stageBeat: [140, 0.45, 0.9],
-    gap: { first: 0.9, inString: 0.05, string: 1.25, knockMid: 0.28, knockEnd: 0.9, counter: 1.1, after: 0.7, slow: 0.9, recover: 0.4, land: 0.35 },
+      chop: { k: 1, lunge: 34, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0, run: 'run' },
+      sweep: { k: 1, lunge: 60, lean: 0, snd: 'hop', tell: 'low', ka: -40, kaS: 8, run: 'slide' },
+      thrust: { k: 0.9, lunge: 88, lean: -0.05, snd: 'tink', tell: 'aim', ka: 0, kaS: 0, run: 'lunge' },
+      chopQ: { k: 0.85, lunge: 34, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0, run: 'run' },
+      chopF: { k: 0.85, lunge: 34, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0, run: 'run' },
+      lesson: { k: 1, lunge: 34, lean: 0.09, snd: 'slash', tell: 'high', ka: 115, kaS: 0, run: 'run' } },
+    feint: [0, 0.38, 24, 0.45], strikeRest: 0.2,
+    knife: { v: [400, 400, 470], intro: 1.6, r: 22, reach: 22, near: 110, tell: 0.62, second: 0.3, after: 0.15, after2: 0.4 },
+    leap: { secs: 0.55, h: 150, crouch: 0.4, cross: 0.75 }, stageBeat: [0.45, 0.9],
+    gap: { first: 0.9, land: 0.45 }, gmark: { r: 5.5, gap: 15, up: 22, top: 30 },
     end: { kneel: 0.5, hold: 0.8, bow: [0.8, 0.16], walk: 110, fade: 1.1, sheathe: 0.6, sparedCard: 1.6, fellCard: 1.1, lostCard: 2.1, wake: 0.3 },
-    bar: { y: 366, mid: 18, gap: 11, r: 4.3 }, blunt: { dim: 0.35, tilt: 5, w: 2.4 }, mark: [437, 24], word: 80, flyDur: 0.65, ledger: [30, 24],
+    bar: { y: 366, mid: 18, gap: 11, r: 4.3, per: 2 }, blunt: { dim: 0.35, tilt: 5, w: 2.4 }, mark: [437, 24], word: 80, flyDur: 0.65, ledger: [30, 24],
     road: [-80, 6, 48, 56, 0.036] },
 };
 const T = TUNING, ST = T.stage;
@@ -3647,7 +3660,7 @@ function fit(E) {
 const toStage = (v, p) => ({ x: (p.x - v.ox) / v.s, y: (p.y - v.oy) / v.s });
 function drawScene(ctx, E, v) {
   cx = ctx; const pk = S.pk; DS = v.s * E.dpr;
-  IV = pk ? (pk.ph === 'in' ? ease(pk.t / T.bt.ramp) : (pk.ph === 'fall' ? ease(1 - pk.t / 0.9) : 1)) : (S.duel && S.duel.slow ? duelIV() : 0); // v0.30: the duel's slowed time looks as bullet time does
+  IV = pk ? (pk.ph === 'in' ? ease(pk.t / T.bt.ramp) : (pk.ph === 'fall' ? ease(1 - pk.t / 0.9) : 1)) : (S.duel ? duelIV() : 0); // v0.30: the duel's slowed time looks as bullet time does
   RIMC = IV > 0.01 ? lc('#f6cfba', BTL.rim, IV) : '#f6cfba';
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
   if (IV <= 0 || IV >= 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, sk[0] * v.s * E.dpr, sk[1] * v.s * E.dpr); ctx.drawImage(worldLayer(E, v, IV >= 1), 0, 0); ctx.restore(); }
@@ -6168,10 +6181,12 @@ function sealCard(ctx, E, v, held) { // the ladder, top to bottom, each icon wit
 }
 // =====================================================================================================================================
 // v0.30 (prd-v0.30.md): a student's duel. The halberdier at the road down, fought alone on its ground, from the sketch the designer judged
-// (sketches/duel3.html). A parry across his weapon in the last part of his wind-up knocks the blow aside and opens him; while he is open a
-// stroke on his front hand (2) or his weapon (1) fills the white bar (mercy: full, he drops the pole and kneels), and a stroke on a plate cracks
-// it until it flies, then the body where it was fills the red bar (full, he staggers; one stroke through him and he falls). His blows come in
-// strings drawn from a seeded generator, faster each of three stages. The first blows teach, in the fight; what was learnt is kept (duelSeen).
+// (sketches/duel3.html). v0.35 (prd-v0.35.md), the duel is a fight: every blow is a rush from his far ground; a parry across his weapon in
+// the last part of his wind-up knocks it away and throws him back, and takes a mark of his guard; the parry that takes the last breaks him
+// open for a few strokes: his front hand (2) or his weapon (1) fill the white bar (mercy: full, he drops the pole and kneels), a stroke on a
+// plate cracks it until it flies, then the body where it was fills the red bar (full, he staggers; one stroke through him and he falls). Then
+// his guard is whole again and he crosses to the ronin's other side. His blows come in strings drawn from a seeded generator, faster each of
+// three stages. The first blows teach, in the fight; what was learnt is kept (duelSeen).
 // The duel is the play scene with S.duel set: the place, the ronin, the strokes, the hearts and the hurt, pause and the tap are the night's;
 // the man is a spear fighter (spawn) kept out of S.fighters, his pose and weapon angle set by the duel (e.pose, e.dka), judged against his
 // painting, fist, pole and blade here (duelTest), never by the night's rules. Plates are drawn in code (DPL: capsules in his painting's pixels).
@@ -6185,13 +6200,23 @@ const DPL = {
   strike: [[652, 404, 682, 466, 46], [592, 438, 476, 520, 66], [536, 590, 628, 642, 38]],
   reel: [[480, 268, 496, 344, 44], [392, 290, 428, 418, 70], [528, 470, 672, 522, 38]],
 };
-// the strings he chains, by stage (data: each a list of moves; makeRng picks one each string, never the same twice running)
+// v0.35: which of his paintings each moment of the fight shows: one painting, a pair stepped in turn (move.step), or one per blow. A later step
+// (Art Pack 56: his painted run, lunge and slide) adds its paintings here, each with its plates in DPL.
+const DPOSE = {
+  pace: ['walk', 'guard'], back: ['walk', 'guard'], leave: ['walk', 'guard'], knife: ['walk', 'guard'],
+  rush: { chop: 'walk', chopQ: 'walk', chopF: 'walk', lesson: 'walk', sweep: 'strike', thrust: 'guard' },
+  wind: { chop: 'tell', chopQ: 'tell', chopF: 'tell', lesson: 'tell', sweep: 'strike', thrust: 'guard' },
+  strike: 'strike', thrown: 'reel', open: 'guard', stagger: 'guard', feint: 'tell', hitch: 'guard', crouch: 'strike', leap: 'walk', stage: 'guard',
+};
+const dPose = (D, k, blow) => { const p = DPOSE[k]; return typeof p === 'string' ? p : Array.isArray(p) ? p[Math.floor(D.stepT / T.duel.move.step) % 2] : p[blow] || 'guard'; };
+// the strings he chains, by stage (data: each a list of moves; makeRng picks one each string, never the same twice running); v0.35: he crosses
+// after every break, and in the third stage also in the middle of a string
 const DPLANS = [
   [['chop', 'chop'], ['sweep', 'chop', 'sweep'], ['chop', 'sweep', 'chop'], ['sweep', 'sweep', 'chop'], ['chop', 'chop', 'sweep']],
-  [['chop', 'thrust', 'sweep'], ['sweep', 'feint', 'chop'], ['thrust', 'sweep', 'chop', 'thrust'], ['knife', 'chop', 'sweep'], ['feint', 'chop', 'thrust'], ['cross', 'chop', 'sweep', 'thrust'], ['sweep', 'knife', 'thrust', 'chop'], ['thrust', 'thrust', 'sweep'], ['chop', 'feint', 'sweep', 'chop'], ['knife', 'sweep', 'feint']],
-  [['chop', 'thrust', 'sweep', 'chop', 'thrust'], ['knife2', 'sweep', 'chop', 'feint'], ['leap', 'thrust', 'sweep', 'chop'], ['feint', 'thrust', 'chop', 'sweep'], ['thrust', 'sweep', 'feint', 'chop', 'thrust'], ['knife', 'leap', 'sweep', 'thrust'], ['sweep', 'chop', 'knife2', 'thrust', 'chop'], ['cross', 'feint', 'thrust', 'sweep', 'chop'], ['leap', 'feint', 'chop', 'knife']],
+  [['chop', 'thrust', 'sweep'], ['sweep', 'feint', 'chop'], ['thrust', 'sweep', 'chop', 'thrust'], ['knife', 'chop', 'sweep'], ['feint', 'chop', 'thrust'], ['chop', 'sweep', 'thrust'], ['sweep', 'knife', 'thrust', 'chop'], ['thrust', 'thrust', 'sweep'], ['chop', 'feint', 'sweep', 'chop'], ['knife', 'sweep', 'feint']],
+  [['chop', 'thrust', 'sweep', 'chop', 'thrust'], ['knife2', 'sweep', 'chop', 'feint'], ['leap', 'thrust', 'sweep', 'chop'], ['feint', 'thrust', 'chop', 'sweep'], ['thrust', 'sweep', 'feint', 'chop', 'thrust'], ['knife', 'leap', 'sweep', 'thrust'], ['sweep', 'chop', 'knife2', 'thrust', 'chop'], ['chop', 'cross', 'feint', 'thrust', 'sweep'], ['leap', 'feint', 'chop', 'knife'], ['sweep', 'thrust', 'cross', 'chop']],
 ];
-const DNEW = ['sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap']; // each shown once alone, slower, its name large, before it joins the strings
+const DNEW = ['sweep', 'thrust', 'feint', 'knife', 'knife2', 'leap']; // each shown once alone, slower, its name large, before it joins the strings
 const DNAME = { lesson: 'THE BLOW', chop: 'OVERHEAD', sweep: 'LOW SWEEP', thrust: 'THRUST', feint: 'FEINT', knife: 'KNIFE', knife2: 'TWO KNIVES', cross: 'HE CROSSES', leap: 'HE LEAPS', chopQ: 'HE LEAPS', chopF: 'FEINT' };
 const DWHITE = '#fff4dc', DRED = '#ff4a3a', DBLUE = '#bfe6ff';
 const DTONE = { w: ['#d9cfc0', '#fff6ea'], r: ['#b8121e', '#ff5a4c'], a: ['#b06a20', '#ffc070'], b: ['#6a9cc4', '#dff2ff'], g: ['#77707a', '#c9c2cc'] };
@@ -6205,17 +6230,21 @@ function duelBegin() {
   const Q = T.duel, id = String(Q.stop), rec = duelRec(id), tries = rec.tries + 1;
   duelStore(id, { tries });
   const e = spawn({ kit: 'spear', s: 1, seed: Q.seed, j: 0.5, d: 0, arr: 'walk' }, VL, VR); S.fighters.pop();
-  Object.assign(e, { duel: true, x: RX + Q.dist, y: GY, state: 'recover', st: 0, speed: 0, pose: 'guard', dka: 0, f: -1, s: 1 });
+  Object.assign(e, { duel: true, x: RX + Q.far, y: GY, state: 'recover', st: 0, speed: 0, pose: 'guard', dka: 0, f: -1, s: 1 });
   const seen = {}; for (const k of duelSeen()) seen[k] = true;
   const D = {
     e, id, tries, seen, rng: makeRng(Q.seed * 1000 + tries), t0: now, fightT: 0, white: 0, red: 0, stage: 1, stageUp: 0, over: null, overT: 0, finalT: 0,
-    ph: 'idle', t: 0, gap: Q.gap.first, plan: [], tk: '', cfg: null, wdur: 1, hitT: 0.12, lead: 0.7, resolved: false, clean: true, ringOn: false, early: false, logName: '',
-    open: 0, openT: 0, openDur: 1, openVal: 1, openKind: '', ol: null, fs: 0, tdur: 0.6, thrown: 0, k2: 0, stageStep: 0, from: 0, flipped: false,
-    bx: RX + Q.dist, lunge: 0, offx: 0, dy: 0, sy: 1, lean: 0, fade: 1, kn: [], fp: [], fly: [], word: null, words: {}, intro: null, waitTap: false, slow: null,
+    ph: 'idle', t: 0, gap: Q.gap.first, plan: [], tk: '', bn: '', cfg: null, wdur: 1, hitT: 0.12, lead: 0.7, resolved: false, ringOn: false, early: false, logName: '', feint: false,
+    open: 0, openT: 0, openDur: 1, openKind: '', ol: null, fs: 0, tdur: 0.6, thrown: 0, k2: 0, stageStep: 0, from: 0, to: 0, lk: '', flipped: false,
+    gd: Q.far, bx: RX + Q.far, pt: Q.far - Q.move.paceW, stepT: 0, rushT: 0, rf: 0, rt: 0, wf: 0, sf: 0, hf: 0, vx: 0, lx: RX + Q.far, puff: 0,
+    guard: 0, rp: 0, r0: 0, nb: 0, br: [], cur: null, bs: 0, gfx: [],
+    lunge: 0, offx: 0, dy: 0, sy: 1, lean: 0, fade: 1, kn: [], fp: [], fly: [], word: null, words: {}, intro: null, waitTap: false, slow: null,
     plates: Q.plates.map((hp) => ({ on: true, hp, max: hp, cr: duelCracks() })), done: -1, parried: -1, lastPlan: -1, strings: 0, hush: 0, stageK: 0,
     lesN: 0, fightUp: false, kcut: -1, pin: 1,
-    log: [], n: { parries: 0, perfects: 0, hand: 0, pole: 0, plate: 0, off: 0, body: 0, clang: 0, unused: 0, misses: 0, hits: 0, early: 0, fooled: 0, cuts: 0, thrown: 0, bounce: 0, spent: 0 },
+    log: [], n: { parries: 0, perfects: 0, breaks: 0, hand: 0, pole: 0, plate: 0, off: 0, body: 0, clang: 0, unused: 0, misses: 0, hits: 0, early: 0, fooled: 0, cuts: 0, thrown: 0, bounce: 0, spent: 0 },
   };
+  D.guard = dGmax(D);
+  if (!dLessonOn(D) && !D.seen.guard) { dSay(D, 'KNOCK HIS BLADE BACK UNTIL HE BREAKS', 'w', 3.2, 9); dPass(D, 'guard', 'the lessons were passed under the old rule'); } // v0.35: one line, once
   S.lives = Q.hearts; S.focus = 0;
   return D;
 }
@@ -6223,12 +6252,13 @@ function duelCracks() { const r = makeRng(T.duel.seed + 17), out = []; for (let 
 const dHas = (D, k) => D.seen[k] || ((k === 'plate' || k === 'body') && bluntWorn()); // v0.32.1: with the practice sword the plates and the body are passed over (seen only when learned with a sword that cuts)
 const dLessonOn = (D) => !(dHas(D, 'white') && dHas(D, 'plate') && dHas(D, 'body'));
 const dSoft = (D) => dLessonOn(D) || !!D.intro;
+const dGmax = (D) => (dLessonOn(D) ? T.duel.lesson.guard : T.duel.guard[D.stage - 1]); // v0.35: his guard's marks
 const DLES = ['parry', 'white', 'plate', 'body'];
 function dPass(D, k, why) {
   if (D.seen[k]) return; D.seen[k] = true; dEv(D, 'lesson passed: ' + k + (why ? ' (' + why + ')' : ''));
   EN.save.set('duelSeen', [...duelSeen().filter((q) => q !== k), k]);
   if (DLES.includes(k)) D.lesN = 0;
-  if (k !== 'parry' && !dLessonOn(D) && DLES.includes(k)) { D.fightUp = true; dSay(D, 'FIGHT', 'w', 1.3); } // v0.30.1: the lessons end; the fight begins from empty bars (the beat in dTurn)
+  if (k !== 'parry' && !dLessonOn(D) && DLES.includes(k)) { D.fightUp = true; dSay(D, 'FIGHT', 'w', 1.3); dPass(D, 'guard'); } // v0.30.1: the lessons end; the fight begins from empty bars (the beat in dTurn); v0.35: they taught the guard
 }
 // v0.30.1: what a lesson's opening asks for now (the line says it); a stroke on anything else gives nothing and the line says it again
 function dAsk(D) {
@@ -6239,7 +6269,6 @@ function dAsk(D) {
   if (dHas(D, 'plate') && !D.seen.white) return ['HAND OR POLE', 'w'];
   return ['OPEN', 'w'];
 }
-const dAsked = (D, k) => (k === 'plate' ? !dHas(D, 'plate') : k === 'body' ? !dHas(D, 'body') : !D.seen.white);
 function dMoveOn(D) { // v0.30.1: a lesson not done after its blows (lesson.tries) moves on and counts as seen, so nobody stays in the lessons
   const k = !D.seen.parry ? 'parry' : !dHas(D, 'plate') && D.plates.some((q) => q.on) ? 'plate' : !dHas(D, 'body') ? 'body' : 'white';
   dPass(D, k, 'moved on');
@@ -6248,17 +6277,19 @@ function dMoveOn(D) { // v0.30.1: a lesson not done after its blows (lesson.trie
 function dSay(D, s, tone, life = 0.9, max = 9) { D.words[s] = (D.words[s] || 0) + 1; if (D.words[s] > max) return; D.word = { s, tone, t: 0, life }; }
 const dEv = (D, s) => { D.log.push(D.fightT.toFixed(1).padStart(5) + 's  ' + s); };
 const dSpeed = (D) => T.duel.stage[D.stage - 1] * (D.intro ? T.duel.intro : 1);
-const dFeintT = (D) => Math.max(T.duel.minWind, T.duel.feint[0] * dSpeed(D)); // the false wind-up, never under minWind
+const dFeintT = (D) => Math.max(T.duel.minWind, T.duel.swing.feint * dSpeed(D)); // a feint's swing that stops short (real seconds), never under minWind
+const dSwingOn = (D) => (D.ph === 'swing' && !D.resolved) || (D.ph === 'feint' && D.fs === 0); // v0.35 (amended): his blade swings in slowed time
 const dLive = (D) => !D.over && D.ph !== 'fall' && D.ph !== 'drop' && D.ph !== 'leave';
-const dInWindow = (D) => (D.ph === 'wind' && D.t >= D.wdur - D.lead) || (D.ph === 'strike' && !D.resolved);
-const dToBlow = (D) => (D.ph === 'wind' ? D.wdur - D.t + D.hitT : D.ph === 'strike' ? D.hitT - D.t : 9);
+const dInWindow = (D) => D.ph === 'swing' && !D.resolved; // the whole slowed swing is the window
+const dToBlow = (D) => (D.ph === 'swing' && !D.resolved ? Math.max(0, D.swR - D.sr) : 9); // real seconds until the blow lands
 const dHandR = (D) => (D.open > 0 ? Math.max(T.duel.hand[1], lerp(T.duel.hand[0], T.duel.hand[1], D.openT / D.openDur)) : T.hand.r);
 function dPlates(e) { // each plate as a capsule on the stage: s, r, and its pose's numbers
   const pn = fpn(e), P = FPOSE.spear.p[pn], s = fsc(e);
   return DPL[pn].map((c) => { const a = fW(e, P, [c[0], c[1]]), b = fW(e, P, [c[2], c[3]]); return { s: [a[0], a[1], b[0], b[1]], r: c[4] * s }; });
 }
-function dPlace(D) { // where he stands this frame, and the pose the duel's phase gives his painting
-  const e = D.e; e.x = D.bx + e.s * (D.offx - D.lunge); e.y = GY - D.dy;
+function dPlace(D) { // where he stands this frame: his distance from the ronin on his side (a leap carries him across by x)
+  const e = D.e; if (D.ph !== 'leap') D.bx = RX + e.s * D.gd;
+  e.x = D.bx + e.s * (D.offx - D.lunge); e.y = GY - D.dy;
 }
 // ---------- what a stroke meets on him, first along the piece: a plate, his blade, his fist, his pole, his body (his painting)
 function dFirst(D, ax, ay, bx, by, through) { // through: his body under a plate still on does not stop the piece (it is noted, armour), so a thumb that enters him on the way to a plate still reaches it
@@ -6281,30 +6312,27 @@ function duelTest(ax, ay, bx, by) {
   const D = S.duel, dx = bx - ax, dy = by - ay;
   if (D.over || (D.done === S.strokeId && D.kcut !== S.strokeId)) return null;
   for (const k of D.kn) { if (k.cut) continue; const L = Math.hypot(k.vx, k.vy) || 1, ux = k.vx / L, uy = k.vy / L; if (segDist(ax, ay, bx, by, k.x - ux * 12, k.y - uy * 12, k.x + ux * 12, k.y + uy * 12) <= T.duel.knife.r) { dKnifeCut(D, k); D.kcut = S.strokeId; S.strokeHit = true; } }
-  if (D.kcut === S.strokeId) return null; // v0.30.1: the stroke that cuts a knife reaches nothing else (the opening it makes is for the next)
+  if (D.kcut === S.strokeId) return null; // v0.30.1: the stroke that cuts a knife reaches nothing else
   if (!dLive(D) || D.ph === 'stage' || D.ph === 'leap' || D.ph === 'crouch') return null;
   const h = dFirst(D, ax, ay, bx, by, D.open > 0 && D.ph !== 'stagger'); if (!h) return null;
   const at = { x: h.x, y: h.y }, stop = { x: lerp(ax, bx, Math.max(0, h.i - 1) / h.n), y: lerp(ay, by, Math.max(0, h.i - 1) / h.n) }, weapon = h.k === 'blade' || h.k === 'pole' || h.k === 'hand';
   if (D.ph === 'stagger') { if (!weapon) { D.done = S.strokeId; S.strokeHit = true; dKill(D, at, dx, dy); } return null; }
   if (D.open > 0) {
-    if (D.parried === S.strokeId && h.k !== 'hand') return null; // the stroke that parried goes on only to his hand
-    if (!weapon && bluntOn() && D.openKind !== 'lesson') { D.done = S.strokeId; S.strokeHit = true; clack(D.e, h.x, h.y); dEv(D, 'the practice sword on his ' + (h.k === 'body' ? 'body' : 'plate') + ': nothing'); return null; } // v0.32
+    if (D.parried === S.strokeId && h.k !== 'hand') return null; // the stroke that broke his guard goes on only to his hand
+    if (D.bs >= T.duel.open.strokes) { D.done = S.strokeId; S.strokeHit = true; dEv(D, 'a stroke after the break\'s last: nothing'); return null; } // v0.35: the break's strokes are counted; one more does nothing
+    if (!weapon && bluntOn()) { D.done = S.strokeId; S.strokeHit = true; clack(D.e, h.x, h.y); dEv(D, 'the practice sword on his ' + (h.k === 'body' ? 'body' : 'plate') + ': nothing'); return null; } // v0.32
     if (h.k === 'armour') { if (!D.armP) D.armP = { id: S.strokeId, z: h.z, x: h.x, y: h.y }; return null; } // armour first: it rings once the stroke is over, only if it met nothing (v0.30.1: a stroke on its way to a plate does not ring)
-    if (D.openKind === 'lesson' && !dAsked(D, weapon ? 'white' : h.k)) { // v0.30.1: in a lesson only what is asked counts
-      D.done = S.strokeId; S.strokeHit = true; dEv(D, 'lesson: struck ' + (weapon ? h.k.toUpperCase() : h.k === 'plate' ? 'PLATE (' + DZN[h.z] + ')' : 'BODY') + ', not what was asked: nothing');
-      if (D.parried !== S.strokeId) { const a = dAsk(D); dSay(D, a[0], a[1], 0.9, 99); } return null; }
     D.done = S.strokeId; S.strokeHit = true;
     if (weapon) { dWhite(D, at, h.k === 'hand' ? 'hand' : 'pole', dx, dy); return null; }
     if (h.k === 'plate') { dPlateHit(D, h.z, at, dx, dy); return null; }
     dRed(D, at, dx, dy); return null;
   }
   if (weapon) {
-    if (dInWindow(D)) { D.parried = S.strokeId; S.strokeHit = true; dParry(D, at); return null; }
+    if (dInWindow(D)) { S.strokeHit = true; dParry(D, at); return null; }
     if (D.ph === 'feint' && D.fs === 0) { D.done = S.strokeId; S.strokeHit = true; dBounce(D, at, 'fool'); return stop; }
-    if (D.ph === 'wind') { D.done = S.strokeId; S.strokeHit = true; dBounce(D, at, 'early'); return stop; }
-    return null; // his weapon at rest: nothing (a knife cut along his halberd's line still cuts)
+    return null; // his weapon before the slowing, or at rest: nothing (v0.35, amended: no TOO EARLY)
   }
-  if (D.ph === 'wind' || D.ph === 'feint' || D.ph === 'strike' || D.ph === 'tellK') return null; // a sloppy thumb across him in his blow spoils nothing
+  if (['rush', 'swing', 'feint', 'strike', 'tellK', 'open'].includes(D.ph)) return null; // a sloppy thumb across him in his blow spoils nothing
   D.done = S.strokeId; S.strokeHit = true; dBounce(D, at, 'body'); return stop;
 }
 function dSparks(x, y, n, col, sp = 300, life = 0.35) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.35 + Math.random() * 0.8); S.parts.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: life * (0.6 + Math.random() * 0.6), col, r: 2.2, g: 500 }); } }
@@ -6315,80 +6343,106 @@ function dExpose(D, secs, at) { // the night's exposure: the blade flung wide, a
   dSparks(at.x, at.y, 8, '#a89a92', 240); S.floats.push({ x: at.x, y: at.y, age: 0, max: 0.4, ring: true });
 }
 function dBounce(D, at, why) {
-  const Q = T.duel.expose; D.n.bounce++; D.clean = false;
-  if (why === 'early') { D.n.early++; D.early = true; dEv(D, 'stroke too early on ' + D.logName + ': ' + Math.round(dToBlow(D) * 1000) + ' ms before it landed'); dSay(D, 'TOO EARLY', 'a'); dExpose(D, Q.early, at); }
-  else if (why === 'fool') { D.n.fooled++; dEv(D, 'FOOLED by the feint'); dSay(D, 'FOOLED', 'a'); dExpose(D, Q.fool, at); snd.dfool(); }
+  const Q = T.duel.expose; D.n.bounce++;
+  if (why === 'fool') { D.n.fooled++; dEv(D, 'FOOLED by the feint'); dSay(D, 'FOOLED', 'a'); dExpose(D, Q.fool, at); snd.dfool(); dGuardBack(D); }
   else { dEv(D, 'stroke on his body while he was not open: bounced'); dSay(D, 'NOT OPEN', 'a', 0.9, 4); dExpose(D, Q.body, at); }
 }
+// ---------- his guard (v0.35): marks over his head; a parry takes one (a PERFECT two), a knife cut one, a blow landed gives one back
+function dMarkAt(D, i, n = dGmax(D)) { const M = T.duel.gmark, h = headW(D.e) || [D.e.x, GY - 200]; return [h[0] + (i - (n - 1) / 2) * M.gap, Math.max(VT + M.top, h[1] - headR(D.e) - M.up)]; }
+function dMarkOut(D, k) { // k marks go out, the last lit first
+  for (let j = 0; j < k && D.guard > 0; j++) { D.guard--; const p = dMarkAt(D, D.guard); dSparks(p[0], p[1], 7, '#ffe9a0', 200, 0.3); D.gfx.push({ i: D.guard, t: 0, out: true }); }
+}
+function dGuardBack(D) { const m = dGmax(D); if (D.guard > 0 && D.guard < m && !(D.open > 0)) { D.guard++; D.gfx.push({ i: D.guard - 1, t: 0, out: false }); dEv(D, 'his guard: one mark back (' + D.guard + ' of ' + m + ')'); } }
 function dParry(D, at) {
-  const Q = T.duel, tt = dToBlow(D), perfect = tt <= Q.perfect, les = D.tk === 'lesson', last = D.plan.length === 0, wide = last && D.clean && !les, rn = S.rn, e = D.e;
+  const Q = T.duel, tt = dToBlow(D), perfect = tt <= Q.perfect, les = D.tk === 'lesson', rn = S.rn, e = D.e;
   dEv(D, 'blow ' + D.logName + ': ' + (perfect ? 'PERFECT' : 'PARRIED') + ' ' + Math.round(tt * 1000) + ' ms before it landed');
-  dSay(D, perfect ? 'PERFECT' : 'PARRY', 'w', 0.6, 3); if (les) dPass(D, 'parry');
-  D.n.parries++; if (perfect) D.n.perfects++;
-  snd.clang(); if (perfect) snd.ring2(); buzz(25); S.hs = perfect ? Q.hold.perfect : T.hitstop.parry; S.shake = Math.max(S.shake, perfect ? 12 : 8); S.flash = Math.max(S.flash, perfect ? 0.55 : 0.32);
-  dSparks(at.x, at.y, perfect ? 26 : 16, perfect ? '#ffe9a0' : '#fff4c8', 460); dRing(at.x, at.y, 8, perfect ? 100 : 70, 0.3, perfect ? '#ffd24a' : '#ffffff', 5);
+  if (les) dPass(D, 'parry');
+  D.n.parries++; if (perfect) D.n.perfects++; D.rp++;
+  dMarkOut(D, perfect ? 2 : 1); const brk = D.guard <= 0;
+  if (!D.slow) snd.quiet(0); snd.clang(); if (perfect) snd.ring2(); buzz(25);
+  S.hs = brk ? Q.hold.brk : perfect ? Q.hold.perfect : T.hitstop.parry; S.shake = Math.max(S.shake, brk ? 16 : perfect ? 12 : 8); S.flash = Math.max(S.flash, brk ? 0.6 : perfect ? 0.55 : 0.32);
+  dSparks(at.x, at.y, brk ? 34 : perfect ? 26 : 16, perfect || brk ? '#ffe9a0' : '#fff4c8', brk ? 560 : 460); dRing(at.x, at.y, 8, brk ? 130 : perfect ? 100 : 70, 0.3, perfect || brk ? '#ffd24a' : '#ffffff', 5);
   S.floats.push({ x: at.x, y: at.y - 14, age: 0, max: 0.25, star: true });
   rn.brace = 0.32; rn.bx = at.x; rn.by = at.y; setFace(e.s); S.rstep = -e.s * 13;
   dCharge(D, perfect ? Q.charge.perfect : Q.charge.parry);
-  D.openDur = (wide ? Q.open.wide : last ? Q.open.last : Q.open.mid) * (perfect ? Q.perfectK : 1); D.openVal = wide ? Q.wideK : 1; D.openKind = wide ? 'wide' : last ? 'last' : 'mid';
-  if (les) { D.openDur = Q.open.lesson; D.openKind = 'lesson'; }
-  D.ol = { t: D.fightT, kind: D.openKind };
-  D.ph = 'knock'; D.t = 0; D.open = 1; D.openT = 0; D.lunge = 0; D.resolved = true; e.pose = 'guard'; e.state = 'recover'; e.dka = Q.openKa; // his weapon knocked up and aside at once
-  if (wide) { dRing(e.x, e.y - 175, 14, 60, 0.9, '#ffd24a', 3); dSay(D, 'WIDE OPEN', 'w', 0.8, 3); }
+  D.resolved = true;
+  if (brk) { D.parried = S.strokeId; dBreak(D, perfect, perfect ? 'a PERFECT parry' : 'a parry'); }
+  else { D.done = S.strokeId; if (les) dSay(D, 'AGAIN', 'w', 1.1, 99); else dSay(D, perfect ? 'PERFECT' : 'PARRY', 'w', 0.6, 3); dThrow(D); }
+}
+function dThrow(D) { // v0.35: his blade knocked away, he is thrown back a long way and slides, then comes again
+  const Q = T.duel, e = D.e, cur = D.gd - D.lunge;
+  D.gd = cur; D.lunge = 0; D.rf = cur; D.rt = Math.min(Q.edge, cur + Q.throw); D.ph = 'thrown'; D.t = 0; D.puff = 0;
+  e.pose = dPose(D, 'thrown'); e.state = 'recover'; e.dka = 0; D.lean = -0.12; dust(e.x, 8, 160, 0.5, 3);
+}
+function dBreak(D, perfect, why) { // v0.35: his last mark gone: his weapon flung wide, he reels back and is open (open.break, half again for a PERFECT)
+  const Q = T.duel, e = D.e, les = dLessonOn(D), cur = D.gd - D.lunge;
+  D.nb++; D.n.breaks++; D.cur = { n: D.nb, p: D.rp, secs: Math.round((D.fightT - D.r0) * 10) / 10, side: e.s > 0 ? 'right' : 'left', st: [] }; D.br.push(D.cur);
+  dEv(D, 'BREAK ' + D.nb + ': his guard broken by ' + why + ' after ' + D.rp + ' parries, the round ' + D.cur.secs + ' s, he was on the ' + D.cur.side);
+  D.guard = 0; D.bs = 0; D.plan = []; buzz(45);
+  for (const k of D.kn) if (!k.cut) { k.cut = true; k.t = 0; S.parts.push({ k: 'kn', x: k.x, y: k.y, vx: k.vx * 0.1, vy: -40, life: 0, max: 0.8, g: 900, rot: Math.atan2(k.vy, k.vx), vr: 6, sd: 1 }); } // v0.35.1: a knife still in the air when he breaks falls harmless: it opens and counts nothing
+  D.open = 1; D.openT = 0; D.openDur = les ? Q.open.lesson : Q.open.break * (perfect ? Q.perfectK : 1); D.openKind = les ? 'lesson' : 'break'; D.ol = { t: D.fightT, kind: D.openKind };
+  D.ph = 'open'; D.t = 0; D.gd = cur; D.rf = cur; D.rt = Math.min(Q.edge, cur + Q.move.reel); D.lunge = 0; D.resolved = true;
+  e.pose = dPose(D, 'open'); e.state = 'recover'; e.dka = Q.openKa; D.lean = -0.1;
+  S.hs = Math.max(S.hs, Q.hold.brk); S.shake = Math.max(S.shake, 16); dRing(e.x, e.y - 175, 14, 70, 0.9, '#ffd24a', 3); dSay(D, 'WIDE OPEN', 'w', 0.8, 9); dust(e.x, 10, 180, 0.55, 3);
+}
+function dBreakEnd(D) { // he finds his guard again, full, and crosses to the ronin's other side
+  const b = D.cur; dEv(D, 'break ' + D.nb + ' over: ' + (b && b.st.length ? 'struck ' + b.st.join(', ') : 'nothing struck')); if (b && !b.st.length) D.n.unused++;
+  D.ol = null; D.open = 0; D.cur = null; D.rp = 0; D.r0 = D.fightT;
+  if (D.slow) D.slow.t = Math.max(D.slow.t, T.duel.slow.secs - T.duel.slow.out);
+  D.guard = dGmax(D); for (let i = 0; i < D.guard; i++) D.gfx.push({ i, t: -0.08 * i, out: false });
+  D.fresh = true; dLeap(D, 'cross');
 }
 function dCharge(D, v) { if (S.focus >= 1) return; S.focus = Math.min(1, S.focus + v); if (S.focus > 0.999) { S.focus = 1; S.readyAt = now; snd.ready(); buzz(20); } }
 function dFly(D, kind, from, v) {
   const n = T.duel.need, before = kind === 'w' ? D.white : D.red, after = Math.min(n, before + v);
   if (kind === 'w') D.white = after; else D.red = after;
-  for (let i = 0; i < after - before; i++) D.fly.push({ kind, slot: before + i, x: from.x, y: from.y, t: 0, delay: i * 0.12, dur: T.duel.flyDur });
+  for (let i = 0; i < after - before; i++) D.fly.push({ kind, slot: Math.floor((before + i) / T.duel.bar.per), x: from.x, y: from.y, t: 0, delay: i * 0.12, dur: T.duel.flyDur });
   const prog = Math.max(D.white, D.red), want = prog >= Math.floor(2 * n / 3) ? 3 : prog >= Math.floor(n / 3) ? 2 : 1;
   if (want > D.stage && !D.stageUp && !D.fightUp && !dLessonOn(D)) D.stageUp = want;
 }
-function dAfter(D) { // a stroke in an opening ends it; a counter in the middle of a string ends the string
-  const k = D.openKind, G = T.duel.gap; D.open = 0;
-  if (D.slow) D.slow.t = Math.max(D.slow.t, T.duel.slow.secs - T.duel.slow.out);
-  if (k === 'knife') return;
-  D.ph = 'idle'; D.t = 0; D.gap = k === 'mid' ? G.counter : G.after; if (k === 'mid' || k === 'slow') D.plan = []; if (k === 'slow') D.gap = G.slow;
+function dAfter(D, what) { // v0.35: a stroke counted in the break; its last (open.strokes) cuts the break short (a lesson's break as the fight's)
+  const Q = T.duel; if (D.cur) D.cur.st.push(what); D.bs++;
+  if (D.bs >= Q.open.strokes) { D.openDur = Math.min(D.openDur, D.openT + Q.open.tail); if (D.slow) D.slow.t = Math.max(D.slow.t, Q.slow.secs - Q.slow.out); }
 }
-function dCloseOpen(D, what) { if (!D.ol) return; dEv(D, 'opening ' + D.ol.kind + ' (' + (D.fightT - D.ol.t).toFixed(1) + ' s): ' + what); if (what === 'nothing') D.n.unused++; D.ol = null; }
 function dWhite(D, at, kind, dx, dy) {
-  const hand = kind === 'hand', v = (hand ? 2 : 1) * D.openVal; if (hand) D.n.hand++; else D.n.pole++;
-  dCloseOpen(D, 'struck ' + (hand ? 'HAND' : 'POLE')); dPass(D, 'white');
+  const hand = kind === 'hand', v = hand ? 2 : 1; if (hand) D.n.hand++; else D.n.pole++;
+  dEv(D, 'struck ' + (hand ? 'HAND' : 'POLE')); dPass(D, 'white');
   dFly(D, 'w', at, v); snd.ping(); buzz(18); S.hs = T.hitstop.disarm; S.shake = Math.max(S.shake, 4); S.flash = Math.max(S.flash, 0.2);
   const L = Math.hypot(dx, dy) || 1; S.slashes.push({ x: at.x, y: at.y, dx: dx / L, dy: dy / L, age: 0, max: 0.3, len: 50, pale: true });
   dSparks(at.x, at.y, v > 1 ? 14 : 9, '#fff4dc', 260); dRing(at.x, at.y, 6, v > 1 ? 90 : 60, 0.4, DWHITE, 4);
-  dSay(D, hand ? 'HAND' : 'WEAPON', 'w', 0.6, 3);
-  dAfter(D); if (D.white >= T.duel.need) dSpared(D);
+  if (D.openKind === 'lesson') dSay(D, 'MERCY', 'w', 1, 99); else dSay(D, hand ? 'HAND' : 'WEAPON', 'w', 0.6, 3); // v0.35 (amended): the lesson names what the stroke does
+  dAfter(D, hand ? 'HAND' : 'POLE'); if (D.white >= T.duel.need) dSpared(D);
 }
 function dPlateHit(D, z, at, dx, dy) {
-  const pl = D.plates[z], dmg = D.openVal > 1 ? 2 : 1, les = D.openKind === 'lesson'; D.n.plate++;
-  pl.hp = Math.max(0, pl.hp - dmg);
+  const pl = D.plates[z], les = D.openKind === 'lesson'; D.n.plate++;
+  pl.hp = Math.max(0, pl.hp - 1); dPass(D, 'plate');
   if (pl.hp > 0) {
     const k = pl.max - pl.hp;
-    dEv(D, 'stroke on the ' + DZN[z] + ' plate: cracked, ' + pl.hp + ' left' + (dmg > 1 ? ' (wide opening counted double)' : ''));
+    dEv(D, 'struck PLATE (' + DZN[z] + '): cracked, ' + pl.hp + ' left');
     snd.dcrack(k); buzz(20 + 10 * k); S.hs = T.duel.hold.crack; S.shake = Math.max(S.shake, 5 + 3 * k); S.flash = Math.max(S.flash, 0.15 + 0.08 * k);
     dSparks(at.x, at.y, 10 + 6 * k, '#ffb090', 320); dRing(at.x, at.y, 4, 46 + 12 * k, 0.3, DRED, 5);
-    dSay(D, 'CRACK', 'r', 0.7, 4);
-    if (!les) { dCloseOpen(D, 'struck PLATE (' + DZN[z] + '), ' + pl.hp + ' left'); dAfter(D); }
+    dSay(D, les ? 'ARMOUR FIRST' : 'CRACK', 'r', les ? 1 : 0.7, les ? 99 : 4);
+    dAfter(D, 'PLATE (' + DZN[z] + ') cracked');
     return;
   }
-  dEv(D, 'stroke on the ' + DZN[z] + ' plate: it flies off'); dCloseOpen(D, 'struck PLATE (' + DZN[z] + ') and knocked it off');
-  pl.on = false; D.n.off++; dPass(D, 'plate');
+  dEv(D, 'struck PLATE (' + DZN[z] + '): it flies off');
+  pl.on = false; D.n.off++;
   const c = dPlates(D.e)[z], m = mix([c.s[0], c.s[1]], [c.s[2], c.s[3]], 0.5), L = Math.hypot(dx, dy) || 1;
   D.fp.push({ z, x: m[0], y: m[1], vx: -D.e.f * (160 + 60 * D.rng()) + dx / L * 120, vy: -420 - 100 * D.rng(), rot: Math.atan2(c.s[3] - c.s[1], c.s[2] - c.s[0]) - Math.PI / 2, vr: (D.rng() < 0.5 ? -1 : 1) * (9 + 5 * D.rng()), t: 0, len: Math.hypot(c.s[2] - c.s[0], c.s[3] - c.s[1]), r: c.r, k: pl.max });
   snd.doff(); buzz(50); S.hs = T.duel.hold.off; S.shake = Math.max(S.shake, 14); S.flash = Math.max(S.flash, 0.45);
   dSparks(at.x, at.y, 34, '#ff6a50', 520); dSparks(at.x, at.y, 16, '#dde3ee', 420); dRing(at.x, at.y, 6, 110, 0.4, DRED, 7); dRing(at.x, at.y, 4, 56, 0.25, '#ffffff', 4);
-  dSay(D, 'PLATE OFF', 'r', 0.8, 4); dAfter(D);
+  dSay(D, les ? 'ARMOUR FIRST' : 'PLATE OFF', 'r', les ? 1 : 0.8, les ? 99 : 4); dAfter(D, 'PLATE (' + DZN[z] + ') off');
 }
 function dClang(D, z, at) { D.n.clang++; dEv(D, 'stroke on his body under the ' + DZN[z] + ' plate: clang'); snd.tink(); S.shake = Math.max(S.shake, 4); dSparks(at.x, at.y, 8, '#9aa2ad', 240); dRing(at.x, at.y, 4, 34, 0.25, '#9aa2ad', 4); dSay(D, 'ARMOUR FIRST', 'a', 0.9, 4); }
 function dRed(D, at, dx, dy) {
-  D.n.body++; dCloseOpen(D, 'struck BODY (armour was off there)'); dPass(D, 'body');
-  const v = 2 * D.openVal, L = Math.hypot(dx, dy) || 1; dFly(D, 'r', at, v);
+  D.n.body++; dEv(D, 'struck BODY (armour was off there)'); dPass(D, 'body');
+  const v = 2, L = Math.hypot(dx, dy) || 1; dFly(D, 'r', at, v);
   snd.cut(2); snd.blood(1); buzz(30); S.hs = T.hitstop.kill; S.shake = Math.max(S.shake, 7); S.flash = Math.max(S.flash, 0.25);
   S.slashes.push({ x: at.x, y: at.y, dx: dx / L, dy: dy / L, age: 0, max: 0.3, len: 70, red: true }); splash(at.x, at.y, -dy / L, dx / L, 8, false);
-  dSparks(at.x, at.y, v > 2 ? 22 : 14, '#ff6a50', 330); dRing(at.x, at.y, 6, v > 2 ? 90 : 62, 0.34, '#ff5a45', 5);
-  dSay(D, 'BODY', 'r', 0.6, 3);
-  dAfter(D); if (D.red >= T.duel.need) { dEv(D, 'red full: he staggers'); D.ph = 'stagger'; D.t = 0; D.plan = []; D.open = 0; D.e.pose = 'guard'; D.e.state = 'recover'; D.lean = 0.06; snd.drum(); dSay(D, 'ONE CUT', 'r', 1.4, 9); }
+  dSparks(at.x, at.y, 14, '#ff6a50', 330); dRing(at.x, at.y, 6, 62, 0.34, '#ff5a45', 5);
+  if (D.openKind === 'lesson') dSay(D, 'THE END', 'r', 1, 99); else dSay(D, 'BODY', 'r', 0.6, 3);
+  dAfter(D, 'BODY');
+  if (D.red >= T.duel.need) { dEv(D, 'red full: he staggers'); if (D.cur) dEv(D, 'break ' + D.nb + ': struck ' + D.cur.st.join(', ')); D.ph = 'stagger'; D.t = 0; D.plan = []; D.open = 0; D.ol = null; D.cur = null; D.lunge = 0; D.e.pose = dPose(D, 'stagger'); D.e.state = 'recover'; D.lean = 0.06; snd.drum(); dSay(D, 'ONE CUT', 'r', 1.4, 9); }
 }
 function dKill(D, at, dx, dy) {
   const e = D.e; dEv(D, 'stroke through his body: he FELL');
@@ -6398,8 +6452,8 @@ function dKill(D, at, dx, dy) {
   dEnd(D, 'fell');
 }
 function dSpared(D) {
-  const e = D.e, W_ = weaponOf(e); dEv(D, 'white full: he dropped the pole');
-  D.ph = 'drop'; D.t = 0; D.open = 0; D.kn = []; D.slow = null; S.ts = 1; snd.quiet(0);
+  const e = D.e, W_ = weaponOf(e); dEv(D, 'white full: he dropped the pole'); if (D.cur) dEv(D, 'break ' + D.nb + ': struck ' + D.cur.st.join(', '));
+  D.ph = 'drop'; D.t = 0; D.open = 0; D.ol = null; D.cur = null; D.kn = []; D.slow = null; S.ts = 1; snd.quiet(0);
   S.parts.push({ k: 'wpn', w: W_.w, pk: W_.pk, fy: W_.fy, len: W_.L, sc: W_.sc, x: W_.c[0], y: W_.c[1], vx: e.f * 40, vy: -140, rot: W_.a, vr: -e.f * 2.5, life: 0, max: 99, g: 900, sticks: false, sy: GY + 6, stuck: false });
   e.dropW = true; snd.mercy(1); snd.clang(); S.flash = Math.max(S.flash, 0.3);
   dEnd(D, 'spared');
@@ -6420,14 +6474,15 @@ function dKnifeCut(D, k) {
   const a = Math.atan2(k.vy, k.vx); for (const sd of [-1, 1]) S.parts.push({ k: 'kn', x: k.x, y: k.y, vx: k.vx * 0.15 + sd * 60, vy: -90 + sd * 70, life: 0, max: 0.8, g: 900, rot: a, vr: sd * 14, sd });
   dSparks(k.x, k.y, 10, '#fff4c8', 300); S.floats.push({ x: k.x, y: k.y, age: 0, max: 0.3, star: true });
   dCharge(D, T.duel.charge.knife); if (D.intro === 'knife' || D.intro === 'knife2') dPass(D, 'knifecut');
-  if (!['knock', 'stagger', 'stage', 'leap', 'crouch'].includes(D.ph) && dLive(D)) { D.open = 1; D.openT = 0; D.openDur = T.duel.open.knife; D.openVal = 1; D.openKind = 'knife'; D.ol = { t: D.fightT, kind: 'knife' }; }
+  if (!['open', 'stagger', 'stage', 'leap', 'crouch'].includes(D.ph) && dLive(D) && D.guard > 0) { // v0.35: a knife cut takes a mark; the last breaks him
+    dMarkOut(D, 1); if (D.guard <= 0) { snd.clang(); D.resolved = true; dBreak(D, false, 'a knife cut'); } }
 }
-function duelSlow(x, y) { // the tap with the shuriken full: time slows and he is open once (the game's bullet time in look and sound; it marks nobody)
-  const D = S.duel, Q = T.duel;
-  if (S.focus < 1 || !dLive(D) || D.slow || !['idle', 'recover', 'wind', 'tellK', 'feint'].includes(D.ph)) return false;
+function duelSlow(x, y) { // the tap with the shuriken full: time slows and his guard breaks at once (the game's bullet time in look and sound; it marks nobody)
+  const D = S.duel;
+  if (S.focus < 1 || !dLive(D) || D.slow || !['idle', 'rush', 'swing', 'tellK', 'feint', 'thrown', 'back'].includes(D.ph)) return false;
   S.focus = 0; D.n.spent++; dPass(D, 'tap'); dEv(D, 'charge spent: time slowed'); D.waitTap = false;
-  D.ol = { t: D.fightT, kind: 'slow' }; D.slow = { t: 0 }; S.tapFx = { x, y, t: now }; snd.btIn(); snd.quiet(0.6); buzz(30); S.flash = Math.max(S.flash, 0.3);
-  D.ph = 'knock'; D.t = 0; D.open = 1; D.openT = 0; D.openDur = Q.open.slow; D.openVal = 1; D.openKind = 'slow'; D.plan = []; D.lunge = 0; D.e.pose = 'guard'; D.e.state = 'recover'; D.e.dka = Q.openKa;
+  D.slow = { t: 0 }; S.tapFx = { x, y, t: now }; snd.btIn(); snd.quiet(0.6); buzz(30); S.flash = Math.max(S.flash, 0.3);
+  dMarkOut(D, D.guard); D.resolved = true; snd.quiet(0.6); dBreak(D, false, 'the shuriken');
   return true;
 }
 // ---------- his turn
@@ -6439,21 +6494,33 @@ function dPlan(D) {
 function dBegin(D, tk) {
   const e = D.e; D.tk = tk; if (!T.duel.blows[tk]) D.logName = tk;
   if (T.duel.blows[tk]) dBlow(D, tk);
-  else if (tk === 'feint') { D.ph = 'feint'; D.t = 0; D.fs = 0; e.pose = 'tell'; e.state = 'tell'; e.st = 0; e.wt = dFeintT(D); e.lead = 2; D.lean = 0.09; snd.tell('slash'); }
-  else if (tk === 'knife' || tk === 'knife2') { D.ph = 'tellK'; D.t = 0; D.tdur = Math.max(T.duel.minWind, T.duel.knife.tell * dSpeed(D)); D.thrown = 0; e.pose = 'walk'; e.state = 'recover'; D.lean = 0.03; snd.tell('hop'); }
-  else if (tk === 'cross') dLeap(D);
-  else if (tk === 'leap') { D.ph = 'crouch'; D.t = 0; e.pose = 'strike'; e.state = 'recover'; snd.tell('hop'); }
+  else if (tk === 'feint') dBlow(D, 'chop', true);
+  else if (tk === 'knife' || tk === 'knife2') { D.ph = 'tellK'; D.t = 0; D.tdur = Math.max(T.duel.minWind, T.duel.knife.tell * dSpeed(D)); D.thrown = 0; e.pose = dPose(D, 'knife'); e.state = 'recover'; D.lean = 0.03; snd.tell('hop'); }
+  else if (tk === 'cross') dLeap(D, 'cross');
+  else if (tk === 'leap') { D.ph = 'crouch'; D.t = 0; e.pose = dPose(D, 'crouch'); e.state = 'recover'; snd.tell('hop'); }
 }
-function dBlow(D, name) {
+const dNear = (D, s = D.e.s) => T.duel.near - (s < 0 ? T.duel.nearL : T.duel.nearR), dDist = (D, s = D.e.s) => T.duel.dist - (s < 0 ? T.duel.nearL : T.duel.nearR); // where his swing begins and lands: nearer the ronin on his left, clear of the shuriken
+function dBlow(D, name, feint = false) { // v0.35 (amended): every blow a rush at full speed to near, then a swing in slowed time (the window), landing at dist
   const Q = T.duel, c = Q.blows[name], e = D.e, les = name === 'lesson', M = dSpeed(D);
-  D.logName = les ? 'chop' : name; D.early = false; D.cfg = c;
-  D.wdur = Math.max(Q.minWind, (les ? (D.seen.parry ? Q.lesson.wind[1] : Q.lesson.wind[0]) : c.wind) * M); D.hitT = c.hit * clamp(M, 0.85, 1.15);
-  D.ph = 'wind'; D.t = 0; D.ringOn = false; D.resolved = false; D.lean = c.lean;
-  D.lead = Math.min(les ? (D.seen.parry ? Q.lesson.lead[1] : Q.lesson.lead[0]) : D.intro ? Math.max(Q.lead, Q.introLead) : Q.lead, D.wdur - 0.04);
-  e.pose = c.pose; e.state = 'tell'; e.st = 0; e.wt = D.wdur; e.lead = 1 - D.lead / D.wdur; e.dka = c.ka || 0;
+  D.logName = feint ? 'feint' : les ? 'chop' : name; D.bn = name; D.cfg = c; D.feint = feint;
+  D.swR = feint ? dFeintT(D) : Math.max(Q.minWind, (les ? Q.lesson.swing[D.seen.parry ? 1 : 0] : Q.swing.real * c.k) * M); D.sr = 0; // the swing's real seconds
+  D.wdur = D.swR; D.lead = D.swR; D.hitT = 0;
+  const v = Q.move[c.run] / M * (les ? Q.lesson.run : 1);
+  D.rf = D.gd; D.rushT = Math.max(0, D.gd - dNear(D)) / v; D.t = 0; D.ringOn = false; D.resolved = false; D.lean = c.lean; D.wf = D.gd; D.fs = 0; D.puff = 0;
+  e.state = 'tell'; e.st = 0; e.wt = 1; e.lead = 2; e.dka = 0;
+  if (D.rushT > 0) { D.ph = 'rush'; e.pose = dPose(D, 'rush', name); dust(e.x, 5, 110, 0.4, 3); } else dSwing(D);
+  if (S.rn.face !== e.s && !S.down && S.rn.exp <= 0) setFace(e.s);
   snd.tell(c.snd);
 }
-function dLeap(D) { D.ph = 'leap'; D.t = 0; D.flipped = false; D.from = D.bx; D.e.pose = 'walk'; D.e.state = 'recover'; D.lean = 0.2; snd.whiff(); }
+function dSwing(D) { // his blade begins its swing inside reach: the world slows (duelStep) for swR real seconds
+  const e = D.e, c = D.cfg; D.ph = D.feint ? 'feint' : 'swing'; D.t = 0; D.sr = 0; D.fs = 0; D.wf = D.gd; D.resolved = false;
+  e.pose = dPose(D, D.feint ? 'feint' : 'wind', D.bn); e.state = 'tell'; e.st = 0; e.wt = 1; e.lead = D.feint ? 2 : 0; e.dka = c.ka || 0;
+  snd.btIn(); snd.quiet(0.6);
+}
+function dLeap(D, kind) { // over the ronin to his other side: a cross lands far off, the leap strike lands in reach
+  const Q = T.duel, e = D.e; D.ph = 'leap'; D.lk = kind; D.t = 0; D.flipped = false; D.from = RX + e.s * (D.gd - D.lunge); D.bx = D.from; D.lunge = 0;
+  D.to = RX - e.s * (kind === 'leap' ? dDist(D, -e.s) : Q.far); e.pose = dPose(D, 'leap'); e.state = 'recover'; e.dka = 0; D.lean = 0.2; snd.whiff(); dust(e.x, 6, 120, 0.4, 3);
+}
 function dKnife(D, hi) { // a blade leaves his fist toward the ronin
   const e = D.e, F = handW(e) || [e.x, e.y - 100], ty = GY - [62, 118, 22][hi], dx = RX - F[0], dy = ty - F[1], n = Math.hypot(dx, dy) || 1, v = T.duel.knife.v[D.stage - 1] / (D.intro ? T.duel.knife.intro : 1);
   D.n.thrown++; D.kn.push({ x: F[0], y: F[1], vx: dx / n * v, vy: dy / n * v, cut: false, t: 0 }); snd.throw(); dRing(F[0], F[1], 4, 30, 0.2, '#ffffff', 3);
@@ -6461,25 +6528,25 @@ function dKnife(D, hi) { // a blade leaves his fist toward the ronin
 function dHit(D, why) { // a blow or a knife lands
   if (D.over) return;
   const nm = why === 'knife' ? 'knife' : 'blow ' + D.logName, e = D.e;
-  if (dSoft(D)) { dEv(D, nm + ': HIT (practice, no heart lost)' + (D.early ? ' after a too-early stroke' : '')); dSay(D, why === 'knife' ? 'CUT IT' : 'TOO LATE', 'a');
-    S.hurtT = 0.35; S.shake = Math.max(S.shake, 8); S.hs = 0.06; S.redFlash = 0.3; snd.thud(0.4); S.rn.stag = 0.42; setFace(e.s); D.clean = false; return; }
+  if (dSoft(D)) { dEv(D, nm + ': HIT (practice, no heart lost)'); dSay(D, why === 'knife' ? 'CUT IT' : 'TOO LATE', 'a');
+    S.hurtT = 0.35; S.shake = Math.max(S.shake, 8); S.hs = 0.06; S.redFlash = 0.3; snd.thud(0.4); S.rn.stag = 0.42; setFace(e.s); return; }
   if (S.inv > 0) return;
-  D.n.hits++; D.clean = false; dEv(D, nm + ': HIT, hearts left ' + (S.lives - 1) + (D.early ? ' (after a too-early stroke)' : ''));
+  D.n.hits++; dEv(D, nm + ': HIT, hearts left ' + (S.lives - 1));
   hurt(e.s);
 }
 function duelStep(dtR) {
   const D = S.duel, Q = T.duel, e = D.e;
   if (D.slow) { const sl = Q.slow; D.slow.t += dtR; if (D.slow.t >= sl.secs) { D.slow = null; snd.quiet(0); S.ts = 1; } else S.ts = lerp(1, sl.speed, clamp(D.slow.t / sl.ramp, 0, 1)) * (D.slow.t > sl.secs - sl.out ? lerp(1, 1 / sl.speed, 1 - (sl.secs - D.slow.t) / sl.out) : 1); }
   else S.ts = 1;
+  if (dSwingOn(D) || D.kn.some((k) => !k.cut && Math.abs(k.x - RX) < Q.knife.near)) S.ts = Math.min(S.ts, Q.swing.slow); // v0.35 (amended): his swing and a knife nearing him in slowed time
   const dt = dtR * S.ts;
-  if (D.over) D.overT += dtR; else D.fightT += dt;
+  if (D.over) D.overT += dtR; else D.fightT += dtR; // v0.35 (amended): the fight's clock is real time (slowed swings count as the player lives them)
   if (D.fd) { D.fd.t += dtR; fallPose(D.fd); fx(dt); dFx(D, dt); return; }
   if (D.over === 'spared' || D.over === 'fell') { const u = D.overT - Q.end.sheathe; if (u > 0) { dawnSheathe(u * T.dawn.sheRate); if (u * T.dawn.sheRate >= SHEATHE_CLICK && !D.click) { D.click = true; snd.sheath(); } } else updRonin(dtR); }
   else updRonin(dtR);
   if (S.inv > 0) S.inv -= dtR; if (S.hurtT > 0) S.hurtT -= dtR;
   if (D.open > 0) { D.openT += dt; if (D.openT >= D.openDur) D.open = 0; }
   if (D.armP && (D.armP.id !== S.strokeId || !S.down)) { const q = D.armP; D.armP = null; if (D.done !== q.id && !D.over) dClang(D, q.z, q); } // the armour's ring, once the stroke that crossed it met nothing else
-  if (!(D.open > 0) && D.ol) dCloseOpen(D, 'nothing');
   for (const k of D.kn) { // the knives in the air
     if (k.cut) { k.t += dt; continue; }
     k.x += k.vx * dt; k.y += k.vy * dt; k.t += dt;
@@ -6487,73 +6554,92 @@ function duelStep(dtR) {
     else if (k.x < VL - 60 || k.x > VR + 60) { k.cut = true; k.t = 9; }
   }
   D.kn = D.kn.filter((k) => !(k.cut && k.t > 0.6));
-  dTurn(D, dt);
+  dTurn(D, dt, dtR);
+  if (dSwingOn(D)) S.ts = Math.min(S.ts, Q.swing.slow); // a swing begun this frame is slowed from this frame on
   dPlace(D);
-  if (!D.over && !S.down && S.rn.face !== e.s && S.rn.fcool <= 0 && S.rn.exp <= 0) { setFace(e.s); S.rn.fcool = 0.3; } // he faces the man
+  if (dt > 1e-4) { D.vx = (e.x - D.lx) / dt; D.lx = e.x; }
+  if (D.xf && S.rn.face === e.s) D.xf = false;
+  if (!D.over && (!S.down || D.xf) && S.rn.face !== e.s && S.rn.fcool <= 0 && S.rn.exp <= 0) { setFace(e.s); S.rn.fcool = 0.3; D.xf = false; } // he faces the man (after a cross, a held thumb does not stop it)
   fx(dt); dFx(D, dt);
 }
 function dFx(D, dt) {
   for (const f of D.fp) { f.t += dt; f.vy += 1100 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; if (f.y > GY + 4) { f.y = GY + 4; f.vy *= -0.35; f.vx *= 0.6; f.vr *= 0.5; } }
   D.fp = D.fp.filter((f) => f.t < 2.4);
   if (D.rings) { for (const r of D.rings) r.t += dt; D.rings = D.rings.filter((r) => r.t < r.life); }
+  for (const g of D.gfx) g.t += dt; D.gfx = D.gfx.filter((g) => g.t < 0.45);
   if (D.word) { D.word.t += dt; if (D.word.t > D.word.life) D.word = null; }
   for (const f of D.fly) { f.t += dt; if (!f.done && f.t >= f.delay + f.dur) { f.done = true; const q = dSlot(f.kind, f.slot); dRing(q[0], q[1], 4, 22, 0.35, f.kind === 'w' ? DWHITE : DRED, 3); snd.tink(); } }
   D.fly = D.fly.filter((f) => !f.done);
   D.stageK += (D.stage - 1 - D.stageK) * Math.min(1, dt * 1.4); D.pin = Math.min(1, D.pin + dt * 1.6); D.hush = Math.max(0, D.hush - dt);
 }
-function dTurn(D, dt) { // his phases (the sketch's), the pose each gives his painting, his weapon's angle
-  const Q = T.duel, e = D.e, G = Q.gap; e.st += dt; D.t += dt;
-  const pushed = D.ph === 'knock' || D.ph === 'stagger'; D.offx += ((pushed ? Q.knock : 0) - D.offx) * Math.min(1, dt * (pushed ? 22 : 6));
+function dPace(D, dt) { // between blows he never stands: he paces his ground, a few steps in and out
+  const Q = T.duel, M = Q.move, d = D.pt - D.gd, v = M.pace * dt;
+  if (Math.abs(d) <= v) { D.gd = D.pt; D.pt = D.pt >= Q.far ? Q.far - M.paceW : Q.far + M.paceW / 2; } else D.gd += Math.sign(d) * v;
+  D.e.pose = dPose(D, 'pace');
+}
+function dTurn(D, dt, dtR = dt) { // his phases, the pose each gives his painting, his weapon's angle, his distance from the ronin (gd)
+  const Q = T.duel, e = D.e, G = Q.gap, M = Q.move; e.st += dt; D.t += dt; D.stepT += dt;
   D.sy += (1 - D.sy) * Math.min(1, dt * 12); if (D.ph !== 'leap' && D.ph !== 'stage') D.dy += (0 - D.dy) * Math.min(1, dt * 14);
   const back = () => { D.lunge += (0 - D.lunge) * Math.min(1, dt * 10); }, ka = (to, r) => { e.dka += (to - e.dka) * Math.min(1, dt * r); };
   switch (D.ph) {
-    case 'idle': back(); ka(0, 9); D.lean = 0; e.pose = 'guard'; e.state = 'recover';
+    case 'idle': back(); ka(0, 9); D.lean = 0; e.state = 'recover';
+      if (D.gd > Q.far) { D.gd = Math.max(Q.far, D.gd - Math.max(M.pace, (D.gd - Q.far) / Math.max(0.05, D.gap)) * dt); e.pose = dPose(D, 'pace'); } else dPace(D, dt); // thrown past his ground, he steps back in to it before his next rush (so it begins inside the view, clear of the pause button and the shuriken)
       D.waitTap = !D.seen.tap && S.focus >= 1 && !D.slow && !D.over; if (D.waitTap) break;
       D.gap -= dt;
       if (D.gap <= 0 && !D.over) {
         if (D.plan.length === 0 && dLessonOn(D) && D.lesN >= Q.lesson.tries) dMoveOn(D);
-        if (D.plan.length === 0 && (D.stageUp || D.fightUp)) { D.ph = 'stage'; D.t = 0; D.stageStep = 0; break; }
-        if (D.plan.length === 0) { D.intro = null; D.clean = true; if (dLessonOn(D)) { D.plan = ['lesson']; D.lesN++; } else { D.plan = dPlan(D); D.strings++; } }
-        const tk = D.plan.shift();
+        if (D.plan.length === 0 && (D.stageUp || D.fightUp)) { D.ph = 'stage'; D.t = 0; D.stageStep = 0; D.sf = D.gd; e.pose = dPose(D, 'stage'); break; }
+        if (D.plan.length === 0) { D.intro = null; if (dLessonOn(D)) { D.plan = ['lesson']; D.lesN++; } else { D.plan = dPlan(D); D.strings++; } }
+        let tk = D.plan.shift();
+        if (D.fresh && (tk === 'cross' || tk === 'leap')) { if (tk === 'leap' && D.plan.length) D.plan.splice(1, 0, 'leap'); tk = D.plan.shift() || 'chop'; } // after a break his first blow comes from the side he crossed to
+        D.fresh = false;
         if (DNEW.includes(tk) && !D.seen[tk]) { dPass(D, tk); D.intro = tk; D.plan = []; dEv(D, 'new move, shown alone and slower: ' + tk); dSay(D, DNAME[tk], 'w', 1.4, 9); }
         dBegin(D, tk);
       } break;
-    case 'wind': { const c = D.cfg; D.lunge += (c.coil - D.lunge) * Math.min(1, dt * 9); e.st = D.t; ka(c.ka || 0, 6);
-      if (!D.ringOn && dInWindow(D)) { D.ringOn = true; snd.tell('slash'); }
-      if (D.t >= D.wdur) { D.ph = 'strike'; D.t = 0; D.resolved = false; e.pose = 'strike'; e.state = 'strike'; e.st = 0; e.done = false; e.dka = c.kaS || 0; snd.whiff(); } break; }
-    case 'strike': { const c = D.cfg, u = clamp(D.t / D.hitT, 0, 1); D.lunge = lerp(D.lunge, c.lunge, easeOut(u));
-      if (!D.resolved && D.t >= D.hitT) { D.resolved = true; e.done = true; dHit(D, 'blow'); }
-      if (D.t >= D.hitT + Q.strikeRest) { D.ph = 'recover'; D.t = 0; e.pose = 'guard'; e.state = 'recover'; D.lean = 0; } break; }
-    case 'recover': back(); ka(0, 9); if (D.t >= G.recover) { D.ph = 'idle'; D.gap = D.plan.length > 0 ? G.inString : G.string * Math.min(1, dSpeed(D) + 0.1); } break;
-    case 'knock': back(); ka(Q.openKa, 14); if (D.t >= D.openDur) { D.open = 0; D.ph = 'idle'; D.gap = D.plan.length > 0 ? G.knockMid : G.knockEnd; D.lean = 0; } break;
+    case 'rush': { const c = D.cfg, k = D.rushT > 0 ? clamp(D.t / D.rushT, 0, 1) : 1; D.gd = lerp(D.rf, dNear(D), k); back(); ka(0, 6); e.pose = dPose(D, 'rush', D.bn);
+      if (c.run === 'run') D.dy = M.bob * Math.abs(Math.sin(D.t * 15));
+      if ((D.puff -= dt) <= 0) { D.puff = c.run === 'slide' ? 0.06 : 0.12; dust(e.x - e.f * 10, 2, 70, 0.35, 2.5); }
+      if (k >= 1) dSwing(D); break; }
+    case 'swing': { const c = D.cfg; D.sr += dtR; const k = clamp(D.sr / D.swR, 0, 1); // real time: the swing lasts swR whatever the slowing
+      D.gd = lerp(D.wf, dDist(D), k); D.lunge = lerp(0, c.lunge * 0.5, ease(k)); e.dka = lerp(c.ka || 0, c.kaS || 0, ease(clamp((k - 0.15) / 0.85, 0, 1))); e.st = k;
+      if (k >= 1) { D.resolved = true; snd.quiet(0); D.ph = 'strike'; D.t = 0; e.pose = dPose(D, 'strike'); e.state = 'strike'; e.st = 0; e.done = true; e.dka = c.kaS || 0; snd.whiff(); dHit(D, 'blow'); } break; }
+    case 'strike': { const c = D.cfg; D.lunge = lerp(D.lunge, c.lunge, easeOut(D.t / 0.08));
+      if (D.t >= Q.strikeRest) { D.ph = 'back'; D.t = 0; D.gd -= D.lunge; D.lunge = 0; D.rf = D.gd; e.state = 'recover'; D.lean = 0; } break; }
+    case 'back': D.gd = lerp(D.rf, Q.far, ease(D.t / M.back)); ka(0, 9); e.pose = dPose(D, 'back'); if (D.t >= M.back) { D.ph = 'idle'; D.gap = Q.again; D.pt = Q.far - M.paceW; } break;
+    case 'thrown': D.gd = lerp(D.rf, D.rt, easeOut(D.t / M.throwT)); ka(0, 9); if ((D.puff -= dt) <= 0) { D.puff = 0.05; dust(e.x, 2, 90, 0.4, 3); }
+      if (D.t >= M.throwT) { D.ph = 'idle'; D.gap = Q.again; D.lean = 0; D.pt = Q.far - M.paceW; } break;
+    case 'open': D.gd = lerp(D.rf, D.rt, easeOut(D.t / M.reelT)); back(); ka(Q.openKa, 14); if (!(D.open > 0)) { D.lean = 0; dBreakEnd(D); } break;
     case 'stagger': back(); ka(Q.staggerKa, 6); D.sy = 0.95; break;
-    case 'feint': { const F = Q.feint, M = dSpeed(D);
-      if (D.fs === 0) { e.st = D.t; ka(T.duel.blows.chop.ka, 6); if (D.t >= dFeintT(D)) { D.fs = 1; D.t = 0; e.pose = 'guard'; e.state = 'recover'; D.lean = -0.05; snd.tell('hop'); } }
-      else if (D.t >= F[1] * M) dBlow(D, 'chopF'); break; }
-    case 'tellK': back(); if (D.thrown === 0 && D.t >= D.tdur) { D.thrown = 1; dKnife(D, D.tk === 'knife2' ? 1 : 0); D.k2 = Q.knife.second; }
+    case 'feint': { const F = Q.feint, Sp = dSpeed(D);
+      if (D.fs === 0) { D.sr += dtR; const k = clamp(D.sr / D.swR, 0, 1), c = D.cfg; D.gd = lerp(D.wf, dDist(D), k * 0.6); e.dka = lerp(c.ka || 0, c.kaS || 0, F[3] * ease(k)); e.st = k; // a swing that stops short
+        if (k >= 1) { D.fs = 1; D.t = 0; D.hf = D.gd; snd.quiet(0); e.pose = dPose(D, 'hitch'); e.state = 'recover'; D.lean = -0.05; snd.tell('hop'); } }
+      else { D.gd = lerp(D.hf, D.hf + F[2], easeOut(D.t / (F[1] * Sp))); if (D.t >= F[1] * Sp) dBlow(D, 'chopF'); } break; }
+    case 'tellK': back(); dPace(D, dt); if (D.thrown === 0 && D.t >= D.tdur) { D.thrown = 1; dKnife(D, D.tk === 'knife2' ? 1 : 0); D.k2 = Q.knife.second; }
       if (D.thrown === 1 && D.tk === 'knife2' && D.t >= D.tdur + D.k2) { D.thrown = 2; dKnife(D, 2); }
-      if (D.t >= D.tdur + (D.tk === 'knife2' ? Q.knife.after2 : Q.knife.after)) { D.ph = 'recover'; D.t = 0; D.lean = 0; e.pose = 'guard'; } break;
-    case 'crouch': D.sy = 0.88; D.lean = 0.02; if (D.t >= Q.leap.crouch * dSpeed(D)) dLeap(D); break;
-    case 'leap': { const L = Q.leap, k = clamp(D.t / L.secs, 0, 1), to = RX + (D.from > RX ? -1 : 1) * Q.dist; D.bx = lerp(D.from, to, ease(k)); D.dy = L.h * 4 * k * (1 - k);
+      if (D.t >= D.tdur + (D.tk === 'knife2' ? Q.knife.after2 : Q.knife.after)) { D.ph = 'idle'; D.t = 0; D.gap = Q.again; D.lean = 0; } break;
+    case 'crouch': D.sy = 0.88; D.lean = 0.02; D.gd += M.pace * 0.5 * dt; if (D.t >= Q.leap.crouch * dSpeed(D)) dLeap(D, 'leap'); break;
+    case 'leap': { const L = Q.leap, secs = D.lk === 'cross' ? L.cross : L.secs, k = clamp(D.t / secs, 0, 1); D.bx = lerp(D.from, D.to, ease(k)); D.dy = L.h * 4 * k * (1 - k);
       if (k >= 0.5 && !D.flipped) { D.flipped = true; e.s = -e.s; e.f = -e.s; }
-      if (k >= 1) { D.bx = to; D.dy = 0; D.ph = 'idle'; D.gap = D.tk === 'leap' ? 0 : G.land; e.pose = 'guard'; D.lean = 0; D.sy = 0.9; dust(e.x, 8, 100, 0.5, 3); S.shake = Math.max(S.shake, 4); snd.step(); if (D.tk === 'leap') D.plan.unshift('chopQ'); } break; }
-    case 'stage': { const t = D.t, base = RX + e.s * Q.dist, st = Q.stageBeat; // he steps back, a beat of stillness, the moon's strokes, he comes again
-      if (D.stageStep === 0) { D.bx = base + e.s * st[0] * ease(t / st[1]); if (t >= st[1]) { D.stageStep = 1; D.t = 0; D.hush = st[2];
-        if (D.fightUp) { D.fightUp = false; D.white = 0; D.red = 0; D.fly = []; D.stage = 1; D.stageUp = 0; D.strings = 0; D.lastPlan = -1; D.pin = 0; // v0.30.1: the lessons end; the fight starts from empty bars, his plates on again
+      if (k >= 1) { D.gd = Math.abs(D.to - RX); D.dy = 0; D.ph = 'idle'; D.gap = D.lk === 'leap' ? 0 : G.land; D.pt = Q.far - M.paceW; e.pose = dPose(D, 'pace'); D.lean = 0; D.sy = 0.9; dust(D.to, 8, 100, 0.5, 3); S.shake = Math.max(S.shake, 4); snd.step();
+        D.xf = true; if (S.rn.exp <= 0) { setFace(e.s); S.rn.fcool = 0.3; D.xf = false; } // the ronin turns to him as he lands, a thumb down or not
+        if (D.lk === 'leap') D.plan.unshift('chopQ'); } break; }
+    case 'stage': { const t = D.t, st = Q.stageBeat; // he steps back to his far ground, a beat of stillness, the moon's strokes, he comes again
+      if (D.stageStep === 0) { D.gd = lerp(D.sf, Q.far, ease(t / st[0])); if (t >= st[0]) { D.stageStep = 1; D.t = 0; D.hush = st[1];
+        if (D.fightUp) { D.fightUp = false; D.white = 0; D.red = 0; D.fly = []; D.stage = 1; D.stageUp = 0; D.strings = 0; D.lastPlan = -1; D.pin = 0; D.nb = 0; D.br = []; D.r0 = D.fightT; // v0.30.1: the lessons end; the fight starts from empty bars, his plates on again
           D.plates = T.duel.plates.map((hp) => ({ on: true, hp, max: hp, cr: duelCracks() })); dEv(D, 'the lessons end: the fight begins, the bars emptied'); }
         else { D.stage = D.stageUp; D.stageUp = 0; dEv(D, 'stage ' + D.stage + ' reached (he speeds up)'); }
+        D.guard = dGmax(D); for (let i = 0; i < D.guard; i++) D.gfx.push({ i, t: -0.08 * i, out: false });
         snd.dstage(); S.flash = Math.max(S.flash, 0.3); dRing(RX, T.duel.mark[1] + 14, 10, 260, 1, '#ffb09a', 4); } }
-      else if (D.stageStep === 1) { if (t >= st[2]) { D.stageStep = 2; D.t = 0; } }
-      else { D.bx = base + e.s * st[0] * (1 - ease(t / st[1])); if (t >= st[1]) { D.bx = base; D.ph = 'idle'; D.gap = G.land; D.plan = []; } } break; }
-    case 'drop': { const u = ease(D.t / Q.end.kneel); D.sy = lerp(1, Q.end.bow[0], u); D.lean = lerp(0, Q.end.bow[1], u); if (D.t > Q.end.kneel + Q.end.hold) { D.ph = 'leave'; D.t = 0; e.pose = 'walk'; e.f = e.s; } break; }
-    case 'leave': D.sy = 1; D.lean = 0; D.offx += Q.end.walk * dt; e.pose = Math.sin(D.t * 9) > 0 ? 'walk' : 'guard'; D.fade = Math.max(0, 1 - D.t / Q.end.fade); break;
+      else if (t >= st[1]) { D.ph = 'idle'; D.gap = G.land; D.plan = []; D.pt = Q.far - M.paceW; } break; }
+    case 'drop': { const u = ease(D.t / Q.end.kneel); D.sy = lerp(1, Q.end.bow[0], u); D.lean = lerp(0, Q.end.bow[1], u); if (D.t > Q.end.kneel + Q.end.hold) { D.ph = 'leave'; D.t = 0; e.pose = dPose(D, 'leave'); e.f = e.s; } break; }
+    case 'leave': D.sy = 1; D.lean = 0; D.gd += Q.end.walk * dt; e.pose = dPose(D, 'leave'); D.fade = Math.max(0, 1 - D.t / Q.end.fade); break;
   }
 }
 // ---------- the export (v0.30.1): every try two lines (its header, its totals); only the latest keeps its blow-by-blow lines, at most ledger[1],
 // in the room the ledger has left; the duel's lines never more than ledger[0]; no line that is not the duel's is removed, moved or rewritten
 function dPick(log, k) { // k lines of the try's log: all if they fit; else what was struck, the hits, the stages and the end first, spread over the fight
   if (log.length <= k) return log; if (k <= 1) return [];
-  const want = k - 1, idx = log.map((_, i) => i), key = idx.filter((i) => /struck|HIT|stage|full|FELL|lessons end|FOOLED/.test(log[i])), rest = idx.filter((i) => !key.includes(i));
+  const want = k - 1, idx = log.map((_, i) => i), key = idx.filter((i) => /struck|HIT|stage|full|FELL|lessons end|FOOLED|BREAK/.test(log[i])), rest = idx.filter((i) => !key.includes(i));
   const spread = (a, m) => (m <= 0 ? [] : m === 1 ? [a[a.length - 1]] : Array.from({ length: m }, (_, j) => a[Math.round(j * (a.length - 1) / (m - 1))]));
   const got = key.length >= want ? spread(key, want) : [...key, ...spread(rest, want - key.length)];
   return [`(${log.length - want} of ${log.length} lines left out)`, ...got.sort((a, b) => a - b).map((i) => log[i])];
@@ -6566,9 +6652,10 @@ function duelLedger(D, res) {
     const i = es.findIndex((x) => x.k === 'duel'); if (i < 0) break; const j = es.findIndex((x, q) => q > i && x.k === 'duel_totals'); es = es.filter((_, q) => q !== i && q !== j); }
   if (es.length !== L.entries.length) EN.save.set('__ledger', { entries: es });
   const ev = dPick(D.log, lines());
-  L.add('duel', { try: D.tries, end: res, stage: D.stage, secs: Math.round(D.fightT * 10) / 10, hearts: Math.max(0, S.lives), white: D.white, red: D.red, view: `${EN.w}x${EN.h}` });
+  L.add('duel', { try: D.tries, end: res, stage: D.stage, secs: Math.round(D.fightT * 10) / 10, hearts: Math.max(0, S.lives), white: D.white, red: D.red, view: `${EN.w}x${EN.h}`,
+    breaks: D.br.length }); // v0.35.1: a count only; each break's side, parries, length and strokes are in the duel_lines (the engine cuts a long field at 80 characters)
   for (const l of ev) L.add('duel_line', l[0] === '(' ? { at: '', what: l } : { at: l.slice(0, 7).trim(), what: l.slice(8) });
-  L.add('duel_totals', { parries: n.parries, perfect: n.perfects, hand: n.hand, pole: n.pole, plates: n.plate, off: n.off, body: n.body, clangs: n.clang, unused: n.unused, missed: n.misses, hits: n.hits, early: n.early, fooled: n.fooled, knives: n.cuts, thrown: n.thrown, bounced: n.bounce, spent: n.spent });
+  L.add('duel_totals', { parries: n.parries, perfect: n.perfects, breaks: n.breaks, hand: n.hand, pole: n.pole, plates: n.plate, off: n.off, body: n.body, clangs: n.clang, unused: n.unused, missed: n.misses, hits: n.hits, early: n.early, fooled: n.fooled, knives: n.cuts, thrown: n.thrown, bounced: n.bounce, spent: n.spent });
 }
 // ---------- the picture
 const dSlot = (kind, i) => { const M = T.duel.bar; return [kind === 'w' ? RX - M.mid - i * M.gap : RX + M.mid + i * M.gap, M.y]; };
@@ -6594,20 +6681,44 @@ function duelWorld() { // the man, his plates, the tells, the knives, the teachi
   const D = S.duel, e = D.e, Q = T.duel;
   if (!(D.ph === 'leave' && D.fade <= 0) && !e.dead) {
     cx.save(); cx.globalAlpha = D.fade;
-    let ox = 0; if (D.ph === 'wind' && D.t > D.wdur - 0.2) ox = Math.sin(now * 90) * 1.2; if (D.ph === 'feint' && D.fs === 0) ox = Math.sin(now * 50) * 1;
+    let ox = 0; if (D.ph === 'swing' && D.swR - D.sr < 0.2) ox = Math.sin(now * 90) * 1.2; if (D.ph === 'feint' && D.fs === 0) ox = Math.sin(now * 50) * 1;
     cx.fillStyle = `rgba(5,5,12,${0.42 * (1 - D.dy / 300)})`; cx.beginPath(); cx.ellipse(e.x, GY + 3, 30 * K, 5 * K, 0, 0, 7); cx.fill();
+    dStreaks(D);
     cx.translate(e.x + ox, e.y); cx.rotate(D.lean * -e.f); cx.scale(1, D.sy); cx.translate(-e.x, -e.y);
     if (D.ph === 'stagger') { cx.shadowColor = `rgba(255,50,40,${0.6 + 0.4 * Math.sin(now * 9)})`; cx.shadowBlur = 16 * DS; } else if (D.open > 0) { cx.shadowColor = 'rgba(255,240,220,0.7)'; cx.shadowBlur = 12 * DS; }
     drawFig(e); cx.shadowBlur = 0;
     const pl = dPlates(e); for (let z = 0; z < 3; z++) if (D.plates[z].on) dPlateDraw(pl[z], D.pin, z, D.plates[z].max - D.plates[z].hp);
     cx.restore();
   }
+  if (dLive(D) && D.ph !== 'stagger' && !e.dead) dGuardDraw(D);
   for (const f of D.fp) { cx.save(); cx.globalAlpha = clamp((2.4 - f.t) / 0.6, 0, 1); cx.translate(f.x, f.y); cx.rotate(f.rot); dPlateDraw({ s: [0, -f.len / 2, 0, f.len / 2], r: f.r }, 1, f.z, f.k, true); cx.restore(); }
   if (dLive(D)) dTells(D);
   for (const k of D.kn) dKnifeDraw(k);
   dTeach(D);
   if (D.rings) for (const r of D.rings) { const k = r.t / r.life; cx.strokeStyle = r.col; cx.globalAlpha = 1 - k; cx.lineWidth = r.w * (1 - k) + 1; cx.beginPath(); cx.arc(r.x, r.y, lerp(r.r0, r.r1, easeOut(k)), 0, 7); cx.stroke(); cx.globalAlpha = 1; }
   if (D.fd) drawFallSword(D.fd);
+}
+function dStreaks(D) { // v0.35: his speed drawn behind him: a few pale streaks when he rushes, is thrown or leaps
+  const e = D.e, v = Math.abs(D.vx); if (v < 150) return;
+  const k = clamp((v - 150) / 500, 0, 1), dir = Math.sign(D.vx), L = 30 + 90 * k;
+  cx.save(); cx.lineCap = 'round';
+  for (const [a, f] of [[0.3, 0.5], [0.14, 1]]) { cx.strokeStyle = `rgba(246,226,205,${a * k})`; cx.lineWidth = 1.6; cx.beginPath(); // two passes, the near half brighter: one path each
+    for (const [h, o] of [[40, 34], [105, 46], [160, 30], [72, 58]]) { const x0 = e.x - dir * o, y = e.y - h * K; cx.moveTo(x0 - dir * L * (f - 0.5), y); cx.lineTo(x0 - dir * L * f, y); }
+    cx.stroke(); }
+  cx.restore();
+}
+function dGuardDraw(D) { // v0.35: his guard over his head: a lit mark for each left, each going out with a flash
+  const Q = T.duel, M = Q.gmark, n = dGmax(D);
+  cx.save();
+  for (let i = 0; i < n; i++) {
+    const [x, y] = dMarkAt(D, i, n), on = i < D.guard, r = M.r, fl = D.gfx.find((g) => g.i === i && g.t >= 0);
+    cx.beginPath(); cx.moveTo(x, y - r * 1.3); cx.lineTo(x + r, y); cx.lineTo(x, y + r * 1.3); cx.lineTo(x - r, y); cx.closePath();
+    cx.fillStyle = 'rgba(10,7,9,0.75)'; cx.lineWidth = 3.4; cx.strokeStyle = 'rgba(10,7,9,0.75)'; cx.stroke();
+    if (on) { cx.fillStyle = '#ffe2a8'; cx.fill(); }
+    else { cx.fill(); cx.strokeStyle = 'rgba(255,226,168,0.4)'; cx.lineWidth = 1.2; cx.stroke(); }
+    if (fl) { const u = fl.t / 0.45; cx.strokeStyle = fl.out ? `rgba(255,240,200,${1 - u})` : `rgba(255,214,140,${1 - u})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r + 2 + (fl.out ? 14 : 8) * easeOut(u), 0, 7); cx.stroke(); }
+  }
+  cx.restore();
 }
 function dKnifeDraw(k) {
   const a = Math.atan2(k.vy, k.vx), L = Math.hypot(k.vx, k.vy) || 1, ux = k.vx / L, uy = k.vy / L;
@@ -6620,11 +6731,11 @@ function dKnifeDraw(k) {
 function dTells(D) { // the window ring closing on his blade, gold when it is nearly closed; the low sweep's line; the thrust's aim; the knife's glint
   const e = D.e, Wp = fWeapon(e); if (!Wp) return;
   const sp = steelPts(Wp), tip = sp[sp.length - 1], c = D.cfg;
-  if (D.ph === 'wind') { const k = clamp(D.t / D.wdur, 0, 1);
+  if ((D.ph === 'swing' || D.ph === 'rush') && c) { const k = D.ph === 'rush' ? 0.3 * clamp(D.t / (D.rushT || 1), 0, 1) : 0.3 + 0.7 * clamp(D.sr / D.swR, 0, 1); // v0.35: from the rush's start
     if (c.tell === 'aim') { cx.save(); cx.setLineDash([10, 8]); cx.strokeStyle = `rgba(255,70,60,${0.25 + 0.55 * k})`; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(tip[0], tip[1]); cx.lineTo(RX, GY - 60); cx.stroke(); cx.restore(); }
     if (c.tell === 'low') { const g = cx.createLinearGradient(e.x, 0, RX, 0); g.addColorStop(0, `rgba(255,170,90,${0.15 + 0.5 * k})`); g.addColorStop(1, 'rgba(255,170,90,0)'); cx.strokeStyle = g; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(e.x, GY - 2); cx.lineTo(RX, GY - 2); cx.stroke(); }
   }
-  if ((D.ph === 'wind' || D.ph === 'strike') && dInWindow(D)) {
+  if (dInWindow(D)) {
     const tt = dToBlow(D), tot = D.lead + D.hitT, kk = clamp(tt / tot, 0, 1), big = dSoft(D), r = big ? 16 + 74 * kk : 12 + 44 * easeOut(kk), perfect = tt <= T.duel.perfect;
     cx.save(); cx.globalCompositeOperation = 'lighter';
     if (big) { line([mix(Wp.g, tip, 0.15), tip], 11, `rgba(255,255,255,${0.35 + 0.25 * Math.sin(now * 24)})`); }
@@ -6643,7 +6754,7 @@ function dGhost(a, b, col, al) { // a ghost stroke drawn over and over: where th
 const dAcross = (p, q, along, half) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], m = [p[0] + u[0] * along, p[1] + u[1] * along]; return [[m[0] + u[1] * half, m[1] - u[0] * half], [m[0] - u[1] * half, m[1] + u[0] * half]]; };
 function dTeach(D) { // the lessons' marks: white on his hand and weapon, red on his plates and where one is gone; ghost strokes; the pips flying to the bars
   const e = D.e, les = dLessonOn(D), pu = 0.7 + 0.3 * Math.sin(now * 9);
-  if (dLive(D) && D.open > 0 && (les || D.slow || D.openKind === 'wide')) {
+  if (dLive(D) && D.open > 0 && (les || D.slow || D.openKind === 'break')) {
     const Wp = fWeapon(e), h = handW(e), pl = dPlates(e), anyOn = D.plates.some((q) => q.on);
     const needW = !(D.seen.white && les), needP = !(dHas(D, 'plate') && les) && anyOn && !bluntWorn(), needB = (dHas(D, 'plate') || !anyOn) && !(dHas(D, 'body') && les) && !bluntWorn();
     if (Wp && h) { cx.save(); cx.globalAlpha = needW ? 1 : 0.35; cx.strokeStyle = DWHITE; cx.lineWidth = 3; cx.setLineDash([6, 6]); cx.beginPath(); cx.arc(h[0], h[1], dHandR(D) + 8 + 3 * pu, 0, 7); cx.stroke(); cx.setLineDash([]);
@@ -6658,7 +6769,7 @@ function dTeach(D) { // the lessons' marks: white on his hand and weapon, red on
     }
   }
   if (D.ph === 'stagger') { const b = bodySeg(e), m = mix([b[0], b[1]], [b[2], b[3]], 0.5); cx.save(); cx.strokeStyle = DRED; cx.lineWidth = 4; cx.shadowColor = DRED; cx.shadowBlur = 14 * DS; cx.setLineDash([10, 7]); cx.beginPath(); cx.ellipse(m[0], m[1] - 10, 44 + 6 * pu, 80 + 6 * pu, 0, 0, 7); cx.stroke(); cx.restore(); dGhost([m[0] - e.f * 70, m[1] - 60], [m[0] + e.f * 10, m[1] + 50], '#ff6a58', 0.9); }
-  if (!D.seen.parry && D.ph === 'wind' && dInWindow(D)) { const Wp = fWeapon(e); if (Wp) { const sp = steelPts(Wp), g = dAcross(Wp.g, sp[sp.length - 1], Math.hypot(sp[sp.length - 1][0] - Wp.g[0], sp[sp.length - 1][1] - Wp.g[1]) * 0.55, 46); dGhost(g[0], g[1], '#ffffff', 0.7); } }
+  if (!D.seen.parry && dInWindow(D)) { const Wp = fWeapon(e); if (Wp) { const sp = steelPts(Wp), g = dAcross(Wp.g, sp[sp.length - 1], Math.hypot(sp[sp.length - 1][0] - Wp.g[0], sp[sp.length - 1][1] - Wp.g[1]) * 0.55, 46); dGhost(g[0], g[1], '#ffffff', 0.7); } }
   if (D.intro === 'knife' || D.intro === 'knife2') for (const k of D.kn) if (!k.cut) { const n = Math.hypot(k.vx, k.vy), dx = k.vx / n, dy = k.vy / n, px = k.x + dx * 50, py = k.y + dy * 50; dGhost([px + dy * 40, py - dx * 40], [px - dy * 40, py + dx * 40], '#ffffff', 0.6); }
   if (D.waitTap) { const k = (now * 1.2) % 1; cx.save(); cx.strokeStyle = DBLUE; cx.globalAlpha = 1 - k; cx.lineWidth = 5; cx.beginPath(); cx.arc(RX, 200, 14 + 60 * k, 0, 7); cx.stroke(); cx.globalAlpha = 1; cx.fillStyle = DBLUE; cx.shadowColor = DBLUE; cx.shadowBlur = 12 * DS; disc(RX, 200, 10); cx.restore(); }
   for (const f of D.fly) { const u = clamp((f.t - f.delay) / f.dur, 0, 1); if (u <= 0) continue; const q = dSlot(f.kind, f.slot), col = f.kind === 'w' ? DWHITE : DRED, c = [(f.x + q[0]) / 2, Math.min(f.y, q[1]) - 90], at = (s) => [(1 - s) * (1 - s) * f.x + 2 * (1 - s) * s * c[0] + s * s * q[0], (1 - s) * (1 - s) * f.y + 2 * (1 - s) * s * c[1] + s * s * q[1]], s = ease(u);
@@ -6677,8 +6788,8 @@ function dLine(D) { // the one line the fight says now, or nothing
   if (D.ph === 'stagger') return ['ONE CUT', 'r', 1];
   if (D.open > 0 && (les || D.slow)) return [...dAsk(D), 1];
   const act = les || D.intro;
-  if (act && dLive(D) && (D.ph === 'wind' || D.ph === 'strike' || D.ph === 'feint')) {
-    if (D.ph === 'feint' && D.fs === 0) return ['FEINT', 'a', 1];
+  if (act && dLive(D) && (D.ph === 'rush' || D.ph === 'swing' || D.ph === 'feint')) {
+    if ((D.ph === 'feint' && D.fs === 0) || (D.ph === 'rush' && D.feint)) return ['FEINT', 'a', 1];
     return dInWindow(D) ? ['NOW', 'w', 1] : ['WAIT', 'a', 1];
   }
   if (act && dLive(D) && (D.ph === 'tellK' || D.kn.some((k) => !k.cut))) return [DNAME[D.tk] || 'KNIFE', 'w', 1];
@@ -6688,19 +6799,23 @@ function dLine(D) { // the one line the fight says now, or nothing
 function duelHud() { // the two bars at the foot, the stage's strokes, the line of the moment
   const D = S.duel, Q = T.duel, M = Q.bar; if (D.over) return;
   {
-    const pend = (k) => D.fly.filter((f) => f.kind === k).length, dW = D.white - pend('w'), dR = D.red - pend('r'), lean = dW - dR, cut = [Math.floor(Q.need / 3), Math.floor(2 * Q.need / 3)], blunt = bluntWorn();
+    const pend = (k) => D.fly.filter((f) => f.kind === k).length, dW = D.white - pend('w'), dR = D.red - pend('r'), lean = dW - dR, NM = Math.ceil(Q.need / M.per), blunt = bluntWorn();
+    const cut = [Math.floor(Q.need / 3), Math.floor(2 * Q.need / 3)].map((p) => p / M.per); // v0.35: two points to a mark
+    const part = (pts, i) => clamp((pts - i * M.per) / M.per, 0, 1), half = (x, y, sd) => { cx.save(); cx.beginPath(); cx.rect(sd > 0 ? x : x - 20, y - 20, 20, 40); cx.clip(); cx.fill(); cx.restore(); };
     cx.save();
-    for (let i = 0; i < Q.need; i++) {
-      const [wx, y] = dSlot('w', i), [rx] = dSlot('r', i), c = M.r;
+    for (let i = 0; i < NM; i++) {
+      const [wx, y] = dSlot('w', i), [rx] = dSlot('r', i), c = M.r, pw = part(dW, i), pr = part(dR, i);
       cx.beginPath(); cx.arc(wx, y, c, 0, 7);
-      if (i < dW) { cx.fillStyle = DWHITE; cx.shadowColor = 'rgba(255,244,220,0.9)'; cx.shadowBlur = (lean > 0 ? 10 : 4) * DS; cx.fill(); cx.shadowBlur = 0; } else { cx.fillStyle = 'rgba(255,244,220,0.07)'; cx.fill(); cx.strokeStyle = 'rgba(255,244,220,0.5)'; cx.lineWidth = 1.6; cx.stroke(); }
+      cx.fillStyle = 'rgba(255,244,220,0.07)'; cx.fill(); cx.strokeStyle = 'rgba(255,244,220,0.5)'; cx.lineWidth = 1.6; cx.stroke();
+      if (pw > 0) { cx.fillStyle = DWHITE; cx.shadowColor = 'rgba(255,244,220,0.9)'; cx.shadowBlur = (lean > 0 ? 10 : 4) * DS; if (pw >= 1) cx.fill(); else half(wx, y, 1); cx.shadowBlur = 0; }
       const h = c + 1.5; cx.beginPath(); cx.moveTo(rx, y - h); cx.lineTo(rx + h * 0.9, y); cx.lineTo(rx, y + h); cx.lineTo(rx - h * 0.9, y); cx.closePath();
       cx.globalAlpha = blunt ? Q.blunt.dim : 1;
-      if (i < dR) { cx.fillStyle = '#e0242c'; cx.shadowColor = 'rgba(255,50,50,0.9)'; cx.shadowBlur = (lean < 0 ? 10 : 4) * DS; cx.fill(); cx.shadowBlur = 0; } else { cx.fillStyle = 'rgba(224,36,44,0.1)'; cx.fill(); cx.strokeStyle = 'rgba(255,90,80,0.5)'; cx.lineWidth = 1.6; cx.stroke(); }
+      cx.fillStyle = 'rgba(224,36,44,0.1)'; cx.fill(); cx.strokeStyle = 'rgba(255,90,80,0.5)'; cx.lineWidth = 1.6; cx.stroke();
+      if (pr > 0) { cx.fillStyle = '#e0242c'; cx.shadowColor = 'rgba(255,50,50,0.9)'; cx.shadowBlur = (lean < 0 ? 10 : 4) * DS; if (pr >= 1) cx.fill(); else half(rx, y, -1); cx.shadowBlur = 0; }
       cx.globalAlpha = 1;
     }
     cx.fillStyle = 'rgba(255,230,200,0.5)'; for (const ci of cut) { cx.fillRect(dSlot('w', ci)[0] + M.gap / 2 - 1, M.y - 9, 2, 18); cx.globalAlpha = blunt ? Q.blunt.dim : 1; cx.fillRect(dSlot('r', ci)[0] - M.gap / 2 - 1, M.y - 9, 2, 18); cx.globalAlpha = 1; }
-    const [ex] = dSlot('w', Q.need), [fx_] = dSlot('r', Q.need); // the ends: a dropped pole; a fallen man
+    const [ex] = dSlot('w', NM), [fx_] = dSlot('r', NM); // the ends: a dropped pole; a fallen man
     line([[ex - 4, M.y + 6], [ex + 12, M.y - 8]], 2.2, DWHITE); line([[ex + 9, M.y - 10], [ex + 15, M.y - 6]], 3.4, DWHITE);
     cx.globalAlpha = blunt ? Q.blunt.dim : 1; cx.fillStyle = '#ff5a4c'; disc(fx_ + 12, M.y + 2, 3); line([[fx_ - 6, M.y + 4], [fx_ + 8, M.y + 3]], 3.4, '#ff5a4c'); line([[fx_ - 6, M.y + 4], [fx_ - 12, M.y + 1]], 2, '#ff5a4c');
     if (blunt) { // v0.32.1: the practice sword cannot fill red: its bar is put out and struck through
@@ -6723,7 +6838,7 @@ function duelCard(ctx, E, v) { // the end: SPARED, HE FELL or LOST, the time and
   ctx.restore();
   if (duelReady()) { const R = dawnRects(E), al = clamp((u - Q.wake) / 0.25, 0, 1); inkButton(ctx, E, R.journey, 'road', al); inkButton(ctx, E, R.again, 'again', al); }
 }
-const duelIV = () => { const sl = S.duel.slow, Q = T.duel.slow; return Math.min(ease(sl.t / 0.35), 1 - ease((sl.t - (Q.secs - Q.out)) / Q.out)); };
+const duelIV = () => { const D = S.duel, sl = D.slow, Q = T.duel.slow, sw = dSwingOn(D) || D.kn.some((k) => !k.cut && Math.abs(k.x - RX) < T.duel.knife.near) ? 1 : 0; return sl ? Math.max(sw, Math.min(ease(sl.t / 0.35), 1 - ease((sl.t - (Q.secs - Q.out)) / Q.out))) : sw; }; // v0.35: his swing looks as bullet time does
 const duelReady = () => { const D = S && S.duel; if (!D || !D.over) return false; const Q = T.duel.end, at = D.over === 'lost' ? Q.lostCard : D.over === 'fell' ? Q.fellCard : Q.sparedCard; return D.overT - at > Q.wake; };
 // ---------- on the road: the student at his stop, and how he has been answered
 const dRoadAt = () => { const [x, y] = RS()[T.duel.stop - 1].at, o = T.duel.road; return [x + o[0], y + o[1]]; };
@@ -6854,11 +6969,13 @@ const play = {
     clothPins: () => { const G = S.rn.g; return CHN.map((c) => G.W([G.P.back[0] + c.off[0], G.P.back[1] + c.off[1]])); }, ndy, menuReady: (E) => menu.ready(E),
     paintPts: (e, n) => { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file], out = []; for (let j = 0; j < m.gh; j++) for (let i = 0; i < m.gw; i++) { const d = m.d[j * m.gw + i]; if (d < 0 && d > -m.cs * 1.6) { const q = [m.x0 + (i + 0.5) * m.cs, m.y0 + (j + 0.5) * m.cs]; out.push(fig ? fW(e, P, q) : nW(e, P, q)); } } const k = Math.max(1, Math.floor(out.length / n)); return out.filter((_, i) => i % k === 0); },
     duel: () => { const D = S.duel; if (!D) return null; const e = D.e, Wp = fWeapon(e), sp = Wp ? steelPts(Wp) : null, po = Wp && fPole(Wp); // v0.30: the duel as it stands, stage units
-      return { ph: D.ph, t: D.t, fs: D.fs, wdur: D.wdur, lead: D.lead, hitT: D.hitT, win: dInWindow(D), toBlow: dToBlow(D), open: D.open, openT: D.openT, openDur: D.openDur, openKind: D.openKind, openVal: D.openVal, white: D.white, red: D.red, stage: D.stage, stageUp: D.stageUp,
-        plates: D.plates.map((q) => ({ on: q.on, hp: q.hp })), over: D.over, overT: D.overT, tk: D.tk, plan: D.plan.slice(), intro: D.intro, seen: { ...D.seen }, waitTap: D.waitTap, slow: !!D.slow, clean: D.clean, tries: D.tries, fightT: D.fightT, lesN: D.lesN, fightUp: D.fightUp, tdur: D.tdur, feintT: dFeintT(D), fd: !!D.fd, n: { ...D.n }, log: D.log.slice(),
+      return { ph: D.ph, t: D.t, fs: D.fs, swR: D.swR, sr: D.sr, wdur: D.wdur, lead: D.lead, hitT: D.hitT, win: dInWindow(D), toBlow: dToBlow(D), open: D.open, openT: D.openT, openDur: D.openDur, openKind: D.openKind, white: D.white, red: D.red, stage: D.stage, stageUp: D.stageUp,
+        plates: D.plates.map((q) => ({ on: q.on, hp: q.hp })), over: D.over, overT: D.overT, tk: D.tk, plan: D.plan.slice(), intro: D.intro, seen: { ...D.seen }, waitTap: D.waitTap, slow: !!D.slow, tries: D.tries, fightT: D.fightT, lesN: D.lesN, fightUp: D.fightUp, tdur: D.tdur, feintT: dFeintT(D), fd: !!D.fd, n: { ...D.n }, log: D.log.slice(),
         kn: D.kn.filter((k) => !k.cut).map((k) => [k.x, k.y, k.vx, k.vy]), hand: handW(e), handR: dHandR(D), pole: po ? po.s : null, tip: sp ? sp[sp.length - 1] : null, grip: Wp ? Wp.g : null, plateAt: dPlates(e).map((c) => ({ s: c.s, r: c.r })), body: bodySeg(e), x: e.x, s: e.s, pose: fpn(e), dead: !!e.dead,
-        word: D.word && D.word.s, line: dLine(D), lives: S.lives, focus: S.focus, exp: S.rn.exp, ts: S.ts, hs: S.hs, inv: S.inv, ready: duelReady(), fly: D.fly.length }; },
-    duelSet: (o) => { const D = S.duel; if (o.seen) for (const k of o.seen) D.seen[k] = true; if (o.plan) { D.plan = o.plan.slice(); D.clean = true; } if (o.focus != null) S.focus = o.focus; if (o.inv != null) S.inv = o.inv; return true; }, // for the checks: what a check sets up directly, said in it
+        word: D.word && D.word.s, line: dLine(D), lives: S.lives, focus: S.focus, exp: S.rn.exp, ts: S.ts, hs: S.hs, inv: S.inv, ready: duelReady(), fly: D.fly.length,
+        gd: D.gd, rf: D.rf, rt: D.rt, rushT: D.rushT, feint: D.feint, guard: D.guard, gmax: dGmax(D), bs: D.bs, nb: D.nb, br: D.br.map((b) => ({ ...b, st: b.st.slice() })), face: S.rn.face, down: !!S.down, dy: D.dy, // v0.35
+        marks: Array.from({ length: dGmax(D) }, (_, i) => dMarkAt(D, i)), Q: { dist: T.duel.dist, near: T.duel.near, far: T.duel.far, edge: T.duel.edge, throw: T.duel.throw, again: T.duel.again, need: T.duel.need } }; },
+    duelSet: (o) => { const D = S.duel; if (o.seen) for (const k of o.seen) D.seen[k] = true; if (o.plan) D.plan = o.plan.slice(); if (o.focus != null) S.focus = o.focus; if (o.inv != null) S.inv = o.inv; if (o.stage) { D.stage = o.stage; D.guard = dGmax(D); } if (o.side) { D.e.s = o.side; D.e.f = -o.side; } if (o.guard != null) D.guard = o.guard; return true; }, // for the checks: what a check sets up directly, said in it
     duelSdf: (x, y) => pframe(S.duel.e)(x, y),
     bodySeg, swordWorld, poleWorld, plateCaps, steelEdges, weaponCaps, inSwing, hid, handW, cutKind, weaponOf, figP, fpn, sash: (e) => { const P = figP(e) && fpz(e); return P && P.sash ? fW(e, P, mix(P.sash[0], P.sash[1], 0.5)) : null; }, fWeapon: (e, pn) => { const W_ = fWeapon(e, pn); return W_ && { g: W_.g, steel: steelPts(W_), pole: fPole(W_) }; }, toStage: (p) => toStage(play.view, p), toScreen: (x, y) => ({ x: x * play.view.s + play.view.ox, y: y * play.view.s + play.view.oy }), spawn: (it) => spawn({ j: 0.5, seed: 1, d: 0, arr: 'walk', ...it }, VL, VR) },
 };

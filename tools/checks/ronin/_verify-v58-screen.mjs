@@ -37,7 +37,7 @@ export default async function (t) {
     const seen = {};
     for (let f = 0; f < 60 * 40 && Object.keys(seen).length < 4; f += 2) {
       const d = await D(g);
-      if (d.win && d.ph === 'wind' && !seen[d.tk] && d.toBlow < d.lead * 0.6) {
+      if (d.win && d.ph === 'swing' && !seen[d.tk] && d.toBlow < d.lead * 0.6) {
         const pts = await g.ev((d) => { const G = window.__engine.game.scenes.play.geo; return [d.tip, d.hand, d.pole && [d.pole[2], d.pole[3]]].filter(Boolean).map((p) => G.toScreen(p[0], p[1])); }, d);
         seen[d.tk] = pts.map((p) => [Math.round(p.x), Math.round(p.y)]);
         await g.page.screenshot({ path: OUT + `win-${d.tk}-${tag}.png` });

@@ -288,9 +288,9 @@ export default async function (t) {
     const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw });
     const D = () => P(g, () => { const d = geo.duel(); if (d) delete d.log; return d; });
     const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
-    const waitWin = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && !d.open && d.ph === 'wind' && d.toBlow > 0.12; }, 900);
-    const waitOpenEnd = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return !d.open && d.ph !== 'knock'; }, 900);
-    const parry = async () => { if (!await waitWin()) return false; const d = await D(), m = mix(d.grip, d.tip, 0.55), u = unit(d.grip, d.tip), n = [-u[1], u[0]]; await line(g, [m[0] - n[0] * 45, m[1] - n[1] * 45], [m[0] + n[0] * 45, m[1] + n[1] * 45], 3); await g.frames(2); return (await D()).open > 0; };
+    const waitWin = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && !d.open && d.ph === 'swing' && d.toBlow > 0.12; }, 900);
+    const waitOpenEnd = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return !d.open && d.ph !== 'open' && d.ph !== 'leap'; }, 900); // v0.35 (builder): the break and his cross (was 'knock')
+    const parry = async () => { if (!await waitWin()) return false; await P(g, () => geo.duelSet({ guard: 1 })); const d = await D(), m = mix(d.grip, d.tip, 0.55), u = unit(d.grip, d.tip), n = [-u[1], u[0]]; await line(g, [m[0] - n[0] * 45, m[1] - n[1] * 45], [m[0] + n[0] * 45, m[1] + n[1] * 45], 3); await g.frames(2); return (await D()).open > 0; }; // v0.35 (builder): his guard set to one mark directly, so the parry breaks him
     await P(g, () => { E.setScene('play', { duel: true }); return 1; }); await g.until(() => window.__engine.game.scenes.play.geo.art().five.spear.ok, 600); await g.frames(2);
     await P(g, () => geo.duelSet({ plan: ['chop', 'chop', 'chop', 'chop'], inv: 99 }));
     const bars = (d) => ({ white: d.white, red: d.red, plates: JSON.stringify(d.plates) });
@@ -401,13 +401,13 @@ export default async function (t) {
     const g = await t.boot({ slug: 'ronin', w, h, raw });
     const D = () => P(g, () => { const d = geo.duel(); if (d) delete d.log; return d; });
     const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
-    const waitWin = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && !d.open && d.ph === 'wind' && d.toBlow > 0.12; }, 1500);
+    const waitWin = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && !d.open && d.ph === 'swing' && d.toBlow > 0.12; }, 1500);
     const parry = async () => { if (!await waitWin()) return false; const d = await D(), m = mix(d.grip, d.tip, 0.55), u = unit(d.grip, d.tip), n = [-u[1], u[0]]; await line(g, [m[0] - n[0] * 45, m[1] - n[1] * 45], [m[0] + n[0] * 45, m[1] + n[1] * 45], 3); await g.frames(2); return (await D()).open > 0; };
     await P(g, () => { E.setScene('play', { duel: true }); return 1; }); await g.until(() => window.__engine.game.scenes.play.geo.art().five.spear.ok, 600); await g.frames(2);
     await P(g, () => geo.duelSet({ inv: 99 }));
     await g.frames(30);
     await g.page.screenshot({ path: new URL(`../../../docs/games/ronin/frames-v32/duel-w0-bars-${w}.png`, import.meta.url).pathname });
-    const o1 = await parry(); const d1 = await D();
+    await parry(); const o1 = await parry(); const d1 = await D(); // v0.35 (builder): the lessons' guard has two marks: the second parry breaks him
     const asks = new Set(); for (let i = 0; i < 60; i++) { const L = (await D()).line; if (L) asks.add(L[0]); await g.frames(1); } const ask = [...asks];
     const dd = await D(); await line(g, [dd.hand[0] - dd.s * 50, dd.hand[1] + 40], dd.hand, 3); await g.frames(4);
     const d2 = await D();

@@ -16,8 +16,8 @@ export default async function (t) {
       await enterDuel(g);
       const seen3 = new Set(), tells = []; let bars = null; // v0.30.1 (builder): what stage 3 brought, every tell's length, the bars when the first real blow began
       const r = await plain(g, policy, { ...o, onFrame: (d) => { if (d.stage === 3 && !d.intro && d.ph !== 'idle') seen3.add(d.tk);
-        if (d.tk !== 'lesson' && !d.intro) { if (d.ph === 'wind') tells.push(d.wdur); if (d.ph === 'tellK') tells.push(d.tdur); if (d.ph === 'feint' && d.fs === 0) tells.push(d.feintT); }
-        if (!bars && d.ph === 'wind' && d.tk !== 'lesson') bars = [d.white, d.red, d.stage]; } });
+        if (d.tk !== 'lesson' && !d.intro) { if (d.ph === 'swing') tells.push(d.wdur); if (d.ph === 'tellK') tells.push(d.tdur); if (d.ph === 'feint' && d.fs === 0) tells.push(d.feintT); }
+        if (!bars && d.ph === 'swing' && d.tk !== 'lesson') bars = [d.white, d.red, d.stage]; } });
       const d = await D(g);
       const want = policy === 'red' ? 'fell' : 'spared';
       const moves = [...new Set(r.blows.map((b) => b.tk))].join(',');

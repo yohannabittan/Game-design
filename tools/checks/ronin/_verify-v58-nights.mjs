@@ -37,7 +37,7 @@ export default async function (t) {
       runs.afterDuel = await night(g, id); await g.close(); }
     { const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: SAVE12 }); await g.frames(20);
       await enterDuel(g);
-      await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'wind' && d.t > 0.3; }, 900);
+      await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'swing'; }, 900); // v0.35 (builder): his swing (was 'wind')
       const pr = await g.ev(() => window.__engine.game.scenes.play.geo.pauseRect(window.__engine)); await g.tapRect(pr); await g.frames(5);
       const rows = await g.ev(() => window.__engine.game.scenes.play.geo.pauseRows(window.__engine)); await g.tapRect(rows[2]); await g.frames(10);
       t.eq(`night ${id}: a duel left from pause mid-blow, JOURNEY reaches the road`, await g.ev(() => window.__engine.sceneName), 'journey');

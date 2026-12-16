@@ -1,5 +1,5 @@
 // Verifier, v58 (prd-v0.30), acceptance 3, 4, 8 and the brief's points 4 and 6: the rule as a thumb meets it. Every lesson passed (the save),
-// so his first string is stage 1's first (chop, chop). Parries: a careful one (short, across the far part of his pole) and a plain swipe
+// so his first string is stage 1's first (chop, chop). v0.35 (builder): his guard set to one mark directly before each parry here, so it breaks him (open). Parries: a careful one (short, across the far part of his pole) and a plain swipe
 // (across the pole's middle, 70 and 140 stage units long); then nothing, his hand, his pole. Then a sloppy thumb: a stroke started on his body
 // in his wind-up, a cancelled touch mid-parry, a second finger, AGAIN tapped twice, hearts after a loss. Set up directly: the save and the
 // duel entered by setScene as the road's tap would. Every stroke and tap is a real pointer event.
@@ -7,13 +7,13 @@ import { enterDuel, D, FRESH4, ALLSEEN, safeParry, across, inAt, sweep, scr } fr
 const SAVE = { ...FRESH4, data: { ...FRESH4.data, duelSeen: ALLSEEN } };
 const mid = (s) => [(s[0] + s[2]) / 2, (s[1] + s[3]) / 2];
 const window_ = (g) => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && d.toBlow < (d.lead + d.hitT) * 0.5; }, 900);
-const shut = (g) => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return !(d.open > 0) && d.ph !== 'knock'; }, 300);
+const shut = (g) => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return !(d.open > 0) && d.ph !== 'open' && d.ph !== 'leap'; }, 300); // v0.35 (builder): the break and his cross (was 'knock')
 
 export default async function (t) {
   const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: SAVE }); await g.frames(20);
   const out = [];
   for (const [what, then] of [['careful', null], ['swipe70', null], ['swipe140', null], ['careful', 'hand'], ['careful', 'pole']]) {
-    await enterDuel(g); await window_(g);
+    await enterDuel(g); await g.ev(() => window.__engine.game.scenes.play.geo.duelSet({ guard: 1 })); await window_(g); // v0.35 (builder): one mark of his guard left (set directly), so this parry breaks him
     let d = await D(g); const c = mid(d.body);
     const [a, b] = what === 'careful' ? safeParry(d) : across(d.pole, c, what === 'swipe70' ? 70 : 140);
     await sweep(g, a, b, what === 'swipe140' ? 4 : 3);
@@ -28,7 +28,7 @@ export default async function (t) {
   t.eq('parry, then his hand: white 2', out[3].end, [2, 0]);
   t.eq('parry, then his pole: white 1', out[4].end, [1, 0]);
   // a stroke begun on his body while he winds up: nothing, no exposure
-  await enterDuel(g); await g.until(() => window.__engine.game.scenes.play.geo.duel().ph === 'wind', 600);
+  await enterDuel(g); await g.until(() => window.__engine.game.scenes.play.geo.duel().ph === 'swing', 600); // v0.35 (builder): his swing (was 'wind')
   let d = await D(g); const c = mid(d.body);
   await sweep(g, c, [c[0] + 60, c[1] + 40], 3); d = await D(g);
   t.eq('a stroke begun on his body in his wind-up: no exposure, nothing counted', [d.exp > 0, d.white, d.red, d.n.bounce], [false, 0, 0, 0]);
@@ -38,7 +38,7 @@ export default async function (t) {
   await g.down(A.x, A.y, 7); await g.frames(1); await g.move((A.x + B.x) / 2, (A.y + B.y) / 2, 7); await g.frames(1);
   await g.ev(([x, y]) => { const c = document.querySelector('canvas'); c.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })); }, [B.x, B.y]);
   await g.frames(60);
-  const go = await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'wind' || d.over; }, 600);
+  const go = await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'swing' || d.over; }, 600);
   t.ok('a cancelled touch mid-parry: he goes on with his string', go);
   // a second finger down during a parry stroke: the first stroke still parries
   await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && d.toBlow < (d.lead + d.hitT) * 0.5; }, 900); d = await D(g);
