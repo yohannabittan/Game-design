@@ -243,4 +243,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-16,Ronin v0.37 verifier: the shuriken button; kunai; the lesson,verify,claude-opus-5-5,60,yes,,,real taps and strokes against v0.37 and v0.37.1
 2026-12-16,Ronin v0.39: the men walk; painted armour and rush poses; the duel shuriken button,build,claude-opus-5-5,150,yes,,122,three walk paintings for five men; the student plates painted; rush lunge and slide poses; the duel slow-time from the shuriken button
 2026-12-16,Ronin v0.38 verifier: the second button; stasis; corrosion; the eaten heart,verify,claude-opus-5-5,60,yes,,,real taps and strokes against v0.38 merged onto v66
-2026-12-16,Ronin v0.38.1: corrosion drawn cheaply; a tap during the eaten heart is kept,build,claude-sonnet-5-5,30,,,,the verifier measured about +10 ms a frame at 4x with six corroded men; one cached copy per painting
+2026-12-16,Ronin v0.38.1: corrosion drawn cheaply; a tap during the eaten heart is kept,build,claude-sonnet-5-5,30,yes,,,the verifier measured about +10 ms a frame at 4x with six corroded men; one cached copy per painting
