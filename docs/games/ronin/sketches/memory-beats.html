@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Memory beats</title>
+<style>
+html,body{margin:0;height:100%;background:#050306;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.bar{position:fixed;display:flex;flex-direction:column;gap:6px;z-index:2;top:max(8px,env(safe-area-inset-top))}
+#L{left:max(8px,env(safe-area-inset-left))}
+#R{right:max(8px,env(safe-area-inset-right))}
+button{box-sizing:border-box;min-width:44px;height:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(251,238,221,.28);background:rgba(20,12,14,.55);color:rgba(251,238,221,.62);font:700 15px/1 system-ui,sans-serif;letter-spacing:.04em;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.on{background:rgba(251,238,221,.88);color:#1a0f10;border-color:transparent}
+button small{display:block;font:600 9px/1 system-ui,sans-serif;opacity:.8;margin-top:3px;letter-spacing:.06em}
+body.rec .bar{display:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="bar" id="L"></div><div class="bar" id="R"></div>
+<script>
+'use strict';
+// A sketch (throwaway): one painting, told several ways with no new art. Matches Ronin's memory panel: dark veil, the painting 408x272 with a
+// soft edge at the stage's middle, its caption brushed in left to right below it, a taps-turns-it dot after 2 s of waiting.
+const W = 874, H = 402, WW = 408, WH = 272, PX = W / 2, PY = 184, CAPY = PY + WH / 2 + 16, LOCK = 0.45;
+const BASE = '../../../../games/ronin/assets/';
+const PICS = {
+  hall: { file: 'past-hall.webp', name: 'HALL', cap: ['NO ONE WAS LEFT', 'TO WATCH YOU GO.'],
+    det: [{ x: 585, y: 610, z: 2.4 }, { x: 581, y: 236, z: 3.3 }],
+    order: [1, 0, 2], cuts: [0, 384, 768, 1152],
+    lamps: [[340, 236], [396, 220], [433, 205], [735, 205], [778, 219], [828, 236]] },
+  cliff: { file: 'past-road-3.webp', name: 'CLIFF', cap: ['WHERE THE WATER FALLS,', 'YOU STOPPED.'],
+    det: [{ x: 878, y: 270, z: 2.5 }, { x: 538, y: 492, z: 3.4 }], order: [1, 2, 0], cuts: [0, 500, 800, 1152] },
+};
+const IM = {};
+for (const k in PICS) { const i = new Image(); i.onload = () => { IM[k] = i; }; i.src = BASE + PICS[k].file; }
+const WAYS = { '0': { n: 1, lvl: [2], label: 'TODAY' }, A: { n: 3, lvl: [1, 2, 2], label: 'EYE' }, B: { n: 2, lvl: [1, 2], label: 'ALIVE' }, C: { n: 3, lvl: [1, 1, 2], label: 'SCREEN' } };
+const q = new URLSearchParams(location.search), REC = q.has('rec');
+if (REC) document.body.classList.add('rec');
+const S = { way: q.get('way') || 'A', pic: q.get('pic') || 'hall', taps: [], T0: 0, now: 0, snap: false };
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const win = document.createElement('canvas'), wg = win.getContext('2d'), msk = document.createElement('canvas');
+let dpr = 1, fit = 1, ox = 0, oy = 0;
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => { t = cl(t); return t * t * (3 - 2 * t); }, ease3 = (t) => { t = cl(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2); const vw = innerWidth, vh = innerHeight;
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  fit = Math.min(vw / W, vh / H); ox = (vw - W * fit) / 2; oy = (vh - H * fit) / 2;
+  const s = Math.min(dpr * fit, 2.5); win.width = Math.round(WW * s); win.height = Math.round(WH * s); winS = s;
+  // the soft edge: a white rectangle, faded at its sides and its top and bottom
+  msk.width = win.width; msk.height = win.height; const m = msk.getContext('2d'); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, msk.width, msk.height);
+  m.fillStyle = '#fff'; m.fillRect(0, 0, msk.width, msk.height); m.globalCompositeOperation = 'destination-in';
+  let gr = m.createLinearGradient(0, 0, msk.width, 0), sx = 34 / WW; gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(sx, '#000'); gr.addColorStop(1 - sx, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = gr; m.fillRect(0, 0, msk.width, msk.height);
+  gr = m.createLinearGradient(0, 0, 0, msk.height); const sy = 28 / WH; gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(sy, '#000'); gr.addColorStop(1 - sy, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = gr; m.fillRect(0, 0, msk.width, msk.height);
+}
+let winS = 1;
+
+// the camera: where the window looks (source pixels) and how close (z 1 = the whole painting)
+function clampCam(c) { const w2 = 1152 / c.z / 2, h2 = 768 / c.z / 2; return { x: cl(c.x, w2, 1152 - w2), y: cl(c.y, h2, 768 - h2), z: c.z }; }
+function drawView(im, cam, life, t) {
+  const c = clampCam(cam), s = (winS * WW / 1152) * c.z;
+  wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = 'source-over'; wg.globalAlpha = 1; wg.fillStyle = '#e9e0c8'; wg.fillRect(0, 0, win.width, win.height);
+  wg.setTransform(s, 0, 0, s, win.width / 2 - c.x * s, win.height / 2 - c.y * s); wg.drawImage(im, 0, 0);
+  if (life) life(wg, t);
+  wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = 'destination-in'; wg.drawImage(msk, 0, 0); wg.globalCompositeOperation = 'source-over';
+}
+function blitWin(a) { g.save(); g.globalAlpha = a; g.drawImage(win, PX - WW / 2, PY - WH / 2, WW, WH); g.restore(); }
+
+// ---- B: the painting alive. Everything below is drawn in code on the flat image, in source pixels. ----
+const blob = (c, x, y, rx, ry, col, a) => { c.save(); c.translate(x, y); c.scale(1, ry / rx); const r = c.createRadialGradient(0, 0, 0, 0, 0, rx); r.addColorStop(0, `rgba(${col},${a})`); r.addColorStop(1, `rgba(${col},0)`); c.fillStyle = r; c.beginPath(); c.arc(0, 0, rx, 0, 7); c.fill(); c.restore(); };
+const fr = (x) => x - Math.floor(x);
+function lifeHall(c, t) {
+  const P = PICS.hall;
+  // the light slowly changes: warm, then cool, over about 18 s
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgba(255,${Math.round(240 + 8 * Math.sin(t * .35))},${Math.round(224 + 14 * Math.sin(t * .35))},1)`; c.fillRect(0, 0, 1152, 768);
+  c.globalCompositeOperation = 'source-over';
+  // the open door breathes
+  blob(c, 582, 222, 80, 70, '255,248,228', .38 + .12 * Math.sin(t * .6)); blob(c, 580, 330, 40, 120, '255,248,228', .16 + .06 * Math.sin(t * .6 + 1));
+  // lanterns flicker
+  P.lamps.forEach(([x, y], i) => { const f = .7 + .3 * Math.sin(t * 6.3 + i * 2.1) * Math.sin(t * 2.7 + i) + .1 * Math.sin(t * 13 + i * 5); blob(c, x, y + 8, 30, 30, '255,190,100', .55 * cl(f, .25, 1)); });
+  // breath of mist along the floor
+  for (let i = 0; i < 6; i++) blob(c, 150 + i * 170 + 70 * Math.sin(t * .13 + i * 1.7), 470 + 70 * Math.sin(i * 2.3) + 10 * Math.sin(t * .2 + i), 190, 40, '240,234,218', .2 + .08 * Math.sin(t * .27 + i));
+  // dust in the light
+  for (let i = 0; i < 28; i++) { const x = 300 + ((i * 97) % 560) + 14 * Math.sin(t * .5 + i), y = 560 - ((t * (7 + i % 5 * 2) + i * 61) % 330), a = .55 * Math.sin(Math.PI * cl((560 - y) / 330)); c.fillStyle = `rgba(255,246,222,${a})`; c.beginPath(); c.arc(x, y, 1.8 + (i % 3) * .5, 0, 7); c.fill(); }
+}
+function lifeCliff(c, t) {
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgba(255,${Math.round(243 + 7 * Math.sin(t * .3))},${Math.round(230 + 14 * Math.sin(t * .3))},1)`; c.fillRect(0, 0, 1152, 768);
+  c.globalCompositeOperation = 'source-over';
+  // the fall: pale and dark threads running down it
+  c.save(); c.beginPath(); c.rect(838, 0, 100, 700); c.clip(); c.lineCap = 'round';
+  for (let i = 0; i < 34; i++) { const sp = 190 + (i % 7) * 34, len = 60 + (i % 5) * 16, x = 846 + ((i * 53) % 82) + 2 * Math.sin(t * 2 + i), y = ((t * sp + i * 131) % 860) - 100, dark = i % 4 === 0;
+    c.strokeStyle = dark ? 'rgba(90,86,78,.2)' : 'rgba(250,246,234,.5)'; c.lineWidth = dark ? 2 : 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + len); c.stroke(); }
+  c.restore();
+  // mist breathing out of the foot of the fall and the valley
+  blob(c, 880, 690, 190, 70, '244,240,226', .34 + .14 * Math.sin(t * .5)); blob(c, 860, 650 - 10 * Math.sin(t * .3), 120, 90, '244,240,226', .22 + .08 * Math.sin(t * .4));
+  for (let i = 0; i < 4; i++) blob(c, 300 + i * 90 + 40 * Math.sin(t * .15 + i * 2), 680 - 30 * Math.sin(t * .2 + i), 170, 60, '244,240,226', .28 + .1 * Math.sin(t * .33 + i));
+  // a few needles let go from the pine and fall away
+  for (let i = 0; i < 9; i++) { const u = fr(t / (11 + i % 3) + i * .37), x = 985 - u * 330 + 22 * Math.sin(u * 14 + i), y = 560 + u * 260 + 12 * Math.sin(u * 9 + i * 2); c.fillStyle = `rgba(70,66,58,${.6 * Math.sin(Math.PI * u)})`; c.save(); c.translate(x, y); c.rotate(u * 9 + i); c.fillRect(-4, -.9, 8, 1.8); c.restore(); }
+}
+
+// ---- C: a folding screen: three leaves cut from the painting, set at an angle, then the joins close ----
+function drawScreen(im, t, P) {
+  const T = S.taps.filter((x) => x <= t), O = P.order, cuts = P.cuts, ar = [0, 0, 0];
+  O.forEach((leaf, k) => { const st = k === 0 ? 0 : (T[k - 1] != null ? T[k - 1] : 1e9); ar[leaf] = k === 0 ? 1 : ease(cl((t - st) / 1.1)); });
+  const lastSt = T[1] != null ? T[1] : 1e9, closeAt = lastSt + 1.0, cp = ease3(cl((t - closeAt) / 1.5)), fold = 1 - cp, soft = ease(cl((t - closeAt - 1.2) / 0.5));
+  const th = 0.62, cs = Math.cos(th * fold), ws = [0, 1, 2].map((i) => WW * (cuts[i + 1] - cuts[i]) / 1152 * cs);
+  const vis = ar.map((a, i) => a * ws[i]), total = vis.reduce((x, y) => x + y, 0), hs = (j) => WH * (1 - 0.06 * fold * (j % 2 === 0 ? 1 : 0));
+  g.save(); let x = PX - total / 2;
+  for (let i = 0; i < 3; i++) {
+    const p = ar[i], xl = x; x += vis[i]; if (p <= 0.001) continue;
+    const a = p * (1 - soft), xa = xl + (1 - p) * 70, w = ws[i], xb = xa + w, ha = hs(i), hb = hs(i + 1), sw0 = cuts[i + 1] - cuts[i];
+    g.globalAlpha = a;
+    for (let X = xa; X < xb; X += 2) { const u0 = (X - xa) / w, u1 = cl((X + 2.4 - xa) / w), hh = lerp(ha, hb, u0); g.drawImage(im, cuts[i] + u0 * sw0, 0, Math.max(1, (u1 - u0) * sw0), 768, X, PY - hh / 2, Math.min(2.4, xb - X + .3), hh); }
+    g.fillStyle = `rgba(14,8,6,${(i === 1 ? 0.3 : 0.05) * fold})`;
+    g.beginPath(); g.moveTo(xa, PY - ha / 2); g.lineTo(xb, PY - hb / 2); g.lineTo(xb, PY + hb / 2); g.lineTo(xa, PY + ha / 2); g.closePath(); g.fill();
+    g.strokeStyle = `rgba(10,6,6,${.5 * fold})`; g.lineWidth = 1.2; g.stroke();
+  }
+  g.restore();
+  if (soft > 0) { drawView(im, { x: 576, y: 384, z: 1 }, null, t); blitWin(soft); }
+}
+// ---- the caption: one line, brushed in left to right, a phrase at a time ----
+const CAPSP = 2.3, CAPSZ = 16;
+function capLine(P) { g.font = `700 ${CAPSZ}px system-ui,"Helvetica Neue",Arial,sans-serif`; const text = P.cap[0] + ' ' + P.cap[1], xs = [0]; let x = 0; for (const ch of text) { x += g.measureText(ch).width + CAPSP; xs.push(x); } return { text, xs, w1: xs[P.cap[0].length], w: x - CAPSP }; }
+function drawCap(P, lvl0, lvl1, tc, a) {
+  const L = capLine(P), wOf = (l) => (l === 0 ? 0 : l === 1 ? L.w1 : L.w), cur = lerp(wOf(lvl0), wOf(lvl1), ease(tc / 0.6));
+  if (cur <= 0.5) return; const x0 = PX - L.w / 2;
+  g.save(); g.globalAlpha = a; g.beginPath(); g.rect(x0 - 6, CAPY - 22, cur + 6, 34); g.clip(); g.font = `700 ${CAPSZ}px system-ui,"Helvetica Neue",Arial,sans-serif`; g.textBaseline = 'alphabetic';
+  const gr = g.createLinearGradient(0, CAPY - 12, 0, CAPY + 2); gr.addColorStop(0, '#fff6ea'); gr.addColorStop(1, '#e8c3ab');
+  g.lineJoin = 'round'; g.strokeStyle = 'rgba(5,3,6,.85)'; g.lineWidth = 3.2; g.fillStyle = gr;
+  [...L.text].forEach((ch, i) => { g.save(); g.translate(x0 + L.xs[i], CAPY); g.transform(1, 0, -0.1, 1, 0, 0); g.strokeText(ch, 0, 0); g.fillText(ch, 0, 0); g.restore(); });
+  g.restore();
+}
+function hint(u) { // the corner dot: a touch turns it
+  const a = .55 * ease(u / .6); if (a <= .005) return; const x = W - 47 - 30, y = H - 21 - 30, b = (u % 2.4) / 2.4;
+  g.save(); g.globalAlpha = a; g.fillStyle = '#fbeedd'; g.beginPath(); g.arc(x, y, 6 * (.42 + .06 * Math.sin(b * 6.283)), 0, 7); g.fill();
+  g.globalAlpha = a * (1 - b); g.strokeStyle = '#fbeedd'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 6 * (.8 + 1.4 * ease(b)), 0, 7); g.stroke(); g.restore();
+}
+
+// ---- the frame ----
+function camA(P, b, t, T) { // beat b's resting camera, and the glide from the last
+  const whole = { x: 576, y: 384, z: 1 }, at = (i) => (i < P.det.length ? P.det[i] : whole), to = at(b), from = b === 0 ? { x: to.x, y: to.y, z: to.z * 0.9 } : at(b - 1), bs = b === 0 ? 0 : T[b - 1], k = ease3((t - bs) / (b === 0 ? 2.6 : 1.7));
+  const z = Math.exp(lerp(Math.log(from.z), Math.log(to.z), k)), x = lerp(from.x, to.x, k), y = lerp(from.y, to.y, k);
+  return { x: x + 7 * Math.sin(t * .31) / z, y: y + 5 * Math.sin(t * .23 + 1) / z, z: z * (1 + .012 * Math.sin(t * .2)) };
+}
+function draw(t) {
+  const way = WAYS[S.way], P = PICS[S.pic], im = IM[S.pic], n = way.n, T = S.taps.filter((x) => x <= t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#050306'; g.fillRect(0, 0, cv.width, cv.height);
+  g.setTransform(dpr * fit, 0, 0, dpr * fit, dpr * ox, dpr * oy);
+  const rg = g.createRadialGradient(PX, PY, 40, PX, PY, 520); rg.addColorStop(0, 'rgba(34,14,16,.55)'); rg.addColorStop(1, 'rgba(5,3,6,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  if (!im) { g.fillStyle = 'rgba(251,238,221,.4)'; g.font = '600 13px system-ui'; g.textAlign = 'center'; g.fillText('loading', PX, PY); g.textAlign = 'left'; return; }
+  const b = Math.min(T.length, n), ended = T.length >= n, endT = ended ? T[n - 1] : 0;
+  const fade = ease(t / 0.9) * (ended ? 1 - ease((t - endT) / 0.6) : 1);
+  const bs = b === 0 ? 0 : T[b - 1], tb = t - bs;
+  if (fade > 0.002) {
+    if (S.way === '0') { drawView(im, { x: 576, y: 384, z: 1 }, null, t); blitWin(fade); }
+    else if (S.way === 'A') { drawView(im, camA(P, Math.min(b, 2), t, T), null, t); blitWin(fade); }
+    else if (S.way === 'B') { const k = Math.min(t / 26, 1), z = 1.02 + .11 * ease(k) + .012 * Math.sin(t * .17); drawView(im, { x: 576 + 40 * Math.sin(t * .11) + 60 * ease(k), y: 384 - 25 * ease(k) + 14 * Math.sin(t * .09 + 1), z }, S.pic === 'hall' ? lifeHall : lifeCliff, t); blitWin(fade); }
+    else { g.save(); g.globalAlpha = fade; drawScreen(im, t, P); g.restore(); }
+    const lv = way.lvl, lvl1 = lv[Math.min(b, n - 1)], lvl0 = b === 0 ? 0 : lv[b - 1], dl = (S.way === 'B' && b === 0) ? 1.3 : 0.45;
+    drawCap(P, lvl0, lvl1, t - bs - dl, fade * (lvl1 === 0 ? 0 : 1));
+    if (!ended && tb > 2) hint(tb - 2);
+  }
+  if (ended && t - endT > 1) { g.save(); g.globalAlpha = .5 * ease((t - endT - 1) / .8); g.fillStyle = '#fbeedd'; g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('tap to tell it again', PX, H / 2 + 4); g.restore(); }
+}
+
+// ---- input ----
+const abs = () => performance.now() / 1000;
+function reset() { S.taps = []; S.T0 = abs(); }
+function tapNow() {
+  const t = abs() - S.T0, n = WAYS[S.way].n, T = S.taps;
+  if (T.length >= n) { if (t - T[n - 1] > 1.0) reset(); return; }
+  if (t - (T.length ? T[T.length - 1] : 0) < LOCK + (T.length ? 0 : 0.6)) return; // a tap before the beat settles does nothing: one tap never turns two
+  T.push(t);
+}
+let down = null;
+cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; e.preventDefault(); });
+cv.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 16 && performance.now() - down.t < 600) tapNow(); down = null; });
+cv.addEventListener('pointercancel', () => {}); // not a release
+function bar() {
+  const L = document.getElementById('L'), R = document.getElementById('R'); L.innerHTML = R.innerHTML = '';
+  const mk = (host, txt, sub, on, fn) => { const b = document.createElement('button'); b.innerHTML = txt + (sub ? `<small>${sub}</small>` : ''); if (on) b.className = 'on'; b.onclick = (e) => { e.stopPropagation(); fn(); }; host.appendChild(b); };
+  for (const k of ['0', 'A', 'B', 'C']) mk(L, k === '0' ? '0' : k, WAYS[k].label, S.way === k, () => { S.way = k; reset(); bar(); });
+  for (const k in PICS) mk(R, PICS[k].name, '', S.pic === k, () => { S.pic = k; reset(); bar(); });
+  mk(R, '&#8635;', 'REPLAY', false, () => reset());
+}
+function loop() { draw(abs() - S.T0); requestAnimationFrame(loop); }
+addEventListener('resize', resize);
+resize(); bar(); reset();
+
+// ---- recording: exact frames, with the taps a reader would make ----
+window.snap = (way, pic, taps, t) => { S.way = way; S.pic = pic; S.taps = taps; draw(t); };
+if (REC) {
+  const taps = (q.get('taps') || '').split(',').filter(Boolean).map(Number), fps = +(q.get('fps') || 12), secs = +(q.get('secs') || 12);
+  window.FRAMES = Math.round(fps * secs); window.renderFrame = (n) => { S.taps = taps; draw(n / fps); };
+} else requestAnimationFrame(loop);
+</script></body></html>
