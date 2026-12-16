@@ -59,14 +59,20 @@ const TUNING = {
   // sprays; name: the level's name brushed top centre: in, hold, fade (s)
   balance: { acts: { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 }, lead: 0.45, ease: 0.5, still: 0.85, trail: 0.32, spray: 0.45, name: [0.25, 1.1, 0.6] },
   // v0.27 (prd-v0.27), the levels are the powers, each from the first time the night's number reaches it, to the night's end. heart: BLOOD's
-  // hearts, all given back at once: each dark red spark lifts off where the act was (rise, s; up, stage units), then flies to its place
-  // among the hearts (fly, s) on a path bowed up by arc, each a stagger after the one before; r: its size; pop: the heart's swell as it fills
-  // (s). circle: LIGHT's circle on a weapon hand: r, its radius (the hand's target, T.hand.r, half again); grow: how long it takes to come
+  // hearts, all given back at once (v0.38: as he eats, below); pop: a heart's swell as it fills (s). circle: LIGHT's circle on a weapon hand: r, its radius (the hand's target, T.hand.r, half again); grow: how long it takes to come
   // (s); a: its strength; spin: its broken rim's turn (rad/s).
   // line: the dawn's line under the seal the first time a seal is earned: capitals, below the seal's name, the gap between its two lines (a
   // long one is broken), [after the seal is pressed, brushing in] (s)
-  power: { heart: { rise: 0.3, up: 26, fly: 0.65, arc: 70, r: 7, pop: 0.45, stagger: 0.12 }, circle: { r: 24, grow: 0.45, a: 0.85, spin: 0.6 },
-    line: { cap: 12, below: 20, gap: 14, at: [0.35, 0.9] } },
+  power: { heart: { pop: 0.45 }, circle: { r: 24, grow: 0.45, a: 0.85, spin: 0.6 },
+    line: { cap: 12, below: 20, gap: 14, at: [0.35, 0.9] },
+    // v0.38, BLOOD's hearts from a heart he eats: secs, the whole moment (real s); crawl: the world's speed while it plays; lift: the heart rising
+    // off the fallen man; fly: by then it is in his fist at his mouth; feed: the hearts fill; beats: its two beats [at, at] (s); r: its size
+    eat: { secs: 0.9, crawl: 0.06, lift: 0.18, fly: 0.42, feed: 0.66, beats: [0.1, 0.3], r: 6.5 } },
+  // v0.38 (prd-v0.38.md), the second button beside the shuriken: fill, what each of its side's acts adds (mercy: disarm; blood: behead, butcher);
+  // gap: screen px between it and the shuriken's (its square is the shuriken's size); hs: the hit-stop as it is used; ring: the ring going out
+  // from him (s, stage units); stasis: how long the men stay stopped (s, waits while bullet time is open); corrode: how long arrivals still
+  // melt (s), and melt: how long a man's plates take to run off him (s, a look)
+  power2: { fill: { disarm: 1 / 6, behead: 1 / 5, butcher: 1 / 3 }, gap: 6, hs: 0.08, ring: [0.6, 520], stasis: { secs: 4 }, corrode: { secs: 5, melt: 0.8 } },
   // v0.34 (prd-v0.34), the deep looks (sizes in stage units; colours and widths as the sketch, docs/games/ronin/sketches/looks2.html, has them).
   // on: 0 switches them all off (the checks' baseline); faint: how much of BLOOD's rim and LIGHT's edge is there at the first level (SWORD,
   // WIND), part of it before; ring: his outline grown, in layers [colour, grown by, raised by]; edge: lines along the blade's edge drawn under
@@ -633,7 +639,7 @@ const rad = (d) => d * Math.PI / 180;
 // painting's own pixels, facing right.
 const CROP = {
   'ronin-ready': [290, 43, 0.75], 'ronin-windup': [114, 28, 0.75], 'ronin-cut-down': [171, 208, 0.75], 'ronin-cut-up': [232, 32, 0.75],
-  'ronin-cut-across': [131, 55, 0.75], 'ronin-exposed': [188, 53, 0.75], 'ronin-sheathe': [322, 39, 0.75],
+  'ronin-cut-across': [131, 55, 0.75], 'ronin-exposed': [188, 53, 0.75], 'ronin-sheathe': [322, 39, 0.75], 'ronin-eat': [290, 30, 0.75],
   // v0.8, the other five (Art Pack 37): each pose cropped round his painting at half size; each weapon cropped round the piece
   'swordsman-guard': [172, 14, 0.5], 'swordsman-walk': [135, 26, 0.5], 'swordsman-tell': [239, 28, 0.5], 'swordsman-strike': [84, 260, 0.5], 'swordsman-reel': [58, 103, 0.5],
   'spearman-guard': [119, 83, 0.5], 'spearman-walk': [90, 137, 0.5], 'spearman-tell': [69, 63, 0.5], 'spearman-strike': [38, 245, 0.5], 'spearman-reel': [50, 77, 0.5],
@@ -808,6 +814,7 @@ const LORD = { seated: 'lord-seated', point: 'lord-point', raise: 'lord-raise' }
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
 const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false }, lord: { ok: false, bad: false }, tops: { herm: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false } }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
+  eat: { ok: false, bad: false }, // v0.38: his taking the heart to his mouth (Art Pack 58)
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.8: each of the five loads, or falls back, on his own
   steps: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.39: each man's walk2 and walk3, or his one walking painting
   dpose: { ok: false, bad: false }, plates: { ok: false, bad: false } }; // v0.39: the student's rush, lunge and slide (or his old poses); his painted plates (or the drawn ones)
@@ -822,6 +829,7 @@ function artLoad() {
   for (const k in TOPS) sets['top-' + k] = TOPS[k]; // v0.33: each place's top piece, or that place keeps its repeated row
   sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
   sets.mark = SECRET_ART; // v0.26
+  sets.eat = [EAT.file]; // v0.38: his own, so he never waits on it
   for (const k in FPOSE) sets[k] = [...Object.keys(FPOSE[k].p).filter((p) => !XPOSE[p]).map((p) => `${FIGF[k]}-${p}`), FPOSE[k].w]; // v0.8
   for (const k in FPOSE) sets['steps-' + k] = WALKX.map((p) => `${FIGF[k]}-${p}`); // v0.39: his own set, so a failed load keeps his one walking painting
   sets.dpose = DPX.map((p) => `spearman-${p}`); sets.plates = DZN.map((z) => `plate-${z}`);
@@ -835,7 +843,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.palace, ART.lord, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.steps), ART.dpose, ART.plates, ...Object.values(ART.past)];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.palace, ART.lord, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.steps), ART.dpose, ART.plates, ...Object.values(ART.past), ART.eat];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -909,6 +917,7 @@ function newRun(fight) {
   now = 0; CL.P = null; kunaiOwners.length = 0; // v0.25: a cut kunai's thrower never crosses into another night
   twistSetup(); // v0.6: the night's gusts or lanterns, from its seed
   S.pw = powersNew(); // v0.18
+  S.p2 = p2New(); // v0.38
   return S;
 }
 
@@ -939,9 +948,12 @@ const shuHid = (e) => !!HIGH[e.state] && underShu(e);
 function underShu(e) { // v0.37: up high, does his painting's box, grown by what still meets a stroke (a graze, his kunai), lie under the shuriken's button (SHUB)?
   const g = T.cut.paint; let x0 = e.x - 60, x1 = e.x + 60, y0 = e.y - 160, y1 = e.y;
   if (painted(e) || figP(e)) { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file]; if (m) { const a = fig ? fW(e, P, [m.box[0], m.box[1]]) : nW(e, P, [m.box[0], m.box[1]]), b = fig ? fW(e, P, [m.box[2], m.box[3]]) : nW(e, P, [m.box[2], m.box[3]]); x0 = Math.min(a[0], b[0]); x1 = Math.max(a[0], b[0]); y0 = Math.min(a[1], b[1]); y1 = Math.max(a[1], b[1]); } }
-  if (x0 - g < SHUB[2] && x1 + g > SHUB[0] && y0 - g < SHUB[3] && y1 + g > SHUB[1]) return true;
   const k = painted(e) && !e.dead && !e.disarmed && nKunai(e), r = T.cut.kunaiParry; // the kunai in his fist, past his painting's edge
-  return !!k && Math.min(k.s[0], k.s[2]) - r < SHUB[2] && Math.max(k.s[0], k.s[2]) + r > SHUB[0] && Math.min(k.s[1], k.s[3]) - r < SHUB[3] && Math.max(k.s[1], k.s[3]) + r > SHUB[1];
+  for (const B of p2Shown() ? [SHUB, SHUB2] : [SHUB]) { // v0.38: the second button, once it shows, as the shuriken's
+    if (x0 - g < B[2] && x1 + g > B[0] && y0 - g < B[3] && y1 + g > B[1]) return true;
+    if (k && Math.min(k.s[0], k.s[2]) - r < B[2] && Math.max(k.s[0], k.s[2]) + r > B[0] && Math.min(k.s[1], k.s[3]) - r < B[3] && Math.max(k.s[1], k.s[3]) + r > B[1]) return true;
+  }
+  return false;
 }
 // the painted ninja (the kunai thrower): which painting, at what scale, and where a painting point is on the stage
 const painted = (e) => e.kit === 'throw' && ART.nin.ok;
@@ -1321,7 +1333,7 @@ function toRecover(b, backstep) {
 }
 function dust(x, n, sp, life, r) { for (let i = 0; i < n; i++) S.parts.push({ k: 'dust', x: x + (Math.random() - 0.5) * 24, y: GY, vx: (Math.random() - 0.5) * sp, vy: -Math.random() * 40, life: 0, max: life, r, g: 0 }); }
 function updFighter(b, dt) {
-  if (b.marked) return;
+  if (b.marked || stzHeld(b)) return; // v0.38: stopped by the stasis, he does nothing until it ends
   if (b.touchAt == null && !hid(b)) b.touchAt = now; // v0.32: when he could first be touched (arrive.rest)
   if (b.atk === 'throw' && !b.thrown && !(b.pal && hid(b)) && (b.seen || (b.x > VL && b.x < VR && handW(b)))) b.seen = (b.seen || 0) + dt; // v0.37: how long he has been strikable and disarmable on screen (given)
   if (b.thrown && !b.disarmed && !S.lesson && !S.shots.some((k) => k.by === b) && !kunaiOwners.some((o) => o.e === b)) leave(b); // v0.25: one throw; once it is resolved he goes
@@ -1395,7 +1407,7 @@ function throwKunai(b) {
 function resolved(k) { const b = k.by; if (b && b.thrown && !b.marked && !b.disarmed && !S.lesson) leave(b); } // v0.25.1: his one throw is over this frame: he is no target in the hurt's hit-stop either
 function updShots(dt) {
   for (const k of S.shots) {
-    if (k.held) continue; // v0.10.1: the lesson holds his first throw in the air
+    if (k.held || stzHeld(k)) continue; // v0.10.1: the lesson holds his first throw in the air; v0.38: the stasis hangs it
     if (k.path) shotOnPath(k, dt); else { k.x += k.vx * dt; k.y += k.vy * dt; } k.age += dt;
     if (!k.dead && !k.pass && Math.abs(k.x - RX) < 15 && k.y > GY - 120 && k.y < GY - 4) { if (graceOn()) { k.pass = true; resolved(k); } else { k.dead = true; hurt(k.s); resolved(k); } } // v0.32: in the grace it passes him
     if (k.x < -W || k.x > 2 * W) { k.dead = true; resolved(k); }
@@ -1425,7 +1437,7 @@ function finish() {
   if (S.over) return;
   S.over = true; S.overAt = now; S.pk = null; S.ts = 1; S.down = false; snd.quiet(0);
   if (S.score > S.best) { S.best = S.score; S.newBest = true; nightStore(NT.id, { best: S.best }); }
-  EN.ledger.add('result', { night: NT.id, bal: S.bal, lv: levelNow(), score: S.score, kills: S.kills, disarms: S.disarms, chain: S.bestChain, bt: S.lastBT, hearts: S.lives, secs: Math.round(NT.secs - S.clock), ...perfResult() });
+  EN.ledger.add('result', { night: NT.id, bal: S.bal, lv: levelNow(), score: S.score, kills: S.kills, disarms: S.disarms, chain: S.bestChain, bt: S.lastBT, hearts: S.lives, secs: Math.round(NT.secs - S.clock), ...p2Result(), ...perfResult() });
   endBegin(); // v0.4 B: the dawn (or the snapped stick), then the ending
 }
 
@@ -1518,6 +1530,7 @@ function butcherTest(ax, ay, bx, by) {
     if (!S.lesson) { S.bal += B - cp.mv; S.score += pts; }
     callout('butcher', p[0], p[1] - 40, pts, 0, B);
     impactAt(p[0], p[1], -ny, nx); powerCheck(p[0], p[1]); // v0.27
+    p2Fill('butcher'); // v0.38
   }
 }
 // ---------- what scores (A4): every clean action pays its points at the chain's multiplier and pops its call-out; a blow or a clank breaks the chain
@@ -1531,6 +1544,7 @@ function award(kind, x, y, k = 1, delay = 0, e = null) {
   S.score += pts; S.chain++; S.bestChain = Math.max(S.bestChain, S.chain);
   S.lastCall = callout(kind, x, y, pts, delay, mv); S.lastMv = mv; // v0.11: kept, so a butchered man's call-out can replace it
   powerCheck(x, y + 40); // v0.27
+  p2Fill(kind); // v0.38
   return pts;
 }
 function balMove(kind, e) { // v0.10: what this act moves the night's number by: a parry once for each man, no higher than the first number (v0.11.3); v0.14.3: a CUT always -1
@@ -1913,7 +1927,7 @@ function btJoin(pk) { // v0.32: a man who becomes touchable while bullet time is
   for (const e of S.fighters) if (!e.peak && btIn(e)) { e.peak = true; pk.total++; }
 }
 // v0.32: from the moment bullet time resolves (the fall, or its quiet end) until bt.grace after it has gone, nothing hurts him
-const graceOn = () => !S.lesson && !S.duel && (S.pk ? S.pk.ph === 'fall' : now < (S.graceTo || -1));
+const graceOn = () => !S.lesson && !S.duel && (eatOn() || (S.pk ? S.pk.ph === 'fall' : now < (S.graceTo || -1))); // v0.38: and while he eats a heart
 function graceBlow(b, d) { // a blow that would land in the grace does not: he winds up again
   if (!graceOn() || S.inv > 0 || S.lives <= 0 || d > rangeOf(b) + T.move.reach) return false;
   b.state = 'tell'; b.st = 0; b.wt = atkOf(b).wind; b.done = false; snd.tell(b.atk); return true;
@@ -2034,13 +2048,13 @@ function turnStep(x, y) {
   let q = L.a; for (const r of L.tail) { butcherTest(q[0], q[1], r[0], r[1]); q = r; } // the path since the turn, for the new cut; this piece is judged next
   S.leg = { s: L.a, a: [x, y], ad: v, sL: L.aL, aL: S.strokeLen, tail: [] };
 }
-function strokeUp(notTap, onShu) { // notTap: the touch began on the pause button, so it is never the bullet-time tap nor the sheathe; onShu (v0.37): it began on the shuriken's button
+function strokeUp(notTap, onShu, onP2) { // notTap: the touch began on the pause button, so it is never the bullet-time tap nor the sheathe; onShu (v0.37): it began on the shuriken's button; onP2 (v0.38): on the second button
   if (!S.down) return;
   if (!S.pk && S.rn.sid !== S.strokeId && S.strokeLen > 10) updRonin(0, true); // a flick over before he moved still gets its swing
   S.down = false; S.whiffed = false; S.heldAt = -1; settleHalos(true);
   if (S.over) return;
   const pk = S.pk;
-  if (!pk && !notTap && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && !S.strokeHit) { const l = S.trail[0]; if (onShu || S.duel) tryTrigger(l.x, l.y); else if (S.lesson && S.lesson.i === 4) S.lesson.f.taps = (S.lesson.f.taps || 0) + 1; S.trail = []; return; } // a tap, not a stroke; v0.37: only the shuriken's starts bullet time (the duel's slowed time keeps any tap)
+  if (!pk && !notTap && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && !S.strokeHit) { const l = S.trail[0]; if (onShu) tryTrigger(l.x, l.y); else if (onP2) p2Use(); else if (S.lesson && S.lesson.i === 4) S.lesson.f.taps = (S.lesson.f.taps || 0) + 1; S.trail = []; return; } // a tap, not a stroke; v0.37: only the shuriken's starts bullet time (v0.38: the duel's slowed time too); v0.38: the second button's spends it
   if (pk) {
     if (pk.ph === 'draw') {
       if (S.strokeLen < T.bt.minStroke) { // a tap once something is marked: the player has drawn what they want, sheathe now (A1d)
@@ -2312,6 +2326,7 @@ function step(dtR) {
   if (S.crest && S.crest.t < 0 && !S.pk && !S.over) crestBegin(); // v0.15: once bullet time and the hit-stop are over
   if (S.pk) stepBT(dtR); else S.ts = S.lesson && S.lesson.slow ? T.lesson.slow : 1;
   if (S.crest && S.crest.t >= 0) S.ts = crestStep(dtR);
+  if (S.pw && S.pw.eat) S.ts = eatStep(dtR); // v0.38: he eats the heart, the world at a crawl
   const dt = dtR * S.ts;
   updRonin(dtR); kneelCheck(); // v0.12
   if (S.over) { fx(dt); return; }
@@ -2325,6 +2340,7 @@ function step(dtR) {
     for (let i = S.pending.length - 1; i >= 0; i--) { const p = S.pending[i]; p.at -= dtR; if (p.at <= 0) { const w = spawnApart(p.it); if (w) p.at = w; else S.pending.splice(i, 1); } }
   }
   powerStep(dt); // v0.18
+  p2Step(dtR); // v0.38
   settleHalos(false);
   for (const e of S.fighters) if (!e.dead && !e.held) updFighter(e, dt); // held: only the lesson holds a fighter in his pose
   if (S.pk && (S.pk.ph === 'in' || S.pk.ph === 'draw')) btJoin(S.pk); // v0.32.1: in it the frame his hand shows, not the next
@@ -2425,13 +2441,16 @@ const snd = (() => {
     beat: (o = {}) => { for (const [dl, v] of [[0, 0.55], [0.19, 0.4]]) { tone(58, 0.26, v, 'sine', { slide: 36, dl: dl + (o.dl || 0), solo: o.solo }); burst(240, 0.14, v * 0.45, 'lowpass', { to: 90, dl: dl + (o.dl || 0), solo: o.solo }); } },
     wave: (o = {}) => { burst(500, 0.9, 0.16, 'bandpass', { to: 4200, q: 1.1, solo: o.solo }); [1568, 2093, 2637].forEach((f, i) => tone(f, 1.3, 0.045, 'sine', { dl: 0.06 + i * (o.slow ? 0.2 : 0.09), solo: o.solo })); },
     gift: (way) => (way === 'fire' ? snd.beat({ solo: true, dl: 0.05 }) : snd.wave({ solo: true, slow: true })),
+    // v0.38: stasis, a glass note falling still over a breath of air; corrosion, a wet hiss over a low growl
+    stasis: () => { tone(1760, 0.6, 0.16, 'sine', { slide: 880 }); tone(2637, 0.4, 0.07, 'triangle', { slide: 1320 }); burst(3200, 0.45, 0.1, 'highpass'); },
+    corrode: () => { burst(2200, 0.7, 0.28, 'bandpass', { to: 380, q: 1.2 }); tone(72, 0.45, 0.35, 'sawtooth', { slide: 42 }); },
   };
 })();
 const buzz = (ms) => { if (EN) EN.haptic(ms); };
 
 // ---------- drawing: the silhouette look. Near-black figures, a thin moonlit rim, colour only in small lights.
 const BLK = '#0a0709', PAPER = '#fbeedd', RED = '#f0262e', MCX = 437, MCY = 172, MR = 150;
-let cx = null, IV = 0, GC = BLK, RIMC = '#f6cfba', VL = 0, VR = W, VT = 0, VB = H, SHUB = [0, 0, 0, 0]; // SHUB (v0.37): the shuriken's button in stage units
+let cx = null, IV = 0, GC = BLK, RIMC = '#f6cfba', VL = 0, VR = W, VT = 0, VB = H, SHUB = [0, 0, 0, 0], SHUB2 = [0, 0, 0, 0]; // SHUB (v0.37): the shuriken's button in stage units; SHUB2 (v0.38): the second button's
 const BTL = { // bullet time stays night: deep crimson and a blood moon (look A)
   sky: ['#020104', '#14030b', '#4e0a14', '#7d111a'], moon: '#c4252e', halo: [190, 24, 36], haloA: 0.5, gr: 1.3, roofF: '#12040a', roofB: '#080206', pag: '#0b0308', pagG: 0.18,
   tileA: '#1a0a10', tileB: '#15080d', band: '#070204', ground: '#0c0407', ridge: '#d22a36', rim: '#ff3c48', rg: 0.3, rk: 0.8, lan: 0.55, lanC: '#8a1c22', ringA: 0.9, eye: '#ff3a3a',
@@ -3547,15 +3566,16 @@ function drawHUD(hud) { // hearts and the shuriken top left, the counts top righ
     }
   }
   const sx = l + 28, sy = t + 66, ready = !S.pk && S.focus >= 1, pu = 0.5 + 0.5 * Math.sin(now * 3.5);
-  shuriken(sx, sy, 24 * (ready && !S.duel ? 1 + 0.07 * pu : 1)); // v0.37: full, it is a button: it pulses
+  shuriken(sx, sy, 24 * (ready ? 1 + 0.07 * pu : 1)); // v0.37: full, it is a button: it pulses (v0.38: in the duel too)
   if (ready) {
     const g = clamp((now - S.readyAt) / 0.25, 0, 1);
     cx.strokeStyle = `rgba(255,255,255,${(0.35 + 0.4 * pu) * g})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(sx, sy, 24 * (1.35 + 0.25 * pu), 0, Math.PI * 2); cx.stroke();
-    cx.fillStyle = `rgba(255,250,235,${0.7 + 0.3 * pu})`; cx.font = 'bold 11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(S.duel ? 'READY: tap' : T.bt.shu.word, sx, sy + T.bt.shu.below);
+    cx.fillStyle = `rgba(255,250,235,${0.7 + 0.3 * pu})`; cx.font = 'bold 11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(T.bt.shu.word, sx, sy + T.bt.shu.below);
   }
   cx.textAlign = 'right'; cx.textBaseline = 'middle'; // v0.10: no score and no best on the screen; who fell and who went home
   if ((S.kills || S.disarms) && !S.duel) { cx.font = 'bold 11px system-ui,sans-serif'; cx.globalAlpha = 0.75; cx.fillStyle = PAPER; cx.fillText(`${inkNight() ? 'marked' : 'fell'} ${S.kills} · went home ${S.disarms}`, r - 4 - (T.pause.w + 8) / ((play.view && play.view.s) || 1), t + 16); cx.globalAlpha = 1; } // v0.11: left of the pause button
   if (!S.duel) incense(t + 10); // v0.4 B1: the night running out, a stick of incense along the top
+  p2Hud(hud); // v0.38
   cx.textAlign = 'center';
 }
 function drawBTHud(hud) {
@@ -3764,6 +3784,7 @@ function fit(E) {
   VL = -ox / s; VR = (E.w - ox) / s; VT = -oy / s; VB = (E.h - oy) / s;
   const v = { s, ox, oy, hud: { l: VL + Math.max(12, (sf.left + 10) / s), r: VR - Math.max(12, (sf.right + 10) / s), t: VT + Math.max(10, (sf.top + 8) / s) } }, b = shuRect(E, v);
   SHUB = [(b.x - ox) / s, (b.y - oy) / s, (b.x + b.w - ox) / s, (b.y + b.h - oy) / s];
+  const b2 = p2Rect(E, v); SHUB2 = [(b2.x - ox) / s, (b2.y - oy) / s, (b2.x + b2.w - ox) / s, (b2.y + b2.h - oy) / s]; // v0.38
   return v;
 }
 const toStage = (v, p) => ({ x: (p.x - v.ox) / v.s, y: (p.y - v.oy) / v.s });
@@ -3781,7 +3802,7 @@ function drawScene(ctx, E, v) {
   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
   if (!rp) { cx.fillStyle = `rgba(5,5,12,${0.42 * kneelA()})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
   const ka = kneelA(); if (!rp && ka < 1) drawKneel(1 - ka); // v0.12: night 1 begins with him kneeling at his painting
-  if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; cx.globalAlpha *= ka; if (ART.ron.ok) drawRonStanding(S.rn, o); else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); }
+  if (!rp && o) { cx.save(); if (hurtOn) cx.globalAlpha = 0.4; cx.globalAlpha *= ka; if (ART.ron.ok) { if (!eatPose(S.rn)) drawRonStanding(S.rn, o); } else if (ART.ron.bad) drawRonin(rx, GY, Object.assign({}, o, { noBlade: true })); cx.restore(); } // v0.38: eatPose while he eats a heart
   const tellRing = (e) => { if (e.state !== 'tell') return; const tp = clamp(e.st / e.wt, 0, 1); cx.strokeStyle = IV > 0.5 ? `rgba(255,60,70,${0.3 + 0.5 * tp})` : `rgba(255,226,210,${0.3 + 0.5 * tp})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(e.x, midY(e), (34 * (1 - tp) + 14) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); };
   const fs = S.fighters.slice().sort((a, b) => a.y - b.y);
   for (let i = 0; i < fs.length;) {
@@ -3795,6 +3816,7 @@ function drawScene(ctx, E, v) {
   if (T.hand.show) for (const e of S.fighters) { const h = handW(e); if (!h) continue; cx.strokeStyle = '#39ff6a'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(h[0], h[1], T.hand.r, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = '#39ff6a'; disc(h[0], h[1], 1.2); }
   for (const h of S.halves) drawHalf(h);
   burnDraw(); // v0.37
+  p2Front(); // v0.38: corroded armour, hanging kunai, the ring from him
   drawShots(); circlesDraw(); // v0.27: LIGHT's circles, over the men
   if (IV > 0.01) { // the night closes in slowly while the stroke is drawn
     const pr = pk ? (pk.ph === 'draw' ? clamp((pk.t - T.bt.ramp) / pk.limit, 0, 1) : (pk.ph === 'in' ? 0 : 1)) : 0, vg = IV * (0.3 + 0.7 * ease(pr));
@@ -3803,13 +3825,14 @@ function drawScene(ctx, E, v) {
     cx.beginPath(); cx.rect(VL - 40, VT - 40, VR - VL + 80, VB - VT + 80); cx.arc(RX, GY - 90, r0, 0, Math.PI * 2); cx.fill('evenodd'); // nothing to darken inside its clear middle
   }
   drawBladeTrail();
-  if (!rp && o && !hurtOn && !(S.duel && S.duel.fd)) { cx.globalAlpha = ka; if (ART.ron.ok) drawRonBlade(S.rn, o); else if (ART.ron.bad) drawRoninBlade(rx, GY, o); cx.globalAlpha = 1; }
+  if (!rp && o && !hurtOn && !(S.duel && S.duel.fd)) { cx.globalAlpha = ka; if (ART.ron.ok) { if (eatOn() && ART.eat.ok) eatSword(S.rn); else drawRonBlade(S.rn, o); } else if (ART.ron.bad) drawRoninBlade(rx, GY, o); cx.globalAlpha = 1; }
   if (!rp && !pk && S.rn.exp > 0) { // the exposed ring: how long until he can cut again
     const u = S.rn.exp / S.rn.expMax, fl = 0.55 + 0.45 * (Math.sin(now * 30) > 0 ? 1 : 0.5);
     cx.strokeStyle = `rgba(255,40,52,${0.9 * fl})`; cx.lineWidth = 3.2; cx.beginPath(); cx.arc(rx, GY - 52, 50, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * u); cx.stroke();
     cx.strokeStyle = 'rgba(120,120,132,0.35)'; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(rx, GY - 52, 50, 0, Math.PI * 2); cx.stroke();
   }
   if (rp && !hurtOn) drawReplay(rp);
+  eatHeart(S.rn); // v0.38
   drawParts(); drawSlashes();
   if (pk && (pk.ph === 'in' || pk.ph === 'draw')) {
     for (const e of S.fighters) { if (e.dead || hid(e) || !e.peak || pk.marks.some((m) => m.e === e && m.k === 'dis')) continue; const pu = 0.5 + 0.5 * Math.sin(now * 5 + e.id); cx.strokeStyle = e.marked ? 'rgba(255,74,86,0.95)' : `rgba(255,80,90,${0.22 + 0.25 * pu})`; cx.lineWidth = e.marked ? 3 : 1.5; cx.beginPath(); cx.arc(e.x, midY(e), (e.marked ? 36 : 32 + 3 * pu) * e.sc / K * 1.1, 0, Math.PI * 2); cx.stroke(); }
@@ -3850,7 +3873,7 @@ function drawScene(ctx, E, v) {
   if (S.redFlash > 0) { const g = cx.createRadialGradient(RX, H / 2, H * 0.3, RX, H / 2, W * 0.6); g.addColorStop(0, 'rgba(184,36,44,0)'); g.addColorStop(1, `rgba(184,36,44,${S.redFlash * 0.9})`); cx.fillStyle = g; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   if (S.flash > 0) { cx.fillStyle = `rgba(255,250,235,${Math.min(1, S.flash) * (pk && pk.ph === 'rest' ? 0.15 : 0.55)})`; cx.fillRect(VL - 10, VT - 10, VR - VL + 20, VB - VT + 20); }
   drawNoBlood();
-  if (!S.over && !S.lesson) { drawHUD(v.hud); drawLevelName(v.hud); heartsFlyDraw(v.hud); }
+  if (!S.over && !S.lesson) { drawHUD(v.hud); drawLevelName(v.hud); }
   if (S.duel) duelHud(); // v0.30: the bars, the stage, the line of the moment // v0.7: the lesson has no hearts, score or incense; v0.18: a heart flying in
   ctx.restore();
 }
@@ -6068,14 +6091,14 @@ function powerCheck(x, y) { // after the number moves: a level reached for the f
   const P = S.pw; if (!P || S.lesson) return;
   const L = levelOf(S.bal);
   for (const k of Object.keys(POWER_OF)) { const [way, d] = POWER_OF[k]; if (P.at[k] == null && (way === 'fire' ? L <= -d : L >= d)) { P.at[k] = now; powerArrive(k, x, y); } }
+  p2Path(); // v0.38: a side's first level gives its path, kept to dawn
 }
 function powerArrive(k, x, y) { // the moment a power comes: shown, never told
   const P = S.pw;
-  if (k === 'blood') { // every heart lost comes back at once; the count is his now, the sparks are its picture
+  if (k === 'blood') { // every heart lost comes back at once; the count is his now, the heart he eats is its picture (v0.38, eat*)
     const lost = S.lives > 0 ? T.run.hearts - S.lives : 0;
-    for (let i = 0; i < lost; i++) P.fly.push({ x: x + (i - (lost - 1) / 2) * 14, y, t: -i * T.power.heart.stagger, slot: S.lives + i });
-    S.lives += lost; P.given += lost;
-    if (!lost) { P.fill = P.fill.map(() => now); snd.beat(); } // none missing: the hearts only swell
+    for (let i = 0; i < lost; i++) P.fly.push({ slot: S.lives + i });
+    S.lives += lost; P.given += lost; P.eat = { x, y, t: 0, fed: false };
     S.redFlash = Math.max(S.redFlash, 0.3); buzz(40);
   } else if (k === 'fire') { S.redFlash = Math.max(S.redFlash, 0.6); S.shake = Math.max(S.shake, 9); snd.blood(1); buzz(60); }
   else { S.flash = Math.max(S.flash, k === 'void' ? 0.6 : 0.3); snd.wave(); buzz(40); } // light: the circles grow onto the hands (circlesDraw)
@@ -6085,13 +6108,9 @@ const circled = (e) => powerOn('light') && !powerOn('fire') && e.state !== 'leap
 const bigHand = (e) => T.hand.bigOn.includes(e.kit); // v0.32: the armoured samurai and the heavy
 const handR = (e) => (circled(e) ? T.power.circle.r : T.hand.r) + (bigHand(e) ? T.hand.big - T.hand.r : 0); // the hand's target: the circle, where there is one (v0.32: four more on the two)
 const btPlated = (e) => { const on = figArmed(e) || (!!e.pl && !e.cracked && !figP(e)); return { head: on && !!(e.pl.helm || e.pl.mask), chest: on && !!e.pl.chest }; }; // v0.32: a whole helm or mask is no head to mark
-function powerStep(dt) {
-  const P = S.pw, Hh = T.power.heart; if (!P || powerWait()) return;
-  for (const f of P.fly) { // a heart in flight fills its place as it lands
-    f.t += dt; if (f.landed || f.t < Hh.rise + Hh.fly) continue;
-    f.landed = true; if (f.slot < S.lives) { P.fill[f.slot] = now; snd.beat(); buzz(30); } // into its slot, unless a blow emptied it on the way
-  }
-  P.fly = P.fly.filter((f) => !f.landed && f.slot < S.lives);
+function powerStep() {
+  const P = S.pw; if (!P || powerWait()) return;
+  P.fly = P.fly.filter((f) => !f.landed && f.slot < S.lives); // v0.38: a heart counted fills its place as he eats (eatFeed), unless a blow emptied it before
 }
 function circlesDraw() { // a pale gold circle round each hand, a broken rim turning slowly; it grows in from wide where it first shows
   if (!powerOn('light') || powerOn('fire')) return;
@@ -6113,21 +6132,229 @@ function circlesDraw() { // a pale gold circle round each hand, a broken rim tur
   }
   cx.restore();
 }
-function heartsFlyDraw(hud) { // the dark red spark: it lifts off where the act was, then flies to its place among the hearts
-  const P = S.pw, Hh = T.power.heart; if (!P || !P.fly.length) return;
-  for (const f of P.fly) {
-    if (f.t < 0) continue;
-    const tx = hud.l + 14 + f.slot * 28, ty = hud.t + 16, y0 = f.y - Hh.up, at = (t) => {
-      if (t < Hh.rise) { const u = easeOut(t / Hh.rise); return [f.x, f.y - Hh.up * u, 0.4 + 0.6 * u]; }
-      const u = ease((t - Hh.rise) / Hh.fly), m = [(f.x + tx) / 2, Math.min(y0, ty) - Hh.arc]; // a quadratic path, bowed up
-      return [(1 - u) * (1 - u) * f.x + 2 * u * (1 - u) * m[0] + u * u * tx, (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * m[1] + u * u * ty, 1 + 0.4 * u];
-    };
-    cx.save(); cx.shadowColor = 'rgba(200,16,30,0.95)';
-    for (let k = 6; k >= 1; k--) { const t = f.t - k * 0.03; if (t < 0) continue; const [x, y, s] = at(t); cx.shadowBlur = 4 * DS; cx.globalAlpha = 0.6 * (1 - k / 7); cx.fillStyle = '#7a0a16'; disc(x, y, Hh.r * s * (0.75 - k * 0.07)); } // embers behind it
-    const [x, y, s] = at(f.t), pu = 1 + 0.12 * Math.sin(f.t * 30); cx.globalAlpha = 1; cx.shadowBlur = 12 * DS; cx.fillStyle = '#a3101e'; cx.strokeStyle = '#ffc8c0'; cx.lineWidth = 1.4;
-    heartPath(x, y, Hh.r * s * pu); cx.fill(); cx.shadowBlur = 0; cx.stroke(); // a dark red heart, rimmed pale so it reads over blood and moon
+// =====================================================================================================================================
+// v0.38 (prd-v0.38.md): BLOOD's hearts come from a heart he eats; and a second button beside the shuriken. The first time on a night the
+// number reaches WIND (or SWORD), that side's path is his until dawn with its filling, whatever the number does after; once both are his, the
+// button shows the side the number is on, each filling waiting while the other shows. It fills only from its own side's acts (T.power2.fill)
+// and only a tap on it (or E) spends it. Mercy, stasis: every man on screen stops where he is, a kunai in the air hangs, the next wave is
+// called at once; its clock waits while bullet time is open; at its end, the breath after bullet time (bt.grace). Blood, corrosion: every
+// plate and helm on every man on screen, and on every man who arrives while it lasts, runs off him for good; his blade does not.
+// =====================================================================================================================================
+const EAT = { file: 'ronin-eat', fx: 509, by: 981, mouth: [518, 102], fist: [545, 100], low: [397, 525] }; // Art Pack 58: his feet as ready's; his fist at his mouth, the lips; the hanging fist that holds his sword
+const eatOn = () => !!(S && S.pw && S.pw.eat && !powerWait());
+function eatStep(dt) { // real time: the world at a crawl while he eats; the hearts fill at feed; nothing hurts him meanwhile (graceOn)
+  const P = S.pw, H_ = P.eat, A = T.power.eat; if (!H_ || powerWait()) return S.ts;
+  H_.t += dt;
+  if (!H_.fed && H_.t >= A.feed) eatFeed(P);
+  if (H_.t >= A.secs) { P.eat = null; return S.ts; }
+  return Math.min(S.ts, A.crawl);
+}
+function eatFeed(P) { // the heart goes in: each heart counted fills its place (none lost: the three swell), with a low beat and a red edge
+  P.eat.fed = true;
+  const fl = P.fly.filter((f) => !f.landed && f.slot < S.lives);
+  if (fl.length) for (const f of fl) { f.landed = true; P.fill[f.slot] = now; }
+  else P.fill = P.fill.map(() => now);
+  snd.beat(); buzz(30); S.redFlash = Math.max(S.redFlash, 0.45);
+}
+function eatGeo(R) { const f = R.face, ax = RX + R.x + S.rstep, ay = GY + T.paint.sink, sc = T.paint.ronin; return { f, ax, ay, W: (q) => [ax + f * (q[0] - EAT.fx) * sc, ay - (EAT.by - q[1]) * sc] }; }
+function eatPose(R) { // his painted pose while he eats (true); false leaves his standing pose (the painting missing, or no heart being eaten)
+  if (!eatOn() || !ART.eat.ok) return false;
+  const G = eatGeo(R), sc = T.paint.ronin, rb = looksNow().rb, a0 = cx.globalAlpha;
+  if (rb > 0) { cx.globalAlpha = a0 * Math.min(1, rb); for (let i = 0; i < 8; i++) blit(EAT.file, G.ax + Math.cos(i * Math.PI / 4) * 1.6, G.ay + Math.sin(i * Math.PI / 4) * 1.6, EAT.fx, EAT.by, sc, G.f, 1, '#a3101e'); cx.globalAlpha = a0; } // BLOOD's red rim
+  blit(EAT.file, G.ax, G.ay, EAT.fx, EAT.by, sc, G.f);
+  return true;
+}
+function eatSword(R) { // the painting holds no sword: his own, lowered in the hanging fist
+  if (!ART.kat.ok) return;
+  const G = eatGeo(R); katPainted({ H: G.W(EAT.low), al: G.f > 0 ? rad(62) : Math.PI - rad(62), es: 1, bl: T.paint.blade, P: { one: 1 } }, 0, false, wornDef());
+}
+function eatHeart(R) { // the heart: up off the fallen man, to his fist at his mouth (without the painting, to his head), two beats, then its glow goes in
+  if (!eatOn()) return;
+  const H_ = S.pw.eat, A = T.power.eat, t = H_.t, G = eatGeo(R), up = [H_.x, H_.y - 24];
+  const to = ART.eat.ok ? G.W(EAT.fist) : R.g && R.g.P.eye ? R.g.W(R.g.P.eye) : [RX, GY - 125], mo = ART.eat.ok ? G.W(EAT.mouth) : to;
+  let p, s = 1, a = 1;
+  if (t < A.lift) { const u = easeOut(t / A.lift); p = [H_.x, lerp(H_.y, up[1], u)]; s = 0.5 + 0.5 * u; }
+  else if (t < A.fly) { const u = ease((t - A.lift) / (A.fly - A.lift)), m = [(up[0] + to[0]) / 2, Math.min(up[1], to[1]) - 40]; p = [(1 - u) * (1 - u) * up[0] + 2 * u * (1 - u) * m[0] + u * u * to[0], (1 - u) * (1 - u) * up[1] + 2 * u * (1 - u) * m[1] + u * u * to[1]]; }
+  else if (t < A.feed) p = to;
+  else { const u = clamp((t - A.feed) / (A.secs - A.feed), 0, 1); p = [lerp(to[0], mo[0], u), lerp(to[1], mo[1], u)]; s = 1 - 0.7 * u; a = 1 - u; }
+  s *= 1 + 0.4 * A.beats.reduce((m, at) => m + Math.exp(-(((t - at) / 0.05) ** 2)), 0); // it beats twice
+  const r = A.r * s, g = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 3.2);
+  g.addColorStop(0, `rgba(255,120,110,${0.85 * a})`); g.addColorStop(0.35, `rgba(200,16,30,${0.5 * a})`); g.addColorStop(1, 'rgba(120,0,12,0)');
+  cx.save(); cx.globalAlpha = 1; cx.fillStyle = g; cx.fillRect(p[0] - r * 3.2, p[1] - r * 3.2, r * 6.4, r * 6.4);
+  cx.globalAlpha = a; cx.fillStyle = '#8a0614'; heartPath(p[0], p[1], r); cx.fill();
+  cx.fillStyle = '#ffc2b4'; disc(p[0] - r * 0.25, p[1] - r * 0.2, r * 0.28); // its bright core
+  cx.restore();
+}
+const p2New = () => ({ mercy: null, blood: null, show: null, stz: 0, cor: 0, rings: [], n: { stz: 0, stzMen: 0, cor: 0, corMen: 0 } });
+const p2Result = () => { const n = S.p2 && S.p2.n; return n ? { stasis: n.stz, stasisMen: n.stzMen, corrode: n.cor, corrodeMen: n.corMen } : null; }; // the export: each power's uses tonight and the men in them
+let p2Taught = false; // its TAP shows until it is first used on this page (the save is not changed)
+const p2Shown = () => !!(S && S.p2 && S.p2.show && !S.lesson && !S.duel);
+const p2Full = () => p2Shown() && S.p2[S.p2.show].f >= 1;
+const stzHeld = (b) => !!b.stz && !b.disarmed && !!S.p2 && S.p2.stz > 0; // a man, or a kunai, the stasis holds
+function p2Rect(E, v) { const b = shuRect(E, v); return { x: b.x + b.w + T.power2.gap, y: b.y, w: b.w, h: b.h }; } // screen px: the shuriken's square, beside it
+function p2Side() { // which icon shows: the one path; with both, the side the number is on (at 0, the last one shown)
+  const Q = S.p2;
+  if (Q.mercy && Q.blood) { if (S.bal > 0) Q.show = 'mercy'; else if (S.bal < 0) Q.show = 'blood'; }
+  else Q.show = Q.mercy ? 'mercy' : Q.blood ? 'blood' : null;
+}
+function p2Path() { // after the number moves: a side's first level reached tonight makes that side's path his
+  const Q = S.p2; if (!Q || S.lesson || S.duel) return;
+  const L = levelOf(S.bal);
+  if (L >= 1 && !Q.mercy) Q.mercy = { f: 0, at: now };
+  if (L <= -1 && !Q.blood) Q.blood = { f: 0, at: now };
+  p2Side();
+}
+function p2Fill(kind) { // only its own side's acts fill it, once that side's path is his; nothing drains it but its use
+  const Q = S.p2, side = kind === 'disarm' ? 'mercy' : kind === 'behead' || kind === 'butcher' ? 'blood' : null, P = Q && side && Q[side];
+  if (!P || S.lesson || P.f >= 1) return;
+  P.f = Math.min(1, P.f + T.power2.fill[kind]);
+  if (P.f > 0.999) { P.f = 1; P.fullAt = now; if (Q.show === side) { snd.ready(); buzz(20); } }
+}
+function p2Use() { // full, a tap on it (or E) spends it; while he eats a heart the tap is kept and spends it the moment the eating ends
+  if (!p2Full() || S.pk || S.over || S.pause || crestHeld() || (S.line && S.line.held)) return false;
+  if (eatOn()) { S.p2.want = true; return false; }
+  const Q = S.p2, k = Q.show; Q[k].f = 0; p2Taught = true;
+  if (k === 'mercy') stasisOn(); else corrodeOn();
+  Q.rings.push({ k, t: now }); S.hs = Math.max(S.hs, T.power2.hs); buzz(40);
+  return true;
+}
+function stasisOn() {
+  const Q = S.p2, men = S.fighters.filter((e) => !e.dead && !e.gone && !e.disarmed && e.x > VL && e.x < VR);
+  for (const e of men) e.stz = true;
+  for (const k of S.shots) if (!k.dead) k.stz = true;
+  Q.stz = T.power2.stasis.secs; Q.n.stz++; Q.n.stzMen += men.length;
+  if (S.clock > 0 && S.wi < S.waves.length) S.wtimer = 0; // the next wave is called at once
+  S.flash = Math.max(S.flash, 0.3); snd.stasis();
+}
+function stasisOff() { // each man goes on from where he was; nobody's blow lands for the breath after
+  S.p2.stz = 0;
+  for (const e of S.fighters) { e.stz = false; e.stzL = null; }
+  for (const k of S.shots) k.stz = false;
+  S.graceTo = Math.max(S.graceTo || 0, now + T.bt.grace);
+}
+function corrodeOn() { const Q = S.p2; Q.cor = T.power2.corrode.secs; Q.n.cor++; S.redFlash = Math.max(S.redFlash, 0.35); snd.corrode(); corrodeAll(); }
+function corrodeAll() { for (const e of S.fighters) if (!e.dead && !e.gone && e.corr == null && e.pl && Object.keys(e.pl).length) corrode(e); }
+function corrode(e) { // his armour runs off him for good: no plate stops a stroke or is a plate in bullet time; his blade is untouched
+  e.corr = now; e.corrIds = Object.keys(e.pl); S.p2.n.corMen++;
+  for (const id of e.corrIds) {
+    const c = plateAt(e, id); delete e.pl[id]; if (!c) continue;
+    const m = mix([c.s[0], c.s[1]], [c.s[2], c.s[3]], 0.5);
+    for (let i = 0; i < 2; i++) S.parts.push({ k: 'spark', x: m[0] + (Math.random() - 0.5) * c.r * 2, y: m[1] + c.r * 0.6, vx: (Math.random() - 0.5) * 30, vy: 10 + Math.random() * 40, life: 0, max: 0.5 + Math.random() * 0.5, col: Math.random() < 0.5 ? '#7a0a14' : '#c0182a', r: 1.8, g: 500 });
+  }
+  e.cracked = true;
+  if (figP(e)) { const P = fpz(e), A = ART.im[P.file]; if (A) for (const col of CORR) corrCanvas(A, P, e.corrIds, col, fsc(e) * DS); } // made now, in the moment's hit-stop
+}
+function plateAt(e, id) { // where a plate sits on him now (stage units), or null in a pose that has none
+  if (figP(e)) { const P = fpz(e), c = P.pl && P.pl[id]; if (!c) return null; const a = fW(e, P, [c[0], c[1]]), b = fW(e, P, [c[2], c[3]]); return { s: [a[0], a[1], b[0], b[1]], r: c[4] * fsc(e) }; }
+  const c = PLATES[e.kit] && PLATES[e.kit][id]; if (!c || painted(e)) return null;
+  const P = pose(e), a = hipW(e, P, [c[0], c[1]]), b = hipW(e, P, [c[2], c[3]]); return { s: [a[0], a[1], b[0], b[1]], r: c[4] * e.sc };
+}
+function p2Step(dt) { // real time: the stasis's clock waits while bullet time is open and while he eats; arrivals melt while corrosion lasts
+  const Q = S.p2; if (!Q || S.lesson || S.duel) return;
+  p2Side();
+  if (Q.want && (S.over || !eatOn())) { Q.want = false; if (!S.over) p2Use(); } // the tap kept while he ate
+  if (Q.stz > 0 && !S.pk && !eatOn()) { Q.stz -= dt; if (Q.stz <= 0) stasisOff(); }
+  if (Q.cor > 0) { corrodeAll(); Q.cor = Math.max(0, Q.cor - dt); }
+  Q.rings = Q.rings.filter((r) => now - r.t < T.power2.ring[0]);
+}
+function p2Front() { // after the men: the armour running off them, a pale stillness on each hanging kunai, the ring going out from him
+  const Q = S.p2; if (!Q) return;
+  if (Q.stz > 0) for (const e of S.fighters) { // each stopped man: a pale rim round him and a pale frost over him, so he reads as still against the moon too
+    if (!stzHeld(e) || e.dead || e.state === 'climb' || hid(e)) continue;
+    const L = heldLayer(e); if (!L.w) continue; cx.globalAlpha = 0.85 + 0.15 * Math.sin(now * 3 + e.id); cx.drawImage(L.c, L.x0, L.y0, L.w, L.h); cx.globalAlpha = 1;
+  }
+  for (const e of S.fighters) {
+    if (e.corr == null || e.dead || e.gone) continue;
+    const u = clamp((now - e.corr) / T.power2.corrode.melt, 0, 1), cs = e.corrIds.map((id) => plateAt(e, id)).filter(Boolean);
+    if (cs.length) corrDraw(e, cs, u);
+  }
+  if (Q.stz > 0) for (const k of S.shots) if (stzHeld(k) && !k.dead) { cx.strokeStyle = 'rgba(220,238,255,0.8)'; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(k.x, k.y, 11 + Math.sin(now * 3) * 1.5, 0, Math.PI * 2); cx.stroke(); }
+  for (const r of Q.rings) {
+    const u = clamp((now - r.t) / T.power2.ring[0], 0, 1);
+    cx.save(); cx.globalAlpha = 1 - u; cx.strokeStyle = r.k === 'mercy' ? '#e6f2ff' : '#a80f1d'; cx.lineWidth = 2 + 7 * (1 - u);
+    cx.beginPath(); cx.arc(RX + S.rn.x, GY - 60, 24 + T.power2.ring[1] * easeOut(u), 0, Math.PI * 2); cx.stroke(); cx.restore();
+  }
+}
+function heldLayer(e) { // drawn once into his own small canvas (he does not move while it holds him), at most 1.5 px a unit: the rim, his shape cut out of it, the frost
+  const k = Math.min(DS, 1.5), key = k.toFixed(3) + e.state; if (e.stzL && e.stzL.key === key) return e.stzL;
+  const x0 = e.x - 150, y0 = e.y - 320, w = 300, h = 340, c = document.createElement('canvas'), keep = cx, sil = silOf(e, true), o = 2.2;
+  c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); cx = c.getContext('2d'); cx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  for (const [dx, dy] of [[o, 0], [-o, 0], [0, o], [0, -o]]) sil(dx, dy, '#d4ecff');
+  cx.globalCompositeOperation = 'destination-out'; sil(0, 0, '#000000');
+  cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 0.3; sil(0, 0, '#9fc8ee');
+  const D = cx.getImageData(0, 0, c.width, c.height).data; let a = c.width, b = c.height, r = -1, t = -1; cx = keep; GC = BLK; // cropped to what was drawn, so each frame draws little
+  for (let j = 0; j < c.height; j += 2) for (let i = 0; i < c.width; i += 2) if (D[(j * c.width + i) * 4 + 3] > 8) { if (i < a) a = i; if (i > r) r = i; if (j < b) b = j; if (j > t) t = j; }
+  if (r < 0) return (e.stzL = { key, x0, y0, w: 0, h: 0, c });
+  a = Math.max(0, a - 2); b = Math.max(0, b - 2); r = Math.min(c.width, r + 3); t = Math.min(c.height, t + 3);
+  const q = document.createElement('canvas'); q.width = r - a; q.height = t - b; q.getContext('2d').drawImage(c, -a, -b);
+  return (e.stzL = { key, x0: x0 + a / k, y0: y0 + b / k, w: q.width / k, h: q.height / k, c: q });
+}
+const CORR = ['#d8202e', '#8a101c']; // corrosion's two reds: running, and the dark wet it leaves
+function corrCanvas(A, P, ids, col, d) { // his painting in col where these plates sat on it, at the size his painting is drawn: made once a pose, a colour and a size
+  const key = 'corr' + ids.join() + col + '@' + d.toFixed(4); if (A[key]) return A[key];
+  const src = pre(A, d, col), qs = ids.map((id) => P.pl[id]).filter(Boolean).map((q) => [(q[0] - A.x0) * d, (q[1] - A.y0) * d, (q[2] - A.x0) * d, (q[3] - A.y0) * d, (q[4] + 3) * d]);
+  const bx = Math.max(0, Math.floor(Math.min(...qs.map((q) => Math.min(q[0], q[2]) - q[4])))), by = Math.max(0, Math.floor(Math.min(...qs.map((q) => Math.min(q[1], q[3]) - q[4])))); // only the plates' box, so it is cheap to draw
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = Math.max(1, Math.min(src.width, Math.ceil(Math.max(...qs.map((q) => Math.max(q[0], q[2]) + q[4])))) - bx); c.height = Math.max(1, Math.min(src.height, Math.ceil(Math.max(...qs.map((q) => Math.max(q[1], q[3]) + q[4])))) - by);
+  x.lineCap = 'round'; x.strokeStyle = '#000';
+  for (const q of qs) { x.lineWidth = 2 * q[4]; x.beginPath(); x.moveTo(q[0] - bx, q[1] - by); x.lineTo(q[2] - bx + 0.01, q[3] - by); x.stroke(); } // the capsules (the nudge: a line of no length draws nothing)
+  x.globalCompositeOperation = 'source-in'; x.drawImage(src, -bx, -by); // his tinted painting, kept only inside them
+  return (A[key] = { c, bx, by });
+}
+function corrDraw(e, cs, u) { // where his plates were, his own painting runs wet red as they melt, drips running off below each, then stays a dark wet
+  if (figP(e)) { // his painting, tinted where the plates were (corrCanvas), placed as his painting is: bright red running dark
+    const P = fpz(e), A = ART.im[P.file], d = fsc(e) * DS, put = (c, dy, a) => { cx.save(); cx.globalAlpha = a; cx.translate(e.x, e.y + fdy(e) + dy); cx.scale(e.f / DS, 1 / DS); cx.drawImage(c.c, (A.x0 - P.ox) * d + c.bx, (A.y0 - P.by) * d + c.by); cx.restore(); };
+    put(corrCanvas(A, P, e.corrIds, CORR[1], d), 0, 0.85 * u);
+    if (u < 1) { const hot = corrCanvas(A, P, e.corrIds, CORR[0], d); put(hot, 0, 0.85 * (1 - u)); put(hot, 4 + 8 * ease(u), 0.6 * (1 - u)); } // the plate's last of it sagging off
+  } else { // the code-drawn fallback: his shape, clipped to where the plates were
+    cx.save(); cx.beginPath();
+    for (const c of cs) { const [x1, y1, x2, y2] = c.s, t = Math.atan2(y2 - y1, x2 - x1), r = c.r + 1; cx.moveTo(x2 + Math.cos(t + Math.PI / 2) * r, y2 + Math.sin(t + Math.PI / 2) * r); cx.arc(x2, y2, r, t + Math.PI / 2, t - Math.PI / 2, true); cx.arc(x1, y1, r, t - Math.PI / 2, t + Math.PI / 2, true); cx.closePath(); }
+    cx.clip(); cx.globalAlpha = 0.85; silOf(e)(0, 0, CORR[u < 1 ? 0 : 1]); cx.restore(); GC = BLK;
+  }
+  if (u >= 1) return; // the drips run while it melts; after, the dark wet alone (one draw a man)
+  cx.save(); cx.fillStyle = '#5a0810';
+  const dr = new Path2D(), dt = new Path2D(); // one stroke and one fill for all of them
+  cs.forEach((c, j) => { const mx = (c.s[0] + c.s[2]) / 2, my = Math.max(c.s[1], c.s[3]) + c.r * 0.7; for (let i = 0; i < 2; i++) { const k = e.id * 7 + j * 3 + i, dx = (hsh(k) - 0.5) * 1.4 * c.r, L = (3 + 8 * hsh(k + 5)) * Math.min(1, u * 1.6); dr.moveTo(mx + dx, my); dr.lineTo(mx + dx, my + L); dt.moveTo(mx + dx + 1.2, my + L); dt.arc(mx + dx, my + L, 1.2, 0, 7); } });
+  cx.strokeStyle = '#5a0810'; cx.lineWidth = 1.3; cx.lineCap = 'round'; cx.stroke(dr); cx.fill(dt);
+  cx.restore();
+}
+function p2Hud(hud) { // beside the shuriken: the merciful icon (pale) or the bloodlusty one (red), its filling, and a power in use's time left
+  if (!p2Shown()) return;
+  const Q = S.p2, k = Q.show, P = Q[k], v = play.view, b = p2Rect(EN, v), x = (b.x + b.w / 2 - v.ox) / v.s, y = hud.t + 66, mercy = k === 'mercy';
+  const full = P.f >= 1 && !S.pk, pu = 0.5 + 0.5 * Math.sin(now * 3.5), R = 22 * (full ? 1 + 0.07 * pu : 1), col = mercy ? '232,244,255' : '226,40,54';
+  if (full) { const g = cx.createRadialGradient(x, y, 2, x, y, R * 2.1); g.addColorStop(0, `rgba(${col},${0.3 + 0.25 * pu})`); g.addColorStop(1, `rgba(${col},0)`); cx.fillStyle = g; cx.fillRect(x - R * 2.1, y - R * 2.1, R * 4.2, R * 4.2); }
+  cx.fillStyle = mercy ? 'rgba(52,62,90,0.55)' : 'rgba(74,14,24,0.6)'; disc(x, y, R * 1.08);
+  cx.strokeStyle = `rgba(${col},0.35)`; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(x, y, R * 1.08, 0, Math.PI * 2); cx.stroke();
+  if (mercy) lotusIcon(x, y, R, P.f, full, pu); else dropIcon(x, y, R, P.f, full, pu);
+  const left = mercy ? Q.stz / T.power2.stasis.secs : Q.cor / T.power2.corrode.secs; // a power of this side in use: what is left of it
+  if (left > 0) { cx.strokeStyle = `rgba(${col},0.95)`; cx.lineWidth = 2.6; cx.beginPath(); cx.arc(x, y, R * 1.24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); cx.stroke(); }
+  if (full) {
+    const g = clamp((now - (P.fullAt || 0)) / 0.25, 0, 1);
+    cx.strokeStyle = `rgba(${col},${(0.35 + 0.4 * pu) * g})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, R * (1.35 + 0.25 * pu), 0, Math.PI * 2); cx.stroke();
+    if (!p2Taught) { cx.fillStyle = `rgba(255,250,235,${0.7 + 0.3 * pu})`; cx.font = 'bold 11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(T.bt.shu.word, x, y + T.bt.shu.below); }
+  }
+}
+function lotusIcon(x, y, R, f, full, pu) { // mercy: six pale petals, one lit for each sixth (each disarm)
+  const n = Math.floor(f * 6 + 1e-6);
+  cx.save(); cx.translate(x, y);
+  for (let i = 0; i < 6; i++) {
+    cx.save(); cx.rotate(-Math.PI / 2 + i * Math.PI / 3);
+    cx.beginPath(); cx.moveTo(R * 0.16, 0); cx.quadraticCurveTo(R * 0.55, -R * 0.38, R * 0.96, 0); cx.quadraticCurveTo(R * 0.55, R * 0.38, R * 0.16, 0); cx.closePath();
+    const on = i < n; cx.fillStyle = on ? `rgba(244,250,255,${full ? 0.85 + 0.15 * pu : 0.9})` : 'rgba(232,240,255,0.1)'; cx.fill();
+    cx.strokeStyle = on ? '#8ea4c8' : 'rgba(232,240,255,0.45)'; cx.lineWidth = 1.2; cx.stroke();
     cx.restore();
   }
+  cx.fillStyle = n >= 6 ? '#ffffff' : 'rgba(232,240,255,0.6)'; disc(0, 0, R * 0.16);
+  cx.restore();
+}
+function dropIcon(x, y, R, f, full, pu) { // blood: a drop that fills from the bottom
+  const path = () => { cx.beginPath(); cx.moveTo(0, -R * 0.95); cx.bezierCurveTo(R * 0.2, -R * 0.55, R * 0.68, -R * 0.1, R * 0.68, R * 0.3); cx.arc(0, R * 0.3, R * 0.68, 0, Math.PI); cx.bezierCurveTo(-R * 0.68, -R * 0.1, -R * 0.2, -R * 0.55, 0, -R * 0.95); cx.closePath(); };
+  cx.save(); cx.translate(x, y);
+  path(); cx.fillStyle = 'rgba(255,200,192,0.1)'; cx.fill();
+  if (f > 0) { const top = R * 0.98 - f * R * 1.93; cx.save(); path(); cx.clip(); cx.fillStyle = full ? `rgb(${190 + 40 * pu | 0},20,36)` : '#a3101e'; cx.fillRect(-R, top, 2 * R, 2 * R); line([[-R, top], [R, top]], 1.2, 'rgba(255,150,140,0.8)'); cx.restore(); }
+  path(); cx.strokeStyle = '#ffc8c0'; cx.lineWidth = 1.4; cx.stroke();
+  if (f > 0.4) { cx.fillStyle = 'rgba(255,220,214,0.75)'; cx.beginPath(); cx.ellipse(-R * 0.3, R * 0.25, R * 0.1, R * 0.2, 0.3, 0, Math.PI * 2); cx.fill(); } // a wet shine
+  cx.restore();
 }
 function giftBegin(D, had) { // the dawn at which a seal opens a power for the first time: one line under the seal (the deepest, if two open at once)
   if (!D.seal || !D.way) return;
@@ -6919,7 +7146,7 @@ function dTeach(D) { // the lessons' marks: white on his hand and weapon, red on
   if (D.ph === 'stagger') { const b = bodySeg(e), m = mix([b[0], b[1]], [b[2], b[3]], 0.5); cx.save(); cx.strokeStyle = DRED; cx.lineWidth = 4; cx.shadowColor = DRED; cx.shadowBlur = 14 * DS; cx.setLineDash([10, 7]); cx.beginPath(); cx.ellipse(m[0], m[1] - 10, 44 + 6 * pu, 80 + 6 * pu, 0, 0, 7); cx.stroke(); cx.restore(); dGhost([m[0] - e.f * 70, m[1] - 60], [m[0] + e.f * 10, m[1] + 50], '#ff6a58', 0.9); }
   if (!D.seen.parry && dInWindow(D)) { const Wp = fWeapon(e); if (Wp) { const sp = steelPts(Wp), g = dAcross(Wp.g, sp[sp.length - 1], Math.hypot(sp[sp.length - 1][0] - Wp.g[0], sp[sp.length - 1][1] - Wp.g[1]) * 0.55, 46); dGhost(g[0], g[1], '#ffffff', 0.7); } }
   if (D.intro === 'knife' || D.intro === 'knife2') for (const k of D.kn) if (!k.cut) { const n = Math.hypot(k.vx, k.vy), dx = k.vx / n, dy = k.vy / n, px = k.x + dx * 50, py = k.y + dy * 50; dGhost([px + dy * 40, py - dx * 40], [px - dy * 40, py + dx * 40], '#ffffff', 0.6); }
-  if (D.waitTap) { const k = (now * 1.2) % 1; cx.save(); cx.strokeStyle = DBLUE; cx.globalAlpha = 1 - k; cx.lineWidth = 5; cx.beginPath(); cx.arc(RX, 200, 14 + 60 * k, 0, 7); cx.stroke(); cx.globalAlpha = 1; cx.fillStyle = DBLUE; cx.shadowColor = DBLUE; cx.shadowBlur = 12 * DS; disc(RX, 200, 10); cx.restore(); }
+  if (D.waitTap) { const h = play.view.hud, x = h.l + 28, y = h.t + 66, k = (now * 1.2) % 1; cx.save(); cx.strokeStyle = DBLUE; cx.globalAlpha = 1 - k; cx.lineWidth = 5; cx.beginPath(); cx.arc(x, y, 30 + 40 * k, 0, 7); cx.stroke(); cx.restore(); } // v0.38: the ripple on the shuriken, the one place a tap slows time
   for (const f of D.fly) { const u = clamp((f.t - f.delay) / f.dur, 0, 1); if (u <= 0) continue; const q = dSlot(f.kind, f.slot), col = f.kind === 'w' ? DWHITE : DRED, c = [(f.x + q[0]) / 2, Math.min(f.y, q[1]) - 90], at = (s) => [(1 - s) * (1 - s) * f.x + 2 * (1 - s) * s * c[0] + s * s * q[0], (1 - s) * (1 - s) * f.y + 2 * (1 - s) * s * c[1] + s * s * q[1]], s = ease(u);
     cx.save(); cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 14 * DS; for (let j = 4; j >= 1; j--) { const p = at(Math.max(0, s - j * 0.05)); cx.globalAlpha = 0.18 * (5 - j); disc(p[0], p[1], 6 - j); } cx.globalAlpha = 1; const p = at(s); disc(p[0], p[1], 7); cx.restore(); }
 }
@@ -7041,6 +7268,7 @@ const play = {
     if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id));
   },
   onKey(k, E) { // v0.25: on a keyboard Space starts bullet time when a tap would; held down, it does not start it again
+    if ((k === 'e' || k === 'E') && !portrait(E) && !S.card && !S.down) { p2Use(); return; } // v0.38: E does what a tap on the second button does
     if (k !== ' ' && k !== 'Spacebar') return;
     if (this.space) return; this.space = true;
     if (portrait(E) || S.pause || S.card || S.over || S.down || crestHeld() || (S.line && S.line.held)) return;
@@ -7066,6 +7294,7 @@ const play = {
     if (S.lesson && E.hit(lessonSkip(E), p)) { S.lesson.skipId = p.id; return; } // v0.7: skip, top right
     if (S.down) { if (S.heldAt < 0) return; closeHeld(); } // one thumb at a time
     this.shuId = E.hit(shuRect(E, this.view), p) ? p.id : null; // v0.37: begun on the shuriken: its tap is bullet time's
+    this.p2Id = p2Shown() && E.hit(p2Rect(E, this.view), p) ? p.id : null; // v0.38: begun on the second button
     S.pid = p.id; const q = toStage(this.view, p); strokeDown(q.x, q.y);
   },
   onPointerMove(p) {
@@ -7094,7 +7323,7 @@ const play = {
     if (S.duel && S.duel.over) { // v0.30: AGAIN begins the duel at once; ROAD goes back to the road
       const R = dawnRects(E), a = this.again, m = this.menuId; this.again = this.menuId = null;
       if (m === p.id && on(R.journey)) E.setScene('journey'); else if (a === p.id && on(R.again)) E.setScene('play', { duel: true });
-      if (S.down && p.id === S.pid) { S.pid = null; strokeUp(fromBtn, p.id === this.shuId); }
+      if (S.down && p.id === S.pid) { S.pid = null; strokeUp(fromBtn, p.id === this.shuId, p.id === this.p2Id); }
       return;
     }
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
@@ -7108,7 +7337,7 @@ const play = {
     }
     if (!S.down || p.id !== S.pid) return;
     if (p.cancelled) { S.heldAt = now; return; }
-    S.pid = null; strokeUp(fromBtn, p.id === this.shuId); this.shuId = null;
+    S.pid = null; strokeUp(fromBtn, p.id === this.shuId, p.id === this.p2Id); this.shuId = this.p2Id = null;
   },
   // for the check suite and the filming scripts: the shapes strokes are judged against, in stage units, and a way to place a fighter
   geo: { painted, npose, nKunai, rangeOf, firstTouch, btLeft, marks: (e) => ({ head: headW(e), r: headR(e), chest: chestW(e), hand: handW(e), sd: (p) => pframe(e)(p[0], p[1]) }), pieces: () => S.halves.length, inView, limbSeg, paintTest: (e, a, b) => paintTest(e, a[0], a[1], b[0], b[1]), ron: () => { const G = S.rn.g; if (!G) return null; const u = [Math.cos(G.al), Math.sin(G.al)], R = [G.H[0] - u[0] * 9, G.H[1] - u[1] * 9], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return { p: G.p, f: G.f, ax: G.ax, ay: G.ay, H: G.H, al: G.al, arms: [G.P.sF ? d(G.W(G.P.sF), G.H) : 0, G.P.sN ? d(G.W(G.P.sN), R) : 0] }; },
@@ -7941,6 +8170,12 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
 Object.assign(play.geo, { // v0.31, for the checks and the stills: where he stands, the gate's numbers, a memory's captions in a telling
   gate: () => ({ rx: RX, on: !!placeOn() && placeOn().key === 'gate', cut: (id) => { const e = S.fighters.find((f) => f.id === id); return e ? gateCut(e) : null; }, eaveY }),
   memCaps: (key, tell) => memPanels(MEMS.find((m) => m.key === key), tell).map((q) => q.cap), tells: (key) => tellsOf(MEMS.find((m) => m.key === key)),
+});
+Object.assign(play.geo, { // v0.38, for the checks and the stills: the second button, its fillings and powers, a man's stasis and corrosion, the eaten heart
+  p2: () => { const Q = S && S.p2; if (!Q) return null; return { show: Q.show, shown: p2Shown(), full: p2Full(), mercy: Q.mercy && Q.mercy.f, blood: Q.blood && Q.blood.f, stz: Q.stz, cor: Q.cor, n: { ...Q.n }, taught: p2Taught }; },
+  p2Rect: () => p2Rect(EN, play.view), shub2: () => SHUB2.slice(),
+  p2Man: (e) => ({ stz: !!e.stz, held: stzHeld(e), corr: e.corr != null, plates: e.pl ? Object.keys(e.pl).length : 0, cracked: !!e.cracked }),
+  eatArt: () => ART.eat, eat: () => { const P = S && S.pw; return P && P.eat ? { t: P.eat.t, fed: P.eat.fed, on: eatOn(), art: ART.eat.ok } : null; }, grace: () => graceOn(),
 });
 Object.assign(play.geo, { // v0.36, for the checks and the stills: the hall, the lord's signals, the ropes, a man's top and whether he hangs
   palace: () => ({ on: palOn(), lord: ART.lord.ok, sig: palSig() ? palSig().way : null, cur: S.pal ? S.pal.sigs.indexOf(palSig()) : -1, sigs: palSigs().map(({ g, end }) => ({ way: g.way, at: g.at, first: g.first, end, n: g.n })),

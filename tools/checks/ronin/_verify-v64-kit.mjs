@@ -67,7 +67,7 @@ export async function player(g, o = {}) {
     if (d.over) { out.end = d.over; out.secs = d.fightT; out.hearts = d.lives; out.white = d.white; out.red = d.red; out.stage = d.stage; out.nb = d.nb; out.n = d.n; out.br = d.br; break; }
     if (!okw) { f += 600; continue; }
     if (d.exp > 0) { await g.frames(1); f++; continue; }
-    if (d.waitTap) { const v = await scr(g, [437, 120]); await g.tap(v.x, v.y); out.strokes++; continue; }
+    if (d.waitTap) { const v = await g.ev(() => window.__engine.game.scenes.play.geo.shu()); await g.tap(v.x + v.w / 2, v.y + v.h / 2); out.strokes++; continue; } // v0.38: on the shuriken
     const c = d.body ? mid(d.body) : [d.x, 250], sd = Math.sign(d.x - 437) || 1;
     const kn = d.kn.find((k) => Math.abs(k[0] - 437) < 150 && Math.abs(k[0] - 437) > 30);
     if (kn && cut) { const ah = [kn[0] + kn[2] * 0.03, kn[1] + kn[3] * 0.03]; await line(g, [ah[0], ah[1] - 45], [ah[0], ah[1] + 45], 2); out.strokes++; continue; }

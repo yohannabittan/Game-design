@@ -51,7 +51,7 @@ export async function careful(g, policy, { max = 60 * 150, react = 0.3, parryAt 
     const d = await D(g); if (onFrame) await onFrame(d, f);
     if (d.over) return { end: d.over, secs: +d.fightT.toFixed(1), hearts: d.lives, breaks: d.nb, br: d.br, n: d.n, white: d.white, red: d.red, stage: d.stage };
     if (never || d.exp > 0) { await g.frames(1); continue; }
-    if (d.waitTap || (d.line && d.line[0] === 'TAP')) { const v = await P(g, () => geo.toScreen(437, 120)); await g.tap(v.x, v.y); continue; }
+    if (d.waitTap || (d.line && d.line[0] === 'TAP')) { const v = await P(g, () => geo.shu()); await g.tap(v.x + v.w / 2, v.y + v.h / 2); continue; } // v0.38: on the shuriken
     const c = d.body ? pmid(d.body) : [d.x, 250];
     const kn = d.kn.find((k) => Math.abs(k[0] - 437) < 150 && Math.abs(k[0] - 437) > 40);
     if (kn) { const ah = [kn[0] + kn[2] * 0.03, kn[1] + kn[3] * 0.03]; await line(g, [ah[0], ah[1] - 45], [ah[0], ah[1] + 45], 2); continue; }
@@ -262,7 +262,9 @@ export default async function (t) {
     t.eq('a blow that lands gives him no mark back (2 then 2)', [g1, d.guard, d.lives], [2, 2, 2]);
     await P(g, () => geo.duelSet({ focus: 1, inv: 99 })); // filled directly
     await g.until(() => window.__engine.game.scenes.play.geo.duel().ph === 'idle', 300);
-    const c = await P(g, () => geo.toScreen(437, 200)); await g.tap(c.x, c.y); await g.frames(24); // past the break's hit-stop
+    const c = await P(g, () => geo.toScreen(437, 200)); await g.tap(c.x, c.y); await g.frames(3);
+    t.ok('v0.38: a tap in the field with the shuriken full starts nothing', (await D(g)).focus === 1 && !(await D(g)).slow);
+    const sb = await P(g, () => geo.shu()); await g.tap(sb.x + sb.w / 2, sb.y + sb.h / 2); await g.frames(24); // v0.38: on the shuriken; past the break's hit-stop
     d = await D(g);
     t.ok('a tap with the shuriken full slows time and breaks his guard at once', d.slow && d.ts < 0.5 && d.open > 0 && d.openKind === 'break' && d.guard === 0 && d.focus === 0, JSON.stringify([d.slow, d.ts, d.openKind, d.guard, d.focus]));
     await strikeHand(g); d = await D(g); t.eq('a stroke in it counts as in any break (hand: 2)', d.white, 2);

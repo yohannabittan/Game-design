@@ -51,7 +51,7 @@ export default async function (t) {
       t.ok(`${w}x${h}: ${had} heart(s): every heart is counted the moment it is given (3), ${3 - had} spark(s) in the air`, k.lives === 3 && k.fly === 3 - had && k.given === 3 - had && !k.over, JSON.stringify(k));
       await blow(g, -80); let hit = null;
       for (let i = 0; i < 90 && !hit; i++) { await g.frames(1); const s = await P(g, () => ({ lives: S.lives, fly: geo.power().fly, over: S.over })); if (s.lives < 3) hit = s; }
-      t.ok(`${w}x${h}: ${had} heart(s): a real blow while they fly takes a heart like any other and he is not dead`, !!hit && hit.lives === 2 && !hit.over, JSON.stringify(hit));
+      t.ok(`${w}x${h}: ${had} heart(s): a real blow (v0.38: it lands once he has eaten the heart; nothing hurts him while he eats) takes a heart like any other and he is not dead`, !!hit && hit.lives === 2 && !hit.over, JSON.stringify(hit));
       await g.until(() => window.__engine.game.scenes.play.geo.power().fly === 0, 150); await g.frames(4);
       const f = await P(g, () => ({ lives: S.lives, fly: geo.power().fly, given: geo.power().given, over: S.over }));
       t.ok(`${w}x${h}: ${had} heart(s): after they land he holds 2 (the top slot was emptied by the blow), nothing in the air, still alive`, f.lives === 2 && f.fly === 0 && f.given === 3 - had && !f.over, JSON.stringify(f));

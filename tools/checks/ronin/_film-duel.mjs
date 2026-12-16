@@ -67,7 +67,7 @@ export default async function (t) {
     while (f < 1800) {
       const d = await D(g); if (d.over) break;
       if (d.kn.length && Math.abs(d.kn[0][0] - 437) < 80) { const q = d.kn[0], L = Math.hypot(q[2], q[3]), ux = q[2] / L, uy = q[3] / L, c = [q[0] + ux * 30, q[1] + uy * 30]; await line(g, [c[0] - uy * 40, c[1] + ux * 40], [c[0] + uy * 40, c[1] - ux * 40], 2, snap); continue; }
-      if (d.focus >= 1 && d.ph === 'idle') { const c = await P(g, () => geo.toScreen(437, 200)); await g.tap(c.x, c.y); f += 3; continue; }
+      if (d.focus >= 1 && d.ph === 'idle') { const c = await P(g, () => geo.shu()); await g.tap(c.x + c.w / 2, c.y + c.h / 2); f += 3; continue; } // v0.38: on the shuriken
       if (d.open > 0 && d.openT > 0.12 && d.ph !== 'stagger') { const w = want[k++ % want.length]; let L;
         if (w === 'hand') L = handLine(d); else if (w === 'pole') { const m = mix([d.pole[0], d.pole[1]], [d.pole[2], d.pole[3]], 0.95), u = unit([d.pole[0], d.pole[1]], [d.pole[2], d.pole[3]]), nn = [-u[1], u[0]]; L = [[m[0] + nn[0] * 30, m[1] + nn[1] * 30], [m[0] - nn[0] * 30, m[1] - nn[1] * 30]]; }
         else { const z = d.plates[w].on ? w : d.plates.findIndex((q) => q.on); if (z < 0) L = handLine(d); else L = plateLine(d, z); }

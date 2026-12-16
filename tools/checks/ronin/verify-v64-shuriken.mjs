@@ -7,7 +7,7 @@ export default async function (t) {
   await enterDuel(g); await spyBuzz(g);
   await set(g, { focus: 1 });
   await untilD(g, `(d) => d.ph === 'rush'`, 900);
-  await g.tap(422, 120); await g.frames(1);
+  { const b = await g.ev(() => window.__engine.game.scenes.play.geo.shu()); await g.tap(b.x + b.w / 2, b.y + b.h / 2); } await g.frames(1); // v0.38: on the shuriken (8c; before, a tap in the field)
   let d = await D(g);
   t.ok('a tap with the shuriken full breaks him at once and slows time', d.ph === 'open' && d.guard === 0 && d.slow && d.focus === 0, JSON.stringify({ ph: d.ph, g: d.guard, slow: d.slow, focus: d.focus }));
   t.ok('the break buzzes as a parry\'s break does (45 ms) (reported v64: the shuriken break buzzes 30, a knife-cut break 14)', (await g.ev(() => window.__buzz)).includes(45), JSON.stringify(await g.ev(() => window.__buzz)));

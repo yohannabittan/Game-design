@@ -46,7 +46,7 @@ export async function plain(g, policy = 'white', { maxFrames = 60 * 240, parryAt
     if (d.kn.length > lastKn) for (let i = lastKn; i < d.kn.length; i++) out.knives.push({ stage: d.stage, at: d.fightT, x: d.kn[i][0], vx: d.kn[i][2] });
     lastKn = d.kn.length;
     if (d.exp > 0) { await g.frames(1); continue; }
-    if (d.waitTap || (d.line && d.line[0] === 'TAP')) { const v = await scr(g, [437, 120]); await g.tap(v.x, v.y); out.strokes++; continue; }
+    if (d.waitTap || (d.line && d.line[0] === 'TAP')) { const v = await g.ev(() => window.__engine.game.scenes.play.geo.shu()); await g.tap(v.x + v.w / 2, v.y + v.h / 2); out.strokes++; continue; } // v0.38: on the shuriken
     const c = d.body ? mid(d.body) : [d.x, 250];
     // a knife in the air near enough: cut it across its path
     const kn = d.kn.find((k) => Math.abs(k[0] - 437) < 150 && Math.abs(k[0] - 437) > 40);

@@ -33,8 +33,8 @@ export default async function (t) {
       rows.push(await P(g, () => ({ off: arg, over: S.over, lives: S.lives, blood: geo.power().on.blood, kills: S.kills }), off));
     }
     const early = rows.filter((r) => r.off <= -2), sw = rows.findIndex((r) => r.over);
-    t.ok('BLOOD reached two or more frames before the blow: he lives (two hearts after the blow)', early.every((r) => r.blood && !r.over && r.lives === 2), JSON.stringify(rows));
-    t.ok('each crossing frame gives one of two clean outcomes, switching once: alive with two hearts and BLOOD on, or (after the blow) lost, no BLOOD, the late stroke judging nothing', sw > 0 && rows.every((r, i) => (i < sw ? r.blood && !r.over && r.lives === 2 : r.over && r.lives === 0 && !r.blood && r.kills === 0)), JSON.stringify(rows));
+    t.ok('BLOOD reached two or more frames before the blow: he lives (v0.38: three hearts, the blow does not land while he eats the heart)', early.every((r) => r.blood && !r.over && r.lives === 3), JSON.stringify(rows));
+    t.ok('each crossing frame gives one of two clean outcomes, switching once: alive with three hearts and BLOOD on (v0.38: before, two), or (after the blow) lost, no BLOOD, the late stroke judging nothing', sw > 0 && rows.every((r, i) => (i < sw ? r.blood && !r.over && r.lives === 3 : r.over && r.lives === 0 && !r.blood && r.kills === 0)), JSON.stringify(rows));
     const same = rows.filter((r) => r.off === 0 || r.off === -1);
     t.ok(`the frames where they meet: ${same.map((r) => `${r.off}:${r.over ? 'lost' : 'lives ' + r.lives}${r.blood ? ' (BLOOD on)' : ''}`).join(', ')}; a cut that kills and reaches BLOOD never leaves him dead with BLOOD on and a heart given`,
       rows.every((r) => !(r.over && r.blood && r.lives > 0)), JSON.stringify(rows));

@@ -65,7 +65,7 @@ export async function botNight(g, n) {
   });
 }
 // measured on ronin-v57 (git HEAD before this build) with botNight, 844x390
-const V57 = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -55, kills: 59, home: 2, lives: 3, dawn: true }, // v0.32 moved nights 1, 3 and 4 on purpose (arrivals outside reach, the breath after bullet time, one more thrower a wave): these are v0.32's own results, a pin against later change
+const V57 = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -52, kills: 58, home: 3, lives: 3, dawn: true }, // v0.38 moved night 2 on purpose (once SWORD gives the second button, a thrower on the bough under it cannot be struck): was bal -55, kills 59, home 2, lives 3 // v0.32 moved nights 1, 3 and 4 on purpose (arrivals outside reach, the breath after bullet time, one more thrower a wave): these are v0.32's own results, a pin against later change
   3: { n: 3, bal: -56, kills: 66, home: 5, lives: 3, dawn: true }, 4: { n: 4, bal: -71, kills: 76, home: 3, lives: 3, dawn: true } }; // v0.39 moved night 4 on purpose (a walking man is judged on the walking painting drawn, walk2 and walk3 among them, never his guard): was bal -65, kills 74, home 5. // v0.37 moved nights 3 and 4 on purpose (a stroke through a thrower's kunai in his fist disarms him instead of bouncing; a man up high under the shuriken's button cannot be struck): were 3: bal -62, kills 68, home 3, lives 3; 4: bal -75, kills 77, home 2, lives 2. // v0.32.1 moved night 4 on purpose (the heavy's and armoured samurai's guard is hand, a stroke into their body waits for it): was bal -80, kills 79, home 0
 
 export default async function (t) {
