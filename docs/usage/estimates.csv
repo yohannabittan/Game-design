@@ -246,7 +246,7 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-16,Ronin v0.38.1: corrosion drawn cheaply; a tap during the eaten heart is kept,build,claude-sonnet-5-5,30,yes,,,the verifier measured about +10 ms a frame at 4x with six corroded men; one cached copy per painting
 2026-12-16,Ronin sketch: a memory in beats from one painting,sketch,claude-sonnet-5-5,30,yes,,,a touchable page and GIFs: three ways one painting is told in more than one beat without new art
 2026-12-16,Ronin v0.40: the level looks made cheap,build,claude-sonnet-5-5,60,yes,,93,SWORD look costs about 9 ms a frame at 4x with six men; a kept measure of every level against EARTH
-2026-12-17,Ronin: what a stroke through the halberdier does (a probe map),verify,claude-sonnet-5-5,60,,,,the designer: my blade goes through the halberdier without doing what I'm expecting
+2026-12-17,Ronin: what a stroke through the halberdier does (a probe map),verify,claude-sonnet-5-5,60,yes,,,the designer: my blade goes through the halberdier without doing what I'm expecting
 2026-12-17,Ronin sketch: why a man on the palace stair cannot be struck,sketch,claude-sonnet-5-5,45,yes,,,the designer: if I can't hit him there needs to be some kind of visible reason why; three ways filmed
 2026-12-17,Ronin sketch: the dawn's character at BLOOD and FIRE,sketch,claude-sonnet-5-5,60,yes,,,the designer: I still really don't like the blood and fire effect on the calligraphy character; two ways each filmed
 2026-12-17,Ronin Art Pack 59: the theatre's place, its paper screen and its panel,art,claude-sonnet-5-5,60,,,,the seventh night's place; cap raised to US$150 by the designer
