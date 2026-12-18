@@ -1,9 +1,11 @@
-# Ronin v0.41: the dawn's character at BLOOD and FIRE; the second button in bullet time
+# Ronin v0.41: the dawn's character at BLOOD and FIRE; the second button in bullet time; a man on the palace stair can be struck
 
 Status: locked 2026-12-18. The designer, after winning the palace at FIRE on `ronin-v68`:
 
 - "I like the black fire effect now but I still really don't like the blood and fire effect on the calligraphy character at the end of a level we should try to improve that." Four ways were filmed (the sketch's code is the patch `dawnchar/sketch.patch` in the orchestrator's scratchpad; its GIFs `fire-2.gif` and `blood-1.gif` beside it). The pick: "for the calligraphy characters I actually like the charred effect it's very cool and I think the blood drip ... way better than the first one so I think this is the strongest choice." So **FIRE: the ink chars (the sketch's way 2). BLOOD: the ink turns wet and drips (the sketch's way 1).**
 - "I tried to trigger blood and bullet time and didn't manage." Earlier, of the two buttons: "they don't have to be at the same time as bullet time they are separate but stacking them can be a powerful synergy."
+
+- **Added the same morning, while the build was in hand.** Of the palace: "when he walks down the stairs if I can't hit him there needs to be some kind of visible reason why." Three ways were filmed (a shadow, a rail, struck on the stair). The pick: "For the stairs we just need to make it that you can hit the enemies any time." So item 7.
 
 What is true today (`RULES.md`): at a won dawn the brush lays the night's character, then it changes to the level: red for SWORD, a splat and red for BLOOD, the same with flame tongues for FIRE (`LV_TOP`, `levelExtra`, `inkDraw`). The second button refuses a tap while bullet time is open (section 9, "Use"). At the palace's dawn the place's top piece covers the top of 殿.
 
@@ -21,10 +23,16 @@ What is true today (`RULES.md`): at a won dawn the brush lays the night's charac
    - A stroke that begins on the button and moves is a stroke, as today. A tap on the button while a line is held does nothing, as today. Not in the duel or a lesson, as today.
    - The other order (the power first, then the shuriken's button) works as today.
 
+7. **A man on a palace stair can be struck at any time.** From the first frame any of him is drawn on a stair he is judged as a man walking in: his body, his hand, his pole, his steel, his plates, where his painting shows them, for whatever of him is on screen. (Today he is untouchable until the last quarter of a second of the flight; the probe: 15 frames of 83.)
+   - This holds under the shuriken's button, the second button and the pause button too: a touch that begins on a button is the button's, as today; a stroke begun elsewhere that crosses him there strikes him. The rule for men up high under the buttons on the other nights is not changed.
+   - Struck on the stair, he falls to the floor, as the rules already say; sent home, he goes back up the stair, or as the game does today for a man sent home on a stair. Bullet time, stasis and corrosion count him from the same first frame.
+   - **Nothing about when he becomes dangerous changes:** the rest a halberdier or a thrower waits at the stair's foot (`arrive.rest`), a thrower's wait before his first kunai, and every man's first blow are counted from where they are counted today, so the night with nobody touched plays frame for frame as on `ronin-v68`.
+   - The men who come down the ropes are as they are (struck once wholly on screen).
+
 ## Out of bounds
 
-- No change to how a stroke on a man is judged, to the stairs, to the levels' numbers, to the look of corroded armour, to the save, or to the fight's looks.
-- Nights 1 to 6 with the same strokes and no tap on the second button in bullet time give the same result as on `ronin-v68`.
+- No change to how a stroke on a man is judged anywhere but on the palace's stairs (item 7), to the levels' numbers, to the look of corroded armour, to the save, or to the fight's looks.
+- Nights 1 to 5 with the same strokes and no tap on the second button in bullet time give the same result as on `ronin-v68`; night 6 differs only by item 7.
 - `engine.js` untouched. No new art.
 
 ## Open questions, with the simplest answer taken
@@ -43,5 +51,8 @@ What is true today (`RULES.md`): at a won dawn the brush lays the night's charac
 6. In bullet time with the merciful button full: a tap on it uses stasis; the men on screen are stopped when bullet time ends for what is left of its 4 s; the next wave has been called.
 7. Corrosion used outside bullet time, then bullet time opened by the shuriken's button 1 s later and held 3 s: corrosion still has about 4 s to run when bullet time ends (a man arriving then loses his armour).
 8. A tap on the second button in bullet time when it is not full does nothing and does not end bullet time or lay a mark; a tap on the shuriken's button in bullet time still sheathes.
-9. Nights 1 to 6, the same seeded night with the same strokes and no second-button tap in bullet time: the same result as `ronin-v68` (`gate` and `palace` pass with their pins untouched).
-10. `RULES.md` (sections 9 and 12, and the title's line), `CODEMAP.md` updated; the check files that mention a changed name are found by grep and pass.
+9. Nights 1 to 5, the same seeded night with the same strokes and no second-button tap in bullet time: the same result as `ronin-v68` (`gate` passes with its pins untouched); night 6 as items 12 and 13 say.
+11. On night 6 at 874x402, 844x390 and 667x375, on each stair, at five points of the flight (the first frame he is drawn, a quarter, half, three quarters, the last frame): a real stroke across his body cuts him and he falls to the floor; across his fist sends him home; across a halberdier's pole cuts it; a stroke begun outside the buttons that crosses him where he is under the shuriken's button, the second button or the pause button strikes him. A GIF of a halberdier cut at the top of each stair.
+12. Night 6 with nobody touched and hearts kept: every man's first blow and every thrown kunai fall on the same frame as on `ronin-v68` (literals taken from this build before item 7 is made). Men on the ropes: struck from the same frame as before.
+13. `palace` and `gate`: a pin moved by item 7 (a bot that now strikes a man on the stair) is retaken and said; any other moved pin is a fault.
+10. `RULES.md` (sections 9 and 12, the title's line, night 6's stairs, and the limits list), `CODEMAP.md` updated; the check files that mention a changed name are found by grep and pass.
