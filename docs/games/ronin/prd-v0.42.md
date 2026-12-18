@@ -50,7 +50,7 @@ A seventh night's seals, best and memory need a place in the save. If the save h
 ## Open questions, with the simplest answer taken
 
 - **Whether the palace should wait for the theatre:** no; both open after the gate. It can be changed by one rule later without locking anyone out (open if the theatre holds a seal, or if the palace already does).
-- **The title's "N OF 7" memories** becomes N OF 8.
+- **The title's memory count** grows by one (it counts the list of memories, eight today).
 - **The dev build:** the seventh night is open, as every night is.
 - **Frame time:** the shadows are drawn from a cached soft copy of each walking painting, made once; no blur filter per frame.
 
@@ -65,6 +65,6 @@ A seventh night's seals, best and memory need a place in the save. If the save h
 7. A shadow is never drawn outside its screen's paper, never with a rim, never at full black.
 8. The first eight waves are the eight written above.
 9. Stasis, corrosion, bullet time (from the shuriken's button) and the eaten heart work on this night as on night 6; a shadow is not counted among the men in bullet time or stasis.
-10. The story beats show once each in order, the memory is on the road at the stop with its three tellings, and the title's count is of 8.
+10. The story beats show once each in order, the memory is on the road at the stop with its three tellings, and the title's count is one more than on the build this starts from.
 11. The dawn shows the top piece, the screens dark, at the three sizes.
 12. Nights 1 to 6: the same seeded night with the same strokes gives the same result as the build this starts from. `RULES.md`, `CODEMAP.md` and the road's notes updated; the suite's files that pin the number of nights or stops are found by grep and updated.
