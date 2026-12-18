@@ -145,7 +145,7 @@ export default async function (t) {
     const F = 1 / 60 + 1e-6;
     t.ok(`the whole night: ${men.length} men, hearts kept`, men.length >= 50 && r.lives === 3, JSON.stringify({ n: men.length, lives: r.lives }));
     t.ok('every man comes down a stair or a rope: from beyond the edges 0, climbing 0', men.every((m) => (m.st === 'walkh' || m.st === 'rope') && m.x >= 0 && m.x <= 874) && r.rec.climb === 0, JSON.stringify(men.filter((m) => !(m.st === 'walkh' || m.st === 'rope')).slice(0, 3)));
-    t.ok('a stair\'s men are first seen at its top on the gallery (46, 130 left; 828, 130 right; less his first step), untouchable there', by('L').concat(by('R')).every((m) => m.st === 'walkh' && m.y >= 130 && m.y < 133 && (m.way === 'L' ? m.x >= 46 && m.x <= 48 : m.x >= 826 && m.x <= 828) && m.hid), JSON.stringify(by('L').concat(by('R')).filter((m) => !(m.y >= 130 && m.y < 133)).slice(0, 3)));
+    t.ok('a stair\'s men are first seen at its top on the gallery (46, 130 left; 828, 130 right; less his first step), struck from there (v0.41: no longer untouchable)', by('L').concat(by('R')).every((m) => m.st === 'walkh' && m.y >= 130 && m.y < 133 && (m.way === 'L' ? m.x >= 46 && m.x <= 48 : m.x >= 826 && m.x <= 828) && !m.hid), JSON.stringify(by('L').concat(by('R')).filter((m) => !(m.y >= 130 && m.y < 133)).slice(0, 3)));
     t.ok('only throwers and swordsmen by the ropes; a rope man starts above the view, untouchable', by('rope').length >= 8 && by('rope').every((m) => (m.kit === 'throw' || m.kit === 'slash') && m.st === 'rope' && m.y < m.vt && m.hid), JSON.stringify(by('rope').filter((m) => m.y >= m.vt || !['throw', 'slash'].includes(m.kit)).slice(0, 3)));
     const given = r.sigs.map((s, i) => ({ ...s, i })).filter((s) => s.first != null); // the last, its men never come once the incense is out
     const wrong = men.filter((m) => m.sg < 0 || r.sigs[m.sg].way !== m.way), late = men.filter((m) => m.sg >= 0 && r.sigs[m.sg].first != null && m.seen - r.sigs[m.sg].at < r.lead - F);
@@ -169,12 +169,12 @@ export default async function (t) {
   }
 
   // v0.37.3: a rope man is held at the swordsmen's mark (x 330), clear of the shuriken's button (a thrower's rope hangs near it, where he is untouchable lower: `notes37.mjs`)
-  // 5. a man on a stair can't be struck before he is wholly below the gallery's floor and can be from then on; a man on a rope can't before
+  // 5. a man on a rope can't be struck before
   // he is wholly on screen and can be from then on (his run or slide held still; a real stroke down through what is drawn of him)
   for (const [w, h] of [[844, 390], [667, 375]]) {
     const g = await open(t, { w, h }); await night(g, 6);
     const res = [];
-    for (const [kit, way] of [['slash', 'L'], ['armor', 'R'], ['slash', 'rope'], ['throw', 'rope']]) {
+    for (const [kit, way] of [['slash', 'rope'], ['throw', 'rope']]) { // (v0.41: the stairs' men are struck from the first frame, at five points, three sizes, under the buttons too: `stairs41.mjs`)
       for (const k of [-1, 1]) {
         const id = await one(g, kit, way);
         const at = await P(g, () => { // where his hid turns: the stair's x, or the rope's height, stepped in half units
@@ -193,9 +193,9 @@ export default async function (t) {
         await P(g, () => { T.palace.run = 120; T.palace.rope.v = 170; S.fighters = []; return 1; }); await g.frames(20);
       }
     }
-    t.ok(`${w}x${h}: 3 units before his whole figure shows (below the gallery's floor on a stair, inside the screen's top on a rope) a stroke through what is drawn of him does nothing; 3 units after, it strikes him`,
+    t.ok(`${w}x${h}: 3 units before his whole figure shows (inside the screen's top on a rope) a stroke through what is drawn of him does nothing; 3 units after, it strikes him`,
       res.every((r) => r.hid === (r.k < 0) && r.dead === (r.k > 0)), JSON.stringify(res));
-    t.ok(`${w}x${h}: on a stair the turn is at the gallery's floor (137.6) plus 4, on a rope at the screen's top plus 4: his top just short of it and just past it`, res.every((r) => { const at = r.way === 'rope' ? r.vt + 4 : 141.6; return r.k < 0 ? r.top < at && r.top > at - 8 : r.top >= at && r.top < at + 8; }), JSON.stringify(res.map((r) => [r.way, r.k, r.top, r.vt])));
+    t.ok(`${w}x${h}: on a rope the turn is at the screen's top plus 4: his top just short of it and just past it`, res.filter((r) => r.way === 'rope').every((r) => { const at = r.vt + 4; return r.k < 0 ? r.top < at && r.top > at - 8 : r.top >= at && r.top < at + 8; }), JSON.stringify(res.filter((r) => r.way === 'rope').map((r) => [r.way, r.k, r.top, r.vt])));
     t.eq(`${w}x${h}: no console errors`, g.errors(), []);
     await g.close();
   }

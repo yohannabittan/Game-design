@@ -150,7 +150,7 @@ export default async function (t) {
           if (e.kit === 'throw' && q.h == null && !hd && e.x > VL && e.x < VR && G.handW(e)) q.h = f;
           let inb = false;
           if (e.x < box[2] + 120) { const pts = G.paintPts(e, 60), hw = G.handW(e); if (hw) pts.push(hw); inb = pts.some(inB); }
-          if (inb && !hd) under++;
+          if (inb && !hd && !(e.stair && e.state === 'walkh')) under++; // v0.41: a man on a stair is struck from his first frame, under the button too (`stairs41.mjs`)
           if (inb && hd) { q.run++; longest = Math.max(longest, q.run); if (G.inSwing(e) || e.state === 'strike' || (e.thrown && !q.was)) acts++; } else q.run = 0;
           q.was = !!e.thrown;
         }
@@ -162,7 +162,7 @@ export default async function (t) {
       return { frames: f, lives: S.lives, men: rec.size, throwers: ts.length, min: ts.length ? +Math.min(...ts).toFixed(3) : null, under, shots, acts, longest: +(longest / 60).toFixed(2) };
     });
     const F = 1 / 60;
-    t.ok(`night 6 ${w}x${h} (${q.men} men, ${q.throwers} throwers, ${q.frames} frames to the clock's end, hearts kept): nothing judged (a man's painting or hand, a kunai) under the shuriken's button is touchable`,
+    t.ok(`night 6 ${w}x${h} (${q.men} men, ${q.throwers} throwers, ${q.frames} frames to the clock's end, hearts kept): nothing judged (a man's painting or hand, a kunai; v0.41: not counting a man on a palace stair, who is struck from his first frame) under the shuriken's button is touchable`,
       q.men >= 50 && q.lives === 3 && q.frames < 9000 && q.under === 0 && q.shots === 0, JSON.stringify(q));
     t.ok(`night 6 ${w}x${h}: a man under the button is untouchable there (the longest ${q.longest} s, a rope's slide at most) and does not strike or throw from it`, q.longest > 0 && q.longest < 2 && q.acts === 0, JSON.stringify(q));
     t.ok(`night 6 ${w}x${h}: every thrower's first kunai leaves his fist at least thrower.minSeen (1.6 s) after he could first be struck (shortest ${q.min})`, q.throwers >= 8 && q.min >= 1.6 - F, JSON.stringify(q));

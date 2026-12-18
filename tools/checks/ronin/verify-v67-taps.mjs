@@ -46,18 +46,20 @@ export default async function (t) {
     t.ok('a tap on it with a second thumb while a stroke is down does nothing (one thumb at a time, as the shuriken); lifted, the next tap uses it', a.n.stz === 0 && a.mercy === 1 && b.n.stz === 1, JSON.stringify({ a, b }));
     t.eq('no console errors (second thumb)', g.errors(), []); await g.close();
   }
-  // in bullet time: a tap on it and E do nothing; its filling kept; after bullet time it works
+  // in bullet time (v0.41, prd-v0.41 item 6: it was refused here before; the second button now works in bullet time, `power2bt.mjs`): a tap on it uses it and bullet time goes on; E does the same
   {
     const g = await night(t, 4);
     await fill(g, 'mercy', 1); await g.S(() => { S.focus = 1; return 1; });
     await put(g, { kit: 'slash', dx: 120, tell: 0.05 }); await g.frames(2);
     await tapShu(g); await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 60);
-    await tapP2(g); await key(g, 'e'); await g.frames(2);
+    await tapP2(g); await g.frames(2);
     const a = await p2(g), pk = await g.S(() => S.pk && S.pk.ph);
-    t.ok('in bullet time a tap on it and E do nothing, its filling kept, bullet time still open', a.n.stz === 0 && a.mercy === 1 && pk === 'draw', JSON.stringify({ a, pk }));
+    t.ok('in bullet time a tap on it uses it, its filling emptied, bullet time still open', a.n.stz === 1 && a.mercy === 0 && pk === 'draw', JSON.stringify({ a, pk }));
+    await fill(g, 'mercy', 1); await key(g, 'e'); await g.frames(2); const c = await p2(g);
+    t.ok('and E does the same', c.n.stz === 2 && c.mercy === 0, JSON.stringify(c));
     await g.until(() => !window.__engine.game.scenes.play.state.pk, 900); await g.frames(5);
-    await tapP2(g); await g.frames(2); const b = await p2(g);
-    t.ok('when bullet time has gone, a tap on it uses it', b.n.stz === 1, JSON.stringify(b));
+    await fill(g, 'mercy', 1); await tapP2(g); await g.frames(2); const b = await p2(g);
+    t.ok('when bullet time has gone, a tap on it uses it', b.n.stz === 3, JSON.stringify(b));
     t.eq('no console errors (bullet time)', g.errors(), []); await g.close();
   }
   // paused: a tap where it is and E do nothing; resumed, a tap uses it
