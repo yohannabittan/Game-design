@@ -254,4 +254,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-18,Ronin v0.41 verifier: the button in bullet time; the stairs; the dawn,verify,claude-opus-5-5,60,yes,,,real taps and strokes; the second button in bullet time and a man struck on the stair
 2026-12-18,Ronin v0.41.1: the dawn's character reads over the palace's dark roof,build,claude-sonnet-5-5,30,yes,,,black ink on the black roof at night 6; a pale light behind the ink
 2026-12-18,Ronin v0.41.2: no steel on the stair; a control for the corrosion check,build,claude-sonnet-5-5,20,yes,,,the verifier: a stroke on his blade on the stair bounces and exposes the ronin to a man who cannot reach him
-2026-12-19,Ronin Art Pack 60: what merchandise could be (eight mock-ups),art,claude-sonnet-5-5,45,,,,the designer: id love to see what some merch could be for our game
+2026-12-19,Ronin Art Pack 60: what merchandise could be (eight mock-ups),art,claude-sonnet-5-5,45,yes,,,the designer: id love to see what some merch could be for our game

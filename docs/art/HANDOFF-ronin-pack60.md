@@ -20,3 +20,5 @@ Eight pictures in `docs/art/candidates/ronin/merch/` (JPEG q88, 1536 px long sid
 **Cost:** 8 calls at about US$0.25 = about US$2.00 (ledger total US$117.90, under the US$120 stop).
 
 **The brief:** nothing wrong. The frames in `frames-v41` carry the HUD text, so I cropped the moon and ronin from `halo-n3-fire.jpg` as the reference for picture 1.
+
+**Orchestrator, the same day:** picture 3 (the pins) is taken out of the repo and blanked on the sheet: the model replaced several of the game's seals with known symbols (a yin-yang, a triple-comma swirl that is a real crest motif), which this repo does not carry. To redo by compositing the real `seal-*` art onto pin faces in code. Seven pictures stand.
