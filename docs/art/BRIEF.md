@@ -1405,6 +1405,27 @@ The place is **the stage of a town theatre at night, seen from the audience's si
 
 Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
+### Pack 60: Ronin, what merchandise could be: eight mock-ups (added 2026-12-19; about US$2.5; mock-ups only, nothing here goes into the game; stop if the ledger would pass US$120)
+
+**For:** the designer, 2026-12-19: "id love to see what some merch could be for our game". Pictures to react to, not products: nothing is ordered, priced or sold from this. Nobody is watching the session and nothing waits for a pick. Commit after every two pictures. If the image service refuses a picture, note it, make at most one further try asking plainly for the same thing, and go on.
+
+**The rule for every picture:** the thing shown is **made of the game's own art**, recognisably. Use `images/edits` with the game's finals as the reference images so the figure, the characters and the seals are the game's and not a lookalike: `docs/art/final/ronin/` (the ronin's poses, e.g. `ronin-ready.png`; the fighters; the `past-*` ink panels; the `seal-*` stamps; the road painting's layers; the place layers), `games/ronin/assets/` (the shipped `.webp` of the same), and the game's own frames in `docs/games/ronin/frames-v41/` (`halo-n3-fire.jpg`: the dawn, the character 影 charred on the moon with him below; `still-blood-n3-settled.jpg`: the wet red one; `halo-n6-void.jpg`: the white one). Where the model drifts from the game's art, composite the real art onto the product in code afterwards (the flat print area of a shirt, a poster, a card) and say which pictures were finished that way.
+
+Each picture: **one product, photographed plainly** as a small studio shot or flat lay on a quiet dark or paper-coloured ground, soft light, no people, no hands, no faces, no brand names, no logos, no shop text, no price tags; no writing other than the game's own brushed character where the item carries one, and the word RONIN in the game's title lettering where the item says so. 1536 x 1024 (or 1024 x 1536 for the tall ones), high quality.
+
+1. **The dawn as a print.** A tall art print in a thin black frame leaning on a wall: the game's dawn, the big brushed character 影 on the full moon over the red sky, the ronin small and black below it. The charred version (black ink, glowing cracks).
+2. **A T-shirt, flat lay.** Black cotton. On the chest the moon as a pale disc with the ronin's black figure standing in it, his pale rim line, nothing else; small on the back of the neck, one red seal stamp.
+3. **The seven seals as enamel pins.** A row of seven small round hard-enamel pins on a strip of black card, each one of the game's seven seal stamps (`seal-*`), in their colours, with a thin gold edge. Beside them one larger pin: the shuriken.
+4. **A seal stamp set.** A small wooden box, open, holding three carved stone or wood hand stamps and a round tin of red ink paste; one stamp lies on its side showing its carved face (one of the game's seals, mirrored as a stamp is); on a sheet of paper beside the box, three red impressions of the game's seals.
+5. **A memory postcard set.** Six postcards fanned out on a table, each one of the game's ink panels of the past (`past-gate`, `past-hall`, `past-theatre`, `past-road-3`, and two more of the `past-*` set), cream paper, soft grey ink, with a plain paper band round the stack.
+6. **A cotton hand towel (a long printed cloth), half unrolled.** Printed along its length with the game's road painting: the mountains and hermitage at one end, the village, the city gate and the palace at the other, the small moons of the stops along it, in the painting's own colours on undyed cotton.
+7. **A sticker sheet.** One die-cut sheet: the ronin in three poses and the six kinds of fighter as black figures with the pale rim line, the shuriken, two seals, the incense stick, each with a white sticker border, on a backing sheet.
+8. **A paper lantern.** A tall plain paper lantern, lit warm from inside, standing on dark boards at night; on its paper, brushed in black, the game's character 月; behind it, out of focus, a second lantern.
+
+**Sheet `docs/art/candidates/ronin/sheet-60-merch.png`:** the eight pictures in a grid, four across, each with its number and three or four words under it, about 2000 px wide. The pictures themselves in `docs/art/candidates/ronin/merch/` as `merch-1-print.png` to `merch-8-lantern.png` (downscale to at most 1536 on the long side; keep the whole folder under 12 MB, using JPEG at quality 88 if PNG is larger). **Handoff `docs/art/HANDOFF-ronin-pack60.md`**, short: for each picture, one line on how close it is to the game's real art and whether it was finished by compositing; which two you think are strongest and why; what was refused or went wrong; the cost.
+
+Nothing may imitate a known artwork, a real brand's product, a real person, a real crest or any show's, film's or game's design or merchandise. No real company names anywhere.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
