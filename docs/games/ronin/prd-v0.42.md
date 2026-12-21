@@ -28,7 +28,7 @@ What is true today (`RULES.md`, `ronin-v68`): six nights. Between the gate and t
 
 ## A stroke on a shadow: both ways are built
 
-`theatre.cut` (first value 1, way B, the orchestrator's lean; 0 is way A). The dev build's TUNE panel on the title carries it as a switch named SHADOWS CAN BE CUT, so it can be flipped on a phone without a new build; the night's line the first time it opens does not mention it. Both ways leave the slash in the paper.
+`theatre.cut` (first value 0, way A; 1 is way B. It was first built on, the orchestrator's lean, and the verifier showed what that does as built: a player who slashes every lit screen fells all 59 men behind the paper and wins a red night with no man on the stage and no heart lost. So it ships off, and way B stays on the switch to be tried and, if wanted, given a cost.) The dev build's TUNE panel on the title carries it as a switch named SHADOWS CAN BE CUT, so it can be flipped on a phone without a new build; the night's line the first time it opens does not mention it. Both ways leave the slash in the paper.
 
 
 - **A. The paper takes it.** The stroke leaves a slash in the paper (light spills through, it stays for the night) and does nothing to the man. He cannot be touched until he steps out; the paper between is the reason.
