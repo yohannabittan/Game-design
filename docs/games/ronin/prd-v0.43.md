@@ -1,4 +1,4 @@
-# Ronin v0.43: the faults a fresh read found
+# Ronin v0.43: the faults a fresh read found; the turn-your-phone card as a hanging scroll
 
 Status: locked 2026-12-21. Built after the theatre (v0.42) and the cross-night fix have landed, from whatever build is live then. Every item is a fault from `REVIEW-2026-12-21.md` (a reviewer who read the whole of `game.js` before a release to friends); none changes a rule the designer chose. The orchestrator's call, said to the designer afterwards.
 
@@ -11,6 +11,8 @@ Status: locked 2026-12-21. Built after the theatre (v0.42) and the cross-night f
 5. **The lesson cannot be left deaf to touches.** If a held thumb gets no lift while the page hides in a lesson, every later touch is ignored and only SKIP works. The held touch is closed whenever the page hides, in a lesson too.
 6. **A second finger does nothing** (`RULES.md` section 3 already says so). Today a second finger coming down rewrites the first finger's pending tap on the pause button and on the dawn's buttons and seals, so the tap is lost. A pending tap's touch is set only when none is pending.
 7. **A refused tap is refused.** A tap on a button while he is exposed plays the refusal sound and still does the thing. It does the thing and plays no refusal (the button's own rule decides; exposure refuses strokes, not buttons).
+
+8. **The turn-your-phone card is a hanging scroll.** The designer, 2026-12-21: "i think we need a much more stylized turn your phone warning that matches the vibe of the game"; shown three ways (the game on its side, a hanging scroll, the sword levelling), the pick: "i like the scroll style". Held upright, the screen is dark with the night's red low in it, and a tall paper scroll hangs in the middle as the title's scrolls do (the same paper, rollers and cord). On it, laid stroke by stroke as the dawn's character is: a phone upright, a curved arrow, a phone on its side; then TURN THE PHONE small in the game's lettering and a red seal at the foot. It loops quietly (the strokes laid, held, laid again). No system font, no flat icon, no lowercase. The sketch's page is the reference (`turn/B.html` and `lib.js` in the orchestrator's scratchpad; its `B.gif` is what the designer saw); what was rough in it and is put right here: the brushed phones read as boxes (give them a phone's proportions, round corners and a small notch or button mark, in three or four confident strokes each) and the arrow's head. It is the card on every scene that shows one, at 402x874, 390x844 and 375x667.
 
 ## Also, where the rules and the code disagree
 
@@ -34,4 +36,5 @@ Status: locked 2026-12-21. Built after the theatre (v0.42) and the cross-night f
 6. A touch down on the pause button, a second touch down elsewhere, the first lifted on the button: the night pauses. The same on the dawn's AGAIN and JOURNEY.
 7. While exposed, a tap on the shuriken's button when full opens bullet time (or is refused, whichever the rule for that button says today) and the refusal sound is heard only when the tap is refused.
 8. Each number moved into `TUNING` has the value it had; `gate`, `palace` and the newest night's pins do not move.
+10. Held upright at 402x874, 390x844 and 375x667 on the title, in a night and at a dawn: the scroll card is shown whole inside the safe area, its strokes laid in order; a still of each size and one GIF in `docs/games/ronin/frames-v43/`; no pixel of the old red disc or its text is drawn anywhere.
 9. `RULES.md`, `CODEMAP.md` updated; the check files that mention a changed name are found by grep and pass.
