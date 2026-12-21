@@ -259,4 +259,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-21,Ronin: why a night's result depends on what was played before it,build,claude-fable-5-2,90,,,,the ADR-0008 fault found 2026-12-13: find it and fix it with a check that plays two nights in both orders
 2026-12-21,Ronin milestone review: the whole game's code read fresh,review,claude-fable-5-2,60,yes,,,reports only; before a friends' release
 2026-12-21,Tools: a per-landing check set for Ronin (about ten minutes) and the full suite before a release,build,claude-fable-5-2,60,,,,from the milestone review: 212 files with many duplicates; the landing's suite is 40 minutes
-2026-12-21,Ronin sketch: a turn-your-phone card in the game's manner,sketch,claude-sonnet-5-5,30,,,,the designer: we need a much more stylized turn your phone warning that matches the vibe of the game
+2026-12-21,Ronin sketch: a turn-your-phone card in the game's manner,sketch,claude-sonnet-5-5,30,yes,,,the designer: we need a much more stylized turn your phone warning that matches the vibe of the game
