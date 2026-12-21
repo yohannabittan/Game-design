@@ -37,3 +37,7 @@ Keep a handful per feature, the ones that would catch a real regression. Cover t
 ## The replays
 
 `replays` plays the three recorded runs in `tools/checks/replays/` twice each: the two dumps must match, and their hash must match the one stored in `<name>.hash`. A build that isn't meant to change play never touches the hashes. A build that is meant to (a new number, a new rule) runs `--accept` once its other checks pass, and says so in its report and the changelog line. The hashes are of this machine's dumps; text measured by another machine's fonts may differ.
+
+## The harness's clock is not an exact frame
+
+The fake clock steps `1000/60` ms from 1000 (`tools/replay.mjs`), and the engine's `dt` is the difference of two readings, so `dt` differs in its last bits with the page's age. A timer that falls on a whole number of frames can then fire a frame sooner or later depending on how many frames came before the night began: the same night after 600 frames on the title differs from a fresh page's at frame 41 (found 2026-12-21; for three weeks it was read as state leaking between nights). Compare two runs frame for frame only when the same number of frames came before each, or on an exact clock as `ronin/order.mjs` does.
