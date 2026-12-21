@@ -1,6 +1,6 @@
 # Ronin v0.42: the seventh night: the theatre, shadows first
 
-Status: **draft, 2026-12-17.** The stop and the place are settled, and Art Pack 59 has landed (`docs/art/HANDOFF-ronin-pack59.md`, US$1.00). The rule has one question open with the designer (what a stroke on a shadow does, below); nothing is built until it is answered and this is locked.
+Status: **locked 2026-12-21, with the one open rule built both ways.** The stop and the place are settled and Art Pack 59 has landed (`docs/art/HANDOFF-ronin-pack59.md`). What a stroke on a shadow does is the designer's to decide and they have not yet: so both answers are built behind one number (`theatre.cut`), the designer plays both and picks, and the other is then removed in a small step.
 
 The designer, 2026-12-17, after winning the palace at FIRE: "There's one more level that seems planned on the level selector but has not yet happened"; asked whether to build it next with the art cap raised to US$150: "Yes go". And of what it is (`concept-v2.md`): "There could also be like a kabuki theatre, with elements of decor impairing vision or making platforms they can jump on." The night plan (`NIGHT-PLAN-2026-12-08.md`) gave it its rule: "Shadows first. A man is seen as a shadow on a lit screen before he steps through it: you read the kind and the side from the shadow."
 
@@ -26,7 +26,10 @@ What is true today (`RULES.md`, `ronin-v68`): six nights. Between the gate and t
 7. **The story beats,** as on the other nights: the stop's painting on first arriving (`past-theatre`: the theatre full on a festival night twenty years ago, himself small in the street, walking past) with its line, then A MEMORY RETURNS; the night's line the first time it opens; a memory on the road at this stop, THE THEATRE, one panel, with a blood telling and a mercy telling opened as the other stops' are. **Words (placeholders, the designer's to change):** the night's line, "THE STAGE IS EMPTY. THE PLAY GOES ON."; the painting's line, "THAT NIGHT NO ONE TURNED TO LOOK AT YOU."; blood's words on it, "TONIGHT THEY ALL LOOK."; mercy's, "TONIGHT YOU LET THEM LEAVE BEFORE THE END."
 8. **Dawn** as on night 6: the seal for its side, its marks, the count, AGAIN and ROAD; the place's top piece above it as the view rises; the screens dark.
 
-## Open with the designer: a stroke on a shadow
+## A stroke on a shadow: both ways are built
+
+`theatre.cut` (first value 1, way B, the orchestrator's lean; 0 is way A). The dev build's TUNE panel on the title carries it as a switch named SHADOWS CAN BE CUT, so it can be flipped on a phone without a new build; the night's line the first time it opens does not mention it. Both ways leave the slash in the paper.
+
 
 - **A. The paper takes it.** The stroke leaves a slash in the paper (light spills through, it stays for the night) and does nothing to the man. He cannot be touched until he steps out; the paper between is the reason.
 - **B. A shadow can be cut down (the orchestrator's lean).** Once the shadow is sharp (the last `theatre.ripe` 0.4 s before the screen slides), a stroke across it fells the man behind the paper: the slash, a spatter on the paper from behind, the shadow drops. It is a kill, and only a kill: his hand cannot be seen through paper, so a man can only be sent home once he has stepped out. The blood path may strike early and blind; the mercy path must wait and face him. A stroke on a shadow that is not yet sharp only cuts paper.
@@ -61,7 +64,7 @@ A seventh night's seals, best and memory need a place in the save. If the save h
 3. Over the whole seeded night, played with nobody touched and hearts kept: every man is first on screen as a shadow on a screen for at least `theatre.lead` before he can be seen as a man, on the side and the screen he then steps out of (wrong 0); nobody arrives any other way.
 4. No man steps out inside his own reach of the ronin; the halberdier and the thrower only from the far screens.
 5. A man cannot be struck before his whole figure is in front of his doorway, and can be from then on; in every frame in which he is on screen and cannot be struck, either he is only a shadow on paper or a screen's edge is still across him.
-6. The stroke on a shadow does what the locked answer says, at each of the three sizes.
+6. With `theatre.cut` 0 a stroke on a shadow, sharp or not, leaves a slash in the paper and nothing else (the man steps out and fights). With `theatre.cut` 1 a stroke across a sharp shadow fells the man behind the paper (counted fallen, the number moves as for a CUT, the spatter on the paper, no man steps out), a stroke across a shadow not yet sharp only cuts paper, and no stroke on a shadow can send a man home. Each at the three sizes; the TUNE panel's switch changes it and is remembered as the panel's other switches are.
 7. A shadow is never drawn outside its screen's paper, never with a rim, never at full black.
 8. The first eight waves are the eight written above.
 9. Stasis, corrosion, bullet time (from the shuriken's button) and the eaten heart work on this night as on night 6; a shadow is not counted among the men in bullet time or stasis.
