@@ -8,6 +8,7 @@
 //   - an ADR file missing from docs/adr/README.md
 //   - a game whose current CACHE_VERSION is not in its CHANGELOG.md (CLAUDE.md rule 11)
 //   - a game with a src/notes.js (the in-game "What's new") whose top entry is not the shipped CACHE_VERSION's build number
+//   - a game's landing set (tools/checks/<slug>/LANDING.txt) that names a check file that is not there
 // WARN: drift worth a look at the next retro (docs/process.md, "Keep the method alive").
 //   - docs/HANDOFF-orchestrator.md names an older version of a game than the one shipped
 //   - a tool in tools/ that neither CLAUDE.md, docs/process.md nor its own header comment explains
@@ -67,6 +68,13 @@ if (team != null) {
   // a file in a game's check folder (tools/checks/<slug>/x.mjs) is covered when the table names the folder
   const covered = (f) => team.includes(f) || (/^tools\/checks\/[^/]+\//.test(f) && team.includes(f.replace(/[^/]+$/, '')));
   for (const f of list('tools')) if (!covered(f)) FAIL(`${f} is not in docs/team.md's table of tools and who uses them`);
+}
+
+// 5c. A landing set names only check files that exist (tools/checks/README.md, "The landing set").
+for (const slug of readdirSync(join(ROOT, 'tools/checks'))) {
+  const lf = `tools/checks/${slug}/LANDING.txt`;
+  if (!has(lf)) continue;
+  for (const n of read(lf).split('\n').map((l) => l.replace(/#.*/, '').trim().replace(/\.mjs$/, '')).filter(Boolean)) if (!has(`tools/checks/${slug}/${n}.mjs`)) FAIL(`${lf} names \`${n}\`, and there is no tools/checks/${slug}/${n}.mjs`);
 }
 
 // 5. Every tool is explained somewhere.

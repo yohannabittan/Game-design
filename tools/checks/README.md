@@ -1,14 +1,24 @@
 # The check suite
 
-Each game with scripted checks keeps them here, and every build re-runs all of them (`docs/process.md`, "Guard rails", rule 2).
+Each game with scripted checks keeps them here. A landing re-runs the game's landing set and the build's own check files; the whole suite runs before a release (`docs/process.md`, "Guard rails", rule 2; "The landing set" below).
 
 ```
 npm run check arena                  # every file in tools/checks/arena/, four at a time (about 70 s)
 npm run check arena yard strike      # only those files
 node tools/checks/run.mjs arena replays --accept   # store new replay hashes (see below)
+npm run check ronin -- --set landing # Ronin's landing set (below); add names before the -- to run them too
+npm run check ronin -- --set landing --list   # name the files it would run, and run nothing
 ```
 
-One line per check, `ok`, `FAIL` (with what was expected and what happened) or `KNOWN`, then a count. It exits 1 on any `FAIL`.
+One line per check, `ok`, `FAIL` (with what was expected and what happened) or `KNOWN`, then a count, the ten slowest files with their seconds, and a last line saying which set ran and how many files were left out. It exits 1 on any `FAIL`.
+
+## The landing set
+
+Ronin's whole suite grew to about 130 check files and 40 minutes, and every landing waited for it. So a game may keep a **landing set**: `tools/checks/<slug>/LANDING.txt`, a plain list, one check file's name a line, `#` for a comment (`tools/checks/ronin/LANDING.txt` is the only one so far).
+
+- **At a landing,** `tools/land.mjs` runs the landing set, plus every check file among the landed paths (a build's own new and changed checks always run), plus any named with `--also a,b,c`. A game with no `LANDING.txt` runs its whole suite, as before.
+- **The whole suite** runs with `node tools/land.mjs ... --full`: before a friends' release, and whenever a landing warns. Each `--full` landing's date and build is written in `docs/usage/full-suite.md`, and a landing-set run prints a `WARN` when that line is more than 7 days or 8 landings old, or when a check helper (a `_kit`, `exact.mjs`) changed.
+- **What goes in the list** is the orchestrator's call: a builder or verifier whose check must run at every landing proposes it in their report. Keep the set near ten minutes: the slowest-files table at the end of a run says what to move out. `tools/docs-check.mjs` fails when the list names a file that is not there.
 
 ## Exact, not timed
 

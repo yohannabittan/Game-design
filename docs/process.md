@@ -195,7 +195,8 @@ The orchestrator listed the process's weaknesses and the designer said: "I like 
 
 **2. Checks are kept and re-run.**
 - **Why:** each build's scripted checks lived in a temporary folder and never ran again, so nothing re-tested the training yard when the bow went in.
-- **The rule:** each game with scripted checks keeps a permanent suite under `tools/checks/`. Every build adds its step's key checks to the suite, and the whole suite passes before a build lands. A replay of recorded runs (ADR-0024) is part of it.
+- **The rule:** each game with scripted checks keeps a permanent suite under `tools/checks/`. Every build adds its step's key checks to the suite. A replay of recorded runs (ADR-0024) is part of it.
+- **What runs when (2026-12-21):** the whole suite passes before a build lands, unless the game keeps a landing set (`tools/checks/ronin/LANDING.txt`; Ronin's suite had reached 40 minutes a landing, and no landing stop in the logs was a real regression, `docs/retros/2026-12-16.md`). Then a landing runs the set and the build's own new and changed check files, and the whole suite runs with `node tools/land.mjs ... --full` before a friends' release and when a landing warns that the last full run (`docs/usage/full-suite.md`) is more than 7 days or 8 landings old. See `tools/checks/README.md`, "The landing set".
 
 **3. New eyes on every release.**
 - **Why:** the designer is the only regular tester and is now skilled (24 of 31 blocks perfect in the v66 run). The one newcomer lost by bout 4 and couldn't read the cards.

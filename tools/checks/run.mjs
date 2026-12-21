@@ -3,8 +3,11 @@
 //   node tools/checks/run.mjs arena               every file, a few at a time
 //   node tools/checks/run.mjs arena <name> ...    only those files (strike, yard, ...)
 //   node tools/checks/run.mjs arena replays --accept    store the replays' new hashes (a build meant to change play)
+//   node tools/checks/run.mjs ronin --set landing [name ...]   the files named in tools/checks/ronin/LANDING.txt (what
+//                                                 tools/land.mjs runs at a landing) plus those names; every file when there is no list
+//   node tools/checks/run.mjs ronin --set landing --list       name the files it would run, and run nothing
 // Exits 1 on any failure. A check file exports `default async function (t)`; see tools/checks/README.md.
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -15,13 +18,22 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const jobsAt = args.indexOf('--jobs');
 const JOBS = jobsAt >= 0 ? +args[jobsAt + 1] : 3; // 3, not 4: at 4 the Ronin suite (2,500 checks) fails at random on this machine (2026-12-07)
+const setAt = args.indexOf('--set');
+const SET = setAt >= 0 ? args[setAt + 1] : '';
 const flags = new Set(args.filter((a) => a.startsWith('--')));
-const [slug, ...names] = args.filter((a, i) => !a.startsWith('--') && !(jobsAt >= 0 && i === jobsAt + 1));
-if (!slug) { console.error('usage: node tools/checks/run.mjs <slug> [file ...] [--accept] [--jobs N]'); process.exit(2); }
+const [slug, ...names] = args.filter((a, i) => !a.startsWith('--') && !(jobsAt >= 0 && i === jobsAt + 1) && !(setAt >= 0 && i === setAt + 1));
+if (!slug || (setAt >= 0 && !/^[a-z]+$/.test(SET || ''))) { console.error('usage: node tools/checks/run.mjs <slug> [file ...] [--set landing] [--list] [--accept] [--jobs N]'); process.exit(2); }
 const dir = join(HERE, slug);
 const all = readdirSync(dir).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).map((f) => f.slice(0, -4)).sort();
-const files = names.length ? names : all; // a name with a leading _ is skipped by the suite but runs when named
-for (const n of files) if (!all.includes(n) && !(n.startsWith('_') && existsSync(join(dir, n + '.mjs')))) { console.error(`no check file ${slug}/${n}.mjs (have: ${all.join(', ')})`); process.exit(2); }
+// a named set is a plain list beside the checks: LANDING.txt, one file's name a line, # for a comment
+const setFile = SET && join(dir, `${SET.toUpperCase()}.txt`);
+const setNames = setFile && existsSync(setFile) ? readFileSync(setFile, 'utf8').split('\n').map((l) => l.replace(/#.*/, '').trim().replace(/\.mjs$/, '')).filter(Boolean) : null;
+const files = setNames ? [...new Set([...setNames, ...names])] : names.length && !SET ? names : all; // a name with a leading _ is skipped by the suite but runs when named
+const which = `${setNames ? `the ${SET} set${files.length > setNames.length ? ` and ${files.length - setNames.length} more` : ''}` : SET ? `every file (no ${SET.toUpperCase()}.txt)` : names.length ? 'the files named' : 'every file'}: `
+  + `${files.length} of ${all.length} files, ${all.filter((n) => !files.includes(n)).length} left out`;
+for (const n of files) if (!all.includes(n) && !(n.startsWith('_') && existsSync(join(dir, n + '.mjs')))) { console.error(`no check file ${slug}/${n}.mjs${setNames && setNames.includes(n) ? ` (named in ${SET.toUpperCase()}.txt: take the line out, or put the file back)` : ` (have: ${all.join(', ')})`}`); process.exit(2); }
+
+if (flags.has('--list')) { console.log(files.join('\n')); console.log(`\n${slug}: ${which}; nothing was run (--list)`); process.exit(0); }
 
 const show = (v) => { const s = JSON.stringify(v); return s === undefined ? String(v) : s.length > 160 ? s.slice(0, 157) + '...' : s; };
 
@@ -73,5 +85,11 @@ console.log(`\n${slug}: ${pass} ok, ${fail} failed${known ? `, ${known} known bu
 // a browser is about ten processes: a file that holds many open at once is what runs the machine out of memory
 const heavy = results.filter((r) => r.peak > 6).sort((a, b) => b.peak - a.peak);
 if (heavy.length) console.log(`games held open at once: ${heavy.map((r) => `${r.name} ${r.peak}`).join(', ')} (close each with g.close() when its part is done)`);
+// the slowest files, for the next pruning of a set (seconds are wall time beside the other jobs)
+if (results.length > 1) {
+  console.log('slowest files:');
+  for (const r of [...results].sort((a, b) => b.s - a.s).slice(0, 10)) console.log(`  ${r.s.toFixed(0).padStart(5)} s  ${String(r.pass + r.fail + r.known).padStart(5)} checks  ${r.name}`);
+}
+console.log(`${slug}: ${which}; ${pass} ok, ${fail} failed${known ? `, ${known} known bugs` : ''}, in ${secs} s`);
 await closeShared();
 process.exit(fail ? 1 : 0);

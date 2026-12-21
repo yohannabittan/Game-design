@@ -2,7 +2,7 @@
 // land: lands a builder's worktree in one command, the steps in order, stopping at the first failure.
 //   node tools/land.mjs <slug> <worktree-name> --paths a,b,c --msg "Arena v82: ..." --change "changelog text"
 //        [--note "line" ...] [--trailer-file f] [--accept-replays] [--estimate "<agent description>"]
-//        [--live-from <ISO time>] [--recipe "line" ...] [--jobs N] [--dry-run]
+//        [--live-from <ISO time>] [--recipe "line" ...] [--jobs N] [--full] [--also a,b,c] [--dry-run]
 // Steps: merge the paths (tools/worktree.sh land) -> git rm what the builder deleted -> bump CACHE_VERSION in
 // games/<slug>/sw.js -> notes.js entry and RULES.md line 3 (games that have them) -> changelog line -> HANDOFF version ->
 // RECIPES line -> codemap -> replays --accept (if asked) -> npm run check <slug> -> npm run smoke -> estimates.csv ->
@@ -10,9 +10,12 @@
 // --note: a line of the notes.js entry (a thing to try, in plain words); repeat it for two to five lines.
 // --live-from: when the work was dispatched, so the estimates row gets its minutes to live. --dry-run changes nothing.
 // --jobs N: run the check suite with N browsers at once (default 3); use 2 when another agent is using the machine.
+// The check step: a game with a tools/checks/<slug>/LANDING.txt runs that landing set, plus every check file among the
+// landed paths, plus --also a,b,c; --full (and a game with no LANDING.txt) runs the whole suite. Each --full landing is
+// written in docs/usage/full-suite.md, and a landing-set run warns when that is more than 7 days or 8 landings old.
 // Reverse a landing (a two-way door):
 //   node tools/land.mjs <slug> --revert <commit> --msg "Arena v85: rolled back ..." [--note "line" ...]
-//        [--trailer-file f] [--dry-run]
+//        [--trailer-file f] [--full] [--also a,b,c] [--dry-run]
 // git revert --no-commit, then forward-only: CACHE_VERSION goes to the next number, notes.js and the changelog keep
 // their entries and gain a new one, RULES line 3 and HANDOFF take the new build -> codemap -> check -> smoke -> ledger ->
 // stage -> commit -> push. Stops if the commit bumped saveVersion (a one-way door) or the revert conflicts.
@@ -32,7 +35,7 @@ const { values: o, positionals } = parseArgs({
     note: { type: 'string', multiple: true }, recipe: { type: 'string', multiple: true },
     'trailer-file': { type: 'string' }, 'accept-replays': { type: 'boolean' },
     estimate: { type: 'string' }, 'live-from': { type: 'string' }, 'dry-run': { type: 'boolean' }, jobs: { type: 'string' },
-    revert: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    revert: { type: 'string' }, full: { type: 'boolean' }, also: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
 const USAGE = `land: land a builder's worktree, or reverse a landed build, in one command.
@@ -40,13 +43,20 @@ const USAGE = `land: land a builder's worktree, or reverse a landed build, in on
 Land a build:
   node tools/land.mjs <slug> <worktree-name> --paths a,b,c --msg "Arena v82: ..." --change "changelog text"
        [--note "line" ...] [--trailer-file f] [--accept-replays] [--estimate "<agent description>"]
-       [--live-from <ISO time>] [--recipe "line" ...] [--jobs N] [--dry-run]
+       [--live-from <ISO time>] [--recipe "line" ...] [--jobs N] [--full] [--also a,b,c] [--dry-run]
 
 Revert a landed build (forward-only: CACHE_VERSION, notes, changelog, RULES and HANDOFF move forward):
   node tools/land.mjs <slug> --revert <commit> --msg "Arena v85: rolled back ..."
-       [--note "line" ...] [--trailer-file f] [--dry-run]
+       [--note "line" ...] [--trailer-file f] [--full] [--also a,b,c] [--dry-run]
   --note defaults to "Rolled back: <the reverted commit's subject>". Stops on a conflict (nothing left half-done)
   and when the commit bumped saveVersion (a one-way door: a human decides).
+
+Checks: a game with a tools/checks/<slug>/LANDING.txt runs that landing set, plus every check file among the landed
+paths (a build's own new and changed checks always run).
+  --also a,b,c   more check files to run with the landing set.
+  --full         the whole suite instead (before a release; a game with no LANDING.txt always runs it). Each --full
+                 landing is written in docs/usage/full-suite.md; a landing-set run warns when the last one is more
+                 than 7 days or 8 landings old.
 
   --dry-run changes nothing.  --help, -h  print this.`;
 if (o.help) { console.log(USAGE); process.exit(0); }
@@ -77,6 +87,35 @@ const step = (label, detail = '') => console.log(`${String(++stepNo).padStart(2)
 const warnings = [];
 const touched = new Set();   // files this command changes, besides the landed paths
 const touch = (...f) => f.forEach((x) => touched.add(x));
+
+// ---- which checks a landing runs ----
+// The landing set (tools/checks/<slug>/LANDING.txt) when the game has one, plus the check files among `landed` (the files
+// this landing brings in) and --also; the whole suite with --full or with no LANDING.txt.
+const FULL_LOG = 'docs/usage/full-suite.md', FULL_DAYS = 7, FULL_LANDINGS = 8;
+const fullLine = () => new RegExp(`^- ${slug}: (\\d{4}-\\d\\d-\\d\\d), \`${slug}-v(\\d+)\`.*$`, 'm');
+function checkPlan(landed, newN) {
+  const dir = `tools/checks/${slug}`, jobs = o.jobs ? ['--jobs', o.jobs] : [], hasSet = exists(`${dir}/LANDING.txt`);
+  if (o.full || !hasSet) return { whole: true, record: hasSet, warn: [], label: `checks (${slug}, the whole suite${hasSet ? ': --full' : ''})`, args: ['run', 'check', slug, ...(jobs.length ? ['--', ...jobs] : [])] };
+  const own = landed.map((f) => (f.match(new RegExp(`^${dir}/([^_/][^/]*)\\.mjs$`)) || [])[1]).filter(Boolean);
+  const also = (o.also || '').split(',').map((x) => x.trim().replace(/\.mjs$/, '')).filter(Boolean);
+  const extra = [...new Set([...own, ...also])];
+  const warn = [], m = exists(FULL_LOG) && read(FULL_LOG).match(fullLine());
+  if (!m) warn.push(`no whole-suite landing of ${slug} is written in ${FULL_LOG}: land with --full before a release`);
+  else {
+    const days = Math.floor((Date.now() - new Date(m[1]).getTime()) / 86400000), landings = newN - +m[2];
+    if (days > FULL_DAYS || landings > FULL_LANDINGS) warn.push(`${slug}'s whole suite last ran at a landing ${days} day(s) and ${landings} landing(s) ago (${m[1]}, ${slug}-v${m[2]}; ${FULL_LOG}): land the next build with --full`);
+  }
+  const plus = [own.length && `${own.join(', ')} from the landed paths`, also.length && `${also.join(', ')} from --also`].filter(Boolean).join('; ');
+  return { whole: false, warn, label: `checks (${slug}, the landing set${plus ? ` plus ${plus}` : ''})`, args: ['run', 'check', slug, ...extra, '--', '--set', 'landing', ...jobs] };
+}
+// a --full landing's date and build, one line a game, replaced each time
+function recordFull(newVer) {
+  const head = `# The last whole-suite landing of each game\n\nWritten by \`tools/land.mjs --full\`: one line a game, replaced each time. A landing that runs only the landing set warns when its game's line is more than ${FULL_DAYS} days or ${FULL_LANDINGS} landings old (\`tools/checks/README.md\`, "The landing set").\n\n`;
+  const old = exists(FULL_LOG) ? read(FULL_LOG) : head, line = `- ${slug}: ${new Date().toISOString().slice(0, 10)}, \`${newVer}\``;
+  step('whole-suite record', `${FULL_LOG}: ${line.slice(2)}`);
+  write(FULL_LOG, fullLine().test(old) ? old.replace(fullLine(), line) : old.replace(/\s*$/, '\n') + line + '\n');
+}
+const sayWarn = (plan) => plan.warn.forEach((w) => { console.log(`      WARN ${w}`); warnings.push(w); });
 
 function pushBranch(branch, hash) {
   const sleep = (s) => spawnSync('sleep', [String(s)]);
@@ -194,7 +233,9 @@ if (o.revert) {
     console.log(`      ${lastLine(r.out) || 'ok'}`);
   };
   if (exists(idx)) { quiet('code index', 'node', ['tools/codemap.mjs', slug]); ours.add(idx); }
-  quiet(`checks (${slug})`, 'npm', ['run', 'check', slug, ...(o.jobs ? ['--', '--jobs', o.jobs] : [])]);
+  const plan = checkPlan(changed.filter(exists), newN);
+  quiet(plan.label, 'npm', plan.args); sayWarn(plan);
+  if (plan.record) recordFull(newVer);
   quiet('smoke test', 'npm', ['run', 'smoke']);
   quiet('token ledger', 'python3', ['tools/usage.py']); ours.add('docs/usage');
   let hash = '(dry run)';
@@ -351,7 +392,16 @@ const quiet = (label, cmd, args, ok) => {
 if (exists(indexPath)) { quiet('code index', 'node', ['tools/codemap.mjs', slug]); touch(indexPath); }
 else step('code index', `no ${indexPath}; skipped`);
 if (o['accept-replays']) { quiet('store the new replay hashes', 'node', ['tools/checks/run.mjs', slug, 'replays', '--accept']); touch('tools/checks/replays'); }
-quiet(`checks (${slug})`, 'npm', ['run', 'check', slug, ...(o.jobs ? ['--', '--jobs', o.jobs] : [])]);
+// the files this landing brings in: each path that is a file, and what the builder changed or added under each folder
+const wtList = (...a) => (keep.length ? run('git', [...a, '--', ...keep], { cwd: WT }).stdout.split('\n').filter(Boolean) : []);
+const changedInWt = wtList('diff', '--name-only', '--diff-filter=d', base);
+const landed = [...new Set([...keep.filter((p) => fs.statSync(path.join(WT, p)).isFile()), ...changedInWt, ...wtList('ls-files', '-o', '--exclude-standard')])];
+const plan = checkPlan(landed, newN);
+// a changed helper (a kit, exact.mjs) is used by files the landing set may leave out
+const helpers = changedInWt.filter((f) => new RegExp(`^tools/checks/(${slug}/_[^/]*|[^/]*)\\.mjs$`).test(f));
+if (helpers.length && !plan.whole) plan.warn.push(`a check helper changed (${helpers.join(', ')}): the check files that use it run only in the whole suite; land with --full, or name them with --also`);
+quiet(plan.label, 'npm', plan.args); sayWarn(plan);
+if (plan.record) recordFull(newVer);
 quiet('smoke test', 'npm', ['run', 'smoke']);
 
 // ---- 7. estimates and the ledger ----

@@ -1,0 +1,48 @@
+# Ronin's landing set: the check files tools/land.mjs runs at every landing (tools/checks/README.md, "The landing set").
+# One file's name a line, without .mjs; a # starts a comment. Every other file in this folder still runs in the whole
+# suite (land.mjs --full, before a release). Adding a line here is the orchestrator's call: a builder proposes it.
+# From docs/games/ronin/REVIEW-2026-12-21.md, "The check suite", timed on ronin-v69.
+
+# strokes and kills
+thumb
+hand
+steel
+cuts
+parry
+kills
+butcher
+onethrow
+
+# bullet time and buttons
+bullet
+join
+pause
+verify-v67-taps
+power2
+power2bt
+
+# the number
+powers
+levels
+balance
+night
+
+# screens
+lesson
+duel
+journey
+road
+seals
+endcard
+smith
+title
+
+# save and release
+verify-v56-save
+verify-v43-save   # the old-save round trip: a version-10 save and older shapes through every migrate
+release
+
+# the newest rules (v0.41) and the newest night
+stairs41
+dawn41
+palace            # whole-night, kept because it guards night 6
