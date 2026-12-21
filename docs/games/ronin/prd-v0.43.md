@@ -1,0 +1,37 @@
+# Ronin v0.43: the faults a fresh read found
+
+Status: locked 2026-12-21. Built after the theatre (v0.42) and the cross-night fix have landed, from whatever build is live then. Every item is a fault from `REVIEW-2026-12-21.md` (a reviewer who read the whole of `game.js` before a release to friends); none changes a rule the designer chose. The orchestrator's call, said to the designer afterwards.
+
+## What the player gets
+
+1. **A stroke begun as bullet time opens is judged as it was drawn.** Today, for the 0.35 s in which bullet time opens, the points of a stroke are not kept, and when the opening ends the next move is judged as one straight line from where the thumb came down: a path drawn carefully round a blade clangs on it and ends bullet time. The opening's points are kept and judged in order the moment drawing begins. (Confirmed by running: the reviewer's script is in the orchestrator's scratchpad as `review/btramp2.mjs`.)
+2. **A slow first visit still gets the painted game.** Today an art set that has not loaded within `paint.wait` (4 s) is marked bad for the whole session and its late arrival ignored: a friend on a slow link plays the fallback figures and the rooftop on every night. Only a load error is final; a set that arrives late is taken up at the next scene's start (never in the middle of a night, so a night is fought on one set of rules from start to end).
+3. **Turning the phone upright pauses the night.** Today the fight only stops stepping and goes on the instant the phone is turned back. It pauses as the pause button does, and waits for the player.
+4. **Sound comes back after a lock or a call on iPhone.** The engine resumes audio only from `suspended`; iOS also reports `interrupted`. In `skeleton/src/engine.js` (with a short ADR, ADR-0006's rule), then copied into Ronin's `engine.js`: resume whenever the state is not `running`.
+5. **The lesson cannot be left deaf to touches.** If a held thumb gets no lift while the page hides in a lesson, every later touch is ignored and only SKIP works. The held touch is closed whenever the page hides, in a lesson too.
+6. **A second finger does nothing** (`RULES.md` section 3 already says so). Today a second finger coming down rewrites the first finger's pending tap on the pause button and on the dawn's buttons and seals, so the tap is lost. A pending tap's touch is set only when none is pending.
+7. **A refused tap is refused.** A tap on a button while he is exposed plays the refusal sound and still does the thing. It does the thing and plays no refusal (the button's own rule decides; exposure refuses strokes, not buttons).
+
+## Also, where the rules and the code disagree
+
+- `RULES.md` section 8 gains night 6's row and night 7's (the thresholds as the code has them).
+- The numbers the review lists as changing play outside `TUNING` move into it, values unchanged: the whiff's length and the duel's miss, the replay's four, the trail cap, `climbAt`'s four, `underShu`'s two, `eaveDown`'s one.
+- `panelVeil` (dead) is removed. `CODEMAP.md`'s stale line counts are corrected.
+- Not here: the seeded draws made during the fight (ADR-0008's letter): they belong with the cross-night fix, or to a step of their own if that fix leaves them.
+
+## Out of bounds
+
+- No rule of the fight, no look, no night, no save change. Nights 1 to 7 with the same strokes play exactly as on the build this starts from, except a stroke begun in bullet time's opening (item 1).
+- The four tangles the review names are not untangled here.
+
+## Acceptance (real taps and strokes through the input path, literals)
+
+1. Bullet time opened by the shuriken's button; a stroke begun 0.1 s into the opening and drawn as a curve round a swordsman's blade to his body marks him cut and does not end bullet time; the same curve begun after the opening does the same; a straight stroke through his blade begun in the opening still clangs and ends it.
+2. With one art set's files delayed 6 s on a first visit (the check holds the requests): the first night is fought on the fallback and plays to its end on it; the next scene after the set arrives is painted; with the files failing outright, the fallback stays. A night never changes its figures or its judging mid-way.
+3. The view made upright mid-night: the night is paused (the pause's own state), and after the view is turned back nothing moves until the player resumes. In a lesson and the duel: as the pause button behaves there today.
+4. `engine.js` equals `skeleton/src/engine.js` for the audio resume; the ADR is in `docs/adr/` and its index.
+5. In a lesson, a touch held while the page is hidden and shown again with no lift: the next touch is taken.
+6. A touch down on the pause button, a second touch down elsewhere, the first lifted on the button: the night pauses. The same on the dawn's AGAIN and JOURNEY.
+7. While exposed, a tap on the shuriken's button when full opens bullet time (or is refused, whichever the rule for that button says today) and the refusal sound is heard only when the tap is refused.
+8. Each number moved into `TUNING` has the value it had; `gate`, `palace` and the newest night's pins do not move.
+9. `RULES.md`, `CODEMAP.md` updated; the check files that mention a changed name are found by grep and pass.
