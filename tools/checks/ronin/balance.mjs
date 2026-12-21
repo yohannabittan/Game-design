@@ -34,7 +34,7 @@ export default async function (t) {
   {
     const g = await duel(t, {}); await noLesson(g);
     t.eq('the acts (v0.11; v0.12: MARKED nothing): sent home +2, parry +1, CUT -1, BEHEADED -2, BUTCHERED -3, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 });
-    t.eq('each night\'s three numbers, each side its own (v0.27; was one set for both)', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [{ fire: null, void: [15, 40, 80] }, { fire: [15, 35, 65], void: [20, 45, 85] }, { fire: [15, 35, 70], void: [20, 50, 90] }, { fire: [20, 45, 80], void: [30, 65, 105] }, { fire: [25, 55, 95], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }]); // v0.31: the fifth night's
+    t.eq('each night\'s three numbers, each side its own (v0.27; was one set for both)', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [{ fire: null, void: [15, 40, 80] }, { fire: [15, 35, 65], void: [20, 45, 85] }, { fire: [15, 35, 70], void: [20, 50, 90] }, { fire: [20, 45, 80], void: [30, 65, 105] }, { fire: [25, 55, 95], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }]); // v0.31: the fifth night's; v0.42: the seventh's, as the sixth's
     await quiet(g, 2, OPEN); // v0.27: night 2 (night 1 has no red side now)
     const id = await put(g, { kit: 'slash', dx: 140 }), id2 = await put(g, { kit: 'slash', dx: -140 });
     await P(g, () => { geo.act('parry', arg[0]); geo.act('parry', arg[0]); geo.act('parry', arg[0]); return 1; }, [id, id2]);
@@ -56,7 +56,7 @@ export default async function (t) {
   {
     const g = await duel(t, {});
     const r = await P(g, () => geo.NIGHTS.map((N) => [...N.lv.void.flatMap((n) => [n - 1, n].map((b) => geo.levelOf(b, N.id))), ...(N.lv.fire || []).flatMap((n) => [-(n - 1), -n].map((b) => geo.levelOf(b, N.id)))]));
-    t.eq('levels at each number and one below, each side on its own numbers, on the six nights (night 1: no red side; v0.31: the gate\'s; v0.36: the palace\'s)', r, [[0, 1, 1, 2, 2, 3], ...[2, 3, 4, 5, 6].map(() => [0, 1, 1, 2, 2, 3, 0, -1, -1, -2, -2, -3])]);
+    t.eq('levels at each number and one below, each side on its own numbers, on the seven nights (night 1: no red side; v0.31: the gate\'s; v0.36: the palace\'s; v0.42: the theatre\'s)', r, [[0, 1, 1, 2, 2, 3], ...[2, 3, 4, 5, 6, 7].map(() => [0, 1, 1, 2, 2, 3, 0, -1, -1, -2, -2, -3])]);
   }
   // 4: v0.27, nothing locked (v0.10 to v0.26 opened the deeper levels by seals held: changed to the new truth): fresh, one seal or three, every level opens
   {

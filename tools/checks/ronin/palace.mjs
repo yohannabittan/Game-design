@@ -69,7 +69,7 @@ export default async function (t) {
       await P(g, () => { J.off = J.road().max; return 1; }); await g.frames(2); // the road's right end: the heart and the palace
       const [x, y] = await moonAt(g, 5); await g.frames(2); r.moon = await lum([x, y]);
       const hx = await P(g, () => { const k = E.h / 402; return [(1380 - J.off) * k, Math.max(218 - 98, 37) * k]; }); r.heart = await lum(hx);
-      await g.tap(hx[0], hx[1]); await g.frames(3); r.heartTap = { scene: await scene(g), walk: await P(g, () => !!J.road().walk) };
+      if (!n5) { await g.tap(hx[0], hx[1]); await g.frames(3); } r.heartTap = { scene: await scene(g), walk: await P(g, () => !!J.road().walk) }; // v0.42: the heart is the theatre's stop: open with the palace (theatre.mjs taps it there), shut without the seal
       await g.tap(x, y); await g.frames(3);
       r.after = { scene: await scene(g), walk: await P(g, () => { const w = J.road().walk; return w && { to: w.to, past: w.past }; }) };
       if (n5) {
@@ -90,12 +90,12 @@ export default async function (t) {
       t.eq(`night 5 ${n5 ? 'sealed' : 'unsealed'}: no console errors`, g.errors(), []);
       await g.close();
     }
-    t.eq('the road: seven stops; the sixth the palace (1688, 184), the city\'s heart last (1380, 218) with no painting; night 6 is 殿 PALACE', res.seal.stops, [7, [1688, 184], [1380, 218], false, '殿', 'palace']);
+    t.eq('the road: seven stops; the sixth the palace (1688, 184), the city\'s heart last (1380, 218; v0.42: the theatre\'s stop, with its painting); night 6 is 殿 PALACE', res.seal.stops, [7, [1688, 184], [1380, 218], true, '殿', 'palace']);
     t.eq('release, a seal on night 5: nights 1 to 6 open', res.seal.open, [true, true, true, true, true, true]);
     t.ok('open, the road opens with the sixth stop\'s moon left of the buttons at the top right (its x on the screen)', res.seal.rest + 31 < 742, JSON.stringify(res.seal.rest)); // the lesson button's left edge at 844 wide, the moon's radius 31
     t.eq('release, no seal on night 5: nights 1 to 5 open, the sixth shut', res.none.open, [true, true, true, true, true, false]);
-    t.ok('the sixth stop open shows its lit moon (pale pixels about its moon), shut a small unlit one; the heart unlit in both', res.seal.moon > 600 && res.none.moon < 60 && res.seal.heart < 60 && res.none.heart < 60, JSON.stringify([res.seal.moon, res.none.moon, res.seal.heart, res.none.heart]));
-    t.ok('a tap on the city\'s heart does nothing, in both', [res.seal, res.none].every((r) => r.heartTap.scene === 'journey' && !r.heartTap.walk), JSON.stringify([res.seal.heartTap, res.none.heartTap]));
+    t.ok('the sixth stop open shows its lit moon (pale pixels about its moon), shut a small unlit one; the heart (v0.42: the theatre\'s stop) lit with it and unlit without', res.seal.moon > 600 && res.none.moon < 60 && res.seal.heart > 600 && res.none.heart < 60, JSON.stringify([res.seal.moon, res.none.moon, res.seal.heart, res.none.heart]));
+    t.ok('shut, a tap on the city\'s heart does nothing', [res.seal, res.none].every((r) => r.heartTap.scene === 'journey' && !r.heartTap.walk), JSON.stringify([res.seal.heartTap, res.none.heartTap]));
     t.ok('shut: a tap on the sixth does nothing (still the road, no walk)', res.none.after.scene === 'journey' && res.none.after.walk === null, JSON.stringify(res.none.after));
     t.eq('open: a tap walks him to the sixth stop, its painting the hall\'s, past the city\'s heart', [res.seal.after.walk, res.seal.past], [{ to: 5, past: 'past-hall' }, true]);
     t.eq('on arrival the painting of the hall shows, with its line', [res.seal.show, res.seal.line], [5, ['past-hall', 'NO ONE WAS LEFT TO WATCH YOU GO.']]);

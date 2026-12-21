@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v69';
+const CACHE_VERSION = 'ronin-v70';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -74,6 +74,12 @@ const ASSETS = [
   './assets/road-top.webp',
   './assets/gate-top.webp',
   './assets/palace-top.webp',
+  './assets/theatre-back.webp', // v0.42: night 7's theatre, three layers, its top piece, the paper screen, and the painting of the theatre he walked past
+  './assets/theatre-mid.webp',
+  './assets/theatre-ground.webp',
+  './assets/theatre-top.webp',
+  './assets/theatre-screen.webp',
+  './assets/past-theatre.webp',
   './assets/brush.webp', // v0.12: his brush on night 1, and its tassel
   './assets/brush-tassel.webp',
   './assets/katana-wrapped.webp', // v0.12 B: night 1's dawn: the sword taken from the rock, and the past in panels

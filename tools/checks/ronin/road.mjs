@@ -152,12 +152,12 @@ export default async function (t) {
       if (!ok || card !== i + 1 || (await sc(g)) !== 'journey') bad.push({ i, ax, ay, S, fx, foot, lum, card });
     }
     t.ok(`${tag}: at each of the four stops its pale moon and its seals are on the screen, the seals beside him and above his feet, and they open the card of the seven`, bad.length === 0, JSON.stringify(bad));
-    // the not-yet stops: unlit marks with no moon, and a tap there starts nothing
+    // v0.42: the city's heart is the theatre's stop, open in this channel (every night is): a tap there walks him to it
     for (let i = 0; i < 4; i++) await drag(g, w * 0.9, h * 0.3, -w * 0.8, 8);
     await g.frames(60);
     const gate = [(1380 - (await R(g)).off) * k(h), 218 * k(h)]; // v0.31: the city's heart (the gate is a stop now)
     await g.tap(gate[0], gate[1] - 20); await g.frames(5);
-    t.ok(`${tag}: a tap at the city's heart (not yet) starts nothing`, (await sc(g)) === 'journey' && !(await R(g)).walk, '');
+    t.ok(`${tag}: a tap at the city's heart (v0.42: the theatre's stop, the seventh) walks him there`, (await sc(g)) === 'journey' && ((await R(g)).walk || {}).to === 6, JSON.stringify((await R(g)).walk));
     t.eq(`${tag}: the stops: no console errors`, g.errors(), []);
     await g.close();
   }
@@ -247,7 +247,7 @@ export default async function (t) {
   // night with nothing earned sit on dark discs with a pale edge, at every stop and both sizes. Pixels are read from the drawn frame, the road
   // slid by a real drag. (v0.31: the city gate is the fifth stop now, lit; gate.mjs reads it.)
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const tag = `${w}x${h}`, g = await open(t, w, h), d = await g.ev(() => window.__engine.dpr);
+    const tag = `${w}x${h}`, g = await open(t, w, h), d = await g.ev(() => { window.__engine.channel = 'release'; return window.__engine.dpr; }); // v0.42: the release channel, where a stop not yet open is still an unlit moon (this save has no seal on night 5)
     await drag(g, w * 0.2, h * 0.5, w * 3, 20, 4); await g.frames(120); // far right of the scroll's left end, then a fling's slowing
     for (let i = 0; i < 4 && (await R(g)).off > 0; i++) await drag(g, w * 0.1, h * 0.5, w * 0.8, 10, 4);
     await g.frames(90);
@@ -265,7 +265,7 @@ export default async function (t) {
       const ring = (await sweep(sx, sy, 32.5 * kk)).filter((_, i) => inX(sx + Math.cos(i * 0.5236) * 32.5 * kk));
       got.push({ mx, probes: probes.length, dark: cols.every((c) => Math.abs(c[0] - 28) < 14 && Math.abs(c[1] - 12) < 14 && Math.abs(c[2] - 18) < 14), ring: ring.map(lum).sort((a, b) => a - b)[Math.floor(ring.length / 2)] });
     }
-    t.ok(`${tag}: slid to its right end, the road shows the city's heart as a small unlit moon (v0.36: the palace is a stop now; a dark disc of a stop's moon's size, ringed)`, r.off > r.max - 2 && got.every((m) => m.probes >= 3 && m.dark), JSON.stringify({ off: r.off, max: r.max, got }));
+    t.ok(`${tag}: slid to its right end, the road shows the city's heart as a small unlit moon (v0.36: the palace is a stop now; v0.42: the heart is the theatre's stop, shut here: a dark disc of a stop's moon's size, ringed)`, r.off > r.max - 2 && got.every((m) => m.probes >= 3 && m.dark), JSON.stringify({ off: r.off, max: r.max, got }));
     // the faint seals at night 2's stop (nothing earned): each on a disc darker than the dark it sits on, with a pale edge
     await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150); await drag(g, w * 0.1, h * 0.5, w * 3, 20, 4); await g.frames(150);
     const r2 = await R(g), seals = [];

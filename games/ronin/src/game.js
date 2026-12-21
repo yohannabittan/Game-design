@@ -262,7 +262,9 @@ const TUNING = {
     { at: [1688, 184], past: ['past-hall', 'NO ONE WAS LEFT TO WATCH YOU GO.'],
       leg: [[1185, 232], [1200, 222], [1226, 226, 0], [1262, 229, 0], [1301, 231], [1325, 227], [1361, 222], [1380, 218], [1408, 220], [1439, 215], [1460, 207],
         [1478, 196], [1530, 190, 0], [1600, 186, 0], [1650, 186, 0], [1688, 184]] },
-    { at: [1380, 218] }], // not yet: the city's heart, passed on the walk to the palace
+    // 座 the theatre (v0.42): the city's heart, on the walk from the gate to the palace (the palace's leg passes through it); listed after the
+    // palace so each night keeps its place (stop i is NIGHTS[i]); it has no leg of its own: roadPath walks the one road between any two stops
+    { at: [1380, 218], past: ['past-theatre', 'THAT NIGHT NO ONE TURNED TO LOOK AT YOU.'] }],
   moon: 98, word: 52, seals: [34, -12], hit: [50, 140, 24], walk: 100, max: 5.5, cad: 1.7, fig: 0.72, glow: [46, 0.3], follow: 2.5, lead: 0.42, rest: 1 / 3,
   slop: 8, glide: 4.5, fling: 1800, catch: 80, show: [0.85, 1.6, 0.55], veil: 0.6, bring: 9, edge: 36 },
   // v0.12, night 1 at his hermitage (Art Pack 38). k: stage units per painting pixel; row: the painting's ground line, set on the stage's
@@ -333,6 +335,18 @@ const TUNING = {
     palace: { seat: [436.5, 106.9], lord: { k: 0.0632, base: [590, 984], point: [44, 395], raise: [330, 163] }, floor: 137.6, beam: [28.4, 58],
       stairs: [[46, 130, 210, 326], [828, 130, 663, 326]], marks: [330, 544], lamps: [[67.7, 91.8], [808.6, 91.6]], flare: [58, 0.95, 0.12], glint: 0.35,
       rope: ['#eadfcd', 2, 2], rim: { near: 22, col: '#f6cfba', L: [60, 120], R: [754, 814], up: 20, hang: 1, a: 0.9, w: 1.3, lit: 2.4 } },
+    // v0.42, night 7 on the theatre's stage (Art Pack 59, its handoff's measures in the layers' own pixels). doors: each doorway's opening
+    // [left, top, right], far left to far right, its foot on the ground line; a screen (theatre-screen) is laid in each. post: the corner
+    // posts' inner edges (stage x): a man further than wide from the middle is drawn only between them, so one leaving goes behind a post. shade: a
+    // shadow's colour, how soft its far copy and its near copy are (stage units), the most device pixels a unit its copies are kept at, and the
+    // room kept round a copy; dark: the screens with the lamps out (dawn); slit: a slash in the paper [the light's colour and width, its glow's
+    // colour and width (added to the paper's light), the torn edge's colour and width]; blot: blood on the paper from behind [colour (it darkens
+    // the paper), a blot's radius least and most, drops, how far they fly, runs, a run's length least and most]; rim: as the palace's, on the stage only beyond the
+    // outermost screens; door: and a man before a doorway whose screen is open (black on its dark), by how far open it is, full within the first
+    // of these of the doorway's sides and gone by the second (before lit paper a black figure needs no rim, and a rim a man a frame is dear)
+    theatre: { doors: [[122.5, 129, 228.5], [247, 132, 354.5], [377.5, 136.5, 485], [1052.5, 136.5, 1158], [1177, 133.5, 1284], [1307, 131, 1413.5]], post: [52, 822], wide: 300,
+      shade: { col: '#2a1a16', soft: 4.2, sharp: 0.55, px: 2, room: 8 }, dark: '#3a2f33', slit: ['#fffdf2', 1.2, 'rgba(255,214,140,0.4)', 6, 'rgba(64,32,14,0.62)', 3],
+      blot: ['#a01220', 3, 6.5, 12, 30, 3, 10, 28], rim: { near: 22, col: '#f6cfba', L: [58, 72], R: [802, 816], door: [8, 30], a: 0.9, w: 1.3, lit: 2.4 } },
   },
   // v0.36, night 6's rule, the lord's fan (prd-v0.36.md): seed: its waves; lead: his signal shows this long before its men come (0: no
   // warning); second: a two-way wave's second part this long after the first; two, twoP: from this wave (0-based) a wave comes two ways at these
@@ -340,6 +354,18 @@ const TUNING = {
   // signal stays this long after its first man is seen; run: down a stair (stage units across a second); rope: drop: its unrolling (s), v: the
   // slide (units/s), let: he lets go this far above the floor; top: a man is whole on screen once his top is this far inside its edge
   palace: { seed: 606, lead: 1.0, second: 1.6, two: 8, twoP: 0.5, ways: [0.35, 0.7], gap: [0.4, 0.4], hold: 0.3, run: 120, rope: { drop: 0.5, v: 170, let: 60 }, top: 4 },
+  // v0.42, night 7's rule, shadows first (prd-v0.42.md): seed: its waves; cut: 1: a stroke across a sharp shadow fells the man behind the
+  // paper, 0: the paper only takes the slash (the TUNE panel's switch; the designer picks by play); lead: a man is a shadow on his screen this
+  // long; ripe: the last of it, the shadow at his size, dark and sharp (with cut, it can be cut down from then); far: a shadow as it first
+  // shows [times his size, share of its strength]; dark: its strength at the paper; in: it comes up over this (s); slide: his screen slides
+  // aside (s); step: he steps through the doorway (s, the longest); front, frontT: as he does, what of him is past its jamb on the ronin's
+  // side shows out to this far, within this share of step; back: and behind him, out to this far by step's end; reach: a stroke this near a shadow's edge is on it; drop, sink: a felled shadow sinks down the paper this far, fading, over this long (s);
+  // doors: the screens a kind may come from (0 nearest the ronin, 1 middle, 2 far: outside his reach and arrive.clear); gap: one man after
+  // another in a wave [least, more by chance]; file: two on one screen come at least this far apart [least, more by chance]; two, bothP: from
+  // this wave (0-based) a man may share a screen with another, and a wave comes from both wings at these odds; keep: the slashes and blots
+  // the paper keeps (the oldest go first)
+  theatre: { seed: 707, cut: 0, lead: 1.0, ripe: 0.4, far: [1.3, 0.33], dark: 0.8, in: 0.12, slide: 0.25, step: 0.3, front: 320, frontT: 0.4, back: 110, reach: 5, drop: 0.35, sink: 70,
+    doors: { slash: [0, 1], brute: [0, 1], armor: [1], heavy: [1], spear: [2], throw: [2] }, gap: [0.4, 0.4], file: [0.8, 0.3], two: 8, bothP: 0.5, keep: [70, 14] },
   // v0.12, the brush (night 1): kneel: his kneeling hand (that painting's pixel), the brush's point he holds there (its end) and its angle (degrees, facing right); paper and stone:
   // stage units before his hand [from, to]; rise: seconds he takes to stand; tassel: its spring and damping, how far his hand's speed swings it
   brush: { kneel: [836, 750], end: [150, 256], ka: -24, paper: [44, 112], stone: [8, 22], rise: 0.3, tas: { k: 90, damp: 7, swing: 0.0035, max: 1.3 } },
@@ -530,6 +556,21 @@ const GATE_POOL = [['throw', 'throw', 'slash', 'slash', 'spear', 'spear', 'throw
 const PALACE_OPENING = [['L', 'slash', 'slash'], ['R', 'spear', 'slash'], ['rope', 'throw', 'throw'], ['L', 'armor'], ['R', 'heavy'], ['L', 'slash', 'brute'],
   ['rope', 'slash', 'slash', 'slash'], ['R', 'spear', 'armor', 'throw']];
 const PALACE_POOL = [['throw', 'throw', 'slash', 'slash', 'spear', 'spear', 'throw', 'armor', 'armor', 'throw'], [9, 'heavy', 'brute', 'spear'], [11, 'armor', 'heavy', 'slash']];
+// v0.42, night 7, the theatre: shadows first. Every man is first his shadow on a screen of his wing, then steps out of its doorway. The first
+// eight teach reading a shadow, [kind, side, screen (0 nearest him, 1 middle, 2 far), seconds after the wave begins]: one swordsman, near
+// left; one each side; a halberdier, far right; a thrower far left and a swordsman near right; an armoured man, middle left; a brute near
+// right with a swordsman behind him on the same screen; a heavy middle right and a thrower far left; a halberdier far left, an armoured man
+// middle right, a swordsman near left. After them night 6's pool (theatreWaves).
+const THEATRE_OPENING = [
+  [['slash', -1, 0, 0]],
+  [['slash', -1, 0, 0], ['slash', 1, 0, 0.5]],
+  [['spear', 1, 2, 0]],
+  [['throw', -1, 2, 0], ['slash', 1, 0, 0.6]],
+  [['armor', -1, 1, 0]],
+  [['brute', 1, 0, 0], ['slash', 1, 0, 0.9]],
+  [['heavy', 1, 1, 0], ['throw', -1, 2, 0.5]],
+  [['spear', -1, 2, 0], ['armor', 1, 1, 0.5], ['slash', -1, 0, 1]],
+];
 
 // ---------- v0.6, the journey: four nights, each one entry. opening: its first waves, then pool ([kits], then [from wave, ...added]) and
 // sizes (how many at once, by wave; the last repeats; none: night 4's own rule, TUNING.waves); twist: the night's one rule ('wind': gusts bend
@@ -553,11 +594,14 @@ const NIGHTS = [
   { id: 4, ch: '道', word: 'the way', glyph: 'way', place: 'way', twist: null, secs: T.run.secs, lv: { fire: [20, 45, 80], void: [30, 65, 105] }, samurai: T.ways.samurai, seed: T.run.seed, pool: POOL, opening: OPENING },
   { id: 5, ch: '門', word: 'gate', glyph: 'gate', place: 'way', twist: null, secs: T.run.secs, lv: { fire: [25, 55, 95], void: [25, 55, 90] }, samurai: T.ways.samurai, seed: T.place.gate.seed, pool: GATE_POOL, opening: GATE_OPENING, gate: true, rx: T.place.gate.rx }, // v0.31: the city gate
   { id: 6, ch: '殿', word: 'palace', glyph: 'hall', place: 'way', twist: null, secs: T.run.secs, lv: { fire: [25, 55, 100], void: [25, 55, 90] }, samurai: T.ways.samurai, seed: T.palace.seed, pool: PALACE_POOL, opening: PALACE_OPENING, palace: true }, // v0.36: the palace hall
+  // v0.42: the theatre at the city's heart. after: the night whose seal opens it (the gate's, as the palace: not the night numbered before it)
+  { id: 7, ch: '座', word: 'theatre', glyph: 'seat', place: 'way', twist: null, secs: T.run.secs, lv: { fire: [25, 55, 100], void: [25, 55, 90] }, samurai: T.ways.samurai, seed: T.theatre.seed, pool: PALACE_POOL, opening: THEATRE_OPENING, theatre: true, after: 5 },
 ];
 let NT = NIGHTS[3]; // the night being played (the journey picks it; the checks' plain setScene('play') gets night 4, today's night)
 const nightOf = (id) => NIGHTS.find((n) => n.id === +id) || NIGHTS[3];
 function makeWaves(seed, N = NIGHTS[3]) {
   if (N.palace) return palaceWaves(seed, N);
+  if (N.theatre) return theatreWaves(seed, N);
   if (N.gate) return gateWaves(seed, N);
   const r = makeRng(seed), WV = T.waves, out = [], OP = N.opening, PL = N.pool;
   const mk = (kit, s, arr, d) => ({ kit, s, arr, d, j: r(), seed: (r() * 4294967296) >>> 0 });
@@ -629,6 +673,27 @@ function palaceWaves(seed, N) { // v0.36: night 6's waves: each part of a wave i
       if (i >= P.two && r() < P.twoP) ways.push(pick(ways[0]));
       const first = ways.length > 1 ? Math.ceil(n / 2) : n;
       ways.forEach((way, p) => { const sub = way === 'rope' ? pool.filter(hang) : pool; part(items, way, Array.from({ length: p ? n - first : first }, () => r.pick(sub)), p * P.second); });
+    }
+    out.push({ items, gap: Math.max(WV.gapMin, WV.gap - i * WV.gapStep) + r() * WV.gapJit });
+  }
+  return out;
+}
+function theatreWaves(seed, N) { // v0.42: night 7's waves: each man with his side and his screen (door: 0 nearest the ronin); arr: how he comes if the paintings fail (the rooftop, as night 4)
+  const r = makeRng(seed), WV = T.waves, P = T.theatre, out = [];
+  const mk = (kit, s, door, d) => { const q = r(); return { kit, s, door, d, arr: ARRIVE.find((a) => q < a[0])[1], j: r(), seed: (r() * 4294967296) >>> 0 }; };
+  for (let i = 0; i < WV.count; i++) {
+    const items = [];
+    if (i < N.opening.length) N.opening[i].forEach((h) => items.push(mk(...h)));
+    else {
+      const pool = N.pool[0].slice(), last = {};
+      for (const [from, ...k] of N.pool.slice(1)) if (i >= from) pool.push(...k);
+      const n = i < WV.late ? WV.size : WV.sizeLate, both = i >= P.two && r() < P.bothP; let side = r() < 0.5 ? -1 : 1, t = 0;
+      for (let k = 0; k < n; k++) { // a screen already taken in this wave: the man behind comes file later, his shadow behind the first's
+        const kit = r.pick(pool), D = P.doors[kit]; if (both && k && r() < 0.5) side = -side;
+        const free = D.filter((q) => last[side * 4 + q] == null), door = free.length && (i < P.two || r() < 0.5) ? free[0] : r.pick(D), key = side * 4 + door;
+        const d = last[key] == null ? t : Math.max(t, last[key] + P.file[0] + P.file[1] * r());
+        items.push(mk(kit, side, door, d)); last[key] = d; t += P.gap[0] + P.gap[1] * r();
+      }
     }
     out.push({ items, gap: Math.max(WV.gapMin, WV.gap - i * WV.gapStep) + r() * WV.gapJit });
   }
@@ -730,7 +795,7 @@ const PAST = [ // the past as it is told: [painting, its caption (the designer's
 // v0.15: the story's words, all here (drafts, the designer's to change): the line before each night; the crest's line and its painting; night
 // 4's dawn, what was held back ([painting, caption], as PAST)
 const STORY = {
-  lines: { 1: 'AFTER ALL THESE YEARS, THEY HAVE FOUND YOU.', 2: 'THE BOY WOULD BE A MAN BY NOW.', 3: 'SOMETHING IN THAT CUT FEELS FAMILIAR.', 4: 'THE ROAD GOES DOWN INTO THE WORLD.', 5: 'THE GATE YOU WALKED OUT OF.', 6: 'THE HALL YOU WALKED OUT OF.' },
+  lines: { 1: 'AFTER ALL THESE YEARS, THEY HAVE FOUND YOU.', 2: 'THE BOY WOULD BE A MAN BY NOW.', 3: 'SOMETHING IN THAT CUT FEELS FAMILIAR.', 4: 'THE ROAD GOES DOWN INTO THE WORLD.', 5: 'THE GATE YOU WALKED OUT OF.', 6: 'THE HALL YOU WALKED OUT OF.', 7: 'THE STAGE IS EMPTY. THE PLAY GOES ON.' },
   crest: 'YOU KNOW THIS CREST.', crestArt: 'past-crest',
   past: { 4: [
     ['past-students', 'YOUR STUDENTS WANTED THE BOY DEAD.'],
@@ -750,9 +815,10 @@ const MEMS = [
   { key: 'students', name: 'HIS STUDENTS', stop: 3, got: () => !!EN.save.get('dawn4Seen', false), tell: { blood: 4, mercy: 4 } },
   { key: 'gate', name: 'THE GATE', stop: 4, road: 4, tell: { blood: 5, mercy: 5 } }, // v0.31
   { key: 'hall', name: 'THE HALL', stop: 5, road: 5, tell: { blood: 6, mercy: 6 } }, // v0.36
+  { key: 'theatre', name: 'THE THEATRE', stop: 6, road: 6, tell: { blood: 7, mercy: 7 } }, // v0.42
 ];
 // v0.21.1: where a tied scroll's memory waits, said by the line a tap on it writes (drafts, the designer's to change)
-const TIED = { twenty: 'IT RETURNS AT THE FIRST DAWN, WATCHED TO ITS END.', forest: 'IT WAITS ON THE WALK TO THE FOREST.', pass: 'IT WAITS ON THE WALK TO THE PASS.', down: 'IT WAITS ON THE WALK DOWN.', crest: 'IT WAITS ON A FALLEN SWORD, ON THE FOURTH NIGHT.', students: 'IT RETURNS AT THE FOURTH DAWN.', gate: 'IT WAITS ON THE WALK TO THE GATE.', hall: 'IT WAITS ON THE WALK TO THE PALACE.' };
+const TIED = { twenty: 'IT RETURNS AT THE FIRST DAWN, WATCHED TO ITS END.', forest: 'IT WAITS ON THE WALK TO THE FOREST.', pass: 'IT WAITS ON THE WALK TO THE PASS.', down: 'IT WAITS ON THE WALK DOWN.', crest: 'IT WAITS ON A FALLEN SWORD, ON THE FOURTH NIGHT.', students: 'IT RETURNS AT THE FOURTH DAWN.', gate: 'IT WAITS ON THE WALK TO THE GATE.', hall: 'IT WAITS ON THE WALK TO THE PALACE.', theatre: 'IT WAITS ON THE WALK TO THE THEATRE.' };
 // v0.21: each memory told two more ways (drafts, the designer's to change): [blood, mercy] for each panel's caption, by its painting (PAST's,
 // STORY's); the road's three and the crest by their memory, as their paintings show elsewhere with other words. A panel not here has no caption
 // in either. Today's words (PAST, STORY, the road's stops) are the plain telling. tell (in MEMS): the night whose blood (or fire) seal opens the
@@ -774,6 +840,7 @@ const TELL = {
   down: ['EVERY ROAD LEADS BACK TO THEM.', 'THE SAME ROAD, AND A DIFFERENT MAN.'],
   gate: ['NO ONE DARED TO STOP YOU.', 'THEY COULD NOT RAISE A HAND TO YOU.'], // v0.31
   hall: ['YOU LEFT IT EMPTY.', 'YOU LEFT THEM THEIR LIVES.'], // v0.36
+  theatre: ['TONIGHT THEY ALL LOOK.', 'TONIGHT YOU LET THEM LEAVE BEFORE THE END.'], // v0.42
   crest: ['YOUR OWN HOUSE. YOUR OWN BLADES.', 'THEY ARE YOURS. THEY ALWAYS WERE.'],
   'past-students': ['THEY WERE RIGHT TO WANT IT FINISHED.', 'THEY WERE YOUNG, AND AFRAID OF WHAT MERCY COSTS.'],
   'past-disarm': ['YOU SHAMED THEM BEFORE THE ENEMY.', 'YOU TOOK ONLY WHAT COULD BE GIVEN BACK.'],
@@ -829,12 +896,14 @@ const HERM = { files: ['hermitage-back', 'hermitage-home', 'hermitage-ground'], 
 const PLC = { 2: { key: 'forest', files: ['forest-back', 'forest-mid', 'forest-ground'] }, 3: { key: 'pass', files: ['pass-back', 'pass-mid', 'pass-ground'] },
   4: { key: 'down', files: ['road-back', 'road-mid', 'road-ground'] }, // v0.17: night 4 on the road down (Art Pack 42)
   5: { key: 'gate', files: ['gate-back', 'gate-mid', 'gate-ground'] }, // v0.31: night 5 at the city gate (Art Pack 52)
-  6: { key: 'palace', files: ['palace-back', 'palace-mid', 'palace-ground'] } }; // v0.36: night 6 in the palace hall (Art Pack 55)
+  6: { key: 'palace', files: ['palace-back', 'palace-mid', 'palace-ground'] }, // v0.36: night 6 in the palace hall (Art Pack 55)
+  7: { key: 'theatre', files: ['theatre-back', 'theatre-mid', 'theatre-ground'], need: 'screen' } }; // v0.42: night 7 on the theatre's stage (Art Pack 59); need: its paper screen, or it is the rooftop
 // v0.36: the lord on the dais (Art Pack 55): three paintings registered on one seat point, each cut to the three's box and kept at 0.3 (CROP)
 const LORD = { seated: 'lord-seated', point: 'lord-point', raise: 'lord-raise' };
+const TH_SCREEN = 'theatre-screen'; // v0.42: the paper screen laid over each of the theatre's doorways (Art Pack 59)
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
-const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false }, lord: { ok: false, bad: false }, tops: { herm: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false } }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
+const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false }, lord: { ok: false, bad: false }, theatre: { ok: false, bad: false }, screen: { ok: false, bad: false }, tops: { herm: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false }, theatre: { ok: false, bad: false } }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, // v0.12 B: past: each panel and the face on its own
   eat: { ok: false, bad: false }, // v0.38: his taking the heart to his mouth (Art Pack 58)
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.8: each of the five loads, or falls back, on his own
   steps: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.39: each man's walk2 and walk3, or his one walking painting
@@ -845,8 +914,8 @@ const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
   if (ART.on) return; ART.on = true;
-  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, gate: PLC[5].files, palace: PLC[6].files, lord: Object.values(LORD), brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
-  for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt, T.road.stops[4].past[0], T.road.stops[5].past[0]].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together // v0.31: and the gate's painting
+  const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, gate: PLC[5].files, palace: PLC[6].files, lord: Object.values(LORD), theatre: PLC[7].files, screen: [TH_SCREEN], brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
+  for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt, T.road.stops[4].past[0], T.road.stops[5].past[0], T.road.stops[6].past[0]].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together // v0.31: and the gate's painting
   for (const k in TOPS) sets['top-' + k] = TOPS[k]; // v0.33: each place's top piece, or that place keeps its repeated row
   sets.scroll = SCROLL; // v0.16: both or neither (one that fails keeps the code-drawn scrolls)
   sets.mark = SECRET_ART; // v0.26
@@ -864,7 +933,7 @@ function artLoad() {
     }
   }
 }
-const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.palace, ART.lord, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.steps), ART.dpose, ART.plates, ...Object.values(ART.past), ART.eat];
+const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.palace, ART.lord, ART.theatre, ART.screen, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.steps), ART.dpose, ART.plates, ...Object.values(ART.past), ART.eat];
 function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
@@ -939,6 +1008,7 @@ function newRun(fight) {
   twistSetup(); // v0.6: the night's gusts or lanterns, from its seed
   S.pw = powersNew(); // v0.18
   S.p2 = p2New(); // v0.38
+  S.th = NT.theatre ? thNew() : null; // v0.42
   return S;
 }
 
@@ -952,6 +1022,8 @@ function climbAt(b) {
 // A fighter you can see can be cut. The one exception is a climber whose head is still under the roof's edge.
 const eaveDown = (e) => e.eave && e.state === 'walkh' && e.x <= T.place.gate.eave.hide - 22; // v0.31.1: out from behind the gatehouse on the eave: drawn, rimmed and queued behind, not yet touchable (hid)
 const hid = (e) => {
+  if (e.state === 'shade') return true; // v0.42: a shadow on the paper
+  if (e.state === 'door') return !thOutside(e); // v0.42: a man in his doorway cannot be struck until any of him is drawn past its jambs, in front of the wall (then as a man on a stair: body, fist, pole, plates; his steel not until he is out)
   if (e.hideX && e.state === 'walkh' && e.x > e.hideX) return true; // v0.12: still behind the cliff, on the ledge above his home
   if (e.door && e.state === 'adv' && e.x > T.place.gate.out) return true; // v0.31: not yet wholly out of the gatehouse's leaf, in front of its light
   if (e.stair && e.state === 'walkh') return false; // v0.41: on a stair he is a man walking in from the first frame of him drawn, under the buttons too
@@ -1173,6 +1245,7 @@ function spawn(it, vl, vr) {
   if (it.kit === 'armor') b.pl = { helm: 1, padF: 1, padR: 1, chest: 1 };
   if (it.kit === 'heavy') b.pl = { mask: 1, padF: 1, padR: 1, chest: 1 };
   if (NT.palace) palaceArrive(b, it, vl, vr); // v0.36: down the stairs or the ropes, as the lord signalled
+  else if (NT.theatre && it.door != null && placeOn()) theatreArrive(b, it); // v0.42: a shadow on his screen first
   else if (NT.gate) gateArrive(b, it, vl, vr); // v0.31: one way in
   else if (hermOn()) hermArrive(b, it, vl, vr); // v0.12: night 1's arrivals come from what the painting shows
   else if (placeOn() && (it.arr === 'drop' || it.arr === 'beam')) placeArrive(b, it, vl, vr); // v0.14: from the forest's boughs, the pass's ledges
@@ -1181,11 +1254,11 @@ function spawn(it, vl, vr) {
   else if (it.arr === 'beam') { b.x = s < 0 ? vl - 40 : vr + 40; b.y = b.gy = PY; b.state = 'run'; b.tx = RX + s * 80; b.land = RX - s * (80 + it.j * 70); }
   else b.x = s < 0 ? vl - 40 : vr + 40;
   arriveClear(b, vl, vr);
-  S.fighters.push(b);
+  if (b.state === 'shade') S.th.shades.push(b); else S.fighters.push(b); // v0.42: a shadow is no man on the stage yet
   return b;
 }
 function arriveClear(b, vl, vr) { // v0.32: a climber or a dropper comes down at least his range plus arrive.clear from the ronin, moved outward along the edge and kept in view
-  if (NT.gate || (NT.palace && placeOn())) return; // night 5's arrivals are its own (prd-v0.31); night 6's ropes are cleared when the lord signals (ropeX)
+  if (NT.gate || (NT.palace && placeOn()) || b.state === 'shade') return; // night 5's arrivals are its own (prd-v0.31); night 6's ropes are cleared when the lord signals (ropeX); v0.42: night 7's screens are chosen clear of each kind's reach
   const A = T.arrive, need = rangeOf(b) + A.clear, lo = vl + A.keep, hi = vr - A.keep;
   const out = (x) => { const s = Math.sign(x - RX) || b.s || 1; return Math.abs(x - RX) >= need ? x : clamp(RX + s * need, lo, hi); };
   if (b.state === 'climb') b.x = out(b.x);
@@ -1366,6 +1439,7 @@ function updFighter(b, dt) {
   b.st += dt; b.ph += dt * 9;
   const st = b.state, A = atkOf(b), M = T.move, d = Math.abs(b.x - RX);
   if (b.pal && (st === 'walkh' || st === 'rope')) palaceMove(b, st, dt); // v0.36: down a stair or a rope
+  else if (st === 'door') thDoorStep(b, dt); // v0.42: out of his doorway
   else if (st === 'climb') { if (b.st >= M.climb) { b.state = 'adv'; b.st = 0; b.hopping = false; dust(b.x, 7, 90, 0.5, 3); } }
   else if (st === 'walkh' || st === 'run') { // on the higher roof: walks, or runs the beam, to where he will leap from
     const dx = b.tx - b.x, mv = (st === 'run' ? M.runBeam : M.walkHigh) * dt; b.f = Math.sign(dx) || b.f; if (st === 'run') b.ph += dt * 5;
@@ -1823,6 +1897,7 @@ function strokeTest(ax, ay, bx, by) {
     const b = t.body, kind = rewardKill(e, b.x, b.y, dx, dy, b.limb); killFighter(e, b.x, b.y, dx, dy, false, kind);
   }
   if (!peak) butcherTest(ax, ay, bx, by); // v0.11
+  if (!stop && S.th) thStroke(ax, ay, bx, by); // v0.42: the paper, and the shadows on it
   return stop;
 }
 
@@ -2107,7 +2182,7 @@ function closeHeld() {
 const RDYH = [17, -37], MOUTH = [16, -45];
 const readyW = (f) => (f > 0 ? 0.5 : Math.PI - 0.5);
 function setFace(f) { const rn = S.rn; if (rn.face !== f) { rn.face = f; rn.alW = Math.PI - rn.alW; } }
-function nearestSide() { let bd = 1e9, s = 0; for (const e of S.fighters) { if (e.dead || e.disarmed || hidWait(e) || e.marked) continue; const d = Math.abs(e.x - RX); if (d < bd) { bd = d; s = Math.sign(e.x - RX) || 1; } } return s; }
+function nearestSide() { let bd = 1e9, s = 0; for (const e of S.fighters) { if (e.dead || e.disarmed || hidWait(e) || e.marked) continue; const d = Math.abs(e.x - RX); if (d < bd) { bd = d; s = Math.sign(e.x - RX) || 1; } } return s || (S.th ? thSide() : 0); } // v0.42: nobody on the stage, he faces the next shadow
 function ronL(x, y, o, w) { const f = o.face || 1, l = o.lean || 0, cs = Math.cos(l), sn = Math.sin(l), dx = (w[0] - x) / K, dy = (w[1] - y) / K; return [f * (dx * cs + dy * sn), -dx * sn + dy * cs]; }
 function ronW(x, y, o, p) { const f = o.face || 1, mx = f * p[0], my = p[1], l = o.lean || 0, cs = Math.cos(l), sn = Math.sin(l); return [x + (mx * cs - my * sn) * K, y + (mx * sn + my * cs) * K]; }
 function updRonin(dt, hold) { // hold: in a hit-stop he still swings into the cut, but his timers wait with the world
@@ -2343,7 +2418,7 @@ function step(dtR) {
   if (S.memNote && (S.memNote.where !== 'dawn' || (S.dawn && S.dawn.t >= S.dawn.textAt)) && !memNoteTick(S.memNote, dtR)) S.memNote = null; // v0.16: at dawn it waits for the count lines
   tellNoteStep(); // v0.21
   if (S.over && S.dawn && ((S.memNote && S.memNote.where === 'dawn') || (S.dawn.tells && S.dawn.tells.length))) S.overAt = Math.max(S.overAt, now + T.dawn.wake - T.over.wait); // v0.28.1: "again" waits for every notice showing or due
-  if (S.dawn) { dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it
+  if (S.dawn) { if (S.th) thSlide(dtR); dawnStep(dtR); return; } // v0.4 B: the night is over; the dawn and the ending run it; v0.42: a screen left open slides shut
   if (S.hs > 0) { S.hs -= dtR; updRonin(dtR, true); return; }
   if (S.duel) { duelStep(dtR); return; } // v0.30: the duel runs its own turn: no incense, no waves, no number
   if (S.lesson && lessonStep()) return; // v0.7: the lesson's controller; true when it has handed over to night 1
@@ -2367,11 +2442,12 @@ function step(dtR) {
   powerStep(dt); // v0.18
   p2Step(dtR); // v0.38
   settleHalos(false);
+  if (S.th) thStep(dt); // v0.42: the shadows near the paper, the screens slide
   for (const e of S.fighters) if (!e.dead && !e.held) updFighter(e, dt); // held: only the lesson holds a fighter in his pose
   if (S.pk && (S.pk.ph === 'in' || S.pk.ph === 'draw')) btJoin(S.pk); // v0.32.1: in it the frame his hand shows, not the next
   updShots(dt);
   S.fighters = S.fighters.filter((e) => !e.dead && !e.gone);
-  if (!S.clock && !S.pk && !S.fighters.length && !S.shots.length && !crestWait()) finish(); // v0.4 B: the incense is out and the roof is clear: dawn
+  if (!S.clock && !S.pk && !S.fighters.length && !S.shots.length && !crestWait() && !(S.th && S.th.shades.length)) finish(); // v0.4 B: the incense is out and the roof is clear: dawn
   fx(dt);
 }
 
@@ -2445,6 +2521,8 @@ const snd = (() => {
     thunk: () => { burst(2400, 0.05, 0.35, 'bandpass', { solo: true }); tone(620, 0.25, 0.08, 'triangle', { solo: true, slide: 560 }); tone(140, 0.1, 0.2, 'sine', { solo: true, slide: 80 }); },
     thud: (k) => { tone(90, 0.3 + 0.2 * k, 0.35 + 0.3 * k, 'sine', { solo: true, slide: 45 }); burst(400, 0.18 + 0.1 * k, 0.3 * k + 0.15, 'lowpass', { solo: true, to: 120 }); },
     fan: () => { burst(2800, 0.035, 0.32, 'bandpass', { q: 2 }); burst(1100, 0.07, 0.14, 'bandpass', { to: 600 }); }, // v0.36: the lord's fan, snapped open
+    rasp: () => { burst(420, 0.22, 0.3, 'bandpass', { q: 1.5, to: 260 }); burst(1500, 0.16, 0.1, 'bandpass', { to: 900 }); tone(110, 0.05, 0.25, 'sine', { dl: 0.2, slide: 70 }); }, // v0.42: a screen slid aside in its wooden track, and its stop
+    paper: () => { burst(3800, 0.09, 0.28, 'highpass'); burst(2100, 0.13, 0.16, 'bandpass', { to: 3400 }); }, // v0.42: a slash through paper
     snap: () => { burst(5200, 0.03, 0.35, 'highpass', { solo: true }); tone(1400, 0.04, 0.08, 'triangle', { solo: true, slide: 700 }); },
     drum: () => { tone(64, 1.1, 0.8, 'sine', { solo: true, slide: 40 }); burst(220, 0.35, 0.55, 'lowpass', { solo: true, to: 60 }); tone(110, 0.3, 0.25, 'triangle', { solo: true, slide: 55, dl: 0.02 }); },
     shimmer: () => { [1318, 1760, 2637].forEach((f, i) => tone(f, 1.8, 0.04, 'sine', { solo: true, dl: i * 0.22 })); },
@@ -3318,6 +3396,7 @@ function drawFighterBody(b, ov) {
   GC = BLK; fighterShapes(b, P); fighterMetal(b, P); fighterLights(b, P);
 }
 function drawFighter(b) {
+  if (!b.clip && thCut(b)) { cx.save(); thClip(b); b.clip = true; drawFighter(b); b.clip = false; cx.restore(); return; } // v0.42: only what his doorway shows of him; a man leaving the stage, behind its corner post
   if (b.hideX && b.state === 'walkh' && !b.clip) { cx.save(); cx.beginPath(); cx.rect(VL - 200, VT - 200, b.hideX - VL + 200, VB - VT + 400); cx.clip(); b.clip = true; drawFighter(b); b.clip = false; cx.restore(); return; } // v0.12: on the ledge, the cliff hides him until he steps out
   if (painted(b)) { drawNinja(b); return; }
   if (figP(b)) { drawFig(b); return; } // v0.8: one draw for each painted man, so a light factor can be applied here
@@ -4277,6 +4356,7 @@ function drawEnd(ctx, E, v) {
     villageLights((i) => { const u = lerp(L.lanterns[0], L.lanterns[1], ((i * 7) % nL) / (nL - 1)); return F ? villageFlick(i) * (1 - sstep(u, u + L.lanternOut, D.t)) : 1 - (1 - T.place.down.dawn) * lt; });
   }
   if (palOn()) palLord(null, D.lost ? 1 : 1 - lt); // v0.36: through a lost night he watches; at a won dawn his seat empties with the first light
+  if (thOn() && S.th) thFx(D.lost ? sstep(L.lanterns[0], L.lanterns[1] + L.lanternOut, D.t) : lt); // v0.42: the screens go dark with the first light (a lost night: as its lanterns go out)
   ctx.save(); ctx.translate(-sk[0], -(sk[1] + fy)); inkDraw(ctx, E, v, D, dk); ctx.restore(); // v0.41: after every layer of the place (its top piece, the lanterns, the lord), so none is drawn over it; under the ronin
   for (const d of S.decals) blot(d);
   const rx = F ? F.x : RX + S.rn.x + S.rstep, o = S.rn.o, ra = F && !ART.fall.ok ? 1 - sstep(L.fall, L.fall + L.fade, D.t) : 1;
@@ -4835,8 +4915,24 @@ const GLYPH_HALL = [
   { pts: [[0.62, 0.48], [0.75, 0.476], [0.88, 0.47], [0.88, 0.47], [0.82, 0.62], [0.73, 0.78], [0.6, 0.94]], w: 0.066, seed: 157, end: 'sweep', press: [[2, 0.22, 0.03]], tail: 5 },
   { pts: [[0.67, 0.6], [0.74, 0.72], [0.84, 0.85], [0.97, 0.95]], w: 0.072, seed: 163, end: 'sweep', press: [[2, 0.3, 0.06]], tail: 3 },
 ];
-const GLYPHS = { moon: GLYPH_MOON, storm: GLYPH_STORM, shadow: GLYPH_SHADOW, way: GLYPH_WAY, gate: GLYPH_GATE, hall: GLYPH_HALL };
-const GLYPH_OK = { moon: true, storm: true, shadow: true, way: true, gate: true, hall: true };
+// v0.42: 座 (seat, a playhouse), 10 strokes, 广 over 坐. Written from memory of its standard order, with no reference open: TO BE CHECKED BY A
+// READER OF JAPANESE (order, directions, proportions). 广: 1 the dot; 2 the horizontal; 3 the long left-falling stroke from its left end.
+// 坐 inside it: 4, 5 the left 人 (falling left, then its dot); 6, 7 the right 人; 8 土's short horizontal; 9 its vertical, down between the two
+// 人; 10 its long foot.
+const GLYPH_SEAT = [
+  { pts: [[0.5, 0.035], [0.522, 0.08], [0.54, 0.125]], w: 0.07, seed: 401, end: 'stop', press: [[2, 0.25, 0.08]] },
+  { pts: [[0.15, 0.2], [0.52, 0.192], [0.9, 0.183]], w: 0.066, seed: 409, end: 'stop', press: [[2, 0.2, 0.04]] },
+  { pts: [[0.205, 0.2], [0.203, 0.45], [0.175, 0.68], [0.125, 0.84], [0.05, 0.96]], w: 0.078, seed: 419, end: 'sweep', press: [], tail: 2 },
+  { pts: [[0.41, 0.305], [0.395, 0.395], [0.35, 0.465], [0.29, 0.52]], w: 0.056, seed: 421, end: 'sweep', press: [[0, 0.2, 0.03]], tail: 2 },
+  { pts: [[0.385, 0.415], [0.425, 0.46], [0.475, 0.5]], w: 0.058, seed: 431, end: 'stop', press: [[2, 0.24, 0.05]] },
+  { pts: [[0.745, 0.295], [0.73, 0.385], [0.685, 0.455], [0.625, 0.51]], w: 0.056, seed: 433, end: 'sweep', press: [[0, 0.2, 0.03]], tail: 2 },
+  { pts: [[0.72, 0.405], [0.78, 0.455], [0.86, 0.5]], w: 0.06, seed: 439, end: 'stop', press: [[2, 0.26, 0.05]] },
+  { pts: [[0.37, 0.665], [0.57, 0.659], [0.78, 0.652]], w: 0.058, seed: 443, end: 'stop', press: [[2, 0.2, 0.05]] },
+  { pts: [[0.568, 0.3], [0.569, 0.6], [0.57, 0.9]], w: 0.066, seed: 449, end: 'stop', press: [[0, 0.2, 0.04]] },
+  { pts: [[0.25, 0.912], [0.57, 0.902], [0.95, 0.892]], w: 0.074, seed: 457, end: 'stop', press: [[2, 0.22, 0.04]] },
+];
+const GLYPHS = { moon: GLYPH_MOON, storm: GLYPH_STORM, shadow: GLYPH_SHADOW, way: GLYPH_WAY, gate: GLYPH_GATE, hall: GLYPH_HALL, seat: GLYPH_SEAT };
+const GLYPH_OK = { moon: true, storm: true, shadow: true, way: true, gate: true, hall: true, seat: true };
 // the circle (ensō): one stroke from the lower left, round over the top and back down, closed as far as the score reaches
 const GLYPH_CIRCLE = [{ pts: [[0.2, 0.74], [0.1, 0.5], [0.18, 0.24], [0.43, 0.13], [0.68, 0.22], [0.78, 0.48], [0.7, 0.75], [0.46, 0.88], [0.27, 0.82]], w: 0.085, seed: 71, end: 'sweep', press: [[1, 0.12, 0.08]], tail: 6 }];
 const INK_TONES = { lost: ['#4f4a4d', '#837c7f'], ronin: ['#0a0709', '#33262c'], samurai: ['#5e0a13', '#a31b26'], wet: ['#43050c', '#7a111b'], saint: ['#f3d6c4', '#ffffff'] };
@@ -5453,7 +5549,7 @@ function hermTop(c, top, to = hermY0()) { // to: where the carried band ends (th
 // v0.33 (prd-v0.33.md, Art Pack 54): above each place's top edge, its top piece (TOP_N canvas rows, sitting on the place's row 0, drawn at the
 // depth and in the transform of the layer it continues) in place of the repeated row; the piece's own top row is carried up past it, and a place
 // whose piece failed to load keeps the repeated row. The forest's two pieces are laid back then mid, the far trunks' strips swaying on up.
-const TOPS = { herm: ['hermitage-top'], forest: ['forest-top-back', 'forest-top-mid'], pass: ['pass-top'], down: ['road-top'], gate: ['gate-top'], palace: ['palace-top'] }, TOP_N = 300;
+const TOPS = { herm: ['hermitage-top'], forest: ['forest-top-back', 'forest-top-mid'], pass: ['pass-top'], down: ['road-top'], gate: ['gate-top'], palace: ['palace-top'], theatre: ['theatre-top'] }, TOP_N = 300;
 const TOPK = new WeakMap(), TCV = {}; // a kept copy -> its place and whether it is the tinted one; each place's kept top copies
 function topTag(c, key, blood) { TOPK.set(c, { key, blood }); return c; }
 function topCanvas(key, blood) { // the piece at the kept copies' pixel size, the forest's far-trunk strips cut out of it as out of the layer
@@ -5552,7 +5648,7 @@ function hermRims() {
 // far village's lit windows (cut out of the kept picture), which go out when he falls. The men come from the place at the rooftop's distances; a man before a dark mass is rimmed. Should a
 // place's layers fail, that night is the rooftop it was. Same men, same rules, same seals.
 // =====================================================================================================================================
-const placeOn = () => { const P = PLC[NT.id]; return P && ART[P.key].ok ? P : null; };
+const placeOn = () => { const P = PLC[NT.id]; return P && ART[P.key].ok && (!P.need || ART[P.need].ok) ? P : null; };
 function placeArrive(b, it, vl, vr) { // the roof's drop: out along a bough or ledge, a crouch, the drop; the roof's beam: a run out along the
   // far side's bough or ledge and a drop to where the beam would have put him (the side he fights from, as close); walk and climb are the roof's
   // v0.17.1: only the thrower waits up there; the other five, too tall for the screen above a perch in any pose, come up over the front
@@ -5694,6 +5790,211 @@ function palaceFx() { // what moves in the hall: the lord, his lantern's flare, 
   if (S.pal) n += palRopes(S.pal);
   return n;
 }
+// =====================================================================================================================================
+// v0.42 (prd-v0.42.md): night 7 on the stage of a town theatre (Art Pack 59), drawn as the palace is. Six tall doorways across the back,
+// three in each wing, a lit paper screen in each (laid each frame: it slides). Shadows first: every man is first his shadow on his wing's
+// paper (S.th.shades: his own walking painting as a flat dark shape, from soft copies made once: large and faint, then his size, dark and
+// sharp), then his screen slides aside behind its neighbour and he walks out of the dark doorway (state 'door'): what the doorway shows of
+// him is a man, the rest still his shadow on the paper, and he cannot be struck until no edge is across him. A stroke that meets a shadow
+// slits the paper; with T.theatre.cut on, across a sharp shadow it fells the man behind the paper (a kill only: no hand shows through paper).
+// Should the paintings fail, the rooftop: the same men, arriving as on night 4, no shadows.
+// =====================================================================================================================================
+const thOn = () => !!NT.theatre && !!placeOn() && placeOn().key === 'theatre';
+const thNew = () => ({ shades: [], open: [0, 0, 0, 0, 0, 0], slits: [], blots: [], falls: [], sid: -1, buf: [], hit: {} });
+const thDoor = (i) => { const k = T.herm.k, [l, t, r] = T.place.theatre.doors[i]; return [l * k, hermY0() + t * k, r * k, GY]; }; // a doorway's opening on the stage [left, top, right, foot]
+const thWing = (s) => (s < 0 ? [0, 1, 2] : [3, 4, 5]);
+const thDoorOf = (s, d) => (s < 0 ? 2 - d : 3 + d); // a side's screen (0 nearest the ronin) to its doorway
+const thDir = (i) => (i === 0 ? 1 : i === 5 ? -1 : i < 3 ? -1 : 1); // which way its screen slides: behind its neighbour away from the ronin (a far one, toward him: its only neighbour)
+function thPaper(i) { const [l, t, r, b] = thDoor(i), w = (r - l) * S.th.open[i]; return thDir(i) < 0 ? [l, t, r - w, b] : [l + w, t, r, b]; } // what of doorway i its screen still covers
+function thGap(i) { const [l, t, r, b] = thDoor(i), w = (r - l) * S.th.open[i]; return thDir(i) < 0 ? [r - w, t, r, b] : [l, t, l + w, b]; } // and what it has uncovered
+const thPose = (b) => (FPOSE[b.kit] ? (ART.steps[b.kit] && ART.steps[b.kit].ok ? WALK4[Math.floor((b.wd || 0) / wHalf(b)) % 4] : 'walk') : null); // his walking painting (a thrower runs by his own clock)
+function theatreArrive(b, it) { // he begins as a shadow on his screen, at its doorway's middle
+  const i = thDoorOf(it.s, it.door), D = thDoor(i);
+  b.s = it.s; b.f = -it.s; b.di = i; b.x = (D[0] + D[2]) / 2; b.y = b.gy = GY; b.state = 'shade'; b.st = 0; b.wd = 0; b.pose = thPose(b);
+}
+function thStep(dt) { // the shadows come up to the paper; at lead's end the man is in his doorway (a fighter, state 'door'); each screen slides open for a man in its doorway and shut behind him
+  const Q = S.th, P = T.theatre;
+  for (const b of Q.shades) {
+    b.st += dt; b.ph += dt * 9; b.wd += b.speed * dt; b.pose = thPose(b);
+    if (b.st >= P.lead) { b.state = 'door'; b.st = 0; b.go = 0; S.fighters.push(b); if (Q.open[b.di] < 0.1) snd.rasp(); }
+  }
+  Q.shades = Q.shades.filter((b) => b.state === 'shade');
+  thSlide(dt);
+}
+function thSlide(dt) { // each screen toward open while a man stands in its doorway, shut behind him; a felled shadow sinks (at dawn too)
+  const Q = S.th, P = T.theatre;
+  Q.open = Q.open.map((o, i) => clamp(o + (S.fighters.some((e) => e.state === 'door' && e.di === i && !e.dead) ? 1 : -1) * dt / P.slide, 0, 1));
+  for (const f of Q.falls) f.t += dt;
+  Q.falls = Q.falls.filter((f) => f.t < P.drop);
+}
+function thBox(e) { // the span of all that is drawn of him, his weapon too [left, right]
+  let pts = [[e.x - 40 * e.sc / K, 0], [e.x + 40 * e.sc / K, 0]];
+  if (painted(e)) { const P = NP[npose(e)], m = MASK[P.file].box, k = nKunai(e); pts = [nW(e, P, [m[0], m[1]]), nW(e, P, [m[2], m[3]])]; if (k) pts.push([k.s[0], 0], [k.s[2], 0]); }
+  else if (figP(e)) { const P = fpz(e), m = MASK[P.file].box, Wp = fWeapon(e); pts = [fW(e, P, [m[0], m[1]]), fW(e, P, [m[2], m[3]])]; if (Wp) pts.push(Wp.W([Wp.Wd.butt, Wp.Wd.grip[1]]), Wp.W(Wp.Wd.tip)); }
+  return [Math.min(...pts.map((q) => q[0])) - 3, Math.max(...pts.map((q) => q[0])) + 3];
+}
+const thOut = (b) => { const P = T.theatre, u = b.go ? b.st / P.step : 0; return [P.front * clamp(u / P.frontT, 0, 1), P.back * clamp(u, 0, 1)]; }; // as he steps through: how far past his doorway's jambs he shows, on the ronin's side (his front, quickly) and behind him
+const thOutside = (b) => thOut(b)[0] > 0; // any of him drawn past his doorway's jambs
+function thReveal(b) { // what of a man in his doorway is seen as a man, as spans of x: his doorway's uncovered part, and as he steps through it, what has come past its jambs
+  const D = thDoor(b.di), G = thGap(b.di), [gf, gb] = thOut(b), out = [];
+  if (G[2] > G[0]) out.push([G[0], G[2]]);
+  if (gf > 0) out.push(b.s > 0 ? [D[0] - gf, D[0]] : [D[2], D[2] + gf], b.s > 0 ? [D[2], D[2] + gb] : [D[0] - gb, D[0]]);
+  return out;
+}
+function thWhole(b) { // no edge is across him: his doorway stands open and all of him is inside what shows
+  const D = thDoor(b.di), B = thBox(b), [gf, gb] = thOut(b);
+  return S.th.open[b.di] >= 1 && (b.s > 0 ? B[0] >= D[0] - gf && B[1] <= D[2] + gb : B[1] <= D[2] + gf && B[0] >= D[0] - gb);
+}
+function thDoorStep(b, dt) { // his screen slides; then he steps through the doorway where he stands (his feet walking, his place kept: he is no nearer the ronin for it); a man once no edge is across him, step at the latest
+  const P = T.theatre;
+  if (!b.go) { if (S.th.open[b.di] < 1) { b.st = 0; return; } b.go = 1; b.st = 0; }
+  b.wd += b.speed * dt; b.pose = thPose(b);
+  if (b.st >= P.step || thWhole(b)) { b.state = 'adv'; b.st = 0; b.gt = 0.15; b.pose = null; b.go = 0; }
+}
+const thCut = (b) => (b.state === 'door' ? thReveal(b) : thOn() && Math.abs(b.x - MX) > T.place.theatre.wide ? [T.place.theatre.post] : null); // what of him may be drawn, as spans of x: in his doorway, what it shows; near the stage's ends, what is between its corner posts (he leaves behind one); else all of him (null)
+function thDarkAt(e) { // how much of a rim a man needs here: he stands before a doorway whose screen has slid open
+  const [a, b] = T.place.theatre.rim.door; let z = 0;
+  for (let i = 0; i < 6; i++) { const o = S.th.open[i]; if (o > 0) { const D = thDoor(i); z = Math.max(z, o * (1 - sstep(a, b, Math.max(D[0] - e.x, e.x - D[2])))); } }
+  return z;
+}
+function thClip(b) { cx.beginPath(); for (const [x0, x1] of thCut(b)) cx.rect(x0, VT - 400, x1 - x0, VB - VT + 800); cx.clip(); }
+function thSide() { let m = null; for (const b of S.fighters) if (b.state === 'door' && !b.dead) m = m || b; for (const b of S.th.shades) if (!m || (m.state === 'shade' && b.st > m.st)) m = b; return m ? m.s : 0; } // the side of the man nearest to stepping out
+// a shadow's copies: his walking painting, weapon and all, as a flat dark shape at his kind's plain size, a soft one and a nearly sharp one,
+// made once a pose (again only if the screen's size changes): the shape laid round a ring and summed, twice over; never a blur a frame
+const THS = { d: 0, c: {} };
+function thSoft(src, r) {
+  let a = src;
+  for (const rr of [r, r * 0.5]) {
+    const c = Object.assign(document.createElement('canvas'), { width: a.width, height: a.height }), x = c.getContext('2d');
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1 / 9; x.drawImage(a, 0, 0);
+    for (let k = 0; k < 8; k++) x.drawImage(a, Math.cos(k * Math.PI / 4) * rr, Math.sin(k * Math.PI / 4) * rr);
+    a = c;
+  }
+  return a;
+}
+function thSprite(b) {
+  const C = T.place.theatre.shade, d = Math.min(DS, C.px); if (THS.d !== d) { THS.d = d; THS.c = {}; }
+  const pn = painted(b) ? npose(b) : figP(b) ? fpn(b) : 'code', key = b.kit + pn; if (THS.c[key]) return THS.c[key];
+  const e = { ...b, x: 0, y: 0, gy: 0, f: 1, sc: K * T.fighters[b.kit].size, state: 'shade', pose: FPOSE[b.kit] ? pn : null, ph: pn === 'run-2' ? -1 : 1, disarmed: false, dead: false, dropW: false, dka: 0 };
+  const B = thBox(e), x0 = B[0] - C.room, w = B[1] - B[0] + 2 * C.room, y0 = -250, h = 262, keep = cx, ds = DS;
+  const c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w * d), height: Math.ceil(h * d) });
+  cx = c.getContext('2d'); cx.setTransform(d, 0, 0, d, -x0 * d, -y0 * d); silOf(e, true)(0, 0, C.col); cx = keep; DS = ds; GC = BLK;
+  return (THS.c[key] = { soft: thSoft(c, C.soft * d), sharp: thSoft(c, C.sharp * d), x0, y0, w, h, sc: e.sc });
+}
+function thShade(b, u, a, less, dy = 0) { // his shadow on his wing's paper (less: spans of x where he shows as a man; dy: sunk this far): u 0 as it first shows, 1 at the paper
+  const F = T.theatre.far, sp = thSprite(b), q = lerp(F[0], 1, ease(u)) * b.sc / sp.sc, k = sstep(0.3, 1, u); let n = 0;
+  cx.save(); cx.beginPath();
+  for (const i of thWing(b.s)) {
+    const R = thPaper(i); let spans = [[R[0], R[2]]];
+    for (const [l0, l1] of less) spans = spans.flatMap(([p, r]) => (l1 <= p || l0 >= r ? [[p, r]] : [[p, Math.min(r, l0)], [Math.max(p, l1), r]])).filter(([p, r]) => r - p > 0.01);
+    for (const [p, r] of spans) cx.rect(p, R[1], r - p, R[3] - R[1]);
+  }
+  cx.clip(); cx.globalCompositeOperation = 'multiply'; cx.translate(b.x, GY + dy); cx.scale(b.f * q, q);
+  if (k < 0.99) { cx.globalAlpha = a * (1 - k); cx.drawImage(sp.soft, sp.x0, sp.y0, sp.w, sp.h); n++; }
+  if (k > 0.01) { cx.globalAlpha = a * k; cx.drawImage(sp.sharp, sp.x0, sp.y0, sp.w, sp.h); n++; }
+  cx.restore(); return n;
+}
+const thNear = (b) => clamp(b.st / (T.theatre.lead - T.theatre.ripe), 0, 1); // how near the paper a shadow has come: 1 through its last ripe seconds
+const thRipe = (b) => b.state === 'door' || b.st >= T.theatre.lead - T.theatre.ripe; // at his size, dark and sharp
+const THC = { d: 0 }; // the screen's copies at the size drawn: lit, bullet time's tint, the lamps out
+function thArt() {
+  const A = ART.im[TH_SCREEN].im, d = Math.min(1, T.herm.k * DS); if (THC.d === d) return THC;
+  const mk = () => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(A.width * d)), height: Math.max(1, Math.round(A.height * d)) });
+  const lit = mk(), dark = mk(), x = dark.getContext('2d'); lit.getContext('2d').drawImage(A, 0, 0, lit.width, lit.height);
+  x.drawImage(lit, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = T.place.theatre.dark; x.fillRect(0, 0, dark.width, dark.height);
+  return Object.assign(THC, { d, lit, blood: tinted(lit), dark });
+}
+function thFx(dark) { // a frame of the theatre: each screen where it has slid to, the shadows on the paper, the blood and the slashes in it (dark: the lamps going out, at dawn); returns the draws made
+  const Q = S.th, P = T.theatre, Pp = T.place.theatre, C = thArt(), lit = 1 - dark; let n = 0;
+  if (!Q) return 0;
+  for (let i = 0; i < 6; i++) {
+    const o = Q.open[i]; if (o >= 1) continue;
+    const D = thDoor(i), w = D[2] - D[0], h = D[3] - D[1], x = D[0] + thDir(i) * o * w;
+    cx.save(); if (o > 0) { cx.beginPath(); cx.rect(D[0], D[1] - 1, w, h + 2); cx.clip(); }
+    if (dark < 1 && IV < 1) { cx.drawImage(C.lit, x, D[1], w, h); n++; }
+    if (IV > 0) { cx.globalAlpha = IV; cx.drawImage(C.blood, x, D[1], w, h); n++; }
+    if (dark > 0) { cx.globalAlpha = dark; cx.drawImage(C.dark, x, D[1], w, h); n++; }
+    cx.restore();
+  }
+  if (lit > 0.01) {
+    for (const b of Q.shades) n += thShade(b, thNear(b), lit * P.dark * lerp(P.far[1], 1, ease(thNear(b))) * sstep(0, P.in, b.st), []);
+    for (const b of S.fighters) if (b.state === 'door' && !b.dead) n += thShade(b, 1, lit * P.dark, thReveal(b));
+    for (const f of Q.falls) { const u = f.t / P.drop; n += thShade(f.b, 1, lit * P.dark * (1 - u), [], P.sink * u * u); } // a felled shadow sinks down the paper, fading, and is gone
+  }
+  for (let i = 0; i < 6; i++) { // what the paper keeps, sliding with its screen
+    const bl = Q.blots.filter((q) => q.i === i), sl = Q.slits.filter((q) => q.i === i); if ((!bl.length && !sl.length) || Q.open[i] >= 1) continue;
+    const D = thDoor(i), R = thPaper(i), ox = D[0] + thDir(i) * Q.open[i] * (D[2] - D[0]), oy = D[1], [col, cw, gc, gw, ec, eo] = Pp.slit;
+    cx.save(); cx.beginPath(); cx.rect(R[0], R[1], R[2] - R[0], R[3] - R[1]); cx.clip(); cx.translate(ox, oy);
+    if (bl.length) { // soaked through from behind: it darkens the paper, the lattice still over it
+      cx.globalCompositeOperation = 'multiply'; cx.globalAlpha = 0.9; cx.fillStyle = Pp.blot[0]; cx.beginPath();
+      for (const q of bl) { const g = easeOut((now - q.at) / 0.18), u = ease((now - q.at) / 1.6); for (const [dx, dy, r] of q.drops) { cx.moveTo(q.x + dx * g + r, q.y + dy * g); cx.arc(q.x + dx * g, q.y + dy * g, r * (0.4 + 0.6 * g), 0, 7); } for (const [dx, len, w] of q.runs) cx.rect(q.x + dx - w / 2, q.y, w, len * u); }
+      cx.fill(); cx.globalCompositeOperation = 'source-over'; n++;
+    }
+    if (sl.length) { // the lamps' light through the slit, between its torn edges
+      cx.beginPath(); for (const q of sl) q.pts.forEach((p, k) => (k ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])));
+      cx.lineCap = 'round'; cx.lineJoin = 'round';
+      if (lit > 0.01) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = lit * (1 - 0.5 * IV); cx.strokeStyle = gc; cx.lineWidth = gw; cx.stroke(); cx.globalCompositeOperation = 'source-over'; n++; }
+      cx.globalAlpha = 1; cx.strokeStyle = ec; cx.lineWidth = eo; cx.stroke(); n++;
+      if (lit > 0.01) { cx.globalAlpha = lit * (1 - 0.5 * IV); cx.strokeStyle = col; cx.lineWidth = cw; cx.stroke(); n++; }
+    }
+    cx.restore();
+  }
+  return n;
+}
+function segRect(ax, ay, bx, by, R) { // the part of a segment inside a box [left, top, right, foot], or null
+  let t0 = 0, t1 = 1; const dx = bx - ax, dy = by - ay;
+  for (const [p, q] of [[-dx, ax - R[0]], [dx, R[2] - ax], [-dy, ay - R[1]], [dy, R[3] - ay]]) { if (p === 0) { if (q < 0) return null; continue; } const r = q / p; if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; } }
+  return [ax + dx * t0, ay + dy * t0, ax + dx * t1, ay + dy * t1];
+}
+function thSlit(ax, ay, bx, by, s) { // a piece of a stroke, where it crosses side s's paper: kept in its screen's own place, joined to the piece before it
+  const Q = S.th; let made = false;
+  for (const i of thWing(s)) {
+    const c = segRect(ax, ay, bx, by, thPaper(i)); if (!c || Math.hypot(c[2] - c[0], c[3] - c[1]) < 0.5) continue;
+    const D = thDoor(i), ox = D[0] + thDir(i) * Q.open[i] * (D[2] - D[0]), a = [c[0] - ox, c[1] - D[1]], b = [c[2] - ox, c[3] - D[1]], l = Q.slits[Q.slits.length - 1], e = l && l.i === i && l.sid === S.strokeId && l.pts[l.pts.length - 1];
+    if (e && Math.hypot(e[0] - a[0], e[1] - a[1]) < 1) l.pts.push(b); else Q.slits.push({ i, sid: S.strokeId, pts: [a, b] });
+    made = true;
+  }
+  if (Q.slits.length > T.theatre.keep[0]) Q.slits.splice(0, Q.slits.length - T.theatre.keep[0]);
+  return made;
+}
+function thMeets(b, ax, ay, bx, by) { // where a piece of a stroke first lies on his shadow where it is on the paper (a man in his doorway: on him anywhere, shadow or not), or null
+  const F = T.theatre.far, door = b.state === 'door', q = door ? 1 : lerp(F[0], 1, ease(thNear(b))) * b.sc / thSprite(b).sc, n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2)), W_ = thWing(b.s).map(thPaper);
+  const e = door ? b : { ...b, sc: thSprite(b).sc }, R_ = door ? thReveal(b) : [], sd = painted(e) || figP(e) ? pframe(e) : (x, y) => { const g = bodySeg(e); return ptSeg(x, y, g[0], g[1], g[2], g[3]) - T.kill.w * e.sc; };
+  for (let i = 0; i <= n; i++) {
+    const x = lerp(ax, bx, i / n), y = lerp(ay, by, i / n), paper = W_.some((R) => x >= R[0] && x <= R[2] && y >= R[1] && y <= R[3]) && !R_.some(([p, r]) => x >= p && x <= r);
+    if ((paper || door) && sd(b.x + (x - b.x) / q, GY + (y - GY) / q) <= T.theatre.reach) return [x, y, paper];
+  }
+  return null;
+}
+function thStroke(ax, ay, bx, by) { // a piece of a stroke against the shadows: one that meets a shadow slits its wing's paper along the whole stroke; with theatre.cut, across a sharp shadow it fells the man behind the paper
+  const Q = S.th, P = T.theatre; if (!thOn() || S.pk) return;
+  if (Q.sid !== S.strokeId) { Q.sid = S.strokeId; Q.buf = []; Q.hit = {}; }
+  const can = P.cut > 0 && !powerOn('void') && !bluntOn(); // at VOID he cannot cut, nor with the practice sword: the paper only
+  for (const b of [...Q.shades, ...S.fighters.filter((e) => e.state === 'door')]) {
+    if (b.dead) continue; const at = thMeets(b, ax, ay, bx, by); if (!at) continue;
+    if (at[2] && !Q.hit[b.s]) { Q.hit[b.s] = true; snd.paper(); }
+    if (can && thRipe(b)) thFell(b, at[0], at[1], bx - ax, by - ay);
+  }
+  Q.buf.push([ax, ay, bx, by]);
+  for (const s of [-1, 1]) if (Q.hit[s]) for (const g of Q.buf) if (thSlit(g[0], g[1], g[2], g[3], s)) S.strokeHit = true;
+  if (Q.hit[-1] || Q.hit[1]) Q.buf = [];
+}
+function thFell(b, px, py, dx, dy) { // cut down through the paper: counted fallen, a CUT's number, points and focus; blood on the paper from behind; his shadow sinks; nobody steps out
+  const Q = S.th, L = Math.hypot(dx, dy) || 1, Bl = T.place.theatre.blot, i = thWing(b.s).reduce((m, k) => { const D = thDoor(k), d = Math.abs((D[0] + D[2]) / 2 - px); return d < m[1] ? [k, d] : m; }, [b.di, 1e9])[0], D = thDoor(i);
+  b.dead = true; S.kills++; S.strokeHit = true; S.legHit = S.cutId; S.legHitL = S.strokeLen;
+  S.hs = T.hitstop.kill; S.shake = Math.max(S.shake, 5); snd.cut(S.chain); buzz(14);
+  const F = flav(); if (F.r > 0) snd.blood(F.r);
+  award('cut', px, py - 40, 1, 0, b); gainFocus(T.focus.perKill);
+  Q.shades = Q.shades.filter((e) => e !== b); Q.falls.push({ b: { ...b, state: 'shade' }, t: 0 });
+  const drops = [], runs = [], ux = dx / L, uy = dy / L; // a ragged blot where the blade went through, thrown on along the stroke, a few runs down from it
+  for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, r = Math.random() * Bl[2]; drops.push([Math.cos(a) * r, Math.sin(a) * r, lerp(Bl[1], Bl[2], Math.random())]); }
+  for (let k = 0; k < Bl[3]; k++) { const r = (0.25 + 0.75 * Math.random()) * Bl[4], w = (Math.random() - 0.5) * 1.5; drops.push([(ux * Math.cos(w) - uy * Math.sin(w)) * r, (ux * Math.sin(w) + uy * Math.cos(w)) * r, 0.7 + 2.2 * Math.random() * (1 - 0.7 * r / Bl[4])]); }
+  for (let k = 0; k < Bl[5]; k++) runs.push([(Math.random() - 0.5) * Bl[2] * 2, lerp(Bl[6], Bl[7], Math.random()), 0.8 + 0.9 * Math.random()]);
+  Q.blots.push({ i, x: clamp(px, D[0] + 4, D[2] - 4) - D[0] - thDir(i) * Q.open[i] * (D[2] - D[0]), y: clamp(py, D[1] + 6, D[3] - 8) - D[1], at: now, drops, runs });
+  if (Q.blots.length > T.theatre.keep[1]) Q.blots.shift();
+  S.slashes.push({ x: px, y: py, dx: dx / L, dy: dy / L, age: 0, max: 0.18, len: 80, red: false });
+  impactAt(px, py, dx, dy);
+}
 const PCV = {}; // each place's kept copies at the screen's pixel size: night, bullet time's tint, and the swaying strips cut out of them
 function tinted(c0) { const c = Object.assign(document.createElement('canvas'), { width: c0.width, height: c0.height }), x = c.getContext('2d'); x.drawImage(c0, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = T.herm.tint; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(c0, 0, 0); return c; }
 function placeCanvas(P, blood) {
@@ -5784,6 +6085,8 @@ function placeFx() {
     n += villageLights(villageFlick); // v0.17: the village's lights far below; nothing else moves
   } else if (P.key === 'palace') {
     n += palaceFx(); // v0.36: the ropes, the lord, the lanterns' flare
+  } else if (P.key === 'theatre') {
+    n += thFx(0); // v0.42: the screens, the shadows on them, the slashes in the paper
   } else if (P.key === 'gate') {
     n += gateFx(); // v0.31: the flame and the doorway's light
   } else {
@@ -5803,11 +6106,12 @@ function placeFx() {
 // forest, near the stone lantern, it)
 function placeZone(e) { // v0.17: up: off the road, before the bough or the eave; v0.31: climb: a climber anywhere; out: where the light behind him ends the right's dark
   const R = T.place[placeOn().key].rim; if ((R.up && e.gy < GY - R.up) || (R.climb && e.state === 'climb') || (R.hang && palHang(e))) return 1; // v0.36: hang: on a stair or a rope
-  return Math.max(1 - sstep(R.L[0], R.L[1], e.x), sstep(R.R[0], R.R[1], e.x) * (R.out ? 1 - sstep(R.out[0], R.out[1], e.x) : 1));
+  const z = Math.max(1 - sstep(R.L[0], R.L[1], e.x), sstep(R.R[0], R.R[1], e.x) * (R.out ? 1 - sstep(R.out[0], R.out[1], e.x) : 1));
+  return R.door && S.th ? Math.max(z, thDarkAt(e)) : z; // v0.42: door: before an open doorway of the theatre
 }
-const climbClip = (e, f) => { // a climber's rim only above the edge; v0.31: none where the gatehouse hides him
-  const g = gateCut(e); if (e.state !== 'climb' && g === Infinity) { f(); return; }
-  cx.save(); cx.beginPath(); cx.rect(e.x - 300, VT - 400, Math.min(600, g - e.x + 300), (e.state === 'climb' ? climbAt(e).clipB : VB + 400) - VT + 400); cx.clip(); f(); cx.restore();
+const climbClip = (e, f) => { // a climber's rim only above the edge; v0.31: none where the gatehouse hides him; v0.42: nor where his doorway does
+  const g = gateCut(e), th = thCut(e); if (e.state !== 'climb' && g === Infinity && !th) { f(); return; }
+  cx.save(); if (th) thClip(e); else { cx.beginPath(); cx.rect(e.x - 300, VT - 400, Math.min(600, g - e.x + 300), (e.state === 'climb' ? climbAt(e).clipB : VB + 400) - VT + 400); cx.clip(); } f(); cx.restore();
 };
 function placeRim(e, sil) {
   const R = T.place[placeOn().key].rim, my = midY(e); let lx = MCX, ly = MCY, col = R.col;
@@ -5816,7 +6120,7 @@ function placeRim(e, sil) {
   climbClip(e, () => { sil(ux * R.lit, uy * R.lit, col); sil(-uy * w, ux * w, col); sil(uy * w, -ux * w, col); }); // the light's side and both flanks of it (three, not four: night 3's frame)
 }
 const placeClimb = (e) => e.state === 'climb' && !!placeOn(); // v0.15.1: drawn from his first frame, though he cannot be cut yet
-const placeLit = (e) => !e.dead && (!hid(e) || placeClimb(e) || eaveDown(e) || palHang(e) || shuHid(e)) && e.x > VL - 60 && e.x < VR + 60 && placeZone(e) > 0.02;
+const placeLit = (e) => !e.dead && (!hid(e) || placeClimb(e) || eaveDown(e) || palHang(e) || shuHid(e) || e.state === 'door') && e.x > VL - 60 && e.x < VR + 60 && placeZone(e) > 0.02;
 const onPaving = (e) => e.gy >= GY - 1 && e.state !== 'climb' && e.state !== 'leap';
 function rimBuried(e, ms, near) { // another man on the paving stands on his spot (within near), as big or bigger and drawn over him: his rim is under that man's
   if (!onPaving(e)) return false; const fs = S.fighters, i = fs.indexOf(e);
@@ -6334,7 +6638,7 @@ function p2Use() { // full, a tap on it (or E) spends it; while he eats a heart 
   return true;
 }
 function stasisOn() {
-  const Q = S.p2, men = S.fighters.filter((e) => !e.dead && !e.gone && !e.disarmed && e.x > VL && e.x < VR);
+  const Q = S.p2, men = S.fighters.filter((e) => !e.dead && !e.gone && !e.disarmed && e.x > VL && e.x < VR && e.state !== 'door'); // v0.42: a man still in his doorway is not on the stage
   for (const e of men) e.stz = true;
   for (const k of S.shots) if (!k.dead) k.stz = true;
   Q.stz = T.power2.stasis.secs; Q.n.stz++; Q.n.stzMen += men.length;
@@ -6348,7 +6652,7 @@ function stasisOff() { // each man goes on from where he was; nobody's blow land
   S.graceTo = Math.max(S.graceTo || 0, now + T.bt.grace);
 }
 function corrodeOn() { const Q = S.p2; Q.cor = T.power2.corrode.secs; Q.n.cor++; S.redFlash = Math.max(S.redFlash, 0.35); snd.corrode(); corrodeAll(); }
-function corrodeAll() { for (const e of S.fighters) if (!e.dead && !e.gone && e.corr == null && e.pl && Object.keys(e.pl).length) corrode(e); }
+function corrodeAll() { for (const e of S.fighters) if (!e.dead && !e.gone && e.corr == null && e.pl && Object.keys(e.pl).length && e.state !== 'door') corrode(e); } // v0.42: a man in his doorway as he steps out
 function corrode(e) { // his armour runs off him for good: no plate stops a stroke or is a plate in bullet time; his blade is untouched
   e.corr = now; e.corrIds = Object.keys(e.pl); S.p2.n.corMen++;
   for (const id of e.corrIds) {
@@ -7487,9 +7791,14 @@ const play = {
 // reached as faint marks, and the ronin standing at the night last played. A tap on an open stop: he walks the painted road there, the scroll
 // keeping him in view, and the night begins; the first time he reaches a place he passed on his walk out, its painting is brushed in for a breath.
 // If the painting never came, the journey is v0.6's town of rooftops (kept for that alone), and a tap on a rooftop begins its night at once.
-const JR = [[122, 300], [304, 262], [486, 222], [668, 184], [852, 150], [700, 128]]; // the fallback: each night's rooftop, its middle and its ridge (stage units); v0.31: the gate's at the castle's foot; v0.36: the palace's above the climb, clear of the others' moons
-const nightOpen = (id) => EN.channel !== 'release' || id === 1 || Object.keys(sealsGot(id - 1)).length > 0 || nightSave(id).best > 0 || Object.keys(sealsGot(id)).length > 0; // v0.10: any seal, as any clear gives one
+const JR = [[122, 300], [304, 262], [486, 222], [668, 184], [852, 150], [700, 128], [560, 150]]; // the fallback: each night's rooftop, its middle and its ridge (stage units); v0.31: the gate's at the castle's foot; v0.36: the palace's above the climb, clear of the others' moons
+const nightOpen = (id) => EN.channel !== 'release' || id === 1 || Object.keys(sealsGot(nightOf(id).after || id - 1)).length > 0 || nightSave(id).best > 0 || Object.keys(sealsGot(id)).length > 0; // v0.10: any seal, as any clear gives one
 const jMoon = (i) => ({ x: JR[i][0], y: JR[i][1] - 98, r: 31 });
+function roadHeads() { // the stops that breathe: the furthest open night while it holds no seal; v0.42: the road forks after the gate, so the palace and the theatre each, once the furthest is one of them
+  let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; });
+  const ends = NIGHTS.map((N, i) => i).filter((i) => i === k || (NIGHTS[k].after && NIGHTS[i].id === NIGHTS[k].id - 1 && nightOpen(NIGHTS[i].id)));
+  return ends.filter((i) => !Object.keys(sealsGot(NIGHTS[i].id)).length);
+}
 const jRect = (i, v) => { const [x, y] = JR[i]; return { x: (x - 92) * v.s + v.ox, y: (y - 140) * v.s + v.oy, w: 184 * v.s, h: 230 * v.s }; }; // screen pixels
 const jBack = (E) => ({ x: 10 + E.safe.left, y: E.safe.top + 6, w: 52, h: 44 });
 function jBackDraw(E, ctx) { const b = jBack(E); E.roundRect(b.x, b.y, b.w, b.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
@@ -7504,9 +7813,14 @@ const rStop = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, H_ = T.r
 const rSeals = (i, E, off) => { const k = roadK(E), [x, y] = RS()[i].at, S0 = T.road.seals, g = T.card.jgap; return { x: (x + S0[0] - g / 2 - off) * k, y: (y + S0[1] - 25) * k, w: 3 * g * k, h: 50 * k }; };
 const roadSeen = () => { const a = EN.save.get('roadSeen', []); return Array.isArray(a) ? a.filter((n) => Number.isInteger(n)) : []; };
 const pastOf = (i) => { const P = RS()[i].past; return P && ART.past[P[0]] && ART.past[P[0]].ok && !roadSeen().includes(i + 1) ? P : null; }; // the first arrival only, and only if it came
+function roadLine() { // v0.42: the one road, every leg end to end; a stop is where its own point lies on it (the theatre's on the palace's leg)
+  const pts = [];
+  for (const st of RS()) for (const p of st.leg || []) { const l = pts[pts.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) pts.push(p); }
+  return pts;
+}
 function roadPath(i, j) { // the road from stop i to stop j, its points [x, y, seen, distance along it]
-  const d = Math.sign(j - i), pts = [];
-  for (let a = i; a !== j; a += d) for (const p of d > 0 ? RS()[a + 1].leg : RS()[a].leg.slice().reverse()) { const l = pts[pts.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) pts.push([p[0], p[1], p[2] == null ? 1 : p[2], 0]); }
+  const R = roadLine(), at = (k) => { const [x, y] = RS()[k].at; return R.findIndex((p) => p[0] === x && p[1] === y); }, a = at(i), b = at(j), d = Math.sign(b - a) || 1, pts = [];
+  for (let k = a; k !== b + d; k += d) { const q = R[k]; pts.push([q[0], q[1], q[2] == null ? 1 : q[2], 0]); }
   for (let k = 1; k < pts.length; k++) pts[k][3] = pts[k - 1][3] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
   const len = pts[pts.length - 1][3];
   return { from: i, to: j, pts, len, dur: Math.min(T.road.max, len / T.road.walk), t: 0, steps: 0, past: pastOf(j) };
@@ -7514,7 +7828,7 @@ function roadPath(i, j) { // the road from stop i to stop j, its points [x, y, s
 function roadAt(W, t) { // where he is at t, how much of him shows (behind a rise, nothing), which way he faces, his pace
   const P = W.pts, s = W.len * clamp(t / W.dur, 0, 1); let k = 1; while (k < P.length - 1 && P[k][3] < s) k++;
   const a = P[k - 1], b = P[k], u = b[3] > a[3] ? clamp((s - a[3]) / (b[3] - a[3]), 0, 1) : 1;
-  return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), a: lerp(a[2], b[2], u), f: b[0] !== a[0] ? Math.sign(b[0] - a[0]) : Math.sign(W.to - W.from), v: W.len / W.dur };
+  return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), a: lerp(a[2], b[2], u), f: b[0] !== a[0] ? Math.sign(b[0] - a[0]) : Math.sign(P[P.length - 1][0] - P[0][0]) || 1, v: W.len / W.dur };
 }
 // his figure on the road, walking: a black silhouette in his straw hat, one hand on the katana sheathed at his hip, his sash trailing. Angles are
 // from straight down, + toward where he faces; legs [thigh, shin], arms [upper, fore]
@@ -7644,8 +7958,7 @@ function roadDraw(ctx, E, J) { // a frame: the tiles in view, the marks and each
     cx.fillStyle = 'rgba(10,7,9,0.7)'; disc(x, y - 4, 3); jMoonDraw({ x, y: my, r: 31 }, null, false, true); }
   memScrolls(J); // v0.16
   duelRoadDraw(J); // v0.30: the student at his stop
-  let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
-  if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { const [x, y] = RS()[k].at, pu = 0.5 + 0.5 * Math.sin(J.t * 3); cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y - R.moon, 36 + 3 * pu, 0, 7); cx.stroke(); }
+  for (const k of roadHeads()) { const [x, y] = RS()[k].at, pu = 0.5 + 0.5 * Math.sin(J.t * 3); cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y - R.moon, 36 + 3 * pu, 0, 7); cx.stroke(); } // the furthest open night, while it has no seal, breathes
   const fs = R.fig, W = J.walk, glow = (x, y, a) => { const r = R.glow[0] * fs, g = cx.createRadialGradient(x, y - 22 * fs, 0, x, y - 22 * fs, r); g.addColorStop(0, `rgba(255,226,204,${R.glow[1] * a})`); g.addColorStop(1, 'rgba(255,226,204,0)'); cx.fillStyle = g; cx.fillRect(x - r, y - 22 * fs - r, 2 * r, 2 * r); }; // a little light about him, so he holds on the dark ground
   if (W) { const Q = roadAt(W, W.t); if (Q.a > 0.01) { glow(Q.x, Q.y, Q.a); cx.globalAlpha = Q.a; for (const [dx, dy, col] of [[0.5, -0.9, RIMC], [0, 0, BLK]]) { cx.save(); cx.translate(Q.x + dx, Q.y + dy); cx.scale(fs, fs); walkFig({ x: 0, y: 0, t: W.t, f: Q.f, vx: Q.f * 30, vy: 0 }, col); cx.restore(); } cx.globalAlpha = 1; } }
   else { const [x, y] = RS()[J.li()].at, P = RP.ready; glow(x, y, 1);
@@ -7937,9 +8250,7 @@ const journey = {
       const key = NIGHTS.map((N) => `${nightOpen(N.id)}${nightSave(N.id).best}${Object.keys(sealsGot(N.id)).sort()}`).join('|') + this.last + ART.ron.ok;
       ctx.drawImage(layerFor('journey', E, v, key, journeyDraw), 0, 0, E.w, E.h);
       ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
-      let k = 0; NIGHTS.forEach((N, i) => { if (nightOpen(N.id)) k = i; }); // the furthest open night, while it has no seal, breathes
-      const M = jMoon(k), pu = 0.5 + 0.5 * Math.sin(this.t * 3);
-      if (!Object.keys(sealsGot(NIGHTS[k].id)).length) { cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(M.x, M.y, M.r + 5 + 3 * pu, 0, 7); cx.stroke(); }
+      for (const k of roadHeads()) { const M = jMoon(k), pu = 0.5 + 0.5 * Math.sin(this.t * 3); cx.strokeStyle = `rgba(251,238,221,${0.25 + 0.45 * pu})`; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(M.x, M.y, M.r + 5 + 3 * pu, 0, 7); cx.stroke(); } // the furthest open night, while it has no seal, breathes
       ctx.restore();
     }
     const back = () => jBackDraw(E, ctx);
@@ -8294,6 +8605,9 @@ Object.assign(play.geo, { // v0.38, for the checks and the stills: the second bu
   eatArt: () => ART.eat, eat: () => { const P = S && S.pw; return P && P.eat ? { t: P.eat.t, fed: P.eat.fed, on: eatOn(), art: ART.eat.ok } : null; }, grace: () => graceOn(),
 });
 Object.assign(play.geo, { // v0.36, for the checks and the stills: the hall, the lord's signals, the ropes, a man's top and whether he hangs
+  theatre: () => ({ on: thOn(), cut: T.theatre.cut, doors: [0, 1, 2, 3, 4, 5].map(thDoor), open: S.th ? S.th.open.slice() : [], paper: S.th ? [0, 1, 2, 3, 4, 5].map(thPaper) : [], slits: S.th ? S.th.slits.map((q) => ({ i: q.i, n: q.pts.length })) : [], blots: S.th ? S.th.blots.map((q) => q.i) : [], falls: S.th ? S.th.falls.length : 0,
+    shades: S.th ? S.th.shades.map((b) => ({ id: b.id, kit: b.kit, s: b.s, di: b.di, x: b.x, st: b.st, near: thNear(b), ripe: thRipe(b), q: lerp(T.theatre.far[0], 1, ease(thNear(b))), a: T.theatre.dark * lerp(T.theatre.far[1], 1, ease(thNear(b))) * sstep(0, T.theatre.in, b.st) })) : [],
+    men: S.fighters.map((e) => ({ id: e.id, kit: e.kit, s: e.s, di: e.di, state: e.state, x: e.x, st: e.st, hid: hid(e), box: e.dead ? null : thBox(e), show: e.state === 'door' ? thReveal(e) : null, whole: e.state === 'door' ? thWhole(e) : null, range: rangeOf(e), dead: !!e.dead || !!e.disarmed })) }),
   palace: () => ({ on: palOn(), lord: ART.lord.ok, sig: palSig() ? palSig().way : null, cur: S.pal ? S.pal.sigs.indexOf(palSig()) : -1, sigs: palSigs().map(({ g, end }) => ({ way: g.way, at: g.at, first: g.first, end, n: g.n })),
     ropes: S.pal ? S.pal.ropes.map((r) => ({ x: r.x, at: r.at, end: r.end, men: r.men.length })) : [], lamps: ['L', 'R'].map(palLamp), floor: T.place.palace.floor, vt: VT,
     men: S.fighters.map((e) => ({ id: e.id, kit: e.kit, way: e.way, state: e.state, x: e.x, y: e.y, top: palTop(e), hid: hid(e), hang: palHang(e), rope: e.rope ? e.rope.x : null, sg: S.pal && e.sg ? S.pal.sigs.indexOf(e.sg) : -1 })) }),
@@ -8324,6 +8638,7 @@ export const game = {
   TUNING,
   OPENING,
   experiments: [
+    { key: 'theatre.cut', label: 'SHADOWS CAN BE CUT (night 7; 1 on, 0 off)', min: 0, max: 1, step: 1 }, // v0.42: the one open rule, the designer's to pick by play
     { key: 'parryLead', label: 'Parry window starts (share of wind-up)', min: 0.3, max: 0.9, step: 0.05 },
     { key: 'bt.secs', label: 'Bullet time (s)', min: 3, max: 8, step: 0.5 },
     { key: 'bt.speed', label: 'Bullet-time speed', min: 0.1, max: 0.4, step: 0.02 },

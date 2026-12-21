@@ -29,7 +29,7 @@ export default async function (t) {
   {
     const g = await duel(t, {});
     t.eq('each night\'s thresholds, per side', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [
-      { fire: null, void: [15, 40, 80] }, { fire: [15, 35, 65], void: [20, 45, 85] }, { fire: [15, 35, 70], void: [20, 50, 90] }, { fire: [20, 45, 80], void: [30, 65, 105] }, { fire: [25, 55, 95], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }]); // v0.31: the fifth night's; v0.36: the sixth's
+      { fire: null, void: [15, 40, 80] }, { fire: [15, 35, 65], void: [20, 45, 85] }, { fire: [15, 35, 70], void: [20, 50, 90] }, { fire: [20, 45, 80], void: [30, 65, 105] }, { fire: [25, 55, 95], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }]); // v0.31: the fifth night's; v0.36: the sixth's; v0.42: the seventh's, night 6's
     const lv = await P(g, () => [1, 2, 3, 4].map((id) => [14, 15, 39, 40, 79, 80, -14, -15, -35, -65, -80, -200].map((b) => geo.levelOf(b, id))));
     t.eq('levels at the edges: night 1 has no red side; each side counts its own', lv, [
       [0, 1, 1, 2, 2, 3, 0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 2, 2, 0, -1, -2, -3, -3, -3], [0, 0, 1, 1, 2, 2, 0, -1, -2, -2, -3, -3], [0, 0, 1, 1, 2, 2, 0, 0, -1, -2, -3, -3]]);

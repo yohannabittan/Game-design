@@ -255,7 +255,7 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-18,Ronin v0.41.1: the dawn's character reads over the palace's dark roof,build,claude-sonnet-5-5,30,yes,,,black ink on the black roof at night 6; a pale light behind the ink
 2026-12-18,Ronin v0.41.2: no steel on the stair; a control for the corrosion check,build,claude-sonnet-5-5,20,yes,,,the verifier: a stroke on his blade on the stair bounces and exposes the ronin to a man who cannot reach him
 2026-12-19,Ronin Art Pack 60: what merchandise could be (eight mock-ups),art,claude-sonnet-5-5,45,yes,,,the designer: id love to see what some merch could be for our game
-2026-12-21,Ronin v0.42: the seventh night: the theatre,build,claude-fable-5-2,180,,,,shadows first; a stroke on a shadow built both ways behind one number for the designer to pick by play
+2026-12-21,Ronin v0.42: the seventh night: the theatre,build,claude-fable-5-2,180,yes,,139,shadows first; a stroke on a shadow built both ways behind one number for the designer to pick by play
 2026-12-21,Ronin: why a night's result depends on what was played before it,build,claude-fable-5-2,90,yes,,,the ADR-0008 fault found 2026-12-13: find it and fix it with a check that plays two nights in both orders
 2026-12-21,Ronin milestone review: the whole game's code read fresh,review,claude-fable-5-2,60,yes,,,reports only; before a friends' release
 2026-12-21,Tools: a per-landing check set for Ronin (about ten minutes) and the full suite before a release,build,claude-fable-5-2,60,yes,,,from the milestone review: 212 files with many duplicates; the landing's suite is 40 minutes
