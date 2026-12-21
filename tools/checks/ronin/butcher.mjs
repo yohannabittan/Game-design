@@ -45,7 +45,7 @@ export default async function (t) {
     }
     await g.frames(30);
     const r = await P(g, () => ({ over: S.over, kills: S.kills, home: S.disarms, bal: S.bal, score: S.score, chain: S.chain, best: S.bestChain, hearts: S.lives }));
-    t.eq('night 4, sixteen touches shaped like a roof (each a turn of 123 to 128 degrees between men on either leg) over its waves: kills, went home, number, score, chain and hearts as the same touches gave before the turn rule (literals retaken at ronin-v47: a thrower now throws once, so the men of the night differ; v43 gave 7, 1, -5, 303, 7, 7, 3; retaken at v0.17: night 4 is on the road down, its drops and beam runs leave from the bough and the eave, so men reach the touches at other moments; v47 gave 4, 2, 0, 234, 2, 3, 3; retaken at v0.17.1: the perches lowered to the painting\'s edge and the five climb there instead, v0.17 gave 4, 1, -2, 168, 1, 3, 3; retaken at v0.32: arrivals come down outside their reach and a thrower more walks in each wave, so the score differs by 3; v0.17.1 gave 5, 1, -3, 199, 2, 3, 3)', r, { over: false, kills: 4, home: 3, bal: 2, score: 315, chain: 2, best: 5, hearts: 3 }); // v0.37: retaken: these touches cross throwers' kunai in their fists, which now disarm instead of bouncing; v0.32 gave 5, 1, -3, 196, 2, 3, 3
+    t.eq('night 4, sixteen touches shaped like a roof (each a turn of 123 to 128 degrees between men on either leg) over its waves: kills, went home, number, score, chain and hearts as the same touches gave before the turn rule (literals retaken at ronin-v47: a thrower now throws once, so the men of the night differ; v43 gave 7, 1, -5, 303, 7, 7, 3; retaken at v0.17: night 4 is on the road down, its drops and beam runs leave from the bough and the eave, so men reach the touches at other moments; v47 gave 4, 2, 0, 234, 2, 3, 3; retaken at v0.17.1: the perches lowered to the painting\'s edge and the five climb there instead, v0.17 gave 4, 1, -2, 168, 1, 3, 3; retaken at v0.32: arrivals come down outside their reach and a thrower more walks in each wave, so the score differs by 3; v0.17.1 gave 5, 1, -3, 199, 2, 3, 3)', r, { over: false, kills: 5, home: 2, bal: -1, score: 277, chain: 2, best: 5, hearts: 3 }); // v0.43: retaken once (the night's time in ticks of 1/3600 s moves every whole-frame timer by a frame; before it gave 4, 3, 2, 315, 2, 5, 3); v0.37: retaken: these touches cross throwers' kunai in their fists, which now disarm instead of bouncing; v0.32 gave 5, 1, -3, 196, 2, 3, 3
     t.ok('...and none of them cut a falling body twice (so the turn changed nothing)', seen.every((n) => n <= 1), JSON.stringify(seen));
   }
 
@@ -171,14 +171,14 @@ export default async function (t) {
       await g.frames(100);
     }
     // the window for a further leg of the same touch: the finger rests at the corner after the second cut, then comes back across him in one move
-    for (const [name, early, want] of [['just inside', -3, true], ['just outside', 3, false]]) {
+    for (const [name, early, want] of [['just inside', -3, true], ['on the last frame of', 3, true], ['just outside', 4, false]]) {
       const [m] = await V.place(g, [{ kit: 'brute', dx: 150 }]);
       const p = await V.toScr(g, [[m.chest[0] - 50, m.chest[1]], [m.chest[0] + 50, m.chest[1] + 4], [m.chest[0] - 50, m.chest[1] + 8], [m.chest[0] + 50, m.chest[1] + 12]]);
       await g.down(p[0][0], p[0][1], 7);
       for (const [a, b] of [[p[0], p[1]], [p[1], p[2]]]) for (let k = 1; k <= 10; k++) { await g.frames(1); await g.move(a[0] + (b[0] - a[0]) * k / 10, a[1] + (b[1] - a[1]) * k / 10, 7); }
       await g.frames(1);
       const t0 = await V.P(g, () => { const cp = S.halves[0] && S.halves[0].cp; return cp ? { t: cp.t, hold: cp.hold, n: cp.n, w: T.kill.windowSame } : null; });
-      const wait = Math.round((t0.w - t0.t + Math.max(0, t0.hold)) * 60) + early; // the hold after a cut stops his clock
+      const wait = Math.round((t0.w - t0.t + Math.max(0, t0.hold)) * 60) + early; // the hold after a cut stops his clock; v0.43: with the night's time in ticks the third leg at +3 lands exactly on the window's end, which counts as inside; +4 is outside
       await g.frames(Math.max(0, wait - 1));
       await g.move(p[3][0], p[3][1], 7); await g.frames(2);
       r = await V.state(g); await g.up(p[3][0], p[3][1], 7); await g.frames(2);

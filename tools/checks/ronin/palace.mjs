@@ -52,8 +52,9 @@ const man = (g, id) => P(g, () => { const e = S.fighters.find((f) => f.id === ar
 // v0.38 moved nights 2 to 5 on purpose (once SWORD gives the second button, a thrower up high under it cannot be struck: night 2's bough, night 4's
 // pine; BLOOD's eaten heart slows the world 0.9 s and keeps blows off him: nights 3, 4, 5). Were 2: bal -56, kills 60, home 2, lives 3;
 // 3: -56, 67, 6, 3; 4: -71, 76, 3, 3; 5: -59, 65, 3, 2.
-const NIGHTS = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -50, kills: 58, home: 4, lives: 3, dawn: true }, 3: { n: 3, bal: -50, kills: 65, home: 8, lives: 2, dawn: true },
-  4: { n: 4, bal: -74, kills: 77, home: 2, lives: 1, dawn: true }, 5: { n: 5, bal: -65, kills: 67, home: 1, lives: 3, dawn: true } }; // v0.39 moved night 5 as well (a walking man is judged on the walking painting drawn): with v0.38's heart it was bal -59, kills 65, home 3, lives 3
+// v0.43 retook nights 2 to 5 once, with the night's time counted in ticks of 1/3600 s (they now agree with gate.mjs's nights 1 to 4); before: 2: bal -50, kills 58, home 4, lives 3; 3: -50, 65, 8, 2; 4: -74, 77, 2, 1; 5: -65, 67, 1, 3
+const NIGHTS = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -53, kills: 59, home: 3, lives: 3, dawn: true }, 3: { n: 3, bal: -58, kills: 68, home: 5, lives: 3, dawn: true },
+  4: { n: 4, bal: -65, kills: 74, home: 5, lives: 3, dawn: true }, 5: { n: 5, bal: -62, kills: 66, home: 2, lives: 3, dawn: true } }; // v0.39 moved night 5 as well (a walking man is judged on the walking painting drawn): with v0.38's heart it was bal -59, kills 65, home 3, lives 3
 
 export default async function (t) {
   // 1. the road: the sixth stop open after a seal on night 5, with 殿 and PALACE; without one a small unlit moon a tap leaves alone; the city's

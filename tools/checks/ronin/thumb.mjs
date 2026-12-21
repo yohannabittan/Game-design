@@ -72,6 +72,6 @@ export default async function (t) {
     const c1 = await g.ev(() => window.__engine.game.scenes.play.state.clock);
     const px = await g.ev(() => { const c = document.querySelector('canvas'), d = c.getContext('2d').getImageData(Math.round(c.width / 2), Math.round(c.height * 0.42), 1, 1).data; return [d[0], d[1], d[2]]; });
     t.ok('held upright, the night waits', c0 === c1, `${c0} -> ${c1}`);
-    t.ok('held upright, the turn card is drawn (the phone in the red moon)', px[0] < 40 && px[1] < 40, JSON.stringify(px));
+    t.ok('held upright, the turn card is drawn (v0.43: the hanging scroll\'s paper where the red moon was; before, the phone in it)', px[0] > 190 && px[1] > 140 && px[2] < 200, JSON.stringify(px));
   }
 }

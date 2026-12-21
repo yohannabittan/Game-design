@@ -47,3 +47,10 @@ stairs41
 dawn41
 palace            # whole-night, kept because it guards night 6
 order             # nights in both orders and after other screens, frame for frame against a fresh page
+
+# a night is the same frame for frame whatever came before (v0.43), on nights no other file pins
+verify-v71-order
+
+# the v0.43 fixes: bullet time's opening, the slow link, the pause upright, the second finger; the scroll card
+fixes43
+turncard

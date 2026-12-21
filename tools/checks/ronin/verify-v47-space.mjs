@@ -55,7 +55,10 @@ export default async function (t) {
     await g.page.setViewportSize({ width: 390, height: 844 }); await g.ev(() => window.__engine.resize()); await g.frames(3);
     await press(g); t.ok('held upright (portrait): nothing', !(await st(g)).pk);
     await g.page.setViewportSize({ width: 844, height: 390 }); await g.ev(() => window.__engine.resize()); await g.frames(3);
-    await press(g); t.ok('turned back, the same Space starts it (the state was not stuck)', (await st(g)).pk);
+    // v0.43: held upright the night pauses, so turned back it waits for the player: RESUME, then the same Space starts it (the state was not stuck)
+    const rs = await g.ev(() => { const E = window.__engine; const r = E.game.scenes.play.geo.pauseRows(E).find((q) => q.k === 'resume'); return r && { x: r.x + r.w / 2, y: r.y + r.h / 2 }; });
+    if (rs) { await g.tap(rs.x, rs.y); await g.frames(3); }
+    await press(g); t.ok('turned back and resumed, the same Space starts it (the state was not stuck)', rs && (await st(g)).pk);
     await g.close();
   }
   // at dawn, and in the first dawn's long scene (night 1 never won before)

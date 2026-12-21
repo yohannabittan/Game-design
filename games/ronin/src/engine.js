@@ -85,7 +85,7 @@ class Audio {
     this.muted = !!save.get('__muted', false);
   }
   unlock() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; }
     try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
   }
   toggleMute() { this.muted = !this.muted; this.save.set('__muted', this.muted); return this.muted; }

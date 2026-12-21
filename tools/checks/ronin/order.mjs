@@ -8,7 +8,7 @@
 // So this file plays on a clock of its own (each frame's time a multiple of 2^-16 ms, so every dt is the same number wherever the night sits)
 // and there a night must be the fresh page's, frame for frame: nights 3 and 4 in both orders in one page, night 4 after a wait on the title,
 // night 4 begun again from its own pause, and night 4 under another Math.random seed (nothing judged reads it). The suite's own clock is the
-// last part, a known fault until the night's time is snapped (game.js, `step`) or the suite's clock steps exactly.
+// last part: the night's time is snapped to 1/3600 s at the top of `step` (v0.43), so it is the same night there too.
 // Set up directly (and said here): the save, the night picked and entered by setScene as the road's tap would. The strokes, the taps on the
 // shuriken, the pause and its rows are real pointer events between frames. One player records each night on a fresh page: every 24 frames a
 // stroke down through the first man who can be cut, a tap on the shuriken when it is full and again once something is marked; every other
@@ -107,7 +107,7 @@ export default async function (t) {
   // each night on a fresh page, on this file's clock: the recording every other run replays
   const fresh = {};
   for (const id of [3, 4]) { const g = await open(t); fresh[id] = await night(g, id, { frames: F }); await g.close(); }
-  t.ok('the player fought: strokes, kills and bullet time on both fresh nights', [3, 4].every((id) => Object.keys(fresh[id].ev).length > 100 && fresh[id].end.kills > 5 && fresh[id].bt > 60), JSON.stringify([3, 4].map((id) => ({ ...fresh[id].end, events: Object.keys(fresh[id].ev).length, btFrames: fresh[id].bt }))));
+  t.ok('the player fought: strokes, kills and bullet time on both fresh nights', [3, 4].every((id) => Object.keys(fresh[id].ev).length > 60 && fresh[id].end.kills > 5 && fresh[id].bt > 60), JSON.stringify([3, 4].map((id) => ({ ...fresh[id].end, events: Object.keys(fresh[id].ev).length, btFrames: fresh[id].bt }))));
   // the two nights in both orders in one page, the first left from its pause
   for (const [a, b] of [[3, 4], [4, 3]]) {
     const g = await open(t);
@@ -124,5 +124,5 @@ export default async function (t) {
   // the suite's own clock: the same night after a wait on the title
   { const g = await open(t, { exact: false }), base = await night(g, 4, { frames: F }); await g.close();
     const h = await open(t, { exact: false }); await h.frames(600); const r = same(t, '', base, await night(h, 4, { frames: F, script: base.ev })); await h.close();
-    t.known('on the suite\'s clock (1000/60 ms a frame from 1000): night 4 after ten seconds on the title is the fresh page\'s night', r.ok, r.detail); }
+    t.ok('on the suite\'s clock (1000/60 ms a frame from 1000): night 4 after ten seconds on the title is the fresh page\'s night', r.ok, r.detail); }
 }

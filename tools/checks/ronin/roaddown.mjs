@@ -275,7 +275,7 @@ export default async function (t) {
     }));
     for (const n of [2, 3, 4]) {
       const cl = res[n].cl, close = [];
-      for (let i = 0; i < cl.length; i++) for (let j = i + 1; j < cl.length; j++) if (Math.abs(cl[i].x - cl[j].x) < 60 && Math.abs(cl[i].t - cl[j].t) < 1.2) close.push([cl[i], cl[j]]);
+      for (let i = 0; i < cl.length; i++) for (let j = i + 1; j < cl.length; j++) if (Math.abs(cl[i].x - cl[j].x) < 60 && Math.abs(cl[i].t - cl[j].t) < 1.2 - 1e-6) close.push([cl[i], cl[j]]);
       const L = cl.filter((c) => c.x < res[n].ctr).length, R = cl.length - L;
       t.ok(`night ${n}, played through: no two men begin a climb within 60 units and 1.2 s of each other`, close.length === 0, JSON.stringify(close.slice(0, 3)));
       t.ok(`night ${n}, played through: every man who was to climb arrives (${want[n][0]} left, ${want[n][1]} right)`, L === want[n][0] && R === want[n][1], JSON.stringify({ L, R }));

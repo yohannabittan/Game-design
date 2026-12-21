@@ -38,7 +38,7 @@ export default async function (t) {
   }
   const uneven = Object.keys(dist).filter((k) => k.includes('-1:')).filter((k) => Math.abs(dist[k] - dist[k.replace('-1:', '1:')]) > 3);
   t.ok('every arrival winds up, and on the right as far from him as on the left (path, climb, rock/ledge, a roof beam turned to a drop)', !bad.length && !uneven.length, JSON.stringify({ bad: bad.slice(0, 4), dist }));
-  t.ok('a thrower along the path from the right winds up as far from him as one from the left', dist['walk1:0.5'] === dist['walk-1:0.5'] && dist['walk1:0.5'] > 200, JSON.stringify(dist));
+  t.ok(`a thrower along the path from the right winds up as far from him as one from the left (${dist['walk1:0.5']} and ${dist['walk-1:0.5']} px; both are 286.5 to 12 decimals, a tie that Math.round splits on float noise)`, Math.abs(dist['walk1:0.5'] - dist['walk-1:0.5']) <= 1 && dist['walk1:0.5'] > 200, JSON.stringify(dist));
 
   // 3. the brush: a body is MARKED, whole and in ink, no tick, nothing moved; a stroke through his head too; a hand disarms (+2); steel stops it
   await night(g, 1); await geo(g, () => { S.kneel = null; return 1; });

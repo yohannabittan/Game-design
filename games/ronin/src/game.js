@@ -13,6 +13,16 @@ const TUNING = {
   // the first scroll's x and the step to the next (six fit left of the moon); w, h: the paper; z: the character's box; seal: its size at the
   // foot; paper: its colour top to foot; stir: the sway's size (radians) and its rates (one per scroll, out of step)
   title: { cord: [-10, 90], sag: 16, x0: 32, gap: 45, w: 34, h: 84, z: 30, seal: 11, paper: ['#e6c69c', '#d2a676'], stir: [0.022, [0.71, 0.93, 0.62, 0.84, 1.02, 0.77]] },
+  // v0.43, the turn-your-phone card, a hanging scroll (design units: the scroll's middle is x 0, the cord's top y 0): paper (x half-width, top, foot),
+  // rollers (the rod's overhang past the paper, its height), the cord's two feet, the scroll's sway (radians, rate), the loop (seconds: its length,
+  // when each stroke starts and ends: phone upright, arrow, its head, phone on its side, the words, the seal; held until `fade` and gone by `gone`),
+  // the brush (width, dry streaks, ends: how much of the stroke is the loaded tip and how much the dragging tail), the phones' sizes and corner, the
+  // words' size and spread, the seal's size, and what of the screen is sky (the night's red low in it)
+  turn: { half: 138, top: 60, foot: 640, rod: [14, 14], cord: [46, 8], fit: [0.84, 24], sway: [0.006, 2], loop: 6.2, fade: 5.5, gone: 6.0,
+    t: { up: [0.2, 1.05], arrow: [1.25, 2.0], head: [2.0, 2.45], side: [2.75, 3.6], words: [3.85, 4.5], seal: [4.5, 4.8] },
+    brush: { w: 7, dry: 5, head: 0.04, tail: 0.3, rough: 0.12 }, up: [-34, 204, 80, 136], side: [18, 432, 136, 80], corner: 15, notch: 0.34,
+    arrow: [[36, 152], [90, 178], [114, 252], [100, 322], [60, 366]], headLen: 40, headOpen: 0.5, words: [15, 0.12, -26, 548], seal: [52, 92, 552], grain: 240,
+    sky: ['#0a0709', '#3a0914', '#a91d27'] },
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
   over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
   pause: { w: 52, h: 44, pad: 10, top: 6, veil: 0.74, bw: 200, bh: 50, row: 62, cap: 21 }, // v0.11: the pause button top right (screen pixels from the safe edge), its veil, and its three choices' boxes; the dawn's two buttons share bw and bh
@@ -150,7 +160,7 @@ const TUNING = {
   call: { life: 0.5 }, // a call-out's life (seconds): it holds, then dries away over its second half (a disarm's lasts a quarter longer)
   // body, limb, bruteBody: the near-miss halo of a drawn fighter at v0.3's size (scaled with him); core, coreBig (brute, heavy), arm: the drawn
   // torso's and arm's half-widths in his own units: a stroke crossing them truly crosses him
-  cut: { body: 25, edge: 15, limb: 21, bruteBody: 10, core: 8, coreBig: 2, arm: 5, kunai: 13, step: 12, climbShow: 6, paint: 14, kunaiHit: 5, kunaiParry: 10, steel: 6, plate: 2, view: 24 }, // radii in stage units; step: the longest piece a stroke is judged in; paint: how far outside a painted ninja a stroke still cuts him; kunaiHit: a stroke this close to the painted kunai in his fist crosses it, and is steel; steel, plate (v0.8): this far outside a painted weapon's steel, or a painted plate, still meets it; view (v0.11): a thrower winds up only this far inside the screen's edge; view (v0.11): a thrower winds up only this far inside the screen's edge
+  cut: { body: 25, edge: 15, limb: 21, bruteBody: 10, core: 8, coreBig: 2, arm: 5, kunai: 13, step: 12, climbShow: 6, paint: 14, kunaiHit: 5, kunaiParry: 10, steel: 6, plate: 2, view: 24, underShu: [60, 160], trailCap: 700, whiffLen: 45, duelMiss: 30 }, // radii in stage units; step: the longest piece a stroke is judged in; paint: how far outside a painted ninja a stroke still cuts him; kunaiHit: a stroke this close to the painted kunai in his fist crosses it, and is steel; steel, plate (v0.8): this far outside a painted weapon's steel, or a painted plate, still meets it; view (v0.11): a thrower winds up only this far inside the screen's edge; view (v0.11): a thrower winds up only this far inside the screen's edge
   ronin: { sori: 3.4, rearHand: 11.5, roll: 3, rollRate: 34 }, // sori: how far the katana bows (edge outside); rearHand: the back hand's distance from the front hand along the grip; roll: the turn rate (rad/s) that turns the edge to lead a cut; rollRate: how fast he rolls the wrist
   parryLead: 0.6, // the swing (the parry window) starts once this share of his wind-up is done, as his blade glints
   kunaiLead: 0.2, // v0.10.1: a ninja's kunai: his window opens at this share of his wind-up instead
@@ -169,12 +179,13 @@ const TUNING = {
     brute: { atk: 'slam', speed: 70, size: 1.9, reach: 1.41, w: 'club' }, armor: { atk: 'slash', speed: 92, size: 1.62, reach: 1.1, w: 'katana' },
     heavy: { atk: 'cleave', speed: 78, size: 1.8, reach: 1.32, w: 'nodachi' }, jitter: 30, vary: 0.03,
   },
-  move: { gravity: 900, climb: 1.05, apart: 60, apartGap: 1.2, apartPace: 60, kunai: 330, walkHigh: 130, runBeam: 215, hopVy: 175, hopVyJit: 40, hopGap: 0.22, hopGapJit: 0.3,
+  move: { gravity: 900, climb: 1.05, climbOff: [74, 17], climbAt: [0.28, 0.84], apart: 60, apartGap: 1.2, apartPace: 60, kunai: 330, walkHigh: 130, runBeam: 215, hopVy: 175, hopVyJit: 40, hopGap: 0.22, hopGapJit: 0.3,
     recover: 0.5, recoverJit: 0.15, throwRest: 1.1, throwRestJit: 0.5, knock: 270, knockUp: 200, knockRest: 0.7, stagger: 0.7,
     rush: 430, reach: 14 }, // rush: the lunge of one who saw you exposed; reach: how far past his attack's range a blow still lands
   // step: each mark after the first scores this much more than the one before; noBlood: everyone on the roof disarmed and nobody cut (at least allMin)
   // v0.32: grace: for this long (s) after bullet time has resolved nothing hurts him (a blow that would land is wound up again; a kunai passes)
-  bt: { grace: 0.5, speed: 0.2, secs: 5, ramp: 0.35, body: 20, paint: 9, bruteBody: 6, kunai: 4, steel: 3, minStroke: 30, replay: 0.24, replayMany: 0.15, allBeat: 0.3, step: 20, noBlood: 300, allMin: 3, // allBeat: the pause once everyone is disarmed
+  bt: { grace: 0.5, speed: 0.2, rest: { click: 1.18, end: 1.5 }, fall: { hold: 0.45, slow: 0.16, end: 1.5 }, // v0.43: the replay's own times: the sheathe's click and the release; the fall's held beat, its slow speed and its end
+    secs: 5, ramp: 0.35, body: 20, paint: 9, bruteBody: 6, kunai: 4, steel: 3, minStroke: 30, replay: 0.24, replayMany: 0.15, allBeat: 0.3, step: 20, noBlood: 300, allMin: 3, // allBeat: the pause once everyone is disarmed
     lit: { col: '#46f0ff', w: 1.5, edge: 1.2, dark: 'rgba(6,8,18,0.75)', under: 3.2, fill: 0.13 },
     // v0.37: the shuriken is the button: a square of `size` screen px round it (kept inside the safe area, `gap` px below the hearts), and its line
     // (`word`, `below` stage units under its middle; the square grows down to `low` more if the letters would fall outside it) on the button too
@@ -322,7 +333,7 @@ const TUNING = {
     // [x, y, radius, strength] and spill: on the paving before it [x, y, half-width, half-height, strength], both laid once in the kept picture.
     // crane (v0.31.1): the dawn's rise here (ending.crane elsewhere), low enough that he stands whole at its foot at 874 x 402 and 844 x 390
     gate: { rx: 300, seed: 505, crane: 66, door: [721, 847], reach: 160, from: 877, out: 822, gap: [0.5, 0.4],
-      eave: { tiles: [[560, 103], [575, 94], [600, 93], [620, 88], [640, 82], [660, 76], [680, 69], [700, 63], [720, 57]], hide: 688, from: 712, perch: 568, hop: 0 },
+      eave: { tiles: [[560, 103], [575, 94], [600, 93], [620, 88], [640, 82], [660, 76], [680, 69], [700, 63], [720, 57]], hide: 688, down: 22, from: 712, perch: 568, hop: 0 },
       bank: [645, 715], rim: { near: 22, col: '#f6cfba', L: [120, 160], R: [560, 595], out: [712, 735], up: 20, climb: 1, a: 0.9, w: 1.3, lit: 2.4 },
       flame: [591, 232, 26, 0.5], glow: [784, 246, 74, 0.2], spill: [784, 327, 92, 12, 0.22], flick: 0.18 },
     // v0.36, night 6 in the palace hall (Art Pack 55, its handoff's stage points plus the place's 26.1 drop to the stage's ground). seat: the
@@ -913,7 +924,7 @@ const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { o
 const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
-  if (ART.on) return; ART.on = true;
+  artAdopt(); if (ART.on) return; ART.on = true;
   const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, gate: PLC[5].files, palace: PLC[6].files, lord: Object.values(LORD), theatre: PLC[7].files, screen: [TH_SCREEN], brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
   for (const f of [...[...PAST, ...STORY.past[4]].map((p) => p[0]), STORY.crestArt, T.road.stops[4].past[0], T.road.stops[5].past[0], T.road.stops[6].past[0]].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together // v0.31: and the gate's painting
   for (const k in TOPS) sets['top-' + k] = TOPS[k]; // v0.33: each place's top piece, or that place keeps its repeated row
@@ -927,14 +938,15 @@ function artLoad() {
     const F = ART[k] || ART.five[k] || ART.past[k] || ART.tops[k.slice(4)] || ART.steps[k.slice(6)], files = sets[k]; let left = files.length;
     for (const f of files) {
       const im = new Image();
-      im.onload = () => { if (F.bad) return; const c = CROP[f] || [0, 0, 1]; ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--left === 0) { if (k === 'nin') buildMasks(new Set(Object.values(NP).map((p) => p.file)), T.paint.ninja); else if (FPOSE[k]) buildMasks(sets[k].slice(0, -1), T.paint.five[k] / FPOSE[k].h); else if (k.startsWith('steps-')) buildMasks(files, T.paint.five[k.slice(6)] / FPOSE[k.slice(6)].h); else if (k === 'dpose') buildMasks(files, T.paint.five.spear / FPOSE.spear.h); F.ok = true; } };
-      im.onerror = () => { F.bad = true; F.ok = false; };
+      im.onload = () => { if (F.bad && !F.late) return; const c = CROP[f] || [0, 0, 1]; ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--left === 0) { if (k === 'nin') buildMasks(new Set(Object.values(NP).map((p) => p.file)), T.paint.ninja); else if (FPOSE[k]) buildMasks(sets[k].slice(0, -1), T.paint.five[k] / FPOSE[k].h); else if (k.startsWith('steps-')) buildMasks(files, T.paint.five[k.slice(6)] / FPOSE[k.slice(6)].h); else if (k === 'dpose') buildMasks(files, T.paint.five.spear / FPOSE.spear.h); if (F.late) F.arrived = true; else F.ok = true; } }; // v0.43: a set that came in after its wait waits for the next scene (artAdopt)
+      im.onerror = () => { F.bad = true; F.ok = false; F.late = false; F.arrived = false; };
       im.src = `assets/${f}.webp`;
     }
   }
 }
 const artSets = () => [ART.moon, ART.ron, ART.nin, ART.shu, ART.kat, ART.fall, ART.herm, ART.paint, ART.forest, ART.pass, ART.down, ART.gate, ART.palace, ART.lord, ART.theatre, ART.screen, ...Object.values(ART.tops), ART.brush, ART.seals, ART.scene, ART.road, ART.scroll, ART.mark, ...Object.values(ART.five), ...Object.values(ART.steps), ART.dpose, ART.plates, ...Object.values(ART.past), ART.eat];
-function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) F.bad = true; }
+function artTick(dt) { if (!ART.on) return; ART.t += dt; for (const F of artSets()) if (!F.ok && !F.bad && ART.t > T.paint.wait) { F.bad = true; F.late = true; } } // v0.43: only a load error is final; a set past its wait is the fallback for this scene
+function artAdopt() { for (const F of artSets()) if (F.late && F.arrived) { F.late = false; F.arrived = false; F.bad = false; F.ok = true; } } // at a scene's start, never in the middle of a night
 const artSettled = () => artSets().every((F) => F.ok || F.bad);
 // What you see is what you cut: per ninja pose, a signed distance (painting pixels; negative inside) to the edge of his painting, on a grid of
 // TUNING.paint.cell pixels, padded out past the cut's tolerance. Built once from the shipped files, so the same stroke always meets the same edge.
@@ -1001,7 +1013,7 @@ function newRun(fight) {
     pf: newPerf(),
     readyAt: -9, tapFx: null, missDust: 0,
     // the stroke in hand
-    down: false, pid: null, pend: [], heldAt: -1, trail: [], strokeId: 0, cutId: 0, leg: null, deadId: -1, bouncedId: -1, strokeHit: false, strokeLen: 0, spd: 0, downT: 0, whiffed: false, maxPx: 0,
+    down: false, pid: null, nopeLate: false, pend: [], btQ: [], btHeld: [], heldAt: -1, trail: [], strokeId: 0, cutId: 0, leg: null, deadId: -1, bouncedId: -1, strokeHit: false, strokeLen: 0, spd: 0, downT: 0, whiffed: false, maxPx: 0,
     rn: { ef: 1, eft: 1, pal: 0, exp: 0, expMax: 1, x: 0, face: 1, w: 0, alW: 0.5, hand: [17, -37], swHand: null, swX: 0, crouch: 5, knee: 1, lean: 0, fwd: 2, wide: 5, sg: 1, sid: -1, rel: -1, brace: 0, bx: 0, by: 0, stag: 0, fcool: 0, bnc: 0, tr: [], o: null, mode: 'ready', sx: 0, g: null, sm: null, pAl: -0.1, cutP: 'across', sheL: 0, btr: [], btrGap: true },
   };
   now = 0; CL.P = null; kunaiOwners.length = 0; // v0.25: a cut kunai's thrower never crosses into another night
@@ -1016,11 +1028,12 @@ function newRun(fight) {
 // How far a climber is below the edge (off) and his hop at the top (up); the clip line is where the roof's edge hides him.
 function climbAt(b) {
   const p = clamp(b.st / T.move.climb, 0, 1); let off, up = 0;
-  if (p < 0.28) off = 74; else if (p < 0.84) off = lerp(74, 17, ease((p - 0.28) / 0.56)); else { const u = (p - 0.84) / 0.16; off = lerp(17, 0, ease(u)); up = -9 * Math.sin(Math.PI * u); }
-  return { off, up, clipB: GY - 4 + clamp((17 - off) / 17, 0, 1) * 44 };
+  const [o0, o1] = T.move.climbOff, [p0, p1] = T.move.climbAt; // v0.43: the offset he starts at and the one at the top of the wall, and the shares of the climb where it holds and where it rises
+  if (p < p0) off = o0; else if (p < p1) off = lerp(o0, o1, ease((p - p0) / (p1 - p0))); else { const u = (p - p1) / (1 - p1); off = lerp(o1, 0, ease(u)); up = -9 * Math.sin(Math.PI * u); }
+  return { off, up, clipB: GY - 4 + clamp((o1 - off) / o1, 0, 1) * 44 };
 }
 // A fighter you can see can be cut. The one exception is a climber whose head is still under the roof's edge.
-const eaveDown = (e) => e.eave && e.state === 'walkh' && e.x <= T.place.gate.eave.hide - 22; // v0.31.1: out from behind the gatehouse on the eave: drawn, rimmed and queued behind, not yet touchable (hid)
+const eaveDown = (e) => e.eave && e.state === 'walkh' && e.x <= T.place.gate.eave.hide - T.place.gate.eave.down; // v0.31.1: out from behind the gatehouse on the eave: drawn, rimmed and queued behind, not yet touchable (hid)
 const hid = (e) => {
   if (e.state === 'shade') return true; // v0.42: a shadow on the paper
   if (e.state === 'door') return !thOutside(e); // v0.42: a man in his doorway cannot be struck until any of him is drawn past its jambs, in front of the wall (then as a man on a stair: body, fist, pole, plates; his steel not until he is out)
@@ -1041,7 +1054,7 @@ const hidWait = (e) => (e.stair && e.state === 'walkh' ? stairWait(e) : hid(e));
 const HIGH = { walkh: 1, run: 1, cr: 1, leap: 1, rope: 1 };
 const shuHid = (e) => !!HIGH[e.state] && underShu(e);
 function underShu(e) { // v0.37: up high, does his painting's box, grown by what still meets a stroke (a graze, his kunai), lie under the shuriken's button (SHUB)?
-  const g = T.cut.paint; let x0 = e.x - 60, x1 = e.x + 60, y0 = e.y - 160, y1 = e.y;
+  const g = T.cut.paint; let x0 = e.x - T.cut.underShu[0], x1 = e.x + T.cut.underShu[0], y0 = e.y - T.cut.underShu[1], y1 = e.y;
   if (painted(e) || figP(e)) { const fig = figP(e), P = fig ? fpz(e) : NP[npose(e)], m = MASK[P.file]; if (m) { const a = fig ? fW(e, P, [m.box[0], m.box[1]]) : nW(e, P, [m.box[0], m.box[1]]), b = fig ? fW(e, P, [m.box[2], m.box[3]]) : nW(e, P, [m.box[2], m.box[3]]); x0 = Math.min(a[0], b[0]); x1 = Math.max(a[0], b[0]); y0 = Math.min(a[1], b[1]); y1 = Math.max(a[1], b[1]); } }
   const k = painted(e) && !e.dead && !e.disarmed && nKunai(e), r = T.cut.kunaiParry; // the kunai in his fist, past his painting's edge
   for (const B of p2Shown() ? [SHUB, SHUB2] : [SHUB]) { // v0.38: the second button, once it shows, as the shuriken's
@@ -1929,7 +1942,7 @@ function tryTrigger(x, y) {
 function startBT() {
   S.rn.exp = 0; S.deadId = -1;
   const tg = targetsNow(); tg.forEach((e) => { e.peak = true; });
-  S.pk = { ph: 'in', t: 0, marks: [], acc: [], m0: 0, limit: T.bt.secs, total: tg.length, clangs: [] }; // v0.11: its seconds are its one limit; the line drawn is not
+  S.btHeld = []; S.pk = { ph: 'in', t: 0, marks: [], acc: [], m0: 0, limit: T.bt.secs, total: tg.length, clangs: [] }; // v0.11: its seconds are its one limit; the line drawn is not
   snd.btIn(); buzz(30); snd.quiet(0.9);
 }
 // one mark per fighter: 'cut' (a red line across him for each stroke) or 'dis' (his hand touched: the ring snaps full); a cut is upgraded by a
@@ -2035,7 +2048,7 @@ function stepBT(dt) {
   const pk = S.pk, R = T.bt.ramp; pk.t += dt;
   if (pk.ph === 'in' || pk.ph === 'draw') btJoin(pk);
   if ((pk.ph === 'in' || pk.ph === 'draw') && !pk.marks.length && !S.fighters.some((e) => e.peak && !e.dead)) { quietEnd(); return; } // v0.25.1: nobody left in it: it ends with the shuriken as it was
-  if (pk.ph === 'in') { S.ts = lerp(1, T.bt.speed, ease(pk.t / R)); if (pk.t >= R) { pk.ph = 'draw'; pk.t = R; } }
+  if (pk.ph === 'in') { S.ts = lerp(1, T.bt.speed, ease(pk.t / R)); if (pk.t >= R) { pk.ph = 'draw'; pk.t = R; btDrain(); } }
   else if (pk.ph === 'draw') {
     S.ts = T.bt.speed;
     const left = S.fighters.some((e) => e.peak && !e.dead && !hid(e) && !pk.marks.some((m) => m.e === e && m.k === 'dis')); // everyone disarmed: a short beat, then the replay
@@ -2049,10 +2062,10 @@ function stepBT(dt) {
   }
   else if (pk.ph === 'rest') {
     S.ts = 0;
-    if (pk.t >= 1.18 && !pk.clicked) { pk.clicked = true; snd.sheath(); buzz(12); S.shake = 2; for (let i = 0; i < 7; i++) S.parts.push({ k: 'spark', x: RX + S.rn.face * 14, y: GY - 52, vx: (Math.random() - 0.5) * 300, vy: -Math.random() * 220, life: 0, max: 0.4, col: Math.random() < 0.5 ? '#ffffff' : RED, r: 2.2, g: 500 }); }
-    if (pk.t >= 1.5) releaseFall();
+    if (pk.t >= T.bt.rest.click && !pk.clicked) { pk.clicked = true; snd.sheath(); buzz(12); S.shake = 2; for (let i = 0; i < 7; i++) S.parts.push({ k: 'spark', x: RX + S.rn.face * 14, y: GY - 52, vx: (Math.random() - 0.5) * 300, vy: -Math.random() * 220, life: 0, max: 0.4, col: Math.random() < 0.5 ? '#ffffff' : RED, r: 2.2, g: 500 }); }
+    if (pk.t >= T.bt.rest.end) releaseFall();
   }
-  else if (pk.ph === 'fall') { S.ts = pk.t < 0.45 ? 0.16 : lerp(0.16, 1, ease((pk.t - 0.45) / 0.8)); if (pk.t > 1.5) { S.pk = null; S.ts = 1; S.graceTo = now + T.bt.grace; if (S.endAfterBT) finish(); } }
+  else if (pk.ph === 'fall') { S.ts = pk.t < T.bt.fall.hold ? T.bt.fall.slow : lerp(T.bt.fall.slow, 1, ease((pk.t - T.bt.fall.hold) / 0.8)); if (pk.t > T.bt.fall.end) { S.pk = null; S.ts = 1; S.graceTo = now + T.bt.grace; if (S.endAfterBT) finish(); } }
 }
 function steelLit(a) { // v0.25.1: everything that would end bullet time (weaponCaps, no more and no less), at the size it ends it: the faint band is each cap's whole capsule, its rim is the outline of that band (no line inside a blade where two caps meet), and a bright line runs down each blade and club (four draws however many men)
   const L = T.bt.lit, cp = new Path2D(), rm = new Path2D(), bl = new Path2D(), PI = Math.PI; let any = false;
@@ -2098,33 +2111,49 @@ function endStroke(h) { // a bullet-time stroke met steel: a clang
 }
 
 // ---------- the stroke, from the thumb (stage coordinates)
-function strokeDown(x, y) {
-  S.legHit = -1; S.down = true; S.downT = now; S.strokeId++; S.cutId++; S.leg = { s: [x, y], a: [x, y], ad: 0, sL: 0, aL: 0, tail: [] }; S.strokeHit = false; S.strokeLen = 0; S.spd = 0; S.maxPx = 0; S.pend = []; S.heldAt = -1; S.trail = [{ x, y, t: now }];
-  S.deadId = (!S.pk && S.rn.exp > 0) ? S.strokeId : -1; if (S.deadId === S.strokeId) snd.nope(); // exposed: this stroke is ignored
+function strokeDown(x, y, onBtn) { // onBtn (v0.43): it began on a button, which exposure does not refuse: the refusal sounds only if the tap is refused (strokeUp), or once it is a stroke (thumbMove)
+  S.legHit = -1; S.down = true; S.downT = now; S.strokeId++; S.cutId++; S.leg = { s: [x, y], a: [x, y], ad: 0, sL: 0, aL: 0, tail: [] }; S.strokeHit = false; S.strokeLen = 0; S.spd = 0; S.maxPx = 0; S.pend = []; S.btQ = []; S.heldAt = -1; S.trail = [{ x, y, t: now }];
+  S.deadId = (!S.pk && S.rn.exp > 0) ? S.strokeId : -1; S.nopeLate = onBtn && S.deadId === S.strokeId; if (S.deadId === S.strokeId && !onBtn) snd.nope(); // exposed: this stroke is ignored
   if (S.pk && S.pk.ph === 'draw') S.pk.m0 = S.pk.marks.length;
 }
 function strokeMove(x, y, t = now) { // judged in short pieces, so a fast thumb meets things in the order it crosses them
   if (!S.down) return;
-  const p = S.trail[S.trail.length - 1], n = Math.max(1, Math.ceil(Math.hypot(x - p.x, y - p.y) / T.cut.step));
+  const p = S.btQ.length ? S.btQ[S.btQ.length - 1] : S.trail[S.trail.length - 1], n = Math.max(1, Math.ceil(Math.hypot(x - p.x, y - p.y) / T.cut.step)); // v0.43: in bullet time's opening, from the last point kept
   for (let i = 1; i <= n && S.down; i++) strokePiece(lerp(p.x, x, i / n), lerp(p.y, y, i / n), lerp(p.t, t, i / n));
 }
 // A touch is a tap until it has gone T.tap.px from where it began: nothing is cut or drawn until then. A real stroke passes that on its first
 // frame or two, and the path so far is judged at once from where the thumb came down, so the cut still shows on the frame it moves.
 function thumbMove(x, y, px) {
   if (!S.down) return;
-  S.maxPx = Math.max(S.maxPx, px);
+  S.maxPx = Math.max(S.maxPx, px); if (S.nopeLate && S.maxPx >= T.tap.px) { S.nopeLate = false; snd.nope(); }
   if (S.maxPx < T.tap.px) { S.pend.push({ x, y, t: now }); return; }
   for (const q of S.pend) strokeMove(q.x, q.y, q.t);
   S.pend = []; strokeMove(x, y);
+}
+function btDrain() { // the points a stroke made while bullet time opened, judged one piece at a time as if drawn now
+  const H = S.btHeld; S.btHeld = [];
+  if (H.length) { // v0.43: strokes lifted inside the opening come first, in the order drawn, each closed as a lifted stroke is
+    const live = { id: S.strokeId, trail: S.trail, len: S.strokeLen, spd: S.spd, hit: S.strokeHit, down: S.down };
+    for (const h of H) {
+      if (!S.pk || S.pk.ph !== 'draw') break;
+      S.strokeId = h.id; S.trail = h.trail; S.strokeLen = h.len; S.spd = h.spd; S.strokeHit = h.hit; S.down = true;
+      for (const q of h.q) { if (!S.pk || S.pk.ph !== 'draw') break; strokePiece(q.x, q.y, q.t); }
+      S.down = false; settleHalos(true);
+      if (S.pk && S.pk.ph === 'draw') { if (S.strokeLen >= T.bt.minStroke) S.pk.acc.push(pathPts()); S.trail = []; }
+    }
+    S.strokeId = live.id; S.trail = live.trail; S.strokeLen = live.len; S.spd = live.spd; S.strokeHit = live.hit; S.down = live.down;
+  }
+  const Q = S.btQ; if (!Q.length) return; S.btQ = [];
+  for (const q of Q) { if (!S.down || !S.pk || S.pk.ph !== 'draw') break; strokePiece(q.x, q.y, q.t); }
 }
 function strokePiece(x, y, t) {
   const pk = S.pk;
   if (S.bouncedId === S.strokeId) return;
   const p = S.trail[S.trail.length - 1], dx = x - p.x, dy = y - p.y; let d = Math.hypot(dx, dy); if (d < 1) return;
   S.spd = lerp(S.spd, d / Math.max(0.004, t - p.t), 0.4);
-  if (pk && pk.ph !== 'draw') return;
+  if (pk && pk.ph !== 'draw') { if (pk.ph === 'in' && S.btQ.length < T.cut.trailCap) S.btQ.push({ x, y, t }); return; } // v0.43: bullet time's opening keeps the thumb's points, judged in order when drawing begins (btDrain)
   if (S.deadId === S.strokeId && !pk) { S.strokeLen += d; S.trail.push({ x, y, t }); return; }
-  if (pk && S.trail.length > 700) return;
+  if (pk && S.trail.length > T.cut.trailCap) return;
   let hit = null;
   if (pk) { const h = bladeStop(p.x, p.y, x, y); if (h) { x = h.x; y = h.y; d = Math.hypot(x - p.x, y - p.y); hit = h; } }
   S.strokeLen += d; S.trail.push({ x, y, t });
@@ -2153,7 +2182,9 @@ function strokeUp(notTap, onShu, onP2) { // notTap: the touch began on the pause
   S.down = false; S.whiffed = false; S.heldAt = -1; settleHalos(true);
   if (S.over) return;
   const pk = S.pk;
-  if (!pk && !notTap && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && !S.strokeHit) { const l = S.trail[0]; if (onShu) tryTrigger(l.x, l.y); else if (onP2) p2Use(); else if (S.lesson && S.lesson.i === 4) S.lesson.f.taps = (S.lesson.f.taps || 0) + 1; S.trail = []; return; } // a tap, not a stroke; v0.37: only the shuriken's starts bullet time (v0.38: the duel's slowed time too); v0.38: the second button's spends it
+  if (!pk && !notTap && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && !S.strokeHit) { const l = S.trail[0]; if (onShu) { if (!tryTrigger(l.x, l.y) && S.nopeLate) snd.nope(); } else if (onP2) { if (!p2Use() && S.nopeLate) snd.nope(); } else if (S.lesson && S.lesson.i === 4) S.lesson.f.taps = (S.lesson.f.taps || 0) + 1; S.trail = []; return; } // a tap, not a stroke; v0.37: only the shuriken's starts bullet time (v0.38: the duel's slowed time too); v0.38: the second button's spends it
+  if (S.nopeLate) { S.nopeLate = false; snd.nope(); } // v0.43: a touch on a refused button that was not a tap (held still): the refusal is heard once, at the lift
+  if (pk && pk.ph === 'in' && S.btQ.length) { S.btHeld.push({ id: S.strokeId, trail: S.trail, q: S.btQ, len: S.strokeLen, spd: S.spd, hit: S.strokeHit }); S.btQ = []; S.trail = []; return; } // v0.43: a stroke begun and lifted inside bullet time's opening waits for drawing to begin (btDrain)
   if (pk && onP2 && !notTap && (pk.ph === 'in' || pk.ph === 'draw') && S.maxPx < T.tap.px && now - S.downT < T.tap.secs && !S.strokeHit) { p2Use(); S.trail = []; return; } // v0.41: the second button's tap in bullet time: the power, and bullet time goes on untouched
   if (pk) {
     if (pk.ph === 'draw') {
@@ -2166,8 +2197,8 @@ function strokeUp(notTap, onShu, onP2) { // notTap: the touch began on the pause
     }
     return;
   }
-  if (S.duel) { const D = S.duel; if (D.open > 0 && !S.strokeHit && S.strokeLen > 30 && S.deadId !== S.strokeId && !D.over) { D.n.misses++; dEv(D, 'stroke in an opening missed'); } return; } // v0.30: no whiff drains the duel's shuriken
-  if (S.strokeLen > 45 && !S.strokeHit && S.deadId !== S.strokeId) { if (S.focus < 1) S.focus = Math.max(0, S.focus - T.focus.whiff); S.missDust = 0.5; }
+  if (S.duel) { const D = S.duel; if (D.open > 0 && !S.strokeHit && S.strokeLen > T.cut.duelMiss && S.deadId !== S.strokeId && !D.over) { D.n.misses++; dEv(D, 'stroke in an opening missed'); } return; } // v0.30: no whiff drains the duel's shuriken
+  if (S.strokeLen > T.cut.whiffLen && !S.strokeHit && S.deadId !== S.strokeId) { if (S.focus < 1) S.focus = Math.max(0, S.focus - T.focus.whiff); S.missDust = 0.5; }
 }
 // pointercancel is not a release (iPhone Safari sends it mid-stroke): the stroke is held, then closed with no tap, no miss and no end to
 // bullet time, at the next touch or after T.tap.hold. In bullet time what it drew is kept.
@@ -2408,6 +2439,9 @@ const lookAim = () => { const L = levelNow(), b = balNow(), t = sideLv(b); retur
 const blood = () => (S ? Math.max(0, -S.lv) : 0), mercy = () => (S ? Math.max(0, S.lv) : 0);
 const stepsAt = (tab, x) => { const i = Math.min(tab.length - 2, Math.floor(x)); return lerp(tab[i], tab[i + 1], clamp(x - i, 0, 1)); }; // a value per step, 0 to 3, between them
 function step(dtR) {
+  // the night's time comes in ticks of 1/3600 s: the engine's dt is a difference of two clock readings, so its last bits carry the page's age,
+  // and a timer set on a whole frame (the first wave's 0.7 s) fired a frame sooner or later by what was played before it
+  dtR = Math.round(dtR * 3600) / 3600;
   S.now += dtR; now = S.now;
   S.lv += clamp((S.lesson ? S.lesson.lean || 0 : lookAim()) - S.lv, -dtR / T.balance.ease, dtR / T.balance.ease); // v0.10.1: the lesson leans him while it names a leaning
   if (!S.lesson && !S.duel) { sideCheck(); const L = levelNow(); if (L !== S.lvShown) levelCross(L); }
@@ -3985,18 +4019,78 @@ function drawScene(ctx, E, v) {
 
 // ---------- held upright: the game is played sideways. A phone on the canvas turns to show it.
 const portrait = (E) => E.h > E.w;
+const TURN = { key: '', ink: null };
+const tcNoise = (x, seed) => { const i = Math.floor(x), f = x - i, r = (k) => { const v = Math.sin((k + seed * 17.13) * 127.1) * 43758.5453; return v - Math.floor(v); }, u = f * f * (3 - 2 * f); return r(i) * (1 - u) + r(i + 1) * u; };
+function tcCurve(P, step = 1.5) { // Catmull-Rom through the points, dense
+  const out = [], n = P.length;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n - 1, i + 2)], m = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let k = 0; k < m; k++) { const t = k / m, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); }
+  }
+  out.push(P[n - 1]); return out;
+}
+function tcRound(cxm, cym, w, h, r, a0, a1) { // a rounded phone's outline from side-point a0 to a1 (going round clockwise), as dense points; a: 0 top-left corner's end ... 8 round
+  const x0 = cxm - w / 2, x1 = cxm + w / 2, y0 = cym - h / 2, y1 = cym + h / 2, arc = (ex, ey, s) => Array.from({ length: 7 }, (_, i) => [ex + r * Math.cos(s + i * Math.PI / 12), ey + r * Math.sin(s + i * Math.PI / 12)]);
+  const parts = [[[x0 + r, y0], [x1 - r, y0]], arc(x1 - r, y0 + r, -Math.PI / 2), [[x1, y0 + r], [x1, y1 - r]], arc(x1 - r, y1 - r, 0), [[x1 - r, y1], [x0 + r, y1]], arc(x0 + r, y1 - r, Math.PI / 2), [[x0, y1 - r], [x0, y0 + r]], arc(x0 + r, y0 + r, Math.PI)];
+  const pts = parts.flat(); return pts.slice(Math.round(a0 * (pts.length - 1)), Math.round(a1 * (pts.length - 1)) + 1);
+}
+function tcBrush(x, pts, p, seed, o) { // one brushed stroke laid up to progress p: a loaded tip, a pressed belly, a dry tail dragging
+  if (p <= 0) return;
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = cum[cum.length - 1], Sx = L * clamp(p, 0, 1), B = T.turn.brush, w = o.w || B.w, head = o.head || B.head, tail = o.tail || B.tail;
+  const prof = (u) => 0.3 + 0.7 * Math.min(Math.sin(clamp(u / head, 0, 1) * Math.PI / 2), Math.pow(clamp((1 - u) / tail, 0, 1), 0.6));
+  const a0 = x.globalAlpha; x.fillStyle = BLK;
+  for (let i = 0; i < pts.length && cum[i] <= Sx; i++) {
+    const u = cum[i] / L, ww = w * prof(u), a = pts[Math.min(i + 1, pts.length - 1)], b = pts[Math.max(i - 1, 0)], tx = a[0] - b[0], ty = a[1] - b[1], tl = Math.hypot(tx, ty) || 1, nx = -ty / tl, ny = tx / tl;
+    const rough = 1 - B.rough + 0.3 * tcNoise(cum[i] * 0.35, seed), off = (tcNoise(cum[i] * 0.05, seed + 3) - 0.5) * w * 0.12;
+    x.globalAlpha = a0; x.beginPath(); x.arc(pts[i][0] + nx * off, pts[i][1] + ny * off, Math.max(0.4, ww / 2 * rough * 0.9), 0, 7); x.fill();
+    for (let k = 0; k < B.dry; k++) { // the bristles that trail outside the core, more toward the tail
+      const q = ((k + 0.5) / B.dry - 0.5) * 1.2 * ww; if (tcNoise(cum[i] * 0.09 + k * 7.7, seed + k) < 0.2 + 0.55 * u) continue;
+      x.globalAlpha = a0 * 0.8; x.beginPath(); x.arc(pts[i][0] + nx * q, pts[i][1] + ny * q, Math.max(0.4, ww * 0.1), 0, 7); x.fill();
+    }
+  }
+  x.globalAlpha = a0;
+}
+function tcStrokes() { // every stroke of the scroll's picture, once: its points, when it is laid, its seed
+  const C = T.turn, tt = C.t, [ux, uy, uw, uh] = C.up, [sx, sy, sw, sh] = C.side, r = C.corner, strokes = [];
+  strokes.push({ pts: tcRound(ux, uy, uw, uh, r, 0.02, 0.56), t: tt.up, seed: 11 }, { pts: tcRound(ux, uy, uw, uh, r, 0.52, 1.0).concat(tcRound(ux, uy, uw, uh, r, 0, 0.06)), t: [tt.up[0] + (tt.up[1] - tt.up[0]) * 0.5, tt.up[1]], seed: 12 });
+  strokes.push({ pts: [[ux - uw * C.notch / 2, uy - uh / 2 + 15], [ux + uw * C.notch / 2, uy - uh / 2 + 15]], t: [tt.up[1] - 0.12, tt.up[1] + 0.1], seed: 13, w: 5, tail: 0.5 });
+  const arc = tcCurve(C.arrow), e = arc[arc.length - 1], pr = arc[arc.length - 6], ang = Math.atan2(e[1] - pr[1], e[0] - pr[0]), hl = C.headLen;
+  strokes.push({ pts: C.arrow, t: tt.arrow, seed: 14, w: 9, tail: 0.45 });
+  strokes.push({ pts: [[e[0] + Math.cos(ang + Math.PI - C.headOpen) * hl, e[1] + Math.sin(ang + Math.PI - C.headOpen) * hl], [e[0] + Math.cos(ang + Math.PI - C.headOpen) * hl * 0.5, e[1] + Math.sin(ang + Math.PI - C.headOpen) * hl * 0.5], e, [e[0] + Math.cos(ang + Math.PI + C.headOpen) * hl * 0.5, e[1] + Math.sin(ang + Math.PI + C.headOpen) * hl * 0.5], [e[0] + Math.cos(ang + Math.PI + C.headOpen) * hl, e[1] + Math.sin(ang + Math.PI + C.headOpen) * hl]], t: tt.head, seed: 15, w: 8, head: 0.12, tail: 0.15 });
+  strokes.push({ pts: tcRound(sx, sy, sw, sh, r, 0.02, 0.56), t: tt.side, seed: 16 }, { pts: tcRound(sx, sy, sw, sh, r, 0.52, 1.0).concat(tcRound(sx, sy, sw, sh, r, 0, 0.06)), t: [tt.side[0] + (tt.side[1] - tt.side[0]) * 0.5, tt.side[1]], seed: 17 });
+  strokes.push({ pts: [[sx - sw / 2 + 15, sy - sh * C.notch / 2], [sx - sw / 2 + 15, sy + sh * C.notch / 2]], t: [tt.side[1] - 0.12, tt.side[1] + 0.1], seed: 18, w: 5, tail: 0.5 });
+  return strokes.map((s) => ({ ...s, pts: tcCurve(s.pts) }));
+}
 function turnCard(ctx, E) {
-  cx = ctx; const t = (E.time || 0) % 2.4, u = ease(clamp((t - 0.5) / 0.8, 0, 1)) * (t < 2.1 ? 1 : 1 - ease((t - 2.1) / 0.3));
+  cx = ctx; const C = T.turn, R = C.rod, tm = (E.time || 0) % C.loop, sf = E.safe, fit = C.fit;
+  const hmax = C.foot + 16 - C.cord[1] + 10, k = Math.min((E.w - 2 * Math.max(sf.left, sf.right)) * fit[0] / (2 * (C.half + R[0])), (E.h - sf.top - sf.bottom - fit[1]) / hmax);
+  const ox = E.w / 2, oy = sf.top + (E.h - sf.top - sf.bottom - hmax * k) / 2 * 0.9 - C.cord[1] * k + 0;
   ctx.fillStyle = BLK; ctx.fillRect(0, 0, E.w, E.h);
-  const mx = E.w / 2, my = E.h * 0.42, r = Math.min(E.w * 0.32, 130);
-  const g = ctx.createRadialGradient(mx, my, r * 0.9, mx, my, r * 1.8); g.addColorStop(0, 'rgba(255,226,204,0.25)'); g.addColorStop(1, 'rgba(255,226,204,0)');
-  ctx.fillStyle = g; ctx.fillRect(mx - r * 2, my - r * 2, r * 4, r * 4);
-  ctx.fillStyle = '#e44a46'; disc(mx, my, r);
-  ctx.save(); ctx.translate(mx, my); ctx.rotate(-u * Math.PI / 2);
-  rrect(-26, -46, 52, 92, 8); ctx.fillStyle = BLK; ctx.fill(); ctx.strokeStyle = PAPER; ctx.lineWidth = 3; ctx.stroke();
-  ctx.fillStyle = PAPER; disc(0, 37, 3.2);
-  ctx.restore();
-  E.text('turn your phone', mx, my + r + 40, { size: 20, weight: '700', color: PAPER });
+  const g = ctx.createRadialGradient(E.w / 2, E.h * 1.05, 10, E.w / 2, E.h * 1.05, E.h * 0.85); g.addColorStop(0, C.sky[2] + 'cc'); g.addColorStop(0.45, C.sky[1]); g.addColorStop(1, C.sky[0]); ctx.fillStyle = g; ctx.fillRect(0, 0, E.w, E.h);
+  const key = `${k.toFixed(3)}|${E.dpr}`, a = tm >= C.fade ? 1 - ease((tm - C.fade) / (C.gone - C.fade)) : 1;
+  if (TURN.key !== key) { TURN.key = key; TURN.ink = tcStrokes(); }
+  ctx.save(); ctx.translate(ox, oy); ctx.scale(k, k);
+  ctx.save(); ctx.translate(0, C.cord[1]); ctx.rotate(C.sway[0] * Math.sin(tm / C.loop * Math.PI * 2 * C.sway[1])); ctx.translate(0, -C.cord[1]);
+  ctx.strokeStyle = 'rgba(251,238,221,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-C.half + 40, C.top - 8); ctx.lineTo(0, C.cord[1]); ctx.lineTo(C.half - 40, C.top - 8); ctx.stroke();
+  ctx.fillStyle = '#c2564a'; disc(0, C.cord[1], 3.2);
+  const pg = ctx.createLinearGradient(0, C.top, 0, C.foot); pg.addColorStop(0, T.title.paper[0]); pg.addColorStop(1, T.title.paper[1]); ctx.fillStyle = pg; ctx.fillRect(-C.half, C.top, 2 * C.half, C.foot - C.top);
+  ctx.strokeStyle = 'rgba(96,52,34,0.45)'; ctx.lineWidth = 1.5; ctx.strokeRect(-C.half + 10, C.top + 14, 2 * C.half - 20, C.foot - C.top - 28);
+  ctx.save(); ctx.beginPath(); ctx.rect(-C.half, C.top, 2 * C.half, C.foot - C.top); ctx.clip();
+  const rn = makeRng(3); ctx.globalAlpha = 0.06; ctx.fillStyle = '#6a3a1a'; for (let i = 0; i < C.grain; i++) ctx.fillRect(-C.half + rn() * 2 * C.half, C.top + rn() * (C.foot - C.top), 1 + rn() * 2, 0.8);
+  ctx.globalAlpha = a;
+  for (const s of TURN.ink) tcBrush(ctx, s.pts, ease((tm - s.t[0]) / (s.t[1] - s.t[0])), s.seed, s);
+  const [ux, uy] = C.up, [sx, sy] = C.side, dot = (x, y, u) => { ctx.globalAlpha = a * ease(u); ctx.fillStyle = BLK; disc(x, y, 3.2); };
+  dot(ux, uy + C.up[3] / 2 - 15, (tm - C.t.up[1]) / 0.2); dot(sx + C.side[2] / 2 - 15, sy, (tm - C.t.side[1]) / 0.2);
+  const [ws, wsp, wx, wy] = C.words, wu = ease((tm - C.t.words[0]) / (C.t.words[1] - C.t.words[0]));
+  ctx.globalAlpha = a * wu; ctx.font = `bold ${ws}px Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = BLK; if ('letterSpacing' in ctx) ctx.letterSpacing = ws * wsp + 'px'; ctx.fillText('TURN THE PHONE', wx, wy); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  const su = ease((tm - C.t.seal[0]) / (C.t.seal[1] - C.t.seal[0])); ctx.globalAlpha = a; if (su > 0) seal('sword', C.seal[1], C.seal[2], C.seal[0], su, 0);
+  ctx.restore(); ctx.globalAlpha = 1;
+  for (const [y, h] of [[C.top - 12, 14], [C.foot - 2, 18]]) { // the rods, dark with a pale rim as the title's
+    const x0 = -C.half - R[0], w = 2 * (C.half + R[0]);
+    ctx.fillStyle = '#1c1012'; rrect(x0, y, w, h, h / 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(251,238,221,0.5)'; ctx.stroke(); ctx.fillStyle = '#0a0709'; rrect(x0 + 4, y + 3, w - 8, h - 6, (h - 6) / 2); ctx.fill();
+  }
+  ctx.restore(); ctx.restore();
 }
 
 // =====================================================================================================================================
@@ -4576,7 +4670,6 @@ function scRagsDraw(SC) {
     line([[x - Math.cos(an) * q.l / 2, y - Math.sin(an) * q.l / 2], [x + Math.cos(an) * q.l / 2, y + Math.sin(an) * q.l / 2]], 2.2, `rgba(226,214,190,${a})`);
   }
 }
-const panelVeil = (u, d) => sstep(0, d[0] * 0.5, u) * (1 - sstep(d[0] + d[1], d[0] + d[1] + d[2], u));
 const faceDur = () => { const F = T.scene.full.face; return [F[0], F[1] + F[2] + F[3] + F[4] * 0.6, F[4] * 0.4]; };
 function scDark(SC) { // how dark the place is: the cut through the dark; the dark closing round him for the past; the hat's shadow; back to the cleft
   const C = T.scene, Q = SC.Q, t = SC.t, F = Q.fade; if (!Q.dim) return t < F[1] ? sstep(F[0], F[1], t) : 1 - sstep(F[1], F[2], t);
@@ -7664,8 +7757,8 @@ const play = {
     if (S.story && STORY.lines[NT.id] && !seenList('linesSeen').includes(NT.id)) lineBegin();
   },
   exit() { snd.hold(false); snd.setPlaying(false); RX = MX; },
-  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (!portrait(E) && !S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
-  onPause() { if (S && !S.lesson && !S.pause && !(S.duel && S.duel.over) && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
+  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (portrait(E)) this.onPause(); else if (!S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
+  onPause() { if (S) closeHeld(); this.pauseId = this.again = this.menuId = this.sealId = null; if (S && !S.lesson && !S.pause && !(S.duel && S.duel.over) && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
   pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
   render(ctx, E) {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
@@ -7701,12 +7794,13 @@ const play = {
     if (portrait(E)) return;
     if (S.card) { this.cardId = p.id; return; } // v0.11: a touch closes the seven seals, and does nothing else
     if (S.pause) { this.pickId = p.id; return; } // v0.11: a choice is made where the touch lifts
-    this.pauseId = canPause(E) && E.hit(pauseRect(E), p) ? p.id : null; this.pauseT = now; // v0.17.1: the pause answers a tap (on the lift); a touch that moves on from it is a stroke
+    if (this.pauseId == null) { this.pauseId = canPause(E) && E.hit(pauseRect(E), p) ? p.id : null; this.pauseT = now; } // v0.17.1: the pause answers a tap (on the lift); a touch that moves on from it is a stroke
     if (this.pauseId != null && ((S.down && S.heldAt < 0) || crestHeld() || (S.line && S.line.held) || S.over)) return; // a second thumb, or no stroke to be had: only its tap counts
-    if (S.duel && S.duel.over) { const R = dawnRects(E), ok = duelReady(); this.again = ok && E.hit(R.again, p) ? p.id : null; this.menuId = ok && E.hit(R.journey, p) ? p.id : null; return; } // v0.30: the duel's card: AGAIN and ROAD
+    if (S.duel && S.duel.over) { if (this.again != null || this.menuId != null) return; const R = dawnRects(E), ok = duelReady(); this.again = ok && E.hit(R.again, p) ? p.id : null; this.menuId = ok && E.hit(R.journey, p) ? p.id : null; return; } // v0.43: a second finger does nothing // v0.30: the duel's card: AGAIN and ROAD
     if (crestHeld()) { crestCut(); return; } // v0.15: a touch only ends the crest's moment (after its lock), and only ends the night's line
     if (S.line && S.line.held) { lineCut(); return; }
     if (S.over) { // the dawn: only its two buttons and its seal answer
+      if (this.again != null || this.menuId != null || this.sealId != null) return; // v0.43: a second finger does nothing
       const ready = dawnReady(), R = dawnRects(E), sr = sealRect(E, this.view);
       this.again = ready && E.hit(R.again, p) ? p.id : null; this.menuId = ready && E.hit(R.journey, p) ? p.id : null; this.sealId = ready && sr && E.hit(sr, p) ? p.id : null; return;
     }
@@ -7714,7 +7808,7 @@ const play = {
     if (S.down) { if (S.heldAt < 0) return; closeHeld(); } // one thumb at a time
     this.shuId = E.hit(shuRect(E, this.view), p) ? p.id : null; // v0.37: begun on the shuriken: its tap is bullet time's
     this.p2Id = p2Shown() && E.hit(p2Rect(E, this.view), p) ? p.id : null; // v0.38: begun on the second button
-    S.pid = p.id; const q = toStage(this.view, p); strokeDown(q.x, q.y);
+    S.pid = p.id; const q = toStage(this.view, p); strokeDown(q.x, q.y, this.shuId != null || this.p2Id != null);
   },
   onPointerMove(p) {
     if (p.id === this.pauseId && Math.hypot(p.x - p.startX, p.y - p.startY) >= T.tap.px) this.pauseId = null;
@@ -7740,18 +7834,18 @@ const play = {
       fromBtn = true;
     }
     if (S.duel && S.duel.over) { // v0.30: AGAIN begins the duel at once; ROAD goes back to the road
-      const R = dawnRects(E), a = this.again, m = this.menuId; this.again = this.menuId = null;
-      if (m === p.id && on(R.journey)) E.setScene('journey'); else if (a === p.id && on(R.again)) E.setScene('play', { duel: true });
+      const R = dawnRects(E), a = this.again, m = this.menuId; // v0.43: only the finger that owns the pending tap settles or clears it
+      if (m === p.id) { this.menuId = null; if (on(R.journey)) E.setScene('journey'); } else if (a === p.id) { this.again = null; if (on(R.again)) E.setScene('play', { duel: true }); }
       if (S.down && p.id === S.pid) { S.pid = null; strokeUp(fromBtn, p.id === this.shuId, p.id === this.p2Id); }
       return;
     }
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.lesson && S.lesson.skipId === p.id) { S.lesson.skipId = null; if (!p.cancelled && E.hit(lessonSkip(E), p)) lessonEnd(); return; } // v0.7
     if (S.over) { // v0.11: a touch that is not on a button or the seal does nothing
-      const R = dawnRects(E), sr = sealRect(E, this.view), a = this.again, m = this.menuId, sl = this.sealId; this.again = this.menuId = this.sealId = null;
-      if (m === p.id && on(R.journey)) E.setScene('journey');
-      else if (a === p.id && on(R.again)) E.setScene('play', { story: S.story });
-      else if (sl === p.id && sr && on(sr)) S.card = { at: now };
+      const R = dawnRects(E), sr = sealRect(E, this.view), a = this.again, m = this.menuId, sl = this.sealId; // v0.43: only the finger that owns the pending tap settles or clears it
+      if (m === p.id) { this.menuId = null; if (on(R.journey)) E.setScene('journey'); }
+      else if (a === p.id) { this.again = null; if (on(R.again)) E.setScene('play', { story: S.story }); }
+      else if (sl === p.id) { this.sealId = null; if (sr && on(sr)) S.card = { at: now }; }
       return;
     }
     if (!S.down || p.id !== S.pid) return;
