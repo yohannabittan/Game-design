@@ -2,6 +2,30 @@
 
 Found in conversation with the designer on 2026-12-01; their words are in `concept-v2.md` ("The story, in the designer's words" and "The story, turned"). This page is the working spine: what is settled, how it is told, and what is still open. Nothing here is built yet.
 
+## The story, seen two ways (the designer, 2026-12-22)
+
+After playing all seven nights (`ronin-v71`), and a page that laid the story out as it is told today (`sketches/story-so-far.html`): "I think we need to think about it differently." This section is the newest word and wins over anything below it that disagrees. Nothing here is built.
+
+**The designer's words:**
+
+- "The history 20 years ago, he thinks it's the boy grown sending his men to kill him despite what he sacrificed, mercy telling is that he still needs to defeat vengeance with mercy, take responsibility for his past as a warrior and face the facts, hoping to cure the sickness of hate. Whereas the vengeance side is his ego coming back and bringing hate again."
+- "I think the cut can be a hint: why does it feel familiar. Maybe in the mercy side he can see it clearly, I taught that cut, that's my cut, and maybe in the ego vengeance side he thinks what a pale imitation from a lesser swordsman."
+- "In the images maybe in the mercy side he inspects the blade and sees the crest, and in the ego vengeance side he smashes the blade and shatters it. And the pictures should reflect different scenes, not just different words."
+- "It's in the first boss duel that in the mercy side his student apologizes and explains he was blinded by hate but now can see clearly and his other students are still blind, and then maybe you can unlock that student in the future when you do it mercy style, or at least their weapon; maybe mercy is needed to get their weapon. And the vengeance style he stays blinded and doesn't even notice, or only notices too late, or only notices on the last night."
+- "The final boss fight, if he has vengeance until then, is himself, because he killed his students, he had the only man he respected suicide etc."
+- "Maybe the theatre is about the different ways to tell the story, which is a meta point."
+
+**What this changes (the orchestrator's reading, to be corrected):**
+
+- **The truth is no longer a twist everyone is handed on night 4.** Who the men are is something mercy lets him see and vengeance keeps him from seeing. The path decides what he understands, so the tellings become two different stories of the same road: clarity and blindness.
+- **A telling is its own scene, with its own picture,** where today it is other words on the same picture.
+- **The first student's duel is where mercy is answered:** spared, the student speaks. Cut down, he says nothing and the ronin learns nothing.
+- **Mercy may be what opens a student's weapon** (or the student himself, later).
+- **Vengeance ends facing himself.** What mercy's last night holds has not been said.
+- **The theatre is where the game admits there is more than one telling.**
+
+**Still to be said by the designer:** what the plain telling (a night only survived) shows where mercy sees and vengeance breaks; what counts as "vengeance until then" when each night is judged by itself; what waits at the end of the mercy road; whether the boy is ever met.
+
 ## Who he is
 
 The greatest swordsman in the land, once sword-master to a great house, now an older man who has lived alone for many years.
