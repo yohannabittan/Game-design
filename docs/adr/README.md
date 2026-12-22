@@ -45,3 +45,4 @@ How: copy `templates/adr.md` to `docs/adr/NNNN-short-title.md` with the next num
 | [0024](0024-arena-split-into-modules.md) | Arena's game.js is split into core modules by layer and feature modules by feature, landed by three-way merge, so builders can run in parallel (amends 0007 for Arena) | accepted |
 | [0025](0025-landscape-stage-per-game.md) | A landscape game may set its own stage size; 640 by 360 stays the default (amends 0013) | accepted |
 | [0026](0026-audio-resumes-whenever-not-running.md) | The engine resumes audio whenever the context is not running (iOS reports `interrupted` after a call) | accepted |
+| [0027](0027-share-sheet-with-copy-fallback.md) | E.share hands a player's words to the phone's share sheet, with the Export scene's copy panel behind it | accepted |

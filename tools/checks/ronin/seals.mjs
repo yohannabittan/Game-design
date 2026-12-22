@@ -35,7 +35,8 @@ export default async function (t) {
     const all = [D.R.again, D.R.journey, D.s].map((r) => [r.x, r.y, r.x + r.w, r.y + r.h]), over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     t.ok(`${w}x${h}: again and journey are 44 px, on the screen, clear of the seal and of each other`, [D.R.again, D.R.journey].every((r) => r.w >= 44 && r.h >= 44 && r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h) && !over(all[0], all[2]) && !over(all[1], all[2]) && !over(all[0], all[1]), JSON.stringify(D));
     if (w === 667) { await g.close(); continue; } // the rest once, at 844x390
-    for (const [x, y] of [[w / 2, h / 2], [w / 2, 60], [w - 40, 30], [40, 40]]) { await g.tap(x, y); await g.frames(2); }
+    // v0.44: the top-left corner holds the feedback card at a won dawn, so the stray touch on the left is lower down
+    for (const [x, y] of [[w / 2, h / 2], [w / 2, 60], [w - 40, 30], [40, 150]]) { await g.tap(x, y); await g.frames(2); }
     await g.stroke(200, 200, [[0, 0, 0], [3, 200, 30]]); await g.frames(2);
     t.ok(`${w}x${h}: at dawn, touches and a stroke that are not on a button or the seal do nothing`, await P(g, () => E.sceneName === 'play' && S.over && !S.card), '');
     await tapR(g, D.s); await g.frames(2);

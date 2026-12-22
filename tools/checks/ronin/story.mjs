@@ -69,7 +69,7 @@ export default async function (t) {
   for (const n of [4, 2]) { t.ok(`night ${n} again from the road`, await goNight(g, n)); t.ok(`night ${n}'s second entry: no line`, !(await st(g)).line); await toJourney(g); }
   const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
   t.eq('no console errors (the lines)', g.errors(), []); await g.close();
-  t.ok('stored as version 13 (v0.16; v0.19: 11, the marks; v0.29: 12, the smith; v0.30: 13, the duel)', stored.__v === 13, JSON.stringify(stored));
+  t.ok('stored as version 14 (v0.16; v0.19: 11, the marks; v0.29: 12, the smith; v0.30: 13, the duel; v0.44: 14, the friends\' answers)', stored.__v === 14, JSON.stringify(stored));
   g = await open(t, { raw: stored }); // the page opened again on the save as stored
   t.ok('after a reload, night 1 from the road', await goNight(g, 1));
   t.ok('after a reload: no line', !(await st(g)).line);

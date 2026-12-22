@@ -118,7 +118,7 @@ export default async function (t) {
   // open; there every stroke counts as in the fight and the line names it (MERCY, ARMOUR FIRST, THE END); then the fight; a second try: none
   {
     const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v12() }); await duelFrom(g);
-    t.eq('a v12 save loads as v13 with duels {} and duelSeen [] and nothing lost', await stored(g).then((s) => [s.__v, s.data.duelSeen, s.data.duels['4'].tries, s.data.wear, s.data.nights['3'].seals]), [13, [], 1, { sword: 'e1' }, { void: 'wind' }]);
+    t.eq('a v12 save loads as the newest version (14) with duels {} and duelSeen [] and nothing lost', await stored(g).then((s) => [s.__v, s.data.duelSeen, s.data.duels['4'].tries, s.data.wear, s.data.nights['3'].seals]), [14, [], 1, { sword: 'e1' }, { void: 'wind' }]);
     let d = await D(g); t.eq('his guard in the lessons: two marks', [d.guard, d.gmax], [2, 2]);
     await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'rush' && d.t > 0.05; }, 400); d = await D(g);
     t.eq('the first blow is the lesson\'s, a rush slowed, and it says WAIT', [d.tk, d.line && d.line[0]], ['lesson', 'WAIT']);

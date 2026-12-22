@@ -23,6 +23,16 @@ const TUNING = {
     brush: { w: 7, dry: 5, head: 0.04, tail: 0.3, rough: 0.12 }, up: [-34, 204, 80, 136], side: [18, 432, 136, 80], corner: 15, notch: 0.34,
     arrow: [[36, 152], [90, 178], [114, 252], [100, 322], [60, 366]], headLen: 40, headOpen: 0.5, words: [15, 0.12, -26, 548], seal: [52, 92, 552], grain: 240,
     sky: ['#0a0709', '#3a0914', '#a91d27'] },
+  // v0.44, the friends' kit (screen px unless said). wait: a chosen star or the last answer shows this long before the card moves on; offers:
+  // how often the dawn's strip may offer itself; pick: how many of the first question's chips at once; design: the scroll is laid out on a
+  // screen at least this wide and this tall, scaled to the phone; scroll: its paper's side margin, widest, top and foot (design units);
+  // chip: the chips' columns, gap, height; big: the third question's buttons; star: the card's stars (radius, step) and the small row under THANK
+  // YOU; strip: the dawn's small card (width, height, its paper's distance from the safe area's left and top, a star's radius and its touch
+  // each way, "not now"'s touch width, the heading line's middle below the paper's top); read: how long the card must have been fully drawn
+  // to count as an offer;
+  // about: the title's button, its gap from Sound, and its red dot's radius
+  friends: { wait: 0.3, offers: 2, pick: 3, design: [700, 402], scroll: { side: 16, max: 860, top: 58, foot: 22 }, chip: { cols: 4, gap: 10, h: 62 }, big: { h: 112 },
+    star: { r: 36, step: 104, small: 17, smallStep: 46 }, strip: { w: 228, h: 66, left: 10, top: 6, r: 13, step: 44, no: 70, line: 15 }, read: 1, about: { w: 90, gap: 8, dot: 5 } },
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
   over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
   pause: { w: 52, h: 44, pad: 10, top: 6, veil: 0.74, bw: 200, bh: 50, row: 62, cap: 21 }, // v0.11: the pause button top right (screen pixels from the safe edge), its veil, and its three choices' boxes; the dawn's two buttons share bw and bh
@@ -814,6 +824,20 @@ const STORY = {
     ['past-punished', 'FOR YOUR MERCY, THEY PAID.'],
     ['past-vow', 'THEY SWORE TO KILL THEIR MASTER.'],
   ] },
+};
+// v0.44: every word a friend reads in the about scroll, the feedback card, the dawn's strip and the message they send (drafts, the
+// designer's to change). A chip is [its label, the brushed picture beside it].
+const FRIENDS = {
+  about: { button: 'ABOUT', lines: ['RONIN IS STILL BEING MADE.', 'SEVEN NIGHTS. ONE BLADE. ONE THUMB.', 'YOU ARE AMONG THE FIRST TO PLAY IT.'], tell: 'TELL US',
+    keep: 'KEEP IT ON YOUR PHONE', steps: [['share', 'TAP SHARE'], ['plus', 'ADD TO HOME SCREEN'], ['home', 'OPEN RONIN FROM ITS ICON']], offline: 'IT PLAYS WITHOUT A CONNECTION.', before: 'DO IT BEFORE YOU PLAY: YOUR PROGRESS STAYS WITH THE ICON.' },
+  back: 'back', how: 'HOW WAS IT?', notNow: 'not now', thanks: 'THANK YOU', now: 'NOW SEND IT TO US', send: 'SEND IT', more: 'TELL US MORE FIRST', done: 'done', skip: 'skip', next: 'NEXT', of: 'OF',
+  addWord: 'ADD A WORD OF YOUR OWN IN THE MESSAGE.', bye: 'WE READ EVERY ONE.',
+  q: [
+    { key: 'enjoy', title: 'WHAT DID YOU ENJOY MOST?', hint: 'PICK UP TO THREE', chips: [['CUTTING THEM DOWN', 'slash'], ['DISARMING THEM', 'disarm'], ['SLOWING TIME', 'slow'], ['THE POWERS', 'flame'], ['THE BOSS DUEL', 'duel'], ['THE STORY', 'scroll'], ['HOW IT LOOKS', 'eye'], ['HOW IT SOUNDS', 'bell']] },
+    { key: 'spoil', title: 'WHAT SPOILED IT?', hint: 'PICK ANY, OR NOTHING', none: 'NOTHING', chips: [['TOO HARD'], ['TOO EASY'], ["I DIDN'T KNOW WHAT TO DO"], ["MY CUTS DIDN'T LAND"], ['IT GOT REPETITIVE'], ['SOMETHING BROKE'], ['NOTHING']] },
+    { key: 'again', title: 'WOULD YOU PLAY IT AGAIN?', hint: 'ONE TOUCH', chips: [['YES'], ['MAYBE'], ['NO']] },
+  ],
+  msg: { stars: 'stars', five: 'of 5', enjoy: 'enjoyed', spoil: 'spoiled it', again: 'again', seals: 'seals', night: 'night', last: 'last night', fell: 'fell', home: 'sent home' },
 };
 // v0.16: the memories, each a run of panels kept at a stop on the road (its index) and earned by what the save already holds. road: the stop
 // whose first-arrival painting it is. The scroll's two paintings (Art Pack 42b); the code-drawn scrolls are the fallback.
@@ -4039,7 +4063,7 @@ function tcBrush(x, pts, p, seed, o) { // one brushed stroke laid up to progress
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const L = cum[cum.length - 1], Sx = L * clamp(p, 0, 1), B = T.turn.brush, w = o.w || B.w, head = o.head || B.head, tail = o.tail || B.tail;
   const prof = (u) => 0.3 + 0.7 * Math.min(Math.sin(clamp(u / head, 0, 1) * Math.PI / 2), Math.pow(clamp((1 - u) / tail, 0, 1), 0.6));
-  const a0 = x.globalAlpha; x.fillStyle = BLK;
+  const a0 = x.globalAlpha; x.fillStyle = o.col || BLK;
   for (let i = 0; i < pts.length && cum[i] <= Sx; i++) {
     const u = cum[i] / L, ww = w * prof(u), a = pts[Math.min(i + 1, pts.length - 1)], b = pts[Math.max(i - 1, 0)], tx = a[0] - b[0], ty = a[1] - b[1], tl = Math.hypot(tx, ty) || 1, nx = -ty / tl, ny = tx / tl;
     const rough = 1 - B.rough + 0.3 * tcNoise(cum[i] * 0.35, seed), off = (tcNoise(cum[i] * 0.05, seed + 3) - 0.5) * w * 0.12;
@@ -7748,7 +7772,7 @@ const play = {
   enter(E, o = {}) {
     EN = E; if (o.lesson) NT = NIGHTS[0]; // v0.7: the lesson is on night 1's rooftop
     if (o.duel) NT = NIGHTS[T.duel.stop - 1]; // v0.30: the duel is fought on its stop's ground
-    artLoad(); this.view = fit(E); this.again = null; this.menuId = null; this.pickId = null; this.cardId = null; this.state = newRun(!o.duel && !o.lesson); snd.init(); snd.hold(false); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
+    artLoad(); FR = null; this.view = fit(E); this.again = null; this.menuId = null; this.pickId = null; this.cardId = null; this.strip = null; this.state = newRun(!o.duel && !o.lesson); snd.init(); snd.hold(false); snd.setPlaying(true); updRonin(0); E.save.set('last', NT.id);
     INC.flakes = []; INC.burnt = 0; INC.at = 0; // v0.11: nothing of the night left by "again" falls into this one
     if (o.duel) { S.waves = []; S.pending = []; S.clock = 1e9; S.duel = duelBegin(); } // v0.30: one man, no incense, no waves
     else if (o.lesson) S.lesson = lessonBegin();
@@ -7756,12 +7780,25 @@ const play = {
     S.story = !!o.story && !o.lesson; // v0.15: entered the player's way (the road, the lesson's end, again): the story's beats run
     if (S.story && STORY.lines[NT.id] && !seenList('linesSeen').includes(NT.id)) lineBegin();
   },
-  exit() { snd.hold(false); snd.setPlaying(false); RX = MX; },
-  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (portrait(E)) this.onPause(); else if (!S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } }, // held upright, the night waits; v0.11: paused, nothing moves
-  onPause() { if (S) closeHeld(); this.pauseId = this.again = this.menuId = this.sealId = null; if (S && !S.lesson && !S.pause && !(S.duel && S.duel.over) && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
+  exit() { FR = null; snd.hold(false); snd.setPlaying(false); RX = MX; },
+  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (portrait(E)) this.onPause(); else if (!S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } // held upright, the night waits; v0.11: paused, nothing moves
+    frStep(); this.stripOffer(); this.stripRead(dt, E); },
+  stripOffer() { // v0.44: at a won dawn, once its buttons are up, the card may offer itself; decided once for that dawn
+    const D = S.dawn; if (!D || D.lost || D.strip != null || S.duel || S.lesson || FR || !dawnReady() || S.memNote || (D.tells && D.tells.length)) return; // a memory's notice has the same ground: after it
+    D.strip = frOffer(); D.read = 0;
+  },
+  stripRead(dt, E) { // an offer counts once the card has been fully drawn (its fade over) for T.friends.read; a dawn left before that counts nothing
+    const D = S.dawn; if (!D || !D.strip || D.counted || FR || S.card || portrait(E) || !dawnReady() || now - S.overAt - T.over.wait < 0.3) return;
+    D.read += dt; if (D.read >= T.friends.read) this.stripCount();
+  },
+  stripCount() { if (!S.dawn.counted) { S.dawn.counted = true; frKeep({ offers: frKept().offers + 1 }); } },
+  stripRects(E) { return S.dawn && S.dawn.strip && dawnReady() ? frStripRects(E) : null; }, // the checks' names for the strip and the card over a dawn
+  cardRects(E) { return FR ? frRects(E) : null; }, card: () => FR && { ...FR },
+  onPause() { if (S) closeHeld(); if (FR) FR.down = null; this.pauseId = this.again = this.menuId = this.sealId = this.strip = null; if (S && !S.lesson && !S.pause && !(S.duel && S.duel.over) && !dawnReady() && !scOn() && !p4On() && !crestHeld()) this.pauseNow(); }, // v0.12 B: hidden mid-scene, it waits where it was // v0.11: the page hidden or the phone locked (held upright too: turned back, the pause shows)
   pauseNow() { closeHeld(); S.pause = { at: now }; this.pickId = null; snd.hold(true); }, // a stroke in hand ends as if the thumb had been lifted by the phone: what it cut stays cut
   render(ctx, E) {
     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
+    if (FR) { frDraw(ctx, E); return; } // v0.44: the card over the dawn
     const P = S.pause, sk = S.shake; if (P) S.shake = 0; // paused: the picture holds still
     if (T.perfLog.on && !S.over && !P) perfTick(S.fighters.length);
     WORK.dark = WORK.runs = WORK.re = WORK.rims = WORK.md = 0;
@@ -7775,6 +7812,7 @@ const play = {
     if (dawnReady()) { // v0.11: again and journey, bottom right and left, inside the safe area
       const R = dawnRects(E), al = clamp((now - S.overAt - T.over.wait) / 0.3, 0, 1);
       inkButton(ctx, E, R.journey, 'journey', al); inkButton(ctx, E, R.again, 'again', al);
+      if (S.dawn && S.dawn.strip) frStripDraw(ctx, E, al);
     }
     if (P) pauseDraw(ctx, E); else if (canPause(E)) inkButton(ctx, E, pauseRect(E), 'I I', 0.9);
     if (S.card) sealCard(ctx, E, this.view, heldOn(NT.id));
@@ -7792,6 +7830,7 @@ const play = {
   onPointerDown(p, E) {
     snd.init();
     if (portrait(E)) return;
+    if (FR) { frDown(p, E); return; } // v0.44
     if (S.card) { this.cardId = p.id; return; } // v0.11: a touch closes the seven seals, and does nothing else
     if (S.pause) { this.pickId = p.id; return; } // v0.11: a choice is made where the touch lifts
     if (this.pauseId == null) { this.pauseId = canPause(E) && E.hit(pauseRect(E), p) ? p.id : null; this.pauseT = now; } // v0.17.1: the pause answers a tap (on the lift); a touch that moves on from it is a stroke
@@ -7800,7 +7839,8 @@ const play = {
     if (crestHeld()) { crestCut(); return; } // v0.15: a touch only ends the crest's moment (after its lock), and only ends the night's line
     if (S.line && S.line.held) { lineCut(); return; }
     if (S.over) { // the dawn: only its two buttons and its seal answer
-      if (this.again != null || this.menuId != null || this.sealId != null) return; // v0.43: a second finger does nothing
+      if (this.again != null || this.menuId != null || this.sealId != null || this.strip) return; // v0.43: a second finger does nothing
+      const on = dawnReady() && S.dawn && S.dawn.strip ? frStripAt(E, p) : null; if (on) { this.strip = { id: p.id, on }; return; } // v0.44
       const ready = dawnReady(), R = dawnRects(E), sr = sealRect(E, this.view);
       this.again = ready && E.hit(R.again, p) ? p.id : null; this.menuId = ready && E.hit(R.journey, p) ? p.id : null; this.sealId = ready && sr && E.hit(sr, p) ? p.id : null; return;
     }
@@ -7818,6 +7858,7 @@ const play = {
   onPointerUp(p, E) {
     const on = (r) => !p.cancelled && E.hit(r, p) && E.hit(r, { x: p.startX, y: p.startY }); // began and lifted on it
     let fromBtn = false;
+    if (FR) { frUp(p, E); return; } // v0.44
     if (S.card) { if (p.id === this.cardId) { S.card = null; this.cardId = null; } return; }
     if (S.pause) {
       if (p.id !== this.pickId) return; this.pickId = null;
@@ -7842,6 +7883,12 @@ const play = {
     if (endTap(p, E)) return; // v0.4 B: a tap after the first second finishes the ending at once
     if (S.lesson && S.lesson.skipId === p.id) { S.lesson.skipId = null; if (!p.cancelled && E.hit(lessonSkip(E), p)) lessonEnd(); return; } // v0.7
     if (S.over) { // v0.11: a touch that is not on a button or the seal does nothing
+      const q = this.strip; if (q && q.id === p.id) { // v0.44: a star opens the card at THANK YOU; "not now" folds the strip away
+        this.strip = null; if (p.cancelled || !S.dawn.strip || frStripAt(E, p) !== q.on) return;
+        S.dawn.strip = false;
+        if (q.on === 'notnow') { this.stripCount(); frKeep({ refused: frKept().refused + 1 }); return; }
+        const n = +q.on[4]; frKeep({ stars: n, answered: true }); FR = frNew('dawn', 'card', 'thanks', n); return;
+      }
       const R = dawnRects(E), sr = sealRect(E, this.view), a = this.again, m = this.menuId, sl = this.sealId; // v0.43: only the finger that owns the pending tap settles or clears it
       if (m === p.id) { this.menuId = null; if (on(R.journey)) E.setScene('journey'); }
       else if (a === p.id) { this.again = null; if (on(R.again)) E.setScene('play', { story: S.story }); }
@@ -8349,7 +8396,7 @@ const journey = {
     }
     const back = () => jBackDraw(E, ctx);
     back();
-    const l = jLesson(E); E.roundRect(l.x, l.y, l.w, l.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('lesson', l.x + l.w / 2, l.y + l.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.7
+    const l = jLesson(E); E.roundRect(l.x, l.y, l.w, l.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('tutorial', l.x + l.w / 2, l.y + l.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.7
     const m = jSmith(E); E.roundRect(m.x, m.y, m.w, m.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text('smith', m.x + m.w / 2, m.y + m.h / 2, { size: 15, weight: '700', color: PAPER }); // v0.29
     const W = this.walk;
     if (this.show) roadPast(ctx, E, v, this.show.i, this.show.t);
@@ -8601,9 +8648,295 @@ const smith = {
     him: () => smith.held || null, forge: () => ({ ok: FORGE.ok, bad: FORGE.bad }), ready: (id) => swordReady(id), SMITH, SWORDS },
 };
 
+// =====================================================================================================================================
+// v0.44 (prd-v0.44.md), the friends' kit: the about scroll (from the title), the feedback card (the same scroll) and the small card that offers
+// it at a won dawn (the "strip" in the names). The words are FRIENDS, the numbers T.friends. FR is the scroll while it is up, else null: from the title it is the
+// `friends` scene (so none of the title's tabs sit on it), from the dawn it is a layer of `play` (so the dawn stays as it was). Its widgets
+// are one list (frLayout) that the drawing and the touch both read. Every touch is a finger that began and lifted on the same thing; a second
+// finger does nothing. A scroll is drawn once per state into its own canvas.
+// =====================================================================================================================================
+let FR = null, BUILD = '';
+const frKept = () => { const o = okObj(EN.save.get('friends', null)) || {}; return { stars: +o.stars || 0, enjoy: Array.isArray(o.enjoy) ? o.enjoy : [], spoil: Array.isArray(o.spoil) ? o.spoil : [], again: typeof o.again === 'string' ? o.again : '', offers: +o.offers || 0, refused: +o.refused || 0, answered: !!o.answered, seen: !!o.seen }; };
+const frKeep = (patch) => EN.save.set('friends', Object.assign(frKept(), patch));
+const frOffer = () => { const k = frKept(); return !k.answered && k.offers < T.friends.offers; }; // left untouched counts as "not now": T.friends.offers in all
+const frStandalone = () => navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+function frBuildName() { // the build's number, from the cache its service worker keeps (the release channel has its own name for it)
+  if (window.caches) caches.keys().then((ks) => { const n = ks.map((k) => /^ronin-v(\d+)$/.exec(k)).filter(Boolean).map((m) => +m[1]); if (n.length) BUILD = 'v' + Math.max(...n); }).catch(() => {});
+}
+function frNew(from, view, level, stars = 0) {
+  frBuildName();
+  const k = frKept(), held = (i) => k[FRIENDS.q[i].key].filter((l) => FRIENDS.q[i].chips.some((c) => c[0] === l)); // what the save holds: to send, or to change
+  return { from, view, level, stars: stars || k.stars, enjoy: held(0), spoil: held(1), again: FRIENDS.q[2].chips.some((c) => c[0] === k.again) ? k.again : '', goAt: 0, goTo: '', down: null, seal: EN.time, sending: false };
+}
+const frGo = (level) => { FR.level = level; FR.goAt = 0; FR.seal = EN.time; };
+function frStep() { if (FR && FR.goAt && EN.time >= FR.goAt) frGo(FR.goTo); }
+function frClose(E) {
+  const from = FR.from; FR = null;
+  if (from === 'title') E.setScene('menu');
+}
+function frView(E) { // the scroll's screen: its scale, its origin, and its size in design units
+  const s = E.safe, uw = E.w - s.left - s.right, uh = E.h - s.top - s.bottom, [dw, dh] = T.friends.design, k = Math.min(uw / dw, uh / dh), W = uw / k, C = T.friends.scroll, pw = Math.min(W - 2 * C.side, C.max);
+  return { k, ox: s.left, oy: s.top + (uh - dh * k) / 2, W, H: dh, G: { x: (W - pw) / 2, y: C.top, w: pw, h: dh - C.foot - C.top, bot: dh - C.foot } };
+}
+function frLayout(E) { // every thing that answers a touch: { id, x, y, w, h } in design units, with what it takes to draw it
+  const V = frView(E), G = V.G, W = V.W, C = T.friends, out = [], add = (id, x, y, w, h, o) => out.push(Object.assign({ id, x, y, w, h }, o)), mid = W / 2;
+  if (FR.level !== 'bye') add('back', 8, 6, 72, 48, { kind: 'dark', label: FRIENDS.back });
+  else add('bye', 0, 0, W, V.H, {});
+  if (FR.view === 'about') {
+    const lw = clamp(W * 0.27, 196, 236);
+    if (frStandalone()) add('tell', mid - 100, G.bot - 82, 200, 52, { kind: 'ink', label: FRIENDS.about.tell, size: 18 });
+    else add('tell', G.x + 34, G.bot - 66, Math.min(lw, 190), 48, { kind: 'ink', label: FRIENDS.about.tell, size: 17 });
+    return out;
+  }
+  const L = FR.level, ix = G.x + 30, iw = G.w - 60, iy = G.y + 18;
+  if (L === 'stars') {
+    const step = Math.min(C.star.step, (iw - 20) / 5), h = Math.max(C.star.r + 8, 22), cy = G.y + G.h * 0.6;
+    for (let i = 0; i < 5; i++) add('star' + (i + 1), mid + (i - 2.5) * step, cy - h, step, 2 * h, {});
+  } else if (L === 'thanks') {
+    const bw = Math.min(220, (iw - 40) / 2), y = G.y + G.h - 112;
+    add('send', mid - bw - 12, y, bw, 52, { kind: 'ink', label: FRIENDS.send, size: 18 });
+    add('more', mid + 12, y, bw, 52, { kind: 'line', label: FRIENDS.more, size: 16 });
+    add('done', mid - 40, G.bot - 52, 80, 48, { kind: 'small', label: FRIENDS.done });
+  } else if (L === 'send') {
+    add('send', mid - 130, G.y + 130, 260, 60, { kind: 'ink', label: FRIENDS.send, size: 21 });
+    add('done', mid - 40, G.bot - 64, 80, 48, { kind: 'small', label: FRIENDS.done });
+  } else if (L !== 'bye') {
+    const n = +L[1], Q = FRIENDS.q[n - 1], by = G.bot - 70;
+    if (n === 3) { const bw = (iw - 40) / 3; Q.chips.forEach(([label], i) => add('chip' + i, ix + i * (bw + 20), iy + 98, bw, C.big.h, { kind: 'big', label, on: FR.again === label })); }
+    else {
+      const { cols, gap, h } = C.chip, cw = (iw - gap * (cols - 1)) / cols;
+      Q.chips.forEach(([label, pic], i) => { const pos = label === Q.none ? 7 : i; add('chip' + i, ix + (pos % cols) * (cw + gap), iy + 88 + Math.floor(pos / cols) * (h + gap), cw, h, { kind: 'chip', label, pic, on: FR[Q.key].includes(label) }); });
+      add('next', ix + iw - 170, by, 170, 48, { kind: 'ink', label: FRIENDS.next, size: 17 });
+    }
+    add('skip', ix - 8, by, 80, 48, { kind: 'small', label: FRIENDS.skip });
+  }
+  return out;
+}
+const frScreen = (E, r) => { const V = frView(E); return { x: V.ox + r.x * V.k, y: V.oy + r.y * V.k, w: r.w * V.k, h: r.h * V.k }; };
+const frRects = (E) => Object.fromEntries(frLayout(E).map((r) => [r.id, frScreen(E, r)])); // screen px, for the checks
+function frAt(E, x, y) { // what is under a finger: a small thing's touch is at least 44 px each way
+  const V = frView(E), px = (x - V.ox) / V.k, py = (y - V.oy) / V.k, m = 44 / V.k, L = frLayout(E);
+  for (let i = L.length - 1; i >= 0; i--) { const r = L[i], ex = Math.max(0, (m - r.w) / 2), ey = Math.max(0, (m - r.h) / 2); if (r.id === 'bye' || (px >= r.x - ex && px <= r.x + r.w + ex && py >= r.y - ey && py <= r.y + r.h + ey)) return r.id; }
+  return null;
+}
+function frDown(p, E) { p.fr = true; if (!portrait(E) && !FR.down) FR.down = { id: p.id, on: frAt(E, p.startX, p.startY) }; }
+function frUp(p, E) {
+  p.fr = true; const d = FR.down; if (!d || d.id !== p.id) return; FR.down = null;
+  if (p.cancelled || portrait(E) || !d.on || frAt(E, p.x, p.y) !== d.on) return;
+  frAct(E, d.on);
+}
+function frAct(E, id) {
+  const L = FR.level;
+  if (FR.goAt) return; // the card is on its way to the next
+  if (id === 'back') { // a step back up the card; from its first, out to where it was opened from
+    const prev = { q1: 'thanks', q2: 'q1', q3: 'q2', send: 'q3' }[L];
+    if (FR.view === 'card' && prev) frGo(prev);
+    else if (FR.view === 'card' && FR.from === 'title') { FR.view = 'about'; frGo(''); } else frClose(E);
+    return;
+  }
+  if (id === 'done' || id === 'bye') { if (FR.view === 'card' && FR.from === 'title') { FR.view = 'about'; frGo(''); } else frClose(E); return; }
+  if (FR.view === 'about') { if (id === 'tell') { Object.assign(FR, frNew('title', 'card', 'stars')); } return; }
+  if (id.startsWith('star')) { FR.stars = +id[4]; frKeep({ stars: FR.stars, answered: true }); FR.goAt = E.time + T.friends.wait; FR.goTo = 'thanks'; }
+  else if (id === 'more') frGo('q1');
+  else if (id === 'send') frSend(E);
+  else if (id === 'next' || id === 'skip') {
+    const n = +L[1], key = FRIENDS.q[n - 1].key;
+    if (id === 'skip') { FR[key] = key === 'again' ? '' : []; frKeep({ [key]: FR[key] }); }
+    frGo(n < 3 ? 'q' + (n + 1) : 'send');
+  } else if (id.startsWith('chip')) {
+    const Q = FRIENDS.q[+L[1] - 1], label = Q.chips[+id.slice(4)][0];
+    if (Q.key === 'again') { FR.again = label; FR.goAt = E.time + T.friends.wait; FR.goTo = 'send'; }
+    else {
+      let a = FR[Q.key];
+      if (a.includes(label)) a = a.filter((q) => q !== label);
+      else if (label === Q.none) a = [label];
+      else { a = a.filter((q) => q !== Q.none).concat(label); if (Q.key === 'enjoy') a = a.slice(-T.friends.pick); }
+      FR[Q.key] = a;
+    }
+    frKeep({ [Q.key]: FR[Q.key] });
+  }
+}
+function frMessage(E) { // the message a friend sends: a line each, one with no answer left out
+  const M = FRIENDS.msg, low = (a) => a.map((q) => q.toLowerCase()).join(', ');
+  const seals = NIGHTS.map((N) => [N.id, bestSeal(N.id)]).filter(([, k]) => k).map(([id, k]) => `${M.night} ${id} ${k}`);
+  const last = EN.ledger.entries.filter((q) => q.k === 'result').pop(), d = last && last.d;
+  return [
+    `Ronin ${E.releaseVersion || BUILD || 'dev'} (${E.channel}), ${E.w}x${E.h}`,
+    FR.stars && `${M.stars}: ${FR.stars} ${M.five}`,
+    FR.enjoy.length && `${M.enjoy}: ${low(FR.enjoy)}`,
+    FR.spoil.length && `${M.spoil}: ${low(FR.spoil)}`,
+    FR.again && `${M.again}: ${FR.again.toLowerCase()}`,
+    seals.length && `${M.seals}: ${seals.join(', ')}`,
+    d && (d.night != null || LV_NAME[d.lv]) && `${M.last}: ` + [d.night, LV_NAME[d.lv], d.kills != null && `${d.kills} ${M.fell}`, d.disarms != null && `${d.disarms} ${M.home}`, d.secs != null && `${d.secs} s`].filter((q) => q != null && q !== false).join(', '), // a part not recorded is left out
+  ].filter(Boolean).join('\n');
+}
+function frSend(E) {
+  if (FR.sending) return;
+  const card = FR; card.sending = true;
+  E.share(frMessage(E)).then((r) => { card.sending = false; if (FR === card && r !== 'closed') frGo('bye'); });
+}
+// ---------- the brushed things on the scroll. frLine: straight runs; frCurve: a smooth one; frBox: a rounded box in two strokes
+const frLine = (x, P, seed, o) => { const out = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let k = 0; k < m; k++) out.push([a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m]); } out.push(P[P.length - 1]); tcBrush(x, out, 1, seed, o); };
+const frCurve = (x, P, seed, o) => tcBrush(x, tcCurve(P), 1, seed, o);
+function frBox(x, mx, my, w, h, r, seed, o) {
+  frLine(x, tcRound(mx, my, w, h, r, 0.02, 0.56), seed, o);
+  frLine(x, tcRound(mx, my, w, h, r, 0.52, 1).concat(tcRound(mx, my, w, h, r, 0, 0.06)), seed + 1, o);
+}
+const frArc = (mx, my, r, a0, a1, n = 14) => Array.from({ length: n + 1 }, (_, i) => [mx + r * Math.cos(a0 + (a1 - a0) * i / n), my + r * Math.sin(a0 + (a1 - a0) * i / n)]);
+const FR_ICON = { // the chips' pictures, in a 112 square about its middle
+  slash: (x, c) => { frLine(x, [[-38, 36], [-6, 4], [40, -38]], 201, { col: c, w: 13, head: 0.1, tail: 0.35 }); frLine(x, [[-34, -22], [-14, -8]], 202, { col: c, w: 8, tail: 0.5 }); frLine(x, [[16, 30], [36, 14]], 203, { col: c, w: 8, tail: 0.5 }); },
+  disarm: (x, c) => { frLine(x, [[10, -2], [26, 42]], 204, { col: c, w: 12, tail: 0.08 }); frLine(x, [[-8, -12], [30, -22]], 205, { col: c, w: 10 }); frLine(x, [[8, -26], [12, -40]], 206, { col: c, w: 10 }); frCurve(x, [[-8, 38], [-30, 26], [-36, 4], [-24, -14]], 207, { col: c, w: 7, head: 0.05, tail: 0.5 }); frLine(x, [[-34, -14], [-22, -16], [-26, -4]], 208, { col: c, w: 6 }); },
+  slow: (x, c) => { frLine(x, [[-24, -36], [24, -36], [-24, 36], [24, 36], [-24, -36]], 208, { col: c, w: 11, head: 0.02, tail: 0.1 }); frLine(x, [[-26, -38], [26, -38]], 209, { col: c, w: 10 }); frLine(x, [[-26, 38], [26, 38]], 210, { col: c, w: 10 }); },
+  flame: (x, c) => { frCurve(x, [[0, -42], [18, -14], [28, 10], [18, 34], [0, 42], [-18, 34], [-28, 10], [-14, -6], [-8, -20], [0, -42]], 211, { col: c, w: 11, head: 0.02, tail: 0.12 }); frCurve(x, [[0, 38], [-9, 24], [0, 8], [10, 24], [0, 38]], 212, { col: c, w: 8 }); },
+  duel: (x, c) => { frLine(x, [[-36, -36], [32, 32]], 213, { col: c, w: 10, tail: 0.1 }); frLine(x, [[36, -36], [-32, 32]], 214, { col: c, w: 10, tail: 0.1 }); frLine(x, [[-22, 12], [-10, 24]], 215, { col: c, w: 8 }); frLine(x, [[22, 12], [10, 24]], 216, { col: c, w: 8 }); },
+  scroll: (x, c) => { frLine(x, [[-26, -36], [26, -36], [26, 32], [-26, 32], [-26, -36]], 217, { col: c, w: 9, head: 0.02, tail: 0.1 }); frLine(x, [[-34, -40], [34, -40]], 218, { col: c, w: 9 }); frLine(x, [[-34, 38], [34, 38]], 219, { col: c, w: 9 }); frLine(x, [[-14, -14], [14, -14]], 220, { col: c, w: 6, tail: 0.4 }); frLine(x, [[-14, 4], [10, 4]], 221, { col: c, w: 6, tail: 0.4 }); },
+  eye: (x, c) => { frCurve(x, [[-42, 0], [-20, -22], [0, -26], [20, -22], [42, 0], [20, 22], [0, 26], [-20, 22], [-42, 0]], 222, { col: c, w: 10, head: 0.02, tail: 0.1 }); frLine(x, frArc(0, 0, 10, 0, 6.4), 223, { col: c, w: 10, head: 0.02, tail: 0.1 }); },
+  bell: (x, c) => { frCurve(x, [[-34, 28], [-26, 10], [-20, -18], [0, -34], [20, -18], [26, 10], [34, 28], [-34, 28]], 224, { col: c, w: 10, head: 0.02, tail: 0.1 }); frLine(x, [[0, -36], [0, -44]], 225, { col: c, w: 8 }); frLine(x, frArc(0, 36, 7, 0, 6.4, 10), 226, { col: c, w: 8, head: 0.02, tail: 0.1 }); },
+  share: (x) => { frLine(x, [[-13, -12], [-30, -12], [-30, 34], [30, 34], [30, -12], [13, -12]], 41, { w: 6 }); frLine(x, [[0, 22], [0, -34]], 42, { w: 6, tail: 0.4 }); frLine(x, [[-15, -20], [0, -36], [15, -20]], 43, { w: 6, head: 0.1, tail: 0.15 }); },
+  plus: (x) => { frBox(x, 0, 0, 68, 68, 13, 51, { w: 6 }); frLine(x, [[0, -17], [0, 17]], 53, { w: 6 }); frLine(x, [[-17, 0], [17, 0]], 54, { w: 6 }); },
+  home: (x) => { frBox(x, 0, 0, 62, 100, 12, 61, { w: 5.5 }); frLine(x, [[-9, -41], [9, -41]], 63, { w: 4, tail: 0.5 }); [[-14, -20], [14, -20], [-14, 6], [14, 6], [-14, 32], [14, 32]].forEach(([mx, my], i) => { x.fillStyle = i === 5 ? '#d8232b' : BLK; x.beginPath(); x.rect(mx - 8.5, my - 8.5, 17, 17); x.fill(); }); },
+};
+function frPic(x, kind, mx, my, size, col = BLK) { x.save(); x.translate(mx, my); x.scale(size / 112, size / 112); FR_ICON[kind](x, col); x.restore(); }
+function frStar(x, mx, my, R, on) {
+  const pts = (r) => Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.46 : r; return [mx + q * Math.cos(a), my + R * 0.04 + q * Math.sin(a)]; });
+  x.fillStyle = on ? '#d8232b' : 'rgba(96,52,34,0.08)'; x.beginPath(); pts(R * 0.9).forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill();
+  frLine(x, pts(R), on ? 31 : 29, { w: Math.max(2.4, R * 0.2), head: 0.02, tail: 0.12 });
+}
+function frText(x, str, px, py, size, o = {}) { // the scroll's letters: a serif, spaced; shrunk to fit maxW
+  const sp = o.sp === undefined ? 0.12 : o.sp, font = (s) => `bold ${s}px ${o.sans ? 'system-ui,sans-serif' : 'Georgia,serif'}`;
+  x.font = font(size); if (o.maxW) { const m = x.measureText(str).width + sp * size * str.length; if (m > o.maxW) { size *= o.maxW / m; x.font = font(size); } }
+  x.textAlign = o.align || 'center'; x.textBaseline = 'middle'; x.fillStyle = o.col || BLK; if ('letterSpacing' in x) x.letterSpacing = size * sp + 'px';
+  x.fillText(str, px, py); if ('letterSpacing' in x) x.letterSpacing = '0px';
+}
+function frWrap(x, str, maxW, size, sp) {
+  x.font = `bold ${size}px Georgia,serif`; if ('letterSpacing' in x) x.letterSpacing = size * sp + 'px';
+  const out = []; let cur = '';
+  for (const w of str.split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && x.measureText(t).width > maxW) { out.push(cur); cur = w; } else cur = t; }
+  out.push(cur); if ('letterSpacing' in x) x.letterSpacing = '0px'; return out;
+}
+function frPaper(x, G, mid) { // the turn card's hanging scroll, wide: the cord, the paper, its border and grain, the two rods
+  x.strokeStyle = 'rgba(251,238,221,0.6)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(G.x + 44, G.y - 6); x.lineTo(mid, 12); x.lineTo(G.x + G.w - 44, G.y - 6); x.stroke();
+  x.fillStyle = '#c2564a'; x.beginPath(); x.arc(mid, 12, 3.2, 0, 7); x.fill();
+  const pg = x.createLinearGradient(0, G.y, 0, G.bot); pg.addColorStop(0, T.title.paper[0]); pg.addColorStop(1, T.title.paper[1]); x.fillStyle = pg; x.fillRect(G.x, G.y, G.w, G.h);
+  x.strokeStyle = 'rgba(96,52,34,0.45)'; x.lineWidth = 1.5; x.strokeRect(G.x + 10, G.y + 8, G.w - 20, G.h - 16);
+  const rn = makeRng(3); x.globalAlpha = 0.06; x.fillStyle = '#6a3a1a'; for (let i = 0; i < 520; i++) x.fillRect(G.x + rn() * (G.w - 3), G.y + rn() * (G.h - 1), 1 + rn() * 2, 0.8); x.globalAlpha = 1;
+  for (const [y, h] of [[G.y - 12, 14], [G.bot - 2, 18]]) {
+    const x0 = G.x - 14, w = G.w + 28; x.fillStyle = '#1c1012'; x.beginPath(); x.roundRect(x0, y, w, h, h / 2); x.fill(); x.lineWidth = 1.5; x.strokeStyle = 'rgba(251,238,221,0.5)'; x.stroke();
+    x.fillStyle = BLK; x.beginPath(); x.roundRect(x0 + 4, y + 3, w - 8, h - 6, (h - 6) / 2); x.fill();
+  }
+}
+function frWidget(x, r, down) {
+  const mx = r.x + r.w / 2, my = r.y + r.h / 2, fill = (col, rad) => { x.fillStyle = col; x.beginPath(); x.roundRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, rad); x.fill(); };
+  if (r.kind === 'ink' || r.kind === 'line') {
+    if (r.kind === 'ink') fill(down ? '#d8232b' : BLK, 9); else if (down) fill('rgba(10,7,9,0.2)', 9);
+    frBox(x, mx, my, r.w, r.h, 10, r.kind === 'ink' ? 71 : 73, { w: 4 });
+    frText(x, r.label, mx, my + 1, r.size, { col: r.kind === 'ink' ? PAPER : BLK, sp: 0.1, maxW: r.w - 16 });
+  } else if (r.kind === 'chip' || r.kind === 'big') {
+    const big = r.kind === 'big'; if (r.on) fill('#d8232b', big ? 14 : 10); else if (down) fill('rgba(10,7,9,0.14)', 10);
+    frBox(x, mx, my, r.w, r.h, big ? 14 : 11, r.on ? 101 : 103, { w: big ? 5 : 4 });
+    const col = r.on ? '#fff6e8' : BLK;
+    if (big) { frText(x, r.label, mx, my + 1, 34, { col, sp: 0.1, maxW: r.w - 20 }); return; }
+    if (r.pic) frPic(x, r.pic, r.x + 29, my, 42, col);
+    const tx = r.pic ? r.x + 54 + (r.w - 62) / 2 : mx, tw = r.w - (r.pic ? 62 : 16), L = frWrap(x, r.label, tw, 13, 0.04);
+    L.forEach((l, j) => frText(x, l, tx, my + (j - (L.length - 1) / 2) * 16, L.length > 3 ? 11 : 13, { col, sp: 0.04, maxW: tw }));
+  } else if (r.kind === 'small') {
+    frText(x, r.label, mx, my, 16, { col: down ? '#d8232b' : '#5a3a2a', sp: 0, sans: true });
+    const w = x.measureText(r.label).width; x.fillStyle = down ? '#d8232b' : '#5a3a2a'; x.fillRect(mx - w / 2, my + 10, w, 1);
+  } else if (r.kind === 'dark') { // the game's own dark button, as Sound's
+    x.fillStyle = down ? 'rgba(60,34,40,0.85)' : 'rgba(10,7,9,0.7)'; x.beginPath(); x.roundRect(r.x, r.y, r.w, r.h, 10); x.fill(); x.strokeStyle = 'rgba(251,238,221,0.35)'; x.lineWidth = 1.5; x.stroke();
+    x.font = 'bold 15px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = PAPER; x.fillText(r.label, mx, my + 1);
+  }
+}
+function frSheet(x, E) { // the whole screen of one state of the scroll
+  const V = frView(E), G = V.G, mid = V.W / 2, L = frLayout(E), down = FR.down && FR.down.on;
+  x.fillStyle = BLK; x.fillRect(0, 0, E.w, E.h);
+  const sky = T.turn.sky, g = x.createRadialGradient(E.w / 2, E.h * 1.05, 10, E.w / 2, E.h * 1.05, E.h * 0.85); g.addColorStop(0, sky[2] + 'cc'); g.addColorStop(0.45, sky[1]); g.addColorStop(1, sky[0]); x.fillStyle = g; x.fillRect(0, 0, E.w, E.h);
+  x.translate(V.ox, V.oy); x.scale(V.k, V.k);
+  frPaper(x, G, mid);
+  if (FR.view === 'about') {
+    const A = FRIENDS.about, home = frStandalone(), lw = clamp(V.W * 0.27, 196, 236);
+    if (home) { // already on the home screen: what this is takes the room
+      let y = G.y + 56;
+      A.lines.forEach((s, i) => { frText(x, s, mid, y, 24, { sp: 0.1, maxW: G.w - 80 }); if (i < 2) frLine(x, [[mid - 26, y + 33], [mid + 26, y + 32]], 81 + i, { w: 3.5, tail: 0.5 }); y += 66; });
+    } else {
+      const ix = G.x + 34, dvx = ix + lw + 16, rx = dvx + 22, rw = G.x + G.w - 30 - rx, cw = rw / 3, ps = Math.min(112, cw - 14), py = G.y + 120;
+      let y = G.y + 34;
+      A.lines.forEach((s, i) => { for (const l of frWrap(x, s, lw, 16, 0.08)) { frText(x, l, ix, y, 16, { align: 'left', sp: 0.08 }); y += 23; } if (i < 2) { frLine(x, [[ix, y - 3], [ix + 46, y - 3.5]], 81 + i, { w: 3.5, tail: 0.5 }); y += 22; } });
+      frLine(x, [[dvx, G.y + 34], [dvx + 0.6, G.y + G.h / 2], [dvx - 0.4, G.bot - 48]], 88, { w: 4, head: 0.1, tail: 0.5 });
+      frText(x, A.keep, rx + rw / 2, G.y + 34, 17, { sp: 0.1, maxW: rw });
+      A.steps.forEach(([pic, cap], i) => {
+        const cx0 = rx + cw * (i + 0.5);
+        frPic(x, pic, cx0, py, ps); frText(x, String(i + 1), cx0 - ps / 2 - 2, py - ps / 2 + 6, 17, { sp: 0 });
+        frWrap(x, cap, cw - 12, 13, 0.06).forEach((l, j) => frText(x, l, cx0, py + ps / 2 + 24 + j * 18, 13, { sp: 0.06 }));
+        if (i < 2) { const ax = rx + cw * (i + 1); frLine(x, [[ax - 11, py], [ax + 9, py]], 91, { w: 3.5, tail: 0.4 }); frLine(x, [[ax + 2, py - 6], [ax + 10, py], [ax + 2, py + 6]], 92, { w: 3.5, head: 0.1, tail: 0.2 }); }
+      });
+      frWrap(x, A.before, rw - 60, 13, 0.06).forEach((l, j) => frText(x, l, rx + rw / 2 - 20, G.bot - 78 + j * 17, 13, { sp: 0.06, col: '#8c1c1c' }));
+      frText(x, A.offline, rx + rw / 2 - 20, G.bot - 38, 14, { sp: 0.08, maxW: rw - 70 });
+    }
+  } else {
+    const lv = FR.level, ix = G.x + 30, iw = G.w - 60, iy = G.y + 18, row = (y, R, step) => { for (let i = 0; i < 5; i++) frStar(x, mid + (i - 2) * step, y, R, i < FR.stars); }, S_ = T.friends.star;
+    if (lv === 'stars') { frText(x, FRIENDS.how, mid, G.y + 66, 32, { sp: 0.14 }); row(G.y + G.h * 0.6, S_.r, Math.min(S_.step, (iw - 20) / 5)); }
+    else if (lv === 'thanks') { frText(x, FRIENDS.now, mid, G.y + 62, 32, { sp: 0.12, maxW: iw }); row(G.y + 130, S_.small, S_.smallStep); }
+    else if (lv === 'send') { row(G.y + 70, S_.small, S_.smallStep); frText(x, FRIENDS.addWord, mid, G.y + 218, 14, { sp: 0.1, maxW: iw }); }
+    else if (lv === 'bye') { frText(x, FRIENDS.thanks, mid, G.y + 70, 44, { sp: 0.14 }); row(G.y + 138, 20, 52); frText(x, FRIENDS.bye, mid, G.y + 200, 17, { sp: 0.12 }); }
+    else {
+      const n = +lv[1], Q = FRIENDS.q[n - 1], by = G.bot - 70;
+      frText(x, Q.title, mid, iy + 26, n === 3 ? 32 : 30, { sp: 0.1, maxW: iw }); frText(x, Q.hint, mid, iy + 58, 14, { sp: 0.14, col: 'rgba(60,34,24,0.85)' });
+      for (let i = 0; i < 3; i++) { x.fillStyle = i === n - 1 ? '#d8232b' : 'rgba(96,52,34,0.35)'; x.beginPath(); x.arc(mid - 22 + i * 22, by + 15, i === n - 1 ? 6 : 4.5, 0, 7); x.fill(); }
+      frText(x, `${n} ${FRIENDS.of} 3`, mid, by + 36, 12, { sp: 0.14, col: 'rgba(60,34,24,0.9)' });
+    }
+  }
+  for (const r of L) frWidget(x, r, down === r.id);
+}
+function frDraw(ctx, E) {
+  const V = frView(E), G = V.G, s = E.safe;
+  const c = canvasFor('friends', E), key = [FR.view, FR.level, FR.stars, FR.enjoy, FR.spoil, FR.again, frStandalone(), FR.down && FR.down.on, E.w, E.h, E.dpr, s.left, s.top, s.right, s.bottom].join('|');
+  if (CANV.friendsKey !== key) { CANV.friendsKey = key; const x = fresh(c); x.save(); x.setTransform(E.dpr, 0, 0, E.dpr, 0, 0); frSheet(x, E); x.restore(); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
+  const at = { about: [G.x + G.w - 56, G.bot - 42, 50], thanks: [G.x + G.w - 62, G.y + G.h - 56, 54], send: [G.x + G.w - 62, G.y + G.h - 56, 54], bye: [V.W / 2, G.y + 260, 56] }[FR.view === 'about' ? 'about' : FR.level];
+  if (at) { ctx.save(); ctx.translate(V.ox, V.oy); ctx.scale(V.k, V.k); cx = ctx; seal('sword', at[0], at[1], at[2], FR.view === 'about' ? 1 : clamp((E.time - FR.seal) / 0.3, 0.01, 1), 0); ctx.restore(); }
+}
+const friends = { // the about scroll and its card, opened from the title
+  enter(E) { EN = E; artLoad(); FR = frNew('title', 'about', ''); if (!frKept().seen) frKeep({ seen: true }); },
+  exit() { FR = null; },
+  update(dt, E) { EN = E; artTick(dt); frStep(); },
+  render(ctx, E) { if (portrait(E)) { turnCard(ctx, E); return; } frDraw(ctx, E); },
+  onPointerDown(p, E) { frDown(p, E); },
+  onPointerUp(p, E) { frUp(p, E); },
+  onPause() { if (FR) FR.down = null; }, // the page hidden under a finger: that touch is over
+  rects: (E) => frRects(E), state: () => FR && { ...FR }, message: (E) => frMessage(E), kept: () => frKept(),
+};
+// ---------- the dawn's strip: a small card of the scroll in the top-left corner of the safe area, the one ground no night's dawn draws on (the
+// words, the moon, him and the buttons are all lower or further in), once a won dawn's buttons are up
+const STRIP = { c: null, key: '' };
+function frStripRects(E) { // screen px: the paper, its five stars' touches and "not now" (whose touch stands above the stars')
+  const C = T.friends.strip, { w, h } = C, x = E.safe.left + C.left, y = E.safe.top + C.top, sy = y + h - C.step;
+  const out = { paper: { x, y, w, h }, notnow: { x: x + w - C.no, y: sy - C.step, w: C.no, h: C.step } };
+  for (let i = 0; i < 5; i++) out['star' + (i + 1)] = { x: x + (w - 5 * C.step) / 2 + i * C.step, y: sy, w: C.step, h: C.step };
+  return out;
+}
+const frStripAt = (E, p) => { const R = frStripRects(E); return ['star1', 'star2', 'star3', 'star4', 'star5', 'notnow'].find((k) => E.hit(R[k], p)) || null; };
+function frStripDraw(ctx, E, al) {
+  const C = T.friends.strip, R = frStripRects(E), P = R.paper, pad = 10, key = `${P.w}|${P.h}|${E.dpr}`;
+  if (STRIP.key !== key) {
+    STRIP.key = key; const c = STRIP.c = document.createElement('canvas'); c.width = Math.ceil((P.w + 2 * pad) * E.dpr); c.height = Math.ceil((P.h + 2 * pad) * E.dpr);
+    const x = c.getContext('2d'); x.scale(E.dpr, E.dpr); x.translate(pad - P.x, pad - P.y);
+    const pg = x.createLinearGradient(0, P.y, 0, P.y + P.h); pg.addColorStop(0, T.title.paper[0]); pg.addColorStop(1, T.title.paper[1]); x.fillStyle = pg; x.fillRect(P.x, P.y, P.w, P.h);
+    x.strokeStyle = 'rgba(96,52,34,0.45)'; x.lineWidth = 1; x.strokeRect(P.x + 4.5, P.y + 4.5, P.w - 9, P.h - 9);
+    for (const y of [P.y - 5, P.y + P.h - 3]) { x.fillStyle = '#1c1012'; x.beginPath(); x.roundRect(P.x - 4, y, P.w + 8, 8, 4); x.fill(); x.strokeStyle = 'rgba(251,238,221,0.5)'; x.stroke(); }
+    const ly = P.y + C.line, n = R.notnow;
+    frText(x, FRIENDS.how, P.x + 12, ly + 1, 14, { align: 'left', sp: 0.06, maxW: P.w - C.no - 20 });
+    for (let i = 1; i <= 5; i++) { const s = R['star' + i]; frStar(x, s.x + s.w / 2, s.y + s.h / 2, C.r, false); }
+    x.font = '12px system-ui,sans-serif'; const w = x.measureText(FRIENDS.notNow).width, mid = n.x + n.w - 12 - w / 2;
+    frText(x, FRIENDS.notNow, mid, ly, 12, { col: '#5a3a2a', sp: 0, sans: true });
+    x.fillStyle = '#5a3a2a'; x.fillRect(mid - w / 2, ly + 8, w, 1);
+  }
+  ctx.save(); ctx.globalAlpha = al; ctx.drawImage(STRIP.c, P.x - pad, P.y - pad, P.w + 2 * pad, P.h + 2 * pad); ctx.restore();
+}
+
 const menu = { // the rooftop at night, the ronin standing; one tap anywhere to begin (v0.12 B: the title shows no number; the best bullet time is still saved)
   // v0.22: his hermitage, when its paintings are in
-  enter(E) { EN = E; artLoad(); swordLoad(wornId()); S = newRun(); updRonin(0); },
+  enter(E) { EN = E; FR = null; frBuildName(); artLoad(); swordLoad(wornId()); S = newRun(); updRonin(0); },
   update(dt, E) { EN = E; artTick(dt); S.now += dt; now = S.now; updRonin(dt); clothStep(dt); },
   render(ctx, E) {
     if (portrait(E)) { turnCard(ctx, E); return; }
@@ -8633,13 +8966,17 @@ const menu = { // the rooftop at night, the ronin standing; one tap anywhere to 
     E.roundRect(sb.x, sb.y, sb.w, sb.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)');
     E.text(E.audio.muted ? 'Sound off' : 'Sound on', sb.x + sb.w / 2, sb.y + sb.h / 2, { size: 14, color: PAPER });
     impactButton(E); // v0.4 B5: the impact frames' switch
+    const ab = this.aboutRect(E); E.roundRect(ab.x, ab.y, ab.w, ab.h, 10, 'rgba(10,7,9,0.55)', 'rgba(251,238,221,0.35)'); E.text(FRIENDS.about.button, ab.x + ab.w / 2, ab.y + ab.h / 2, { size: 14, color: PAPER }); // v0.44
+    if (!frStandalone() && !frKept().seen) { ctx.fillStyle = '#d8232b'; ctx.beginPath(); ctx.arc(ab.x + ab.w - 5, ab.y + 5, T.friends.about.dot, 0, 7); ctx.fill(); ctx.strokeStyle = PAPER; ctx.lineWidth = 1.5; ctx.stroke(); } // in a browser tab, until the scroll has been opened
   },
+  aboutRect(E) { const s = this.soundRect(E), A = T.friends.about; return { x: s.x - A.gap - A.w, y: s.y, w: A.w, h: s.h }; },
   soundRect(E) { const w = 104, h = 44; return { x: E.w - w - 10 - E.safe.right, y: E.h - h - 8 - E.safe.bottom, w, h }; },
   scrollPt(i, E) { const v = fit(E), Ti = T.title, [hx, hy] = cordAt((Ti.x0 + i * Ti.gap - Ti.cord[0]) / (T.herm.paint.post[0] - Ti.cord[0])); return { x: v.ox + hx * v.s, y: v.oy + (hy + 11 + Ti.h / 2) * v.s }; }, // a scroll's middle on the screen
   made: () => TSC.made, // v0.22: the scrolls made so far (once per pixel size and save), for the checks
   ready: (E) => !portrait(E) && S.now >= T.over.menuGrace && artSettled(), // the paintings come first; the tap that came here from the end card's menu button is not a tap to begin
   onTap(p, E) {
-    if (!menu.ready(E)) return;
+    if (p.fr || !menu.ready(E)) return; // v0.44: the touch that left the scroll is not a tap to begin
+    if (E.hit(this.aboutRect(E), p)) { E.setScene('friends'); return; }
     if (E.hit(this.soundRect(E), p)) { E.audio.toggleMute(); return; }
     if (E.hit(impactRect(E), p)) { E.save.set('impact', !impactOn()); return; } // v0.4 B5
     E.setScene('journey'); // v0.6: the journey is the way in
@@ -8709,7 +9046,7 @@ Object.assign(play.geo, { // v0.36, for the checks and the stills: the hall, the
 export const game = {
   slug: 'ronin',
   title: 'Ronin',
-  saveVersion: 13,
+  saveVersion: 14,
   migrate(data, from) { // v0.1's best chain and best time belong to the climb, which is gone; v0.4 B adds the seals and the impact switch; v0.6 keeps
     // the best and the seals per night, and those earned until now were earned on the mixed night: night 4's; v0.7: one who has a best or a
     // seal anywhere has played, and does not meet the lesson first
@@ -8727,6 +9064,7 @@ export const game = {
     if (from < 11) d = { ...d, untouchedSeen: false, bloodlessSeen: false }; // v0.19 marks: no night holds one, no first-time line seen
     if (from < 12) d = { ...d, wear: { sword: 'e1' } }; // v0.29: he wears his own katana
     if (from < 13) d = { ...d, duels: {}, duelSeen: [] }; // v0.30: no student answered, no lesson of the duel passed
+    if (from < 14) d = { ...d, friends: { stars: 0, enjoy: [], spoil: [], again: '', offers: 0, refused: 0, answered: false, seen: false } }; // v0.44: nothing answered, the dawn's strip not yet offered, the about scroll not opened
     return d;
   },
   TUNING,
@@ -8739,5 +9077,5 @@ export const game = {
     { key: 'exposed.katana', label: 'Exposed after a katana (s)', min: 0.2, max: 1, step: 0.05 },
   ],
   start: 'menu',
-  scenes: { menu, journey, play, smith },
+  scenes: { menu, journey, play, smith, friends },
 };

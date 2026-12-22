@@ -5,6 +5,7 @@
 // scenes, local save, a tiny synth for audio, haptics, seeded RNG, and juice
 // helpers (shake, particles, tweens), the dev/release channel (ADR-0016), and
 // the playtest ledger with its Export scene, and the dev-only art picker (ADR-0020).
+// E.share(text) hands a player's own words to the phone's share sheet (ADR-0027).
 // Games should not touch the DOM. The engine's own DOM: the toast, and one hidden
 // textarea that the Export and Art scenes use as the select-all fallback for Copy.
 //
@@ -372,6 +373,22 @@ export class Engine {
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => this._toast.classList.remove('show'), onTap ? 15000 : 2500);
   }
+  // Hand `text` to the phone's share sheet. Call it inside a tap's own event: the browser asks for one. Resolves 'shared', 'closed' (the
+  // sheet, or the panel, closed with nothing taken) or 'copied'. With no share sheet, or one that refuses, the copy panel opens over the
+  // scene, which stays as it was underneath: it is neither left nor entered again (ADR-0027).
+  share(text) {
+    if (navigator.share) {
+      try { return navigator.share({ text }).then(() => 'shared', (e) => (e && e.name === 'AbortError' ? 'closed' : this._copyPanel(text))); } catch (e) {}
+    }
+    return Promise.resolve().then(() => this._copyPanel(text)); // after this tap's own event, so the panel never takes the same tap
+  }
+  _copyPanel(text) {
+    const s = this.game.scenes.__export, under = [this.scene, this.sceneName];
+    return new Promise((done) => {
+      this.scene = s; this.sceneName = '__export'; this.pointers.clear();
+      s.enter(this, { text, back: () => { s.exit(); [this.scene, this.sceneName] = under; this.pointers.clear(); done(s.copied ? 'copied' : 'closed'); } });
+    });
+  }
   dailySeed() { const d = new Date(); return hashString(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`); }
 
   // --- tune panel: playtest experiment variables as sliders ---
@@ -461,7 +478,8 @@ export class Engine {
     this.game.scenes.__export = {
       enter(_, params) {
         this.from = (params && params.from) || 'menu';
-        this.text = E.ledger.text(E); this.scroll = 0; this.drag = null; this.lines = null;
+        this.over = params && params.back ? params : null; this.copied = false; // E.share's panel: its own text, and its own way back
+        this.text = this.over ? this.over.text : E.ledger.text(E); this.scroll = 0; this.drag = null; this.lines = null;
         this.ta = E._copyBox(this.text);
       },
       exit() { if (this.ta) this.ta.remove(); this.ta = null; },
@@ -479,7 +497,7 @@ export class Engine {
       },
       render(ctx) {
         const b = this.body();
-        E.text('Export', E.w / 2, E.safe.top + 30, { size: 24, weight: '800' });
+        E.text(this.over ? 'Copy and send' : 'Export', E.w / 2, E.safe.top + 30, { size: 24, weight: '800' });
         this.back = E.button('Back', 16 + E.safe.left + 42, E.safe.top + 30, { w: 84, h: 44, size: 15, fill: '#334155' });
         this.copyBtn = E.button('Copy', E.w / 2, E.h - E.safe.bottom - 40, { w: Math.min(280, E.w * 0.7), h: 56, size: 20 });
         E.roundRect(b.x - 8, b.y - 8, b.w + 16, b.h + 16, 10, '#0b0e14', '#263042');
@@ -489,7 +507,7 @@ export class Engine {
         ctx.save(); ctx.beginPath(); ctx.rect(b.x - 4, b.y - 4, b.w + 8, b.h + 8); ctx.clip();
         this.lines.forEach((l, i) => {
           const y = b.y + i * LH - this.scroll + LH / 2;
-          if (y > b.y - LH && y < b.y + b.h + LH) E.text(l, b.x, y, { size: SZ, font: MONO, align: 'left', weight: '400', color: i < 6 ? '#fbbf24' : '#cbd5e1' });
+          if (y > b.y - LH && y < b.y + b.h + LH) E.text(l, b.x, y, { size: SZ, font: MONO, align: 'left', weight: '400', color: i < 6 && !this.over ? '#fbbf24' : '#cbd5e1' });
         });
         ctx.restore();
         if (max > 0) E.roundRect(b.x + b.w + 4, b.y + (b.h - 30) * (this.scroll / max), 3, 30, 2, '#475569');
@@ -498,10 +516,10 @@ export class Engine {
       onPointerMove(p) { if (this.drag) this.scroll = this.drag.s - (p.y - this.drag.y); },
       onPointerUp() { this.drag = null; },
       onTap(p) {
-        if (this.back && E.hit(this.back, p)) E.setScene(this.from);
+        if (this.back && E.hit(this.back, p)) { if (this.over) this.over.back(); else E.setScene(this.from); }
         else if (this.copyBtn && E.hit(this.copyBtn, p)) this.copy();
       },
-      copy() { E._copyText(this.text, this.ta, this.body()); },
+      copy() { this.copied = true; E._copyText(this.text, this.ta, this.body()); },
     };
   }
   // The copy mechanism shared by Export and Art: a hidden read-only textarea, and a Copy that uses the clipboard API when the browser

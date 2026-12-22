@@ -96,7 +96,7 @@ export default async function (t) {
     t.eq('release, no seal on night 5: nights 1 to 5 open, the palace and the theatre shut', N.open, [true, true, true, true, true, false, false]);
     t.ok('the seventh stop open shows its lit moon (pale pixels about its moon), shut a small unlit one', S.moon > 600 && N.moon < 60, JSON.stringify([S.moon, N.moon]));
     t.ok('shut: a tap on it does nothing (still the road, no walk)', N.after.scene === 'journey' && N.after.walk === null, JSON.stringify(N.after));
-    t.eq('the ronin-v69 save keeps every night\'s best, seals and marks (nights 1 to 6), with no migration (save version 13)', [S.kept.nights, S.kept.v], [[1, 2, 3, 4, 5, 6].map((id) => V69.nights[id]), 13]);
+    t.eq('the ronin-v69 save keeps every night\'s best, seals and marks (nights 1 to 6), the v0.44 migration adding only the empty answers (save version 14)', [S.kept.nights, S.kept.v], [[1, 2, 3, 4, 5, 6].map((id) => V69.nights[id]), 14]);
     t.eq('and his sword, his duel, its lessons and his best bullet time', [S.kept.sword, S.kept.duel, S.kept.lessons, S.kept.bt], ['e5', V69.duels, V69.duelSeen, 4]);
     t.eq('and its eight memories, each at its stop, earned as before; the theatre\'s a ninth at stop 6, not yet earned', S.kept.mems, [['twenty', 0, true], ['forest', 1, true], ['pass', 2, true], ['down', 3, true], ['crest', 3, true], ['students', 3, true], ['gate', 4, true], ['hall', 5, true], ['theatre', 6, false]]);
     t.eq('the title: seven scrolls, nights 1 to 6 dressed as their deepest seals, the theatre\'s blank; its count 8 (of 9)', S.title, { shown: 8, scrolls: ['light', 'blood', 'wind', 'void', 'sword', 'light', null] });

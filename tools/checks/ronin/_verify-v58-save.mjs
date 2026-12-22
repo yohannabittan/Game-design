@@ -63,7 +63,7 @@ export default async function (t) {
     const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: made }); await g.frames(30);
     const now = await raw(g);
     const lost = Object.keys(made.data).filter((k) => k !== '__opens' && JSON.stringify(now.data[k]) !== JSON.stringify(made.data[k]));
-    t.eq('v12 played on ronin-v57 loads as v13 with every field kept (wear, seals, marks, memories, ledger)', [now.__v, lost, now.data.duels, now.data.duelSeen], [13, [], {}, []]);
+    t.eq('v12 played on ronin-v57 loads as the newest version (14) with every field kept (wear, seals, marks, memories, ledger)', [now.__v, lost, now.data.duels, now.data.duelSeen], [14, [], {}, []]);
     await g.close();
   }
   // 3. junk in duels and duelSeen: the road shows the student, the duel runs, a try is counted, no error

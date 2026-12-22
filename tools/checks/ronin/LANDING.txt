@@ -54,3 +54,7 @@ verify-v71-order
 # the v0.43 fixes: bullet time's opening, the slow link, the pause upright, the second finger; the scroll card
 fixes43
 turncard
+
+# the friends' kit (v0.44): the feedback card under real taps; old saves into version 14
+verify-v72-card
+verify-v72-save
