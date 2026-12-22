@@ -56,3 +56,19 @@ No night, no stroke, no number and no power changes. This is the first build a n
 9. Held upright with the about scroll or the card open: the turn-your-phone card covers it, and turning back shows the scroll where it was.
 10. `engine.js` equals `skeleton/src/engine.js`; the ADR is in `docs/adr/` and its index. `RULES.md` (sections 2, 13, 16 and 17) and `CODEMAP.md` are updated; RULES section 16 still says the theatre's switch is "on as shipped": it ships off (0), correct it.
 11. Stills of the about scroll (in a tab and from the home screen), each level of the card and the dawn's strip at 874x402, the about scroll and question 1 at 667x375, and one GIF of the flow, in `docs/games/ronin/frames-v44/`.
+
+## v0.44.3: after the designer's first use on the phone (2026-12-22)
+
+The designer, with two screenshots of `ronin-v72` on their phone (the card after the stars, and the about scroll as it shows from the home screen): "The text can be improved and it should go to tell more straight away after you click stars I think with a way to send it at any point."
+
+1. **A star goes straight to the first question.** The screen between them (NOW SEND IT TO US, with SEND IT, TELL US MORE FIRST and done) is gone. From the title's TELL US: the stars, then about 0.3 s later question 1. From the dawn's card: a star opens the card at question 1 with those stars given.
+2. **SEND IT is on every screen after the stars:** on each of the three questions, beside NEXT, and it sends what has been given so far (the stars alone, if nothing else). The five stars stay visible, small, on each question's screen, so the friend sees what they gave and can change it with a touch.
+3. **The last screen** (after question 3, or after "skip" on it) keeps SEND IT as its one large button, the line about adding a word, and a small "done". THANK YOU and its line come only after something was shared or copied, as today.
+4. **The words** (drafts; the designer picks, from stills):
+   - the about scroll's three lines become, in the game's own voice: "TWENTY YEARS AGO HE LAID DOWN THE SWORD." / "TONIGHT THEY HAVE FOUND HIM." / "SEVEN NIGHTS. ONE BLADE. ONE THUMB.", and under them, smaller: "RONIN IS STILL BEING MADE, AND YOU ARE AMONG THE FIRST TO PLAY IT.";
+   - TELL US becomes "TELL US HOW IT WAS";
+   - the last screen's heading: "SEND IT TO US"; its line: "IT OPENS A MESSAGE. ADD A WORD OF YOUR OWN IF YOU LIKE.";
+   - question 3's hint "ONE TOUCH" is dropped.
+5. Nothing else changes: the offer's place and count, the message's lines, the save (version 14, same shape).
+
+Acceptance: a star from the title's card and from the dawn's card both reach question 1 with the stars given and shown; SEND IT on question 1 with nothing chosen sends the build line, the stars and the seals and last-night lines only; SEND IT on question 2 sends what question 1 held; a touch on a small star on a question's screen changes the stars and stays on that question; NEXT, skip, back, the fourth-pick rule and NOTHING are as before; every target is 44 px or more and nothing overlaps at 874x402 with a notch (insets 62/62/20), 844x390 (47/47/21), 667x375 and 874x340; stills of the stars, each question, the last screen, THANK YOU and the about scroll (in a tab and from the home screen) in `docs/games/ronin/frames-v44/`.
