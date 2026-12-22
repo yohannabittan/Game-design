@@ -19,7 +19,7 @@
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas><textarea id="word" maxlength="400" placeholder="ANYTHING. A LINE IS PLENTY." aria-label="A word for us"></textarea></div>
 <div id="links"><b>SKETCH, JUMP TO</b>
-  <a href="#title">title</a><a href="#about">about</a><a href="#stars">stars</a><a href="#thanks">thank you</a><a href="#chips">chips</a><a href="#word">a word</a><a href="#sent">what is sent</a><a href="#dawn">dawn strip</a><a href="#road">road</a>
+  <a href="#title">title</a><a href="#about">about</a><a href="#stars">stars</a><a href="#thanks">thank you</a><a href="#q1">question 1</a><a href="#q2">question 2</a><a href="#q3">question 3</a><a href="#word">a word</a><a href="#bye">end</a><a href="#sent">what is sent</a><a href="#dawn">dawn strip</a><a href="#road">road</a>
   <span id="note">In the built game the KEEP IT ON YOUR PHONE part would be hidden when the game is already running from the home screen.</span></div>
 <script>
 'use strict';
@@ -157,6 +157,21 @@ function pictHome(x) { // a phone with its icons, one of them red
   const sq = (cx, cy, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(cx - 8.5, cy - 8.5, 17, 17, 4); x.fill(); };
   [[-14, -20], [14, -20], [-14, 6], [14, 6]].forEach((p) => sq(p[0], p[1], BLK)); sq(-14, 32, BLK); sq(14, 32, RED);
 }
+const arcPts = (cx, cy, r, a0, a1, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+const ICON = {
+  slash: (x, o) => { line(x, [[-38, 36], [-6, 4], [40, -38]], 201, Object.assign({ w: 13, head: 0.1, tail: 0.35 }, o)); line(x, [[-34, -22], [-14, -8]], 202, Object.assign({ w: 8, tail: 0.5 }, o)); line(x, [[16, 30], [36, 14]], 203, Object.assign({ w: 8, tail: 0.5 }, o)); },
+  disarm: (x, o) => { line(x, [[10, -2], [26, 42]], 204, Object.assign({ w: 12, tail: 0.08 }, o)); line(x, [[-8, -12], [30, -22]], 205, Object.assign({ w: 10 }, o)); line(x, [[8, -26], [12, -40]], 206, Object.assign({ w: 10 }, o)); smooth(x, [[-8, 38], [-30, 26], [-36, 4], [-24, -14]], 207, Object.assign({ w: 7, head: 0.05, tail: 0.5 }, o)); line(x, [[-34, -14], [-22, -16], [-26, -4]], 208, Object.assign({ w: 6 }, o)); },
+  slow: (x, o) => { line(x, [[-24, -36], [24, -36], [-24, 36], [24, 36], [-24, -36]], 208, Object.assign({ w: 11, head: 0.02, tail: 0.1 }, o)); line(x, [[-26, -38], [26, -38]], 209, Object.assign({ w: 10 }, o)); line(x, [[-26, 38], [26, 38]], 210, Object.assign({ w: 10 }, o)); },
+  flame: (x, o) => { smooth(x, [[0, -42], [18, -14], [28, 10], [18, 34], [0, 42], [-18, 34], [-28, 10], [-14, -6], [-8, -20], [0, -42]], 211, Object.assign({ w: 11, head: 0.02, tail: 0.12 }, o)); smooth(x, [[0, 38], [-9, 24], [0, 8], [10, 24], [0, 38]], 212, Object.assign({ w: 8 }, o)); },
+  duel: (x, o) => { line(x, [[-36, -36], [32, 32]], 213, Object.assign({ w: 10, tail: 0.1 }, o)); line(x, [[36, -36], [-32, 32]], 214, Object.assign({ w: 10, tail: 0.1 }, o)); line(x, [[-22, 12], [-10, 24]], 215, Object.assign({ w: 8 }, o)); line(x, [[22, 12], [10, 24]], 216, Object.assign({ w: 8 }, o)); },
+  scroll: (x, o) => { line(x, [[-26, -36], [26, -36], [26, 32], [-26, 32], [-26, -36]], 217, Object.assign({ w: 9, head: 0.02, tail: 0.1 }, o)); line(x, [[-34, -40], [34, -40]], 218, Object.assign({ w: 9 }, o)); line(x, [[-34, 38], [34, 38]], 219, Object.assign({ w: 9 }, o)); line(x, [[-14, -14], [14, -14]], 220, Object.assign({ w: 6, tail: 0.4 }, o)); line(x, [[-14, 4], [10, 4]], 221, Object.assign({ w: 6, tail: 0.4 }, o)); },
+  eye: (x, o) => { smooth(x, [[-42, 0], [-20, -22], [0, -26], [20, -22], [42, 0], [20, 22], [0, 26], [-20, 22], [-42, 0]], 222, Object.assign({ w: 10, head: 0.02, tail: 0.1 }, o)); line(x, arcPts(0, 0, 10, 0, 6.4), 223, Object.assign({ w: 10, head: 0.02, tail: 0.1 }, o)); },
+  bell: (x, o) => { smooth(x, [[-34, 28], [-26, 10], [-20, -18], [0, -34], [20, -18], [26, 10], [34, 28], [-34, 28]], 224, Object.assign({ w: 10, head: 0.02, tail: 0.1 }, o)); line(x, [[0, -36], [0, -44]], 225, Object.assign({ w: 8 }, o)); line(x, arcPts(0, 36, 7, 0, 6.4, 10), 226, Object.assign({ w: 8, head: 0.02, tail: 0.1 }, o)); }
+};
+function icon(kind, cx, cy, size, on) {
+  const c = spr('icon' + kind + (on ? 'W' : 'K'), size, size, (x) => { x.translate(size / 2, size / 2); x.scale(size / 112, size / 112); ICON[kind](x, { col: on ? '#fff6e8' : BLK }); });
+  blit(c, cx - size / 2, cy - size / 2, size, size);
+}
 function pict(kind, cx, cy, size) {
   const s = size, c = spr('pict' + kind, s, s, (x) => { x.translate(s / 2, s / 2); x.scale(s / 112, s / 112); ({ share: pictShare, plus: pictPlus, home: pictHome })[kind](x); });
   blit(c, cx - s / 2, cy - s / 2, s, s);
@@ -168,25 +183,37 @@ function sealMark(cx, cy, size, u) {
   g.globalAlpha = 1;
 }
 
+// ---------- DRAFT WORDS: the designer edits these (labels are what the friend reads; icon names are drawn below)
+const WORDS = {
+  q1: { title: 'WHAT DID YOU ENJOY MOST?', hint: 'PICK UP TO THREE', max: 3, chips: [['CUTTING THEM DOWN', 'slash'], ['DISARMING THEM', 'disarm'], ['SLOWING TIME', 'slow'], ['THE POWERS', 'flame'], ['THE BOSS DUEL', 'duel'], ['THE STORY', 'scroll'], ['HOW IT LOOKS', 'eye'], ['HOW IT SOUNDS', 'bell']] },
+  q2: { title: 'WHAT SPOILED IT?', hint: 'PICK ANY, OR NOTHING', chips: ['TOO HARD', 'TOO EASY', "I DIDN'T KNOW WHAT TO DO", "MY CUTS DIDN'T LAND", 'IT GOT REPETITIVE', 'SOMETHING BROKE', 'NOTHING'] },
+  q3: { title: 'WOULD YOU PLAY IT AGAIN?', hint: 'ONE TOUCH', chips: ['YES', 'MAYBE', 'NO'] },
+  bye: 'THANK YOU', byeLine: 'WE READ EVERY ONE.'
+};
+const NONE = 'NOTHING', STARWAIT = 0.3;
+
 // ---------- state, hits, time
-const S = { scene: 'title', level: 'stars', rating: 0, chips: new Set(), word: '', from: 'about', t0: 0, goAt: 0, down: null, popAt: -9, popI: -1, sealAt: 0 };
+const S = { scene: 'title', level: 'stars', rating: 0, enjoy: new Set(), spoil: new Set(), again: '', goLevel: '', word: '', from: 'about', t0: 0, goAt: 0, down: null, popAt: -9, popI: -1, sealAt: 0 };
 let VN = null, HITS = [], FINGER = null;
 const NOW = () => VN !== null ? VN : performance.now() / 1000;
 function go(scene, level, from) { S.scene = scene; if (level) S.level = level; if (from) S.from = from; S.t0 = NOW(); S.goAt = 0; S.sealAt = NOW(); ta.value = S.word; syncLinks(); }
-function resetAnswers() { S.rating = 0; S.chips = new Set(); S.word = ''; ta.value = ''; }
+function resetAnswers() { S.rating = 0; S.enjoy = new Set(); S.spoil = new Set(); S.again = ''; S.word = ''; ta.value = ''; }
 function preset(n) {
   resetAnswers(); S.from = 'about';
   if (n === 'title' || n === 'about' || n === 'dawn' || n === 'road') { go(n); return; }
   if (n === 'stars') { go('card', 'stars', 'about'); return; }
-  S.rating = 4; S.chips = new Set(['THE CUT', 'BULLET TIME', 'THE DAWN']);
+  S.rating = 4; S.enjoy = new Set(['SLOWING TIME', 'THE BOSS DUEL']); S.spoil = new Set(['TOO HARD']); S.again = 'YES';
   if (n === 'thanks') { go('card', 'thanks', 'about'); return; }
-  if (n === 'chips') { S.chips.add('I GOT LOST'); go('card', 'chips', 'about'); return; }
+  if (n === 'bye') { go('card', 'bye', 'about'); return; }
+  if (n === 'q1') { go('card', 'q1', 'about'); return; }
+  if (n === 'q2') { go('card', 'q2', 'about'); return; }
+  if (n === 'q3') { go('card', 'q3', 'about'); return; }
   S.word = 'The cut feels great. I got lost on night 3 and nearly stopped.'; ta.value = S.word;
   if (n === 'word') { go('card', 'word', 'about'); return; }
   if (n === 'sent') { go('sent', 'sent', 'about'); return; }
   go('title');
 }
-function syncLinks() { const m = { title: 'title', about: 'about', dawn: 'dawn', road: 'road', sent: 'sent' }[S.scene] || ({ stars: 'stars', thanks: 'thanks', chips: 'chips', word: 'word' })[S.level]; document.querySelectorAll('#links a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + m)); document.getElementById('note').style.display = S.scene === 'about' ? 'block' : 'none'; }
+function syncLinks() { const m = { title: 'title', about: 'about', dawn: 'dawn', road: 'road', sent: 'sent' }[S.scene] || ({ stars: 'stars', thanks: 'thanks', q1: 'q1', q2: 'q2', q3: 'q3', word: 'word', bye: 'bye' })[S.level]; document.querySelectorAll('#links a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + m)); document.getElementById('note').style.display = S.scene === 'about' ? 'block' : 'none'; }
 function addHit(id, x, y, w, h, fn) { HITS.push({ id, x, y, w, h, fn }); }
 function hitAt(p) {
   const m = 44 / sc;
@@ -264,46 +291,75 @@ function ratingRow(cx, cy, R, step, onTap, pop) {
 function drawCard() {
   blit(spr('sky', W, H, (x) => nightSky(x, W, H)), 0, 0, W, H); blit(scrollLayer(), 0, 0, W, H);
   const G = geom(), ix = G.x + 30, iw = G.w - 60, iy = G.y + 18;
-  const done = () => { go('sent', 'sent'); };
+  const done = () => { go('card', 'bye'); };
   if (S.level === 'stars') {
     txt('HOW WAS IT?', W / 2, G.y + 66, 32, { sp: 0.14 });
-    ratingRow(W / 2, G.y + G.h * 0.6, 36, Math.min(104, (iw - 20) / 5), (n) => { if (S.goAt) return; S.rating = n; S.popAt = NOW(); S.popI = n - 1; S.goAt = NOW() + 0.5; }, true);
+    ratingRow(W / 2, G.y + G.h * 0.6, 36, Math.min(104, (iw - 20) / 5), (n) => { if (S.goAt) return; S.rating = n; S.popAt = NOW(); S.popI = n - 1; S.goAt = NOW() + STARWAIT; S.goLevel = 'thanks'; }, true);
   } else if (S.level === 'thanks') {
     txt('THANK YOU', W / 2, G.y + 62, 36, { sp: 0.14 });
     ratingRow(W / 2, G.y + 118, 17, 46, null, false);
     const bw = Math.min(220, (iw - 40) / 2), by = G.y + G.h - 98;
-    btn('more', 'TELL US MORE', W / 2 - bw - 12, by, bw, 50, { primary: true, size: 16 }, () => { S.level = 'chips'; S.t0 = NOW(); });
+    btn('more', 'TELL US MORE', W / 2 - bw - 12, by, bw, 50, { primary: true, size: 16 }, () => { S.level = 'q1'; S.t0 = NOW(); });
     btn('done', 'DONE', W / 2 + 12, by, bw, 50, { size: 16 }, done);
     sealMark(G.x + G.w - 62, G.y + G.h - 56, 54, ease((NOW() - S.sealAt) / 0.3));
-  } else if (S.level === 'chips') {
-    const CH = Math.max(48, Math.ceil(44 / sc)), gap = 12, colw = (iw - 44) / 2, cw = (colw - 8) / 2, x1 = ix, x2 = ix + colw + 44, ry = iy + 36;
-    txt('WHAT STAYED WITH YOU?', x1 + colw / 2, iy + 12, 16, { sp: 0.08, maxW: colw }); txt('WHAT GOT IN THE WAY?', x2 + colw / 2, iy + 12, 16, { sp: 0.08, maxW: colw });
-    const dv = spr('divider', 14, 250, (x, w, h) => line(x, [[7, 6], [7.6, h / 2], [6.6, h - 6]], 88, { w: 4, head: 0.1, tail: 0.5 })); blit(dv, ix + colw + 22 - 7, iy + 2, 14, 250);
-    const chip = (label, x, y, i) => {
-      const on = S.chips.has(label), id = 'chip:' + label, c = spr('chip' + (on ? 'S' : 'U'), cw + 16, CH + 16, (cx) => { if (on) { cx.fillStyle = RED; cx.beginPath(); cx.roundRect(9, 9, cw - 2, CH - 2, 10); cx.fill(); } brushRR(cx, (cw + 16) / 2, (CH + 16) / 2, cw, CH, 11, on ? 101 : 103 + i, { w: 3.6 }); });
-      blit(c, x - 8, y - 8, cw + 16, CH + 16);
-      txt(label, x + cw / 2, y + CH / 2 + 1, 13, { col: on ? '#fff6e8' : BLK, sp: 0.06, maxW: cw - 14 });
-      addHit(id, x, y, cw, CH, () => { if (S.chips.has(label)) S.chips.delete(label); else S.chips.add(label); });
-    };
-    ['THE CUT', 'BULLET TIME', 'THE POWERS', 'THE DAWN', 'THE STORY', 'THE DUEL', 'THE LOOK', 'THE SOUND'].forEach((l, i) => chip(l, x1 + (i % 2) * (cw + 8), ry + Math.floor(i / 2) * (CH + gap), i));
-    ['TOO HARD', 'TOO EASY', 'I GOT LOST', 'THE CONTROLS', 'A BUG', 'NOTHING'].forEach((l, i) => chip(l, x2 + (i % 2) * (cw + 8), ry + Math.floor(i / 2) * (CH + gap), i + 8));
-    const by = ry + 3 * (CH + gap);
-    btn('next', 'NEXT', x2, by, cw, CH, { primary: true }, () => { S.level = 'word'; S.t0 = NOW(); });
-    btn('done', 'DONE', x2 + cw + 8, by, cw, CH, {}, done);
+  } else if (S.level === 'bye') {
+    txt(WORDS.bye, W / 2, G.y + 78, 44, { sp: 0.14 });
+    ratingRow(W / 2, G.y + 150, 20, 52, null, false);
+    txt(WORDS.byeLine, W / 2, G.y + 214, 17, { sp: 0.12 });
+    sealMark(W / 2, G.y + 268, 56, ease((NOW() - S.sealAt) / 0.3));
+  } else if (S.level === 'q1' || S.level === 'q2' || S.level === 'q3') {
+    const n = +S.level[1], Wd = WORDS[S.level], nxt = ['q2', 'q3', 'word'][n - 1];
+    txt(Wd.title, W / 2, iy + 26, n === 3 ? 32 : 30, { sp: 0.1, maxW: iw });
+    txt(Wd.hint, W / 2, iy + 58, 14, { sp: 0.14, col: 'rgba(60,34,24,0.85)' });
+    const gap = 10, cols = 4, cw = (iw - gap * (cols - 1)) / cols, CH = 62, ry = iy + 88;
+    const advance = () => { S.level = nxt; S.t0 = NOW(); S.goAt = 0; };
+    if (n === 3) {
+      const bw = (iw - 40) / 3, bh = 112, by3 = iy + 98;
+      Wd.chips.forEach((l, i) => {
+        const x = ix + i * (bw + 20), on = S.again === l, id = 'again:' + l;
+        const c = spr('big' + (on ? 'S' : 'U'), bw + 16, bh + 16, (cx) => { if (on) { cx.fillStyle = RED; cx.beginPath(); cx.roundRect(9, 9, bw - 2, bh - 2, 14); cx.fill(); } brushRR(cx, (bw + 16) / 2, (bh + 16) / 2, bw, bh, 14, on ? 111 : 113 + i, { w: 5 }); });
+        blit(c, x - 8, by3 - 8, bw + 16, bh + 16);
+        txt(l, x + bw / 2, by3 + bh / 2 + 1, 34, { col: on ? '#fff6e8' : BLK, sp: 0.1, maxW: bw - 20 });
+        addHit(id, x, by3, bw, bh, () => { if (S.goAt) return; S.again = l; S.goAt = NOW() + STARWAIT; S.goLevel = 'word'; });
+      });
+    } else {
+      const set = n === 1 ? S.enjoy : S.spoil;
+      Wd.chips.forEach((it, i) => {
+        const label = n === 1 ? it[0] : it, ic = n === 1 ? it[1] : null, on = set.has(label), pos = n === 2 && label === NONE ? 7 : i, x = ix + (pos % cols) * (cw + gap), y = ry + Math.floor(pos / cols) * (CH + gap);
+        const c = spr('qchip' + (on ? 'S' : 'U'), cw + 16, CH + 16, (cx) => { if (on) { cx.fillStyle = RED; cx.beginPath(); cx.roundRect(9, 9, cw - 2, CH - 2, 10); cx.fill(); } brushRR(cx, (cw + 16) / 2, (CH + 16) / 2, cw, CH, 11, on ? 101 : 103 + i, { w: 3.6 }); });
+        blit(c, x - 8, y - 8, cw + 16, CH + 16);
+        let tx = x + cw / 2, tw = cw - 16;
+        if (ic) { icon(ic, x + 29, y + CH / 2, 42, on); tx = x + 54 + (cw - 62) / 2; tw = cw - 62; }
+        const wl = wrap(label, tw, 13, 0.04), fs = wl.length > 3 ? 11 : 13;
+        wl.forEach((l, j) => txt(l, tx, y + CH / 2 + (j - (wl.length - 1) / 2) * 16, fs, { col: on ? '#fff6e8' : BLK, sp: 0.04, maxW: tw }));
+        addHit('chip:' + label, x, y, cw, CH, () => {
+          if (n === 2 && label === NONE) { const was = set.has(NONE); set.clear(); if (!was) set.add(NONE); return; }
+          if (n === 2) set.delete(NONE);
+          if (set.has(label)) set.delete(label);
+          else { set.add(label); if (Wd.max && set.size > Wd.max) set.delete(set.values().next().value); }
+        });
+      });
+    }
+    const by = G.bot - 22 - 48;
+    for (let i = 0; i < 3; i++) { const dx = W / 2 - 22 + i * 22, cur = i === n - 1; g.fillStyle = cur ? RED : 'rgba(96,52,34,0.25)'; g.beginPath(); g.arc(dx, by + 15, cur ? 6 : 4.5, 0, 7); g.fill(); if (!cur) { g.strokeStyle = 'rgba(96,52,34,0.7)'; g.lineWidth = 1.2; g.stroke(); } }
+    txt(n + ' OF 3', W / 2, by + 36, 12, { sp: 0.14, col: 'rgba(60,34,24,0.9)' });
+    g.font = 'bold 15px ' + SANS; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = S.down === 'skip' ? RED : '#5a3a2a'; g.fillText('skip', ix + 4, by + 25); g.fillRect(ix + 4, by + 35, 30, 1);
+    addHit('skip', ix - 8, by, 80, 48, advance);
+    if (n < 3) btn('next', 'NEXT', ix + iw - 170, by, 170, 48, { primary: true, size: 17 }, advance);
   } else if (S.level === 'word') {
     txt('A WORD FOR US?', ix + 2, iy + 20, 24, { sp: 0.12, align: 'left' }); txt('ONLY IF YOU WANT TO.', ix + iw, iy + 22, 13, { sp: 0.1, align: 'right' });
     const tx = ix, ty = iy + 44, tw = iw, th = Math.min(100, G.h - 18 - 44 - 80);
     ta.style.display = 'block'; ta.style.left = tx * sc + 'px'; ta.style.top = ty * sc + 'px'; ta.style.width = tw * sc + 'px'; ta.style.height = th * sc + 'px';
     const bw = 180, by = ty + th + 18;
-    btn('send', 'SEND', W / 2 - bw - 12, by, bw, 50, { primary: true, size: 17 }, () => go('sent', 'sent'));
-    btn('skip', 'NO THANKS', W / 2 + 12, by, bw, 50, { size: 15 }, () => go('sent', 'sent'));
+    btn('send', 'SEND', W / 2 - bw - 12, by, bw, 50, { primary: true, size: 17 }, () => go('card', 'bye'));
+    btn('skip', 'NO THANKS', W / 2 + 12, by, bw, 50, { size: 15 }, () => go('card', 'bye'));
   }
   if (S.level !== 'word') ta.style.display = 'none';
-  dbtn('back', 'back', 8, 6, 72, 44, () => { if (S.level === 'word') { S.level = 'chips'; S.t0 = NOW(); } else if (S.level === 'chips') { S.level = 'thanks'; S.t0 = NOW(); } else go(S.from === 'dawn' ? 'dawn' : 'about'); });
+  dbtn('back', 'back', 8, 6, 72, 44, () => { const prev = { word: 'q3', q3: 'q2', q2: 'q1', q1: 'thanks', bye: 'thanks' }[S.level]; if (prev) { S.level = prev; S.goAt = 0; S.t0 = NOW(); } else go(S.from === 'dawn' ? 'dawn' : 'about'); });
 }
 function messageLines() {
-  const st = S.rating ? S.rating + ' of 5' : '(not given)', stay = [...S.chips].filter((c) => ['THE CUT', 'BULLET TIME', 'THE POWERS', 'THE DAWN', 'THE STORY', 'THE DUEL', 'THE LOOK', 'THE SOUND'].includes(c)), way = [...S.chips].filter((c) => !stay.includes(c));
-  return [['build', 'ronin v0.43 (made-up), 874x402, from home screen'], ['stars', st], ['stayed', stay.length ? stay.join(', ') : '(none picked)'], ['in the way', way.length ? way.join(', ') : '(none picked)'], ['word', S.word.trim() ? '"' + S.word.trim() + '"' : '(none)'], ['run', 'night 7, BLOOD, 50 fell, 7 sent home']];
+  const st = S.rating ? S.rating + ' of 5' : '(not given)', list = (set) => set.size ? [...set].map((c) => c.toLowerCase()).join(', ') : '(skipped)';
+  return [['build', 'ronin v0.43 (made-up), 874x402, from home screen'], ['stars', st], ['enjoyed', list(S.enjoy)], ['spoiled it', list(S.spoil)], ['again', S.again ? S.again.toLowerCase() : '(skipped)'], ['word', S.word.trim() ? '"' + S.word.trim() + '"' : '(none)'], ['run', 'night 7, BLOOD, 50 fell, 7 sent home']];
 }
 function drawSent() {
   blit(spr('sky', W, H, (x) => nightSky(x, W, H)), 0, 0, W, H);
@@ -330,7 +386,7 @@ function drawDawn() {
   g.strokeStyle = 'rgba(96,52,34,0.45)'; g.lineWidth = 1; g.strokeRect(sx + 4.5, sy + 4.5, sw - 9, sh - 9);
   for (const y of [sy - 6, sy + sh - 2]) { g.fillStyle = '#1c1012'; rrect(sx - 8, y, sw + 16, 8, 4); g.fill(); g.strokeStyle = 'rgba(251,238,221,0.5)'; g.lineWidth = 1; rrect(sx - 8, y, sw + 16, 8, 4); g.stroke(); }
   txt('HOW WAS IT?', sx + 18, sy + sh / 2 + 1, 14, { align: 'left', sp: 0.1 });
-  for (let i = 0; i < 5; i++) { const cx = sx + 168 + i * 44 + 22; star(cx, sy + sh / 2, 14, false); addHit('dstar' + (i + 1), cx - 22, sy, 44, sh, () => { S.rating = i + 1; S.chips = new Set(); S.word = ''; ta.value = ''; go('card', 'thanks', 'dawn'); }); }
+  for (let i = 0; i < 5; i++) { const cx = sx + 168 + i * 44 + 22; star(cx, sy + sh / 2, 14, false); addHit('dstar' + (i + 1), cx - 22, sy, 44, sh, () => { S.rating = i + 1; S.enjoy = new Set(); S.spoil = new Set(); S.again = ''; S.word = ''; ta.value = ''; go('card', 'thanks', 'dawn'); }); }
   txt('not now', sx + sw - 50, sy + sh / 2 + 1, 13, { font: 'bold 13px ' + SANS, col: '#5a3a2a', sp: 0.02 });
   g.fillStyle = '#5a3a2a'; g.fillRect(sx + sw - 82, sy + sh / 2 + 10, 64, 1);
   addHit('notnow', sx + sw - 92, sy, 84, sh, () => { S.dismissed = NOW(); });
@@ -349,7 +405,7 @@ function drawRoad() {
 
 // ---------- frame
 function frame() {
-  if (S.goAt && NOW() >= S.goAt) { S.level = 'thanks'; S.goAt = 0; S.sealAt = S.goAt || NOW(); S.t0 = NOW(); }
+  if (S.goAt && NOW() >= S.goAt) { S.level = S.goLevel; S.goAt = 0; S.sealAt = NOW(); S.t0 = NOW(); }
   HITS = []; g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); g.clearRect(0, 0, W, H);
   ({ title: drawTitle, about: drawAbout, card: drawCard, sent: drawSent, dawn: drawDawn, road: drawRoad })[S.scene]();
   if (S.scene !== 'card' || S.level !== 'word') ta.style.display = 'none';
@@ -359,9 +415,9 @@ function frame() {
 function loop() { frame(); requestAnimationFrame(loop); }
 layout(); preset(location.hash.slice(1) || 'title'); S.t0 = NOW() - 1; requestAnimationFrame(loop);
 
-// ---------- the GIF: a finger from the title through ABOUT, TELL US, four stars, TELL US MORE, three chips, DONE. State is rebuilt from the time alone.
-const SCRIPT = [[1.0, 'about'], [3.4, 'tell'], [5.8, 'star4'], [8.3, 'more'], [9.8, 'chip:THE CUT'], [10.8, 'chip:BULLET TIME'], [11.8, 'chip:THE DAWN'], [13.3, 'done']];
-window.FRAMES = Math.round(16.5 * 12);
+// ---------- the GIF: a finger from the title through ABOUT, TELL US, four stars, TELL US MORE, two chips on question 1, NEXT, one chip on question 2, NEXT, YES. State is rebuilt from the time alone.
+const SCRIPT = [[1.0, 'about'], [3.4, 'tell'], [5.8, 'star4'], [8.3, 'more'], [9.8, 'chip:SLOWING TIME'], [10.8, 'chip:THE BOSS DUEL'], [11.9, 'next'], [13.4, 'chip:TOO HARD'], [14.6, 'next'], [16.2, 'again:YES']];
+window.FRAMES = Math.round(17.8 * 12);
 window.renderFrame = (n) => {
   const t = n / 12; if (!document.body.classList.contains('bare')) { document.body.classList.add('bare'); layout(); } resetAnswers(); S.dismissed = 0; ta.style.display = 'none'; S.down = null;
   VN = 0; preset('title'); S.t0 = -1; let px = W * 0.55, py = H * 0.72, pt0 = 0; FINGER = { x: px, y: py, down: false };
