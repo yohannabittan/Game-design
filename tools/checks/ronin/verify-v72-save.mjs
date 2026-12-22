@@ -18,12 +18,12 @@ export default async function (t) {
     await g.close();
   }
   // answers given, the page gone mid-question, and what is left
-  { let g = await open(t); await about(g); await press(g, 'tell'); await press(g, 'star5'); await g.frames(25); await press(g, 'more'); await press(g, 'chip1'); await press(g, 'chip4');
+  { let g = await open(t); await about(g); await press(g, 'tell'); await press(g, 'star5'); await g.frames(25); await press(g, 'chip1'); await press(g, 'chip4');
     const raw = await stored(g); await g.close(); g = await open(t, { raw }); const k = await friends(g);
     t.eq('a reload mid-question: the stars and the two chips are in the save', [k.stars, k.enjoy, k.answered], [5, ['DISARMING THEM', 'THE BOSS DUEL'], true]);
     await about(g); await press(g, 'tell'); const c = await card(g); t.eq('reopened after a reload: the card shows what the save holds', [c.stars, c.enjoy], [5, ['DISARMING THEM', 'THE BOSS DUEL']]); await press(g, 'star3'); await g.frames(25); const k2 = await friends(g); t.eq('a new star keeps the other answers', [k2.stars, k2.enjoy], [3, ['DISARMING THEM', 'THE BOSS DUEL']]); await g.close(); }
   // a damaged or odd friends entry
-  for (const odd of [null, 5, 'x', [], { stars: 'two', enjoy: 'x', again: 3 }]) { const g = await open(t, { v: 14, data: { ...SEEN, friends: odd } }); await about(g); await press(g, 'tell'); await press(g, 'star2'); await g.frames(25); t.eq(`an odd friends entry (${JSON.stringify(odd)}): the card works`, [(await card(g)).level, (await friends(g)).stars, g.errors().length], ['thanks', 2, 0]); await g.close(); }
+  for (const odd of [null, 5, 'x', [], { stars: 'two', enjoy: 'x', again: 3 }]) { const g = await open(t, { v: 14, data: { ...SEEN, friends: odd } }); await about(g); await press(g, 'tell'); await press(g, 'star2'); await g.frames(25); t.eq(`an odd friends entry (${JSON.stringify(odd)}): the card works`, [(await card(g)).level, (await friends(g)).stars, g.errors().length], ['q1', 2, 0]); await g.close(); }
   // the release channel's own key
   { const g = await open(t); await g.page.route('**/games/ronin/', async (r) => { const q = await r.fetch(); r.fulfill({ response: q, body: (await q.text()).replace('</title>', '</title><meta name="channel" content="release"><meta name="release-version" content="2026.12.22">') }); });
     const rel = { __v: 13, data: KINDS['every night sealed'] }; await g.ev((r) => localStorage.setItem('game:ronin.release', JSON.stringify(r)), rel);

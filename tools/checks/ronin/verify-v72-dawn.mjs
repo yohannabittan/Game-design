@@ -46,7 +46,7 @@ export default async function (t) {
     t.ok('night 4\'s panels, tapped all through where the stars will be: no answer given, then the card', p4 > 3 && bad == null && !!(await strip(g)) && (await friends(g)).stars === 0, JSON.stringify({ p4, bad, k })); await g.close(); }
   // SEND IT over a dawn with no share sheet
   { const g = await open(t); await share(g, 'none'); await dawn(g, 2); await g.tapRect((await strip(g)).star4); await g.frames(2); await press(g, 'send'); await g.frames(3); const on = await scene(g); await g.frames(120); await g.tapRect(await P(g, () => E.scene.back)); await g.frames(2);
-    t.eq('SEND IT at the dawn, no share sheet: the copy panel, and Back returns to THANK YOU over the dawn', [on, await scene(g), (await card(g)).level, (await card(g)).stars], ['__export', 'play', 'thanks', 4]); await press(g, 'done'); await g.frames(2); await again(g); t.ok('and the dawn\'s AGAIN works after it', await P(g, () => !S.over)); await g.close(); }
+    t.eq('SEND IT at the dawn, no share sheet: the copy panel, and Back returns to question 1 over the dawn', [on, await scene(g), (await card(g)).level, (await card(g)).stars], ['__export', 'play', 'q1', 4]); await press(g, 'back'); await g.frames(2); await again(g); t.ok('and the dawn\'s AGAIN works after it', await P(g, () => !S.over)); await g.close(); }
   // notched phones' insets and a browser tab's shorter page (set by hand): on every night the card meets nothing of the dawn's
   for (const [w, h, safe] of [[874, 402, { top: 0, left: 62, right: 62, bottom: 20 }], [844, 390, { top: 0, left: 47, right: 47, bottom: 21 }], [667, 375, null], [874, 340, { top: 0, left: 62, right: 62, bottom: 0 }]]) for (const n of [1, 2, 3, 4, 5, 6, 7]) {
     const g = await open(t, { w, h, data: { ...SEEN, untouchedSeen: false, bloodlessSeen: false } }); if (safe) await P(g, () => { E._safe = arg; return 1; }, safe);
@@ -77,9 +77,9 @@ export default async function (t) {
     await g.until(() => !!window.__engine.game.scenes.play.stripRects(window.__engine), 4000); await g.frames(100); t.eq('left, then up well over a second: one offer', await count(g), [1, 0, false]); await g.close(); }
   // an answer from the dawn
   for (const n of [1, 5]) { const g = await open(t, { w: 667, h: 375 }); await dawn(g, 5); const R = await strip(g); await g.tapRect(R['star' + n]); await g.frames(2);
-    const c = await card(g); t.eq(`star ${n} at the dawn: THANK YOU with ${n}`, [c.level, c.stars, await count(g)], ['thanks', n, [1, 0, true]]);
+    const c = await card(g); t.eq(`star ${n} at the dawn: question 1 with ${n}`, [c.level, c.stars, await count(g)], ['q1', n, [1, 0, true]]);
     await g.tapRect((await btns(g)).again); await g.frames(2); t.ok('the dawn\'s AGAIN beneath takes no touch', await P(g, () => S.over && E.sceneName === 'play'));
-    if (!(await card(g))) t.ok('the card still up', false); else await press(g, n === 1 ? 'done' : 'back'); await g.frames(3);
+    if (!(await card(g))) t.ok('the card still up', false); else { if (n === 1) { for (const id of ['skip', 'skip', 'skip', 'done']) await press(g, id); } else await press(g, 'back'); } await g.frames(3);
     t.eq('left, the dawn is there with no card on it', [await card(g), await strip(g), await P(g, () => S.over)], [null, null, true]); await again(g); t.ok('and AGAIN works', await P(g, () => !S.over));
     await endNight(g); await up(g); t.eq('after an answer: never offered', await strip(g), null); await g.close(); }
   // a slide, a cancel, two fingers in both orders
@@ -94,7 +94,7 @@ export default async function (t) {
   { const g = await open(t); await dawn(g, 4); const R = await strip(g), B = await btns(g), s3 = mid(R.star3), ag = mid(B.again);
     await g.down(...ag, 1); await g.down(...s3, 2); await g.frames(1); await g.up(...ag, 1); await g.frames(1); t.ok('AGAIN lifted first goes', await P(g, () => !S.over)); await g.up(...s3, 2); await g.frames(2); t.eq('and the star\'s finger lifted into the new night answers nothing', [await card(g), await count(g)], [null, [1, 0, false]]); await g.close(); }
   { const g = await open(t); await dawn(g, 4); const R = await strip(g), B = await btns(g), s3 = mid(R.star3), ag = mid(B.again);
-    await g.down(...s3, 1); await g.down(...ag, 2); await g.frames(1); await g.up(...s3, 1); await g.frames(1); t.eq('the star lifted first: THANK YOU', (await card(g)).level, 'thanks'); await g.up(...ag, 2); await g.frames(1); t.ok('the second finger lifts to nothing', !!(await card(g)) && await P(g, () => S.over)); await press(g, 'done'); await g.frames(2); await again(g); t.ok('and AGAIN is not stuck', await P(g, () => !S.over)); await g.close(); }
+    await g.down(...s3, 1); await g.down(...ag, 2); await g.frames(1); await g.up(...s3, 1); await g.frames(1); t.eq('the star lifted first: question 1', (await card(g)).level, 'q1'); await g.up(...ag, 2); await g.frames(1); t.ok('the second finger lifts to nothing', !!(await card(g)) && await P(g, () => S.over)); await press(g, 'back'); await g.frames(2); await again(g); t.ok('and AGAIN is not stuck', await P(g, () => !S.over)); await g.close(); }
   // a lost night
   { const g = await open(t); await P(g, () => { geo.pickNight(2); E.setScene('play'); return 1; }); await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.kneel = null; S.inv = 0; S.lives = 1; return 1; }); await g.frames(2); await put(g, { kit: 'slash', dx: 80, move: true });
     const over = await g.until(() => window.__engine.game.scenes.play.state.over, 1500); await up(g); await g.frames(60); t.eq('a lost night: no card, none counted', [over, await P(g, () => S.dawn && !!S.dawn.lost), await strip(g), await friends(g).then((f) => f.offers)], [true, true, null, 0]); await again(g); await endNight(g); await up(g); t.ok('the next, won: offered', !!(await strip(g))); await g.close(); }

@@ -31,7 +31,9 @@ const TUNING = {
   // each way, "not now"'s touch width, the heading line's middle below the paper's top); read: how long the card must have been fully drawn
   // to count as an offer;
   // about: the title's button, its gap from Sound, and its red dot's radius
-  friends: { wait: 0.3, offers: 2, pick: 3, design: [700, 402], scroll: { side: 16, max: 860, top: 58, foot: 22 }, chip: { cols: 4, gap: 10, h: 62 }, big: { h: 112 },
+  friends: { wait: 0.3, offers: 2, pick: 3, design: [700, 402], scroll: { side: 16, max: 860, top: 58, foot: 22 }, chip: { cols: 4, gap: 8, h: 58 }, big: { h: 112 },
+    // ask: a question's screen (design units, below the paper's top unless said): the small stars' middle, radius and step, the title's and hint's middles, the chips' and big buttons' tops; foot: the bottom row's top above the paper's foot; next, send: those buttons' widths, between: the gap
+    ask: { starY: 33, starR: 15, step: 50, title: 77, hint: 103, chips: 119, big: 124, foot: 66, next: 130, send: 120, between: 14 },
     star: { r: 36, step: 104, small: 17, smallStep: 46 }, strip: { w: 228, h: 66, left: 10, top: 6, r: 13, step: 44, no: 70, line: 15 }, read: 1, about: { w: 90, gap: 8, dot: 5 } },
   run: { secs: 60, hearts: 3, firstWave: 0.7, seed: 11, inv: 1.0 },
   over: { wait: 0.45, menuW: 128, menuH: 48, menuPad: 12, menuGrace: 0.12 }, // the end screen ignores taps this long, so a stroke in flight doesn't retry by accident; v0.11: the dawn's two buttons (again, journey), their size and distance from the corners, in screen pixels; menuGrace: the menu ignores taps this long after it opens
@@ -828,14 +830,14 @@ const STORY = {
 // v0.44: every word a friend reads in the about scroll, the feedback card, the dawn's strip and the message they send (drafts, the
 // designer's to change). A chip is [its label, the brushed picture beside it].
 const FRIENDS = {
-  about: { button: 'ABOUT', lines: ['RONIN IS STILL BEING MADE.', 'SEVEN NIGHTS. ONE BLADE. ONE THUMB.', 'YOU ARE AMONG THE FIRST TO PLAY IT.'], tell: 'TELL US',
+  about: { button: 'ABOUT', lines: ['TWENTY YEARS AGO HE LAID DOWN THE SWORD.', 'TONIGHT THEY HAVE FOUND HIM.', 'SEVEN NIGHTS. ONE BLADE. ONE THUMB.'], small: 'RONIN IS STILL BEING MADE, AND YOU ARE AMONG THE FIRST TO PLAY IT.', tell: 'TELL US HOW IT WAS',
     keep: 'KEEP IT ON YOUR PHONE', steps: [['share', 'TAP SHARE'], ['plus', 'ADD TO HOME SCREEN'], ['home', 'OPEN RONIN FROM ITS ICON']], offline: 'IT PLAYS WITHOUT A CONNECTION.', before: 'DO IT BEFORE YOU PLAY: YOUR PROGRESS STAYS WITH THE ICON.' },
-  back: 'back', how: 'HOW WAS IT?', notNow: 'not now', thanks: 'THANK YOU', now: 'NOW SEND IT TO US', send: 'SEND IT', more: 'TELL US MORE FIRST', done: 'done', skip: 'skip', next: 'NEXT', of: 'OF',
-  addWord: 'ADD A WORD OF YOUR OWN IN THE MESSAGE.', bye: 'WE READ EVERY ONE.',
+  back: 'back', how: 'HOW WAS IT?', notNow: 'not now', thanks: 'THANK YOU', now: 'SEND IT TO US', send: 'SEND IT', done: 'done', skip: 'skip', next: 'NEXT', of: 'OF',
+  addWord: 'IT OPENS A MESSAGE. ADD A WORD OF YOUR OWN IF YOU LIKE.', bye: 'WE READ EVERY ONE.',
   q: [
     { key: 'enjoy', title: 'WHAT DID YOU ENJOY MOST?', hint: 'PICK UP TO THREE', chips: [['CUTTING THEM DOWN', 'slash'], ['DISARMING THEM', 'disarm'], ['SLOWING TIME', 'slow'], ['THE POWERS', 'flame'], ['THE BOSS DUEL', 'duel'], ['THE STORY', 'scroll'], ['HOW IT LOOKS', 'eye'], ['HOW IT SOUNDS', 'bell']] },
     { key: 'spoil', title: 'WHAT SPOILED IT?', hint: 'PICK ANY, OR NOTHING', none: 'NOTHING', chips: [['TOO HARD'], ['TOO EASY'], ["I DIDN'T KNOW WHAT TO DO"], ["MY CUTS DIDN'T LAND"], ['IT GOT REPETITIVE'], ['SOMETHING BROKE'], ['NOTHING']] },
-    { key: 'again', title: 'WOULD YOU PLAY IT AGAIN?', hint: 'ONE TOUCH', chips: [['YES'], ['MAYBE'], ['NO']] },
+    { key: 'again', title: 'WOULD YOU PLAY IT AGAIN?', chips: [['YES'], ['MAYBE'], ['NO']] },
   ],
   msg: { stars: 'stars', five: 'of 5', enjoy: 'enjoyed', spoil: 'spoiled it', again: 'again', seals: 'seals', night: 'night', last: 'last night', fell: 'fell', home: 'sent home' },
 };
@@ -7887,7 +7889,7 @@ const play = {
         this.strip = null; if (p.cancelled || !S.dawn.strip || frStripAt(E, p) !== q.on) return;
         S.dawn.strip = false;
         if (q.on === 'notnow') { this.stripCount(); frKeep({ refused: frKept().refused + 1 }); return; }
-        const n = +q.on[4]; frKeep({ stars: n, answered: true }); FR = frNew('dawn', 'card', 'thanks', n); return;
+        const n = +q.on[4]; frKeep({ stars: n, answered: true }); FR = frNew('dawn', 'card', 'q1', n); return;
       }
       const R = dawnRects(E), sr = sealRect(E, this.view), a = this.again, m = this.menuId, sl = this.sealId; // v0.43: only the finger that owns the pending tap settles or clears it
       if (m === p.id) { this.menuId = null; if (on(R.journey)) E.setScene('journey'); }
@@ -8678,37 +8680,35 @@ function frView(E) { // the scroll's screen: its scale, its origin, and its size
   const s = E.safe, uw = E.w - s.left - s.right, uh = E.h - s.top - s.bottom, [dw, dh] = T.friends.design, k = Math.min(uw / dw, uh / dh), W = uw / k, C = T.friends.scroll, pw = Math.min(W - 2 * C.side, C.max);
   return { k, ox: s.left, oy: s.top + (uh - dh * k) / 2, W, H: dh, G: { x: (W - pw) / 2, y: C.top, w: pw, h: dh - C.foot - C.top, bot: dh - C.foot } };
 }
+const frColumn = (W) => clamp(W * 0.28, 200, 250); // the about scroll's left column in a tab
 function frLayout(E) { // every thing that answers a touch: { id, x, y, w, h } in design units, with what it takes to draw it
   const V = frView(E), G = V.G, W = V.W, C = T.friends, out = [], add = (id, x, y, w, h, o) => out.push(Object.assign({ id, x, y, w, h }, o)), mid = W / 2;
-  if (FR.level !== 'bye') add('back', 8, 6, 72, 48, { kind: 'dark', label: FRIENDS.back });
+  const m = 44 / V.k + 0.5, tall = (h) => Math.max(h, m); // 44 px on the shortest page too
+  if (FR.level !== 'bye') add('back', 8, 6, 72, tall(48), { kind: 'dark', label: FRIENDS.back });
   else add('bye', 0, 0, W, V.H, {});
   if (FR.view === 'about') {
-    const lw = clamp(W * 0.27, 196, 236);
-    if (frStandalone()) add('tell', mid - 100, G.bot - 82, 200, 52, { kind: 'ink', label: FRIENDS.about.tell, size: 18 });
-    else add('tell', G.x + 34, G.bot - 66, Math.min(lw, 190), 48, { kind: 'ink', label: FRIENDS.about.tell, size: 17 });
+    if (frStandalone()) add('tell', mid - 150, G.bot - 78, 300, tall(52), { kind: 'ink', label: FRIENDS.about.tell, size: 18 });
+    else add('tell', G.x + 34, G.bot - 66, frColumn(W), tall(48), { kind: 'ink', label: FRIENDS.about.tell, size: 17 });
     return out;
   }
   const L = FR.level, ix = G.x + 30, iw = G.w - 60, iy = G.y + 18;
   if (L === 'stars') {
     const step = Math.min(C.star.step, (iw - 20) / 5), h = Math.max(C.star.r + 8, 22), cy = G.y + G.h * 0.6;
     for (let i = 0; i < 5; i++) add('star' + (i + 1), mid + (i - 2.5) * step, cy - h, step, 2 * h, {});
-  } else if (L === 'thanks') {
-    const bw = Math.min(220, (iw - 40) / 2), y = G.y + G.h - 112;
-    add('send', mid - bw - 12, y, bw, 52, { kind: 'ink', label: FRIENDS.send, size: 18 });
-    add('more', mid + 12, y, bw, 52, { kind: 'line', label: FRIENDS.more, size: 16 });
-    add('done', mid - 40, G.bot - 52, 80, 48, { kind: 'small', label: FRIENDS.done });
   } else if (L === 'send') {
-    add('send', mid - 130, G.y + 130, 260, 60, { kind: 'ink', label: FRIENDS.send, size: 21 });
-    add('done', mid - 40, G.bot - 64, 80, 48, { kind: 'small', label: FRIENDS.done });
+    add('send', mid - 130, G.y + 140, 260, 60, { kind: 'ink', label: FRIENDS.send, size: 21 });
+    add('done', mid - 40, G.bot - 64, 80, tall(48), { kind: 'small', label: FRIENDS.done });
   } else if (L !== 'bye') {
-    const n = +L[1], Q = FRIENDS.q[n - 1], by = G.bot - 70;
-    if (n === 3) { const bw = (iw - 40) / 3; Q.chips.forEach(([label], i) => add('chip' + i, ix + i * (bw + 20), iy + 98, bw, C.big.h, { kind: 'big', label, on: FR.again === label })); }
+    const n = +L[1], Q = FRIENDS.q[n - 1], A = C.ask, by = G.bot - A.foot, right = ix + iw, step = Math.max(A.step, m);
+    for (let i = 0; i < 5; i++) add('star' + (i + 1), mid + (i - 2.5) * step, G.y + A.starY - step / 2, step, step, {}); // what he gave, to change
+    if (n === 3) { const bw = (iw - 40) / 3; Q.chips.forEach(([label], i) => add('chip' + i, ix + i * (bw + 20), G.y + A.big, bw, C.big.h, { kind: 'big', label, on: FR.again === label })); }
     else {
       const { cols, gap, h } = C.chip, cw = (iw - gap * (cols - 1)) / cols;
-      Q.chips.forEach(([label, pic], i) => { const pos = label === Q.none ? 7 : i; add('chip' + i, ix + (pos % cols) * (cw + gap), iy + 88 + Math.floor(pos / cols) * (h + gap), cw, h, { kind: 'chip', label, pic, on: FR[Q.key].includes(label) }); });
-      add('next', ix + iw - 170, by, 170, 48, { kind: 'ink', label: FRIENDS.next, size: 17 });
+      Q.chips.forEach(([label, pic], i) => { const pos = label === Q.none ? 7 : i; add('chip' + i, ix + (pos % cols) * (cw + gap), G.y + A.chips + Math.floor(pos / cols) * (h + gap), cw, h, { kind: 'chip', label, pic, on: FR[Q.key].includes(label) }); });
+      add('next', right - A.next, by, A.next, tall(48), { kind: 'ink', label: FRIENDS.next, size: 17 });
     }
-    add('skip', ix - 8, by, 80, 48, { kind: 'small', label: FRIENDS.skip });
+    add('send', right - A.next - A.between - A.send, by, A.send, tall(48), { kind: 'line', label: FRIENDS.send, size: 16 }); // the same place on all three, so a thumb going on never lands on it
+    add('skip', ix - 8, by, 80, tall(48), { kind: 'small', label: FRIENDS.skip });
   }
   return out;
 }
@@ -8729,15 +8729,14 @@ function frAct(E, id) {
   const L = FR.level;
   if (FR.goAt) return; // the card is on its way to the next
   if (id === 'back') { // a step back up the card; from its first, out to where it was opened from
-    const prev = { q1: 'thanks', q2: 'q1', q3: 'q2', send: 'q3' }[L];
+    const prev = { q1: FR.from === 'title' ? 'stars' : null, q2: 'q1', q3: 'q2', send: 'q3' }[L]; // from the dawn, question 1 is the card's first screen
     if (FR.view === 'card' && prev) frGo(prev);
     else if (FR.view === 'card' && FR.from === 'title') { FR.view = 'about'; frGo(''); } else frClose(E);
     return;
   }
   if (id === 'done' || id === 'bye') { if (FR.view === 'card' && FR.from === 'title') { FR.view = 'about'; frGo(''); } else frClose(E); return; }
   if (FR.view === 'about') { if (id === 'tell') { Object.assign(FR, frNew('title', 'card', 'stars')); } return; }
-  if (id.startsWith('star')) { FR.stars = +id[4]; frKeep({ stars: FR.stars, answered: true }); FR.goAt = E.time + T.friends.wait; FR.goTo = 'thanks'; }
-  else if (id === 'more') frGo('q1');
+  if (id.startsWith('star')) { FR.stars = +id[4]; frKeep({ stars: FR.stars, answered: true }); if (L === 'stars') { FR.goAt = E.time + T.friends.wait; FR.goTo = 'q1'; } }
   else if (id === 'send') frSend(E);
   else if (id === 'next' || id === 'skip') {
     const n = +L[1], key = FRIENDS.q[n - 1].key;
@@ -8854,14 +8853,23 @@ function frSheet(x, E) { // the whole screen of one state of the scroll
   x.translate(V.ox, V.oy); x.scale(V.k, V.k);
   frPaper(x, G, mid);
   if (FR.view === 'about') {
-    const A = FRIENDS.about, home = frStandalone(), lw = clamp(V.W * 0.27, 196, 236);
+    const A = FRIENDS.about, home = frStandalone(), lw = frColumn(V.W);
     if (home) { // already on the home screen: what this is takes the room
-      let y = G.y + 56;
-      A.lines.forEach((s, i) => { frText(x, s, mid, y, 24, { sp: 0.1, maxW: G.w - 80 }); if (i < 2) frLine(x, [[mid - 26, y + 33], [mid + 26, y + 32]], 81 + i, { w: 3.5, tail: 0.5 }); y += 66; });
+      let y = G.y + 46;
+      A.lines.forEach((s, i) => { frText(x, s, mid, y, 22, { sp: 0.1, maxW: G.w - 80 }); if (i < 2) frLine(x, [[mid - 26, y + 26], [mid + 26, y + 25]], 81 + i, { w: 3.5, tail: 0.5 }); y += 52; });
+      frText(x, A.small, mid, y - 4, 13, { sp: 0.08, maxW: G.w - 80, col: '#5a3a2a' });
     } else {
       const ix = G.x + 34, dvx = ix + lw + 16, rx = dvx + 22, rw = G.x + G.w - 30 - rx, cw = rw / 3, ps = Math.min(112, cw - 14), py = G.y + 120;
-      let y = G.y + 34;
-      A.lines.forEach((s, i) => { for (const l of frWrap(x, s, lw, 16, 0.08)) { frText(x, l, ix, y, 16, { align: 'left', sp: 0.08 }); y += 23; } if (i < 2) { frLine(x, [[ix, y - 3], [ix + 46, y - 3.5]], 81 + i, { w: 3.5, tail: 0.5 }); y += 22; } });
+      const top = G.y + 26, room = G.bot - 72 - top; // down to TELL US
+      let size = 16.5, rows, tiny, high; // the words give way to the column, whatever they say
+      do {
+        size -= 0.5; rows = A.lines.map((s) => frWrap(x, s, lw, size, 0.06)); tiny = frWrap(x, A.small, lw, size * 0.75, 0.04);
+        high = rows.reduce((h, r) => h + r.length * size * 1.3, 0) + 2 * size + tiny.length * size + size * 0.7;
+      } while (high > room && size > 9);
+      let y = top + (room - high) / 2 + size * 0.65;
+      rows.forEach((r, i) => { for (const l of r) { frText(x, l, ix, y, size, { align: 'left', sp: 0.06 }); y += size * 1.3; } if (i < 2) { frLine(x, [[ix, y - size * 0.25], [ix + 46, y - size * 0.25 - 0.5]], 81 + i, { w: 3, tail: 0.5 }); y += size; } });
+      y += size * 0.5;
+      for (const l of tiny) { frText(x, l, ix, y, size * 0.75, { align: 'left', sp: 0.04, col: '#5a3a2a' }); y += size; }
       frLine(x, [[dvx, G.y + 34], [dvx + 0.6, G.y + G.h / 2], [dvx - 0.4, G.bot - 48]], 88, { w: 4, head: 0.1, tail: 0.5 });
       frText(x, A.keep, rx + rw / 2, G.y + 34, 17, { sp: 0.1, maxW: rw });
       A.steps.forEach(([pic, cap], i) => {
@@ -8874,14 +8882,14 @@ function frSheet(x, E) { // the whole screen of one state of the scroll
       frText(x, A.offline, rx + rw / 2 - 20, G.bot - 38, 14, { sp: 0.08, maxW: rw - 70 });
     }
   } else {
-    const lv = FR.level, ix = G.x + 30, iw = G.w - 60, iy = G.y + 18, row = (y, R, step) => { for (let i = 0; i < 5; i++) frStar(x, mid + (i - 2) * step, y, R, i < FR.stars); }, S_ = T.friends.star;
+    const lv = FR.level, iw = G.w - 60, row = (y, R, step) => { for (let i = 0; i < 5; i++) frStar(x, mid + (i - 2) * step, y, R, i < FR.stars); }, S_ = T.friends.star;
     if (lv === 'stars') { frText(x, FRIENDS.how, mid, G.y + 66, 32, { sp: 0.14 }); row(G.y + G.h * 0.6, S_.r, Math.min(S_.step, (iw - 20) / 5)); }
-    else if (lv === 'thanks') { frText(x, FRIENDS.now, mid, G.y + 62, 32, { sp: 0.12, maxW: iw }); row(G.y + 130, S_.small, S_.smallStep); }
-    else if (lv === 'send') { row(G.y + 70, S_.small, S_.smallStep); frText(x, FRIENDS.addWord, mid, G.y + 218, 14, { sp: 0.1, maxW: iw }); }
+    else if (lv === 'send') { frText(x, FRIENDS.now, mid, G.y + 62, 32, { sp: 0.12, maxW: iw }); row(G.y + 108, S_.small, S_.smallStep); frText(x, FRIENDS.addWord, mid, G.y + 228, 14, { sp: 0.1, maxW: iw }); }
     else if (lv === 'bye') { frText(x, FRIENDS.thanks, mid, G.y + 70, 44, { sp: 0.14 }); row(G.y + 138, 20, 52); frText(x, FRIENDS.bye, mid, G.y + 200, 17, { sp: 0.12 }); }
     else {
-      const n = +lv[1], Q = FRIENDS.q[n - 1], by = G.bot - 70;
-      frText(x, Q.title, mid, iy + 26, n === 3 ? 32 : 30, { sp: 0.1, maxW: iw }); frText(x, Q.hint, mid, iy + 58, 14, { sp: 0.14, col: 'rgba(60,34,24,0.85)' });
+      const n = +lv[1], Q = FRIENDS.q[n - 1], A = T.friends.ask, by = G.bot - A.foot;
+      const five = L.filter((r) => r.id.startsWith('star')); five.forEach((r, i) => frStar(x, r.x + r.w / 2, G.y + A.starY, A.starR, i < FR.stars));
+      frText(x, Q.title, mid, G.y + A.title, n === 3 ? 30 : 28, { sp: 0.1, maxW: iw }); if (Q.hint) frText(x, Q.hint, mid, G.y + A.hint, 14, { sp: 0.14, col: 'rgba(60,34,24,0.85)' });
       for (let i = 0; i < 3; i++) { x.fillStyle = i === n - 1 ? '#d8232b' : 'rgba(96,52,34,0.35)'; x.beginPath(); x.arc(mid - 22 + i * 22, by + 15, i === n - 1 ? 6 : 4.5, 0, 7); x.fill(); }
       frText(x, `${n} ${FRIENDS.of} 3`, mid, by + 36, 12, { sp: 0.14, col: 'rgba(60,34,24,0.9)' });
     }
@@ -8893,7 +8901,7 @@ function frDraw(ctx, E) {
   const c = canvasFor('friends', E), key = [FR.view, FR.level, FR.stars, FR.enjoy, FR.spoil, FR.again, frStandalone(), FR.down && FR.down.on, E.w, E.h, E.dpr, s.left, s.top, s.right, s.bottom].join('|');
   if (CANV.friendsKey !== key) { CANV.friendsKey = key; const x = fresh(c); x.save(); x.setTransform(E.dpr, 0, 0, E.dpr, 0, 0); frSheet(x, E); x.restore(); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
-  const at = { about: [G.x + G.w - 56, G.bot - 42, 50], thanks: [G.x + G.w - 62, G.y + G.h - 56, 54], send: [G.x + G.w - 62, G.y + G.h - 56, 54], bye: [V.W / 2, G.y + 260, 56] }[FR.view === 'about' ? 'about' : FR.level];
+  const at = { about: [G.x + G.w - 56, G.bot - 42, 50], send: [G.x + G.w - 62, G.y + G.h - 56, 54], bye: [V.W / 2, G.y + 260, 56] }[FR.view === 'about' ? 'about' : FR.level];
   if (at) { ctx.save(); ctx.translate(V.ox, V.oy); ctx.scale(V.k, V.k); cx = ctx; seal('sword', at[0], at[1], at[2], FR.view === 'about' ? 1 : clamp((E.time - FR.seal) / 0.3, 0.01, 1), 0); ctx.restore(); }
 }
 const friends = { // the about scroll and its card, opened from the title

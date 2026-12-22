@@ -30,8 +30,8 @@ export default async function (t) {
     const sizes = async (lv) => { const q = Object.entries(await rects(g)).filter(([k]) => k !== 'bye'), bad = []; for (const [k, r] of q) { if (r.w < 44 || r.h < 44) bad.push([k, Math.round(r.w), Math.round(r.h)]); if (r.x < 0 || r.y < 0 || r.x + r.w > w || r.y + r.h > h) bad.push([k, 'off the screen']); } for (const [k, a] of q) for (const [l, b] of q) if (k < l && a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5) bad.push([k, l]); t.eq(`${T} ${lv}: every target 44 px or more, on the screen, none over another`, bad, []); };
     await sizes('stars');
     await press(g, 'star4'); t.eq(`${T}: the fourth star fills four, and the card waits`, await card(g), C('card', 'stars', 4)); await press(g, 'star1'); await g.frames(25);
-    t.eq(`${T}: a hurried second star in the wait changes nothing; THANK YOU with four`, await card(g), C('card', 'thanks', 4)); await sizes('thanks');
-    await press(g, 'more'); await sizes('q1');
+    t.eq(`${T}: a hurried second star in the wait changes nothing; question 1 with four`, await card(g), C('card', 'q1', 4)); await sizes('q1');
+    await press(g, 'star2'); await g.frames(25); t.eq(`${T}: a small star on question 1 changes the stars and stays`, await card(g), C('card', 'q1', 2)); await press(g, 'star4');
     // the fourth pick, two fingers, a slide between chips
     for (const c of [0, 3, 5]) await press(g, 'chip' + c, { dx: 9, dy: -7 }); await press(g, 'chip7', { frames: 90 });
     t.eq(`${T}: question 1: a fourth chip (held long) drops the first chosen`, (await card(g)).enjoy, ['THE POWERS', 'THE STORY', 'HOW IT SOUNDS']);
@@ -48,7 +48,7 @@ export default async function (t) {
     t.eq(`${T}: question 3 moves on by itself, every answer held`, await card(g), C('card', 'send', 4, ['THE STORY', 'HOW IT SOUNDS'], ['SOMETHING BROKE'], 'MAYBE'));
     // back at every level, answers kept
     const path = []; for (let i = 0; i < 6; i++) { await press(g, 'back'); const c = await card(g); path.push(c ? c.level || c.view : await scene(g)); if (!c) break; }
-    t.eq(`${T}: "back" from SEND IT steps up the card, to the scroll, to the title`, path, ['q3', 'q2', 'q1', 'thanks', 'about', 'menu']);
+    t.eq(`${T}: "back" from SEND IT steps up the card, to the scroll, to the title`, path, ['q3', 'q2', 'q1', 'stars', 'about', 'menu']);
     const k = await friends(g); t.eq(`${T}: the answers are in the save`, [k.stars, k.enjoy, k.spoil, k.again, k.answered], [4, ['THE STORY', 'HOW IT SOUNDS'], ['SOMETHING BROKE'], 'MAYBE', true]);
     await g.frames(12); await g.tap(w / 2, h / 2); await g.frames(3); t.ok(`${T}: then a tap on the title begins as ever`, await scene(g) === 'journey', await scene(g));
     t.eq(`${T}: no console errors`, g.errors(), []); await g.close();
@@ -65,7 +65,7 @@ export default async function (t) {
   ]) {
     const g = await open(t, { data }); await share(g); await toCard(g); await stars(g, picks.s);
     if (picks.a || picks.b || picks.c != null) {
-      await press(g, 'more'); for (const i of picks.a || []) await press(g, 'chip' + i); await press(g, picks.a && !picks.skipA ? 'next' : 'skip');
+      for (const i of picks.a || []) await press(g, 'chip' + i); await press(g, picks.a && !picks.skipA ? 'next' : 'skip');
       for (const i of picks.b || []) await press(g, 'chip' + i); await press(g, picks.b ? 'next' : 'skip');
       if (picks.c != null) { await press(g, 'chip' + picks.c); await g.frames(25); } else await press(g, 'skip');
     }
@@ -75,22 +75,34 @@ export default async function (t) {
     t.eq(`${name}: sent, it ends on WE READ EVERY ONE`, (await card(g)).level, 'bye');
     await g.tap(500, 200); await g.frames(2); t.eq(`${name}: and a touch goes back to the scroll`, await card(g).then((c) => c && c.view), 'about'); await g.close();
   }
+  // SEND IT part way: what he has given so far, and no more
+  { const g = await open(t); await share(g); await toCard(g); await stars(g, 4); await press(g, 'chip1'); await press(g, 'next'); await press(g, 'send'); await g.frames(2); const s = await sent(g);
+    t.eq('SEND IT on question 2 sends what question 1 held, and ends on WE READ EVERY ONE', [s.map((q) => q.text.split('\n').slice(1)), (await card(g)).level], [[['stars: 4 of 5', 'enjoyed: disarming them']], 'bye']); await g.close(); }
   // a sheet closed, refused, thrown, missing
   for (const how of ['closed', 'refused', 'throw', 'none']) {
     const g = await open(t); await share(g, how); await toCard(g); await stars(g, 3); await press(g, 'send'); await g.frames(3);
-    if (how === 'closed') { t.eq('a closed sheet leaves the card where it was', [await scene(g), await card(g)], ['friends', C('card', 'thanks', 3)]); await share(g, 'ok'); await press(g, 'send'); await g.frames(2); t.eq('and SEND IT sends again', [(await sent(g)).length, (await card(g)).level], [2, 'bye']); await g.close(); continue; }
+    if (how === 'closed') { t.eq('a closed sheet leaves the card where it was', [await scene(g), await card(g)], ['friends', C('card', 'q1', 3)]); await share(g, 'ok'); await press(g, 'send'); await g.frames(2); t.eq('and SEND IT sends again', [(await sent(g)).length, (await card(g)).level], [2, 'bye']); await g.close(); continue; }
     const S0 = await P(g, () => ({ scene: E.sceneName, text: E.scene.text }));
     t.ok(`share ${how}: the copy panel opens with the message`, S0.scene === '__export' && /^Ronin .*\nstars: 3 of 5$/.test(S0.text), JSON.stringify(S0));
     await g.tap(400, 200); await g.frames(1); await g.tapRect(await P(g, () => E.scene.back)); await g.frames(2);
-    t.eq(`share ${how}: Back leaves it for the card as it was`, [await scene(g), await card(g)], ['friends', C('card', 'thanks', 3)]);
+    t.eq(`share ${how}: Back leaves it for the card as it was`, [await scene(g), await card(g)], ['friends', C('card', 'q1', 3)]);
     await press(g, 'send'); await g.frames(3); await g.tapRect(await P(g, () => E.scene.copyBtn)); await g.frames(2); await g.tapRect(await P(g, () => E.scene.back)); await g.frames(2);
     t.eq(`share ${how}: copied, it ends on WE READ EVERY ONE`, [await scene(g), (await card(g)).level], ['friends', 'bye']);
     t.eq(`share ${how}: no hidden text box left behind`, await g.ev(() => document.querySelectorAll('textarea').length), 0);
     await g.tap(400, 200); await g.frames(1); await press(g, "back"); await g.frames(12); await g.tap(437, 200); await g.frames(3); t.eq(`share ${how}: and the game begins from the title after it all`, await scene(g), 'journey');
     t.eq(`share ${how}: no console errors`, g.errors(), []); await g.close();
   }
+  // every screen of the card with a notch's insets (set by hand) and on a browser tab's short page
+  for (const [w, h, safe] of [[874, 402, [62, 62, 20]], [844, 390, [47, 47, 21]], [667, 375, [0, 0, 0]], [874, 340, [62, 62, 0]]]) {
+    const g = await open(t, { w, h }); await share(g); await P(g, () => { E._safe = { top: 0, left: arg[0], right: arg[1], bottom: arg[2] }; return 1; }, safe); await toCard(g);
+    const bad = [], seen = async (lv) => { const q = Object.entries(await rects(g)).filter(([k]) => k !== 'bye');
+      for (const [k, r] of q) if (r.w < 44 || r.h < 44 || r.x < safe[0] || r.x + r.w > w - safe[1] || r.y < 0 || r.y + r.h > h - safe[2]) bad.push([lv, k, r]);
+      for (const [k, a] of q) for (const [l, b] of q) if (k < l && a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5) bad.push([lv, k, l]); };
+    await seen('stars'); await stars(g, 4); await seen('q1'); await press(g, 'next'); await seen('q2'); await press(g, 'next'); await seen('q3'); await press(g, 'skip'); await seen('send');
+    t.eq(`${w}x${h}, insets ${safe}: every screen's targets 44 px or more, inside the safe area, none over another`, [bad.slice(0, 4), (await card(g)).level], [[], 'send']); await g.close();
+  }
   // turned upright with a chip under the finger; hidden likewise; the home screen
-  { const g = await open(t); await toCard(g); await stars(g, 2); await press(g, 'more'); await press(g, 'chip2');
+  { const g = await open(t); await toCard(g); await stars(g, 2); await press(g, 'chip2');
     const [x, y] = mid((await rects(g)).chip1); await g.down(x, y); await g.frames(1); await turn(g, 402, 874); await g.up(x, y); await g.frames(1); await g.tap(200, 400); await g.tap(40, 30); await turn(g, 874, 402);
     t.eq('turned upright and back: question 1 as it was, no touch taken', await card(g), C('card', 'q1', 2, ['SLOWING TIME']));
     await g.down(x, y); await g.frames(1); await hide(g, true); await hide(g, false); await g.frames(2); await g.up(x, y); await g.frames(1); t.eq('hidden under a finger: that touch is over', (await card(g)).enjoy, ['SLOWING TIME']);

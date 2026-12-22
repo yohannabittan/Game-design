@@ -53,7 +53,7 @@ export default async function (t) {
       t.eq(`${tag}: a tap on ABOUT opens the scroll`, await scene(g), 'friends');
       await shot(g, 'about');
       const tab = await words(g);
-      t.ok(`${tag}: in a browser tab it says what the game is and how to keep it`, /KEEP IT ON YOUR PHONE/.test(tab) && /TAP SHARE/.test(tab) && /IT PLAYS WITHOUT A CONNECTION/.test(tab) && /TELL US/.test(tab) && /RONIN IS STILL/.test(tab), tab);
+      t.ok(`${tag}: in a browser tab it says what the game is and how to keep it`, /KEEP IT ON YOUR PHONE/.test(tab) && /TAP SHARE/.test(tab) && /IT PLAYS WITHOUT A CONNECTION/.test(tab) && /TELL US HOW IT WAS/.test(tab) && /TWENTY YEARS/.test(tab) && /STILL BEING/.test(tab), tab);
       for (const [x, y] of [[w / 2, h / 2], [w * 0.75, h * 0.45], [w - 30, h - 8]]) { await g.tap(x, y); await g.frames(3); }
       t.eq(`${tag}: taps on the scroll's paper do not begin the game`, await scene(g), 'friends');
       const A = await cardRects(g);
@@ -73,7 +73,7 @@ export default async function (t) {
       await openAbout(g); await g.frames(5);
       await shot(g, 'about-home');
       const s = await words(g);
-      t.ok(`${tag}: run from the home screen (faked ${how}), no KEEP IT part; the rest and TELL US stay`, !/KEEP IT|TAP SHARE|ADD TO|WITHOUT A CONNECTION/.test(s) && /RONIN IS STILL/.test(s) && /TELL US/.test(s), s);
+      t.ok(`${tag}: run from the home screen (faked ${how}), no KEEP IT part; the rest and TELL US stay`, !/KEEP IT|TAP SHARE|ADD TO|WITHOUT A CONNECTION/.test(s) && /TWENTY YEARS AGO/.test(s) && /STILL BEING/.test(s) && /TELL US HOW IT WAS/.test(s), s);
       await g.close();
     }
     // 3, 4, 5: the card, and what is sent
@@ -92,16 +92,16 @@ export default async function (t) {
       await g.tap(s4.x + s4.w / 2, s4.y + s4.h / 2); await g.frames(2);
       t.eq(`${tag}: a touch on the fourth star fills four`, [await red(), (await cardNow(g)).level], [[1, 1, 1, 1, 0], 'stars']);
       await g.frames(8); t.eq(`${tag}: still on the stars at 0.2 s`, (await cardNow(g)).level, 'stars');
-      await g.frames(14); t.eq(`${tag}: THANK YOU after the wait`, (await cardNow(g)).level, 'thanks');
+      await g.frames(14); t.eq(`${tag}: question 1 after the wait`, (await cardNow(g)).level, 'q1');
       t.eq(`${tag}: kept: four stars, answered`, await kept(g), { ...NEW, stars: 4, answered: true, seen: true });
-      await sizes('thanks');
+      await sizes('q1');
       await press(g, 'send'); await g.frames(3);
       t.eq(`${tag}: SEND IT with only stars sends no line for what was not answered`, await P(g, () => window.__sent), [`Ronin dev (dev), ${w}x${h}\nstars: 4 of 5\nseals: night 1 light, night 2 blood\nlast night: 3, earth, 12 fell, 4 sent home, 60 s`]);
       t.eq(`${tag}: and ends on THANK YOU`, (await cardNow(g)).level, 'bye');
       await g.tap(w / 2, h / 2); await g.frames(3);
       t.eq(`${tag}: a touch on the end returns to the about scroll it was opened from`, [await scene(g), (await cardNow(g)).view], ['friends', 'about']);
-      await press(g, 'tell'); await press(g, 'star2'); await g.frames(30); await press(g, 'more');
-      await sizes('q1');
+      await press(g, 'tell'); await press(g, 'star2'); await g.frames(30);
+      await sizes('q1 again');
       for (const i of [0, 1, 2]) await press(g, 'chip' + i);
       await press(g, 'chip3');
       t.eq(`${tag}: a fourth chip drops the first chosen`, (await cardNow(g)).enjoy, ['DISARMING THEM', 'SLOWING TIME', 'THE POWERS']);
@@ -119,31 +119,31 @@ export default async function (t) {
       t.eq(`${tag}: SEND IT calls the sheet once (a second touch while it is open does nothing), with exactly the answers`, await P(g, () => window.__sent), [`Ronin dev (dev), ${w}x${h}\nstars: 2 of 5\nenjoyed: slowing time, the powers\nspoiled it: it got repetitive, too hard\nagain: maybe\nseals: night 1 light, night 2 blood\nlast night: 3, earth, 12 fell, 4 sent home, 60 s`]);
       await P(g, () => { window.__done(); return 1; }); await g.frames(3); t.eq(`${tag}: sent: THANK YOU`, (await cardNow(g)).level, 'bye'); await shot(g, 'bye');
       // back up the card, and "skip" on each leaves its answer empty
-      await g.tap(w / 2, h / 2); await g.frames(3); await press(g, 'tell'); await press(g, 'star5'); await g.frames(30); await press(g, 'more');
+      await g.tap(w / 2, h / 2); await g.frames(3); await press(g, 'tell'); await press(g, 'star5'); await g.frames(30);
       await press(g, 'chip0'); await press(g, 'skip'); await press(g, 'chip0'); await press(g, 'skip'); await press(g, 'skip');
       const q = await cardNow(g);
       t.eq(`${tag}: "skip" on each leaves that answer empty`, [q.level, q.enjoy, q.spoil, q.again, (await kept(g)).enjoy], ['send', [], [], '', []]);
       const up = [];
       for (let i = 0; i < 4; i++) { await press(g, 'back'); up.push((await cardNow(g)).level); }
       await press(g, 'back'); up.push((await cardNow(g)).view);
-      t.eq(`${tag}: "back" steps up the card and out to the about scroll`, up, ['q3', 'q2', 'q1', 'thanks', 'about']);
+      t.eq(`${tag}: "back" steps up the card and out to the about scroll`, up, ['q3', 'q2', 'q1', 'stars', 'about']);
       // a closed sheet, a refused one, and none
       await press(g, 'tell'); await press(g, 'star3'); await g.frames(30);
       await P(g, () => { navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })); return 1; });
       await press(g, 'send'); await g.frames(3);
-      t.eq(`${tag}: a closed sheet leaves the card where it was`, [await scene(g), (await cardNow(g)).level], ['friends', 'thanks']);
+      t.eq(`${tag}: a closed sheet leaves the card where it was`, [await scene(g), (await cardNow(g)).level], ['friends', 'q1']);
       const text = `Ronin dev (dev), ${w}x${h}\nstars: 3 of 5\nseals: night 1 light, night 2 blood\nlast night: 3, earth, 12 fell, 4 sent home, 60 s`;
       for (const [how, set] of [['no share sheet', 'navigator.share = undefined'], ['a refused share sheet', "navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' }))"], ['a share sheet that throws', "navigator.share = () => { throw new Error('x'); }"]]) {
         await g.ev(set); await press(g, 'send'); await g.frames(4);
         const pan = await P(g, () => ({ s: E.sceneName, text: E.scene.text, ta: document.querySelector('textarea') && document.querySelector('textarea').value }));
         t.eq(`${tag}: with ${how} the copy panel opens with the same text`, pan, { s: '__export', text, ta: text });
         await g.tap(16 + 42, 30); await g.frames(3);
-        t.eq(`${tag}: ${how}: its Back returns to the card as it was, nothing taken`, [await scene(g), (await cardNow(g)).level, await P(g, () => !!document.querySelector('textarea'))], ['friends', 'thanks', false]);
+        t.eq(`${tag}: ${how}: its Back returns to the card as it was, nothing taken`, [await scene(g), (await cardNow(g)).level, await P(g, () => !!document.querySelector('textarea'))], ['friends', 'q1', false]);
       }
       await g.ev('navigator.share = undefined'); await press(g, 'send'); await g.frames(4); await shot(g, 'copy');
       await g.tap(w / 2, h - 40); await g.frames(3); await g.tap(16 + 42, 30); await g.frames(3);
       t.eq(`${tag}: copied in the panel, then Back: THANK YOU`, [await scene(g), (await cardNow(g)).level], ['friends', 'bye']);
-      await g.tap(w / 2, h / 2); await g.frames(3); await press(g, 'tell'); await press(g, 'star1'); await g.frames(30); await press(g, 'done');
+      await g.tap(w / 2, h / 2); await g.frames(3); await press(g, 'tell'); await press(g, 'star1'); await g.frames(30); for (const id of ['skip', 'skip', 'skip', 'done']) await press(g, id);
       t.eq(`${tag}: "done" leaves without a thank you, to where it was opened from`, [await scene(g), (await cardNow(g)).view], ['friends', 'about']);
       t.eq(`${tag}: no console errors (card)`, g.errors(), []); await g.close();
     }
@@ -166,7 +166,7 @@ export default async function (t) {
         const lift = [[mid(B.journey), 2], [mid(R.star3), 1]]; if (order === 'first first') lift.reverse();
         for (const [p, id] of lift) { await g.up(...p, id); await g.frames(2); }
         const c = await cardNow(g);
-        t.ok(`${tag}: a finger on a star, a second on JOURNEY, lifted ${order}: the card opens, JOURNEY does not`, (await scene(g)) === 'play' && c && c.stars === 3 && c.level === 'thanks', JSON.stringify([await scene(g), c]));
+        t.ok(`${tag}: a finger on a star, a second on JOURNEY, lifted ${order}: the card opens, JOURNEY does not`, (await scene(g)) === 'play' && c && c.stars === 3 && c.level === 'q1', JSON.stringify([await scene(g), c]));
         await press(g, 'back');
         t.ok(`${tag}: "back" returns to the same dawn`, (await scene(g)) === 'play' && !(await cardNow(g)) && (await P(g, () => S.over && !!S.dawn)), '');
         await P(g, () => { E.save.set('friends', { stars: 0, enjoy: [], spoil: [], again: '', offers: 1, refused: 0, answered: false }); S.dawn.strip = true; return 1; }); await g.frames(3);
@@ -209,10 +209,10 @@ export default async function (t) {
       await g.close();
       const g2 = await title(t, w, h, SAVE);
       await dawn(g2); await touch(g2, (await strip(g2)).star5); await g2.frames(3);
-      t.eq(`${tag}: a star on the strip: THANK YOU with five, kept`, [(await cardNow(g2)).level, (await cardNow(g2)).stars, await kept(g2)], ['thanks', 5, { ...NEW, stars: 5, offers: 1, answered: true }]);
+      t.eq(`${tag}: a star on the strip: question 1 with five, kept`, [(await cardNow(g2)).level, (await cardNow(g2)).stars, await kept(g2)], ['q1', 5, { ...NEW, stars: 5, offers: 1, answered: true }]);
       await shot(g2, 'card-over-dawn');
-      await press(g2, 'done');
-      t.eq(`${tag}: "done" returns to the dawn, the strip gone`, [await scene(g2), await cardNow(g2), await strip(g2)], ['play', null, null]);
+      await press(g2, 'back');
+      t.eq(`${tag}: "back" returns to the dawn, the strip gone`, [await scene(g2), await cardNow(g2), await strip(g2)], ['play', null, null]);
       await touch(g2, (await dawnBtns(g2)).again); await dawn(g2);
       t.eq(`${tag}: after an answer it is never offered again`, await strip(g2), null);
       t.eq(`${tag}: no console errors (dawn)`, g2.errors(), []); await g2.close();
@@ -246,7 +246,7 @@ export default async function (t) {
     for (const where of ['about', 'card', 'dawn card']) {
       const g = await title(t, w, h, SAVE);
       if (where === 'dawn card') { await dawn(g); await touch(g, (await strip(g)).star4); }
-      else { await openAbout(g); if (where === 'card') { await press(g, 'tell'); await press(g, 'star4'); await g.frames(30); await press(g, 'more'); await press(g, 'chip2'); } }
+      else { await openAbout(g); if (where === 'card') { await press(g, 'tell'); await press(g, 'star4'); await g.frames(30); await press(g, 'chip2'); } }
       const before = await cardNow(g), at = await cardRects(g), key = where === 'about' ? 'tell' : 'back';
       await g.page.setViewportSize({ width: h, height: w }); for (let i = 0; i < 120 && (await g.ev(() => window.__engine.w)) !== h; i++) await g.frames(1);
       await g.frames(3);
@@ -288,7 +288,7 @@ export default async function (t) {
     await openAbout(g); await press(g, 'tell');
     const inside = async () => Object.values(await cardRects(g)).every((r) => r.x >= 62 && r.x + r.w <= 812 && r.y + r.h <= 382 && r.w >= 43.9 && r.h >= 43.9);
     t.ok('notched 874x402: the stars are inside the safe area, 44 px', await inside(), JSON.stringify(await cardRects(g)));
-    await press(g, 'star4'); await g.frames(30); await press(g, 'more'); await shot(g, 'safe-q1');
+    await press(g, 'star4'); await g.frames(30); await shot(g, 'safe-q1');
     t.ok('notched 874x402: question 1 too', await inside(), JSON.stringify(await cardRects(g)));
     await P(g, () => { E.save.set('friends', { stars: 0, enjoy: [], spoil: [], again: '', offers: 0, refused: 0, answered: false }); return 1; });
     await dawn(g);
