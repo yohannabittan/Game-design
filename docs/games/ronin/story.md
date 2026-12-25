@@ -54,6 +54,8 @@ After playing all seven nights (`ronin-v71`), and a page that laid the story out
 
 **Not more of the past (the designer, 2026-12-25):** the orchestrator read "every night needs to have at least a few panels and a few sentences" as more backstory and proposed a new piece of the past for each stop, with the shogun's order spelled out at the palace. The designer: "Why do we need more of the past? I thought we just needed more rich detail for the feeling of the ronin at every stop." So the added panels and sentences are his present: what he feels at each stop, on the road he is on. No new backstory; the order stays unsaid; the six "pieces of the past" are withdrawn.
 
+**The mirror fight's rule (the designer, 2026-12-25):** shown the finale filmed in the game (`sketches/mirror/`) and asked to have it roasted, then asked whether the fight itself should carry the meaning, every cut landed on the oni costing the ronin one of his own hearts, so that winning and dying are one act: "I agree yes." Also from that roast, the orchestrator's, not yet answered: the ronin climbs to the shogun and as the head falls the mask comes away from an old man's face; and the ending must not look like a lost night (a fall the game has not shown before, no AGAIN).
+
 **Still to be said by the designer:** what the plain telling (a night only survived) shows where mercy sees and vengeance breaks; what counts as "vengeance until then" when each night is judged by itself; what waits at the end of the mercy road; whether the boy is ever met.
 
 ## The whole road, two ways (a working draft, 2026-12-25)
