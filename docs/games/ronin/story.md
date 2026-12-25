@@ -28,9 +28,29 @@ After playing all seven nights (`ronin-v71`), and a page that laid the story out
 
 **Who sent them, and the vengeance ending (the designer, 2026-12-25):** "The shogun sent the students, on the vengeance road you kill the shogun at the end of the level and the boss battle is yourself, alone, drenched in blood, you are the demon, maybe at the end if you beat yourself there's like a mirror breaking effect and you've killed yourself." So: the men come on the shogun's order; on the vengeance road the palace night ends with the shogun cut down, and what is left to fight is his own figure; beating it breaks the mirror, and he is dead by his own hand. Not yet said: how the mirror fights; what the mercy road's last night holds; what decides which ending a player gets.
 
+**The mercy ending (the designer, 2026-12-25):** "On the mercy road the shogun goes to kill himself and you catch his hand, make him drop the sword and give him a brush and then you two do calligraphy together." So the last act of the mercy road is the game's first lesson, a strike on the hand, made to save the man who sent the killers; twenty years ago the lord he respected took his own life and he did not stop it. The brush is the one he held at the hermitage before the first night.
+
 **Seen in the fight, not only in the panels (the designer, 2026-12-25):** "as you progress from earth to sword to blood to fire, your vision gets worse and the enemies look more monstrous and demonic." Sketched first; the orchestrator's addition, to be judged from the sketch: on the mercy side the men are seen more clearly, the crest on them.
 
 **Still to be said by the designer:** what the plain telling (a night only survived) shows where mercy sees and vengeance breaks; what counts as "vengeance until then" when each night is judged by itself; what waits at the end of the mercy road; whether the boy is ever met.
+
+## The whole road, two ways (a working draft, 2026-12-25)
+
+Everything the designer said on 2026-12-22 and 2026-12-25 in one table, to be corrected. **D** marks the designer's own word; **O** marks the orchestrator's suggestion, not yet agreed. "New picture" means a panel that does not exist; nothing is painted until a step is planned.
+
+| Stop | What everyone gets | Mercy: he sees | Vengeance: he will not look |
+| --- | --- | --- | --- |
+| 1. Hermitage 月 | TWENTY YEARS AGO, as today (13 panels). They have found him. | | |
+| 2. Forest 嵐 | He believes the boy, grown, has sent them (D). | The boy is his to answer for: a debt come due (O). | "Despite what he sacrificed" (D): the boy's ingratitude. |
+| 3. Pass 影 | "Something in that cut feels familiar." | "I taught that cut, that's my cut" (D). New picture: the cut being taught (O). | "What a pale imitation from a lesser swordsman" (D). New picture (O). |
+| 4. Road down 道, the fallen sword | A sword lies on the road. | He inspects the blade and sees the crest (D); the crest's painting exists. | He smashes the blade and shatters it (D). New picture. |
+| 4. The first student's duel | The halberdier. | Spared, he apologises: he was blinded by hate, sees clearly now, the others are still blind; the shogun sent them (D). The four HIS STUDENTS panels become his confession (O). His weapon, or the student himself, becomes the player's; mercy may be what opens it (D). | He stays blinded: he does not notice who the man was, or only too late, or only on the last night (D). New picture (O). |
+| 5. City gate 門 | The gate he marched out of to the shogun's war (O). | He knows they are his; he goes to stop the rest (O). | He is still hunting the boy (O). |
+| 6. Theatre 座 | The different ways to tell the story, shown as a play (D, "maybe"). | | |
+| 7. Palace 殿, the shogun's (D) | The lord who signals the men with his fan is the shogun (O). | The shogun goes to kill himself; he catches his hand, makes him drop the sword, gives him a brush; the two do calligraphy together (D). | He kills the shogun at the end of the night. Then the boss battle is himself, alone, drenched in blood: he is the demon. Beaten, the mirror breaks: he has killed himself (D). |
+| In every fight | | The men are seen more clearly, the crest on them (O). | His sight worsens and the men look more monstrous and demonic, from SWORD to BLOOD to FIRE (D). |
+
+**Open:** what a night merely survived shows; what decides which ending a player gets (the palace night's own path, or the road before it); whether the students stand in the hall on the mercy road (the orchestrator's suggestion: the shogun orders them to finish it and they are all disarmed in one bullet time, before he turns the blade on himself); whether the boy is ever seen; which character the two brush; how the mirror fights (the orchestrator's suggestion: with the player's own strokes, returned).
 
 ## Who he is
 
