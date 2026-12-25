@@ -1426,6 +1426,58 @@ Each picture: **one product, photographed plainly** as a small studio shot or fl
 
 Nothing may imitate a known artwork, a real brand's product, a real person, a real crest or any show's, film's or game's design or merchandise. No real company names anywhere.
 
+### Pack 61: Ronin, the endings and the student left on the road: eleven ink panels (added 2026-12-25; about US$3.5; candidates for the designer to pick, nothing goes to finals; stop if the ledger would pass US$123)
+
+**For:** the story build, `docs/games/ronin/prd-v0.45.md` (read it, and "The whole road, two ways" in `docs/games/ronin/story.md`: the story in the designer's own words). Nobody is watching the session and nothing waits for a pick: make each picture once, commit after every two, and finish with the sheet and a handoff. If the image service refuses a picture, note it in the handoff, make at most one further try asking plainly for the same thing, and go on to the next.
+
+**The manner:** exactly that of the game's story panels, `docs/art/final/ronin/past-*.png` (grey ink wash on warm paper, soft edges fading to the paper, figures small and still, no colour, no writing): read the handoffs of the packs that made them and use the finals as reference images with `images/edits`, so these sit in one set with them. 1536 x 1024, opaque. Restraint above all: these are the quietest pictures in the game. **No wound, no blood drawn, no blade entering anyone, no face in pain:** a death is shown as `past-death.png` and `past-fallen.png` show one (the moment before, or the stillness after, from a distance).
+
+**Who is in them:**
+- **The ronin, as he is now:** an older man, the straw hat, plain dark robes, his sword: as `ronin-ready.png` and `ronin-regard.png` (his present-day figure; `face-old.png` if a face must show, but keep faces small or turned).
+- **The shogun, now an old man:** the lord the game already shows on the palace night, `lord-seated.png`, `lord-raise.png`, `lord-point.png` (use them as reference so he is the same man: his robes, his fan); twenty years ago he was the figure behind the blind in `past-master.png`.
+- **The place:** the palace hall of `past-hall.png` and of the palace night's layers (`palace-back.png`, `palace-mid.png`): the long boarded hall, the dais at its end, the blind.
+
+**The mercy ending, five panels** (files `end-mercy-1.png` to `end-mercy-5.png`):
+1. The hall after the fight: weapons lying abandoned on the boards, no men; the shogun alone, kneeling at the edge of his dais, a short blade unsheathed on a small stand before him; the ronin small in the middle of the hall, his sword lowered.
+2. The shogun has taken up the short blade in both hands and turned it toward himself, his head bowed: the moment before, composed to echo `past-death.png`.
+3. Close: the ronin's hand closed round the shogun's wrist, the blade stopped short. Two hands and a blade; no faces.
+4. The short blade lying on the boards. Above it the ronin's hand holds out a writing brush, handle first; the shogun's open hand has not yet taken it.
+5. The two men kneeling side by side on the boards before one long sheet of paper, each with a brush, seen from behind; the hall's great doors open on the first light; their swords lie behind them, out of reach.
+
+**The vengeance ending, five panels** (`end-venge-1.png` to `end-venge-5.png`):
+1. Seen from far down the hall: the shogun fallen across the steps of the dais under the torn blind, still; the ronin standing over him with his back to us. Stillness after, as `past-fallen.png`.
+2. The empty hall. He has turned from the dais: at the hall's far end stands a tall dark mirror (a standing panel of polished black lacquer in a plain timber frame), and in it a figure stands facing him.
+3. Close on the mirror: his own figure, hat and sword, dark ink running from him to the floor as if he were drenched, and where his face should be a horned demon mask (an invented folk-demon mask: two horns, a heavy brow, tusks; no real mask copied). The reflection alone; nothing else in the picture.
+4. His blade driven into the mirror: cracks run out from the point across the whole surface, and the masked figure is split by them.
+5. The hall's boards in the first light from the doors: shards of the mirror, and among them his straw hat and his sword, lying. No figure.
+
+**The student left on the road, one panel** (`duel-fallen.png`): the road down to the village (the place of `past-wilderness.png` seen from the other side, as the road-down night's place): a halberdier lying still, face down, on the road, his halberd beside him and his hat rolled a little away; the ronin small, walking on down the road, not looking back.
+
+**Where they go:** `docs/art/candidates/ronin/story/` (PNG as made, plus a JPEG copy of each at quality 88 for the sheet). **Sheet `docs/art/candidates/ronin/story/sheet-61.jpg`:** the eleven in story order on a dark ground, three to a row, each labelled with its file name and one line saying what it shows, with `past-death` and `past-hall` at the top for comparison of manner. Handoff `docs/art/HANDOFF-ronin-pack61.md`: what was made, what was refused, which pictures you think fail the manner and why, and the ledger total.
+
+Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
+### Pack 62: Ronin, an oni mask for each kind of fighter, and the shogun's own demon form (added 2026-12-25; about US$2.5; candidates for the designer to pick; stop if the ledger would pass US$126)
+
+**For:** the look of the red road, `docs/games/ronin/prd-v0.46.md` (read it, and look at `docs/games/ronin/sketches/demons/levels-oni.jpg` and `masks-oni.jpg`: the idea sketched in the game with one crude drawn mask on every man). The designer, of that sketch: "I like it, I think the emperor on the balcony deserves its own demonity and more masks are good." Nobody is watching the session and nothing waits for a pick: commit after every two pictures and finish with the sheet and a handoff. If the image service refuses a picture, note it, make at most one further try asking plainly for the same thing, and go on.
+
+**What a mask is here:** as the fight goes down the red road, he stops seeing men, and each man comes to wear a demon mask. The men are near-black painted silhouettes with a thin red edge (the fighters' finals in `docs/art/final/ronin/`: `swordsman-*`, `spearman-*` (the halberdier), `ninja-*`, `brute-*`, `armoured-*`, `heavy-*`); the mask is **part of that black shape**: horns, brow and jaw read first as outline, with a few pale carved lines inside it, and two empty eye holes (the game lights the eyes). Painted in the game's ink manner (`docs/games/ronin/style.md`), on transparency, 512 x 512, the mask alone, turned as that kind's head is turned in its walk painting.
+
+**One mask for each of the six kinds, each its own character, and each made to be worn on that head** (the designer's test: "worn, or stuck on?"):
+- **the swordsman** (bare head, a topknot): the plain demon: two upright horns, heavy brow, tusks;
+- **the halberdier** (a wide straw hat): a mask seen under the brim, its horns short and swept back along the brim, not through it;
+- **the ninja** (a hood): narrow and sharp, small horns, a thin grin;
+- **the brute** (huge, bare-headed): a broad heavy mask, thick short horns, a wide jaw;
+- **the armoured man** (a helmet with a crest): the mask is the helmet's face-guard grown monstrous, its horns the helmet's own;
+- **the heavy** (a mane and hood): a mask that the mane frames, long tusks, horns curving forward out of the mane.
+Invented masks in the general manner of old folk demon masks: none copied from a particular real mask, and nothing from any film, show or game. Two candidates for each kind (twelve pictures; a smaller size or lower quality is fine if it keeps the shape crisp: say what you used).
+
+**The shogun's own demon form:** on the palace night the lord sits on his balcony above the hall and signals each wave with his fan (`lord-seated.png`, `lord-raise.png`, `lord-point.png`). On the red road he is the greatest of the demons: the same seated man in the same robes with the fan, grown terrible: a great crowned mask, long sweeping horns, a mane. Make **two candidate designs of the seated pose only** (from `lord-seated.png` with `images/edits`, same size, crop and transparency as that final, so it can stand in its place); the other two poses are made after the designer picks.
+
+**Sheet `docs/art/candidates/ronin/masks/sheet-62.jpg`:** for each kind, its two masks large, and each mask composited on that kind's walk painting at game size (the fighter about 110 px tall) on the game's red ground, at the size it would be worn, so it can be judged small; then the two shoguns large and at game size beside `lord-seated`. Files in `docs/art/candidates/ronin/masks/`. Handoff `docs/art/HANDOFF-ronin-pack62.md`: what was made, which masks read at game size and which do not, the sizes and positions you used to seat each mask, and the ledger total.
+
+Nothing may imitate a known artwork, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
