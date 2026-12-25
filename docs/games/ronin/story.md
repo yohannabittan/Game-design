@@ -34,6 +34,8 @@ After playing all seven nights (`ronin-v71`), and a page that laid the story out
 
 **Seen in the fight, not only in the panels (the designer, 2026-12-25):** "as you progress from earth to sword to blood to fire, your vision gets worse and the enemies look more monstrous and demonic." Sketched first; the orchestrator's addition, to be judged from the sketch: on the mercy side the men are seen more clearly, the crest on them.
 
+**The men as monsters, from the first sketch (the designer, 2026-12-25; `sketches/demons/`):** "I like the monster direction except the flames sticking out of them, maybe we just make them wear oni masks silhouettes, but apart from that I think this is great. For the mercy path I don't think the added colors are great, I think the opposite of the seeing clearly is just seeing the hands like we already do. I like the shadows and haze but we just have to be a bit careful." So: on the red road the men come to wear oni masks, in silhouette, with no flames; the mercy road's clear sight is what LIGHT already gives, the circles on their hands, and nothing more is added there; the rising shadows and the haze stay, kept from hiding or faking a man.
+
 **Still to be said by the designer:** what the plain telling (a night only survived) shows where mercy sees and vengeance breaks; what counts as "vengeance until then" when each night is judged by itself; what waits at the end of the mercy road; whether the boy is ever met.
 
 ## The whole road, two ways (a working draft, 2026-12-25)
