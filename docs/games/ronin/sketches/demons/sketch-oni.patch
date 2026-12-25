@@ -1,0 +1,248 @@
+diff --git a/games/ronin/src/game.js b/games/ronin/src/game.js
+index 4e27c50..d6d7233 100644
+--- a/games/ronin/src/game.js
++++ b/games/ronin/src/game.js
+@@ -2470,6 +2470,7 @@ function step(dtR) {
+   dtR = Math.round(dtR * 3600) / 3600;
+   S.now += dtR; now = S.now;
+   S.lv += clamp((S.lesson ? S.lesson.lean || 0 : lookAim()) - S.lv, -dtR / T.balance.ease, dtR / T.balance.ease); // v0.10.1: the lesson leans him while it names a leaning
++  if (window.__lv != null) S.lv = window.__lv;
+   if (!S.lesson && !S.duel) { sideCheck(); const L = levelNow(); if (L !== S.lvShown) levelCross(L); }
+   S.shake *= Math.pow(0.0008, dtR); S.flash = Math.max(0, S.flash - dtR * (S.pk && S.pk.ph === 'rest' ? 1 : 2.6)); S.redFlash = Math.max(0, S.redFlash - dtR * 1.6);
+   S.missDust = Math.max(0, S.missDust - dtR); S.rstep *= Math.pow(0.003, dtR); S.rlean *= Math.pow(0.004, dtR);
+@@ -3229,6 +3230,176 @@ function burnDraw() { // all the rims first, then the black hearts over them: on
+ // the replay's dash: the cut-across painting, its hands on the stroke, the blade along it
+ function dashGeom(x, y, ang) { const f = Math.cos(ang) >= 0 ? 1 : -1, H = ronGeom('across', f, 0, 0, 1).H; return ronGeom('across', f, x - H[0], y - H[1], 1, { al: ang }); }
+ // the painted ninja: his painting, the kunai in his fist, the ties of his head-wrap streaming from the knot, his eyes, and the glint of his swing
++// ---------- SKETCH, never landed: the men wear oni masks as the red side deepens
++const DM = { layer: null, sil: null, small: null, shade: null };
++const dmLv = () => { const x = blood(); return { x, s: clamp(x, 0, 1), bl: clamp(x - 1, 0, 1), fr: clamp(x - 2, 0, 1) }; };
++function dmScratch(k, w, h) { let c = DM[k]; if (!c) c = DM[k] = document.createElement('canvas'); if (c.width < w) c.width = w; if (c.height < h) c.height = h; const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, c.width, c.height); return c; }
++// each painting's head: [centre x, centre y, radius, tilt in degrees], read off a sheet of 0.625x crops centred on its eye point (100, 100)
++const DMHEAD = {
++  'ninja-run-1': [80, 102, 30, 6], 'ninja-run-2': [82, 99, 30, 6], 'ninja-tell': [73, 92, 34, 0], 'ninja-strike': [79, 105, 29, 8], 'ninja-reel': [68, 102, 30, -35],
++  'swordsman-guard': [120, 118, 39, 12], 'swordsman-walk': [112, 116, 39, 14], 'swordsman-walk2': [128, 118, 39, 14], 'swordsman-walk3': [128, 118, 39, 14],
++  'swordsman-tell': [120, 122, 37, 8], 'swordsman-strike': [118, 122, 37, 20], 'swordsman-reel': [70, 100, 36, -40],
++  'spearman-guard': [95, 108, 30, 0], 'spearman-walk': [98, 108, 30, 0], 'spearman-walk2': [98, 108, 30, 0], 'spearman-walk3': [98, 108, 30, 0],
++  'spearman-tell': [95, 108, 30, 0], 'spearman-strike': [98, 100, 28, 30], 'spearman-reel': [82, 92, 30, -25],
++  'brute-guard': [96, 108, 38, 8], 'brute-walk': [76, 102, 36, 10], 'brute-walk2': [72, 106, 36, 10], 'brute-walk3': [72, 106, 36, 10],
++  'brute-tell': [92, 102, 34, 0], 'brute-strike': [86, 112, 34, 18], 'brute-reel': [85, 112, 34, -30],
++  'armoured-guard': [76, 94, 29, 14], 'armoured-walk': [80, 89, 29, 14], 'armoured-walk2': [78, 89, 29, 14], 'armoured-walk3': [78, 89, 29, 14],
++  'armoured-tell': [86, 90, 30, 10], 'armoured-strike': [100, 90, 30, 30], 'armoured-reel': [112, 94, 30, -35],
++  'heavy-guard': [76, 90, 30, 6], 'heavy-walk': [72, 86, 30, 6], 'heavy-walk2': [72, 84, 30, 6], 'heavy-walk3': [72, 84, 30, 6],
++  'heavy-tell': [108, 88, 30, 4], 'heavy-strike': [90, 122, 31, 24], 'heavy-reel': [128, 108, 30, -22],
++};
++// horns: where they root (head radii from the centre, +x the way he faces): a hat or a crest wants them higher and further forward
++const DMKIT = { 'ninja': { up: 0, fw: 0, hl: 1 }, 'swordsman': { up: 0.02, fw: 0.04, hl: 1 }, 'spearman': { up: 0.62, fw: 0.36, hl: 1.16 }, 'brute': { up: 0.04, fw: 0.02, hl: 1.1 }, 'armoured': { up: 0.34, fw: 0.3, hl: 1.15 }, 'heavy': { up: 0.22, fw: 0.08, hl: 1.1 } };
++function dmHead(o) {
++  const h = DMHEAD[o.file]; if (!h) return null;
++  const c = [o.eye[0] + (h[0] - 100) / 0.625, o.eye[1] + (h[1] - 100) / 0.625], p = o.W(c);
++  (window.__heads ||= {})[o.b.id] = [p[0], p[1], h[2] / 0.625 * o.s];
++  return { x: p[0], y: p[1], r: h[2] / 0.625 * o.s, a: rad(h[3]), f: o.b.f, K: DMKIT[o.file.split('-')[0]] };
++}
++// head units, facing +x, to stage
++const dmPt = (Hd, u, v, z) => { const c = Math.cos(Hd.a), s = Math.sin(Hd.a); return [Hd.x + Hd.f * (u * c - v * s) * Hd.r * z, Hd.y + (u * s + v * c) * Hd.r * z]; };
++const dmIn = (g, Hd, z) => { g.translate(Hd.x, Hd.y); g.scale(Hd.f * Hd.r * z, Hd.r * z); g.rotate(Hd.a); };
++const dmSize = (L) => 1.2 + 0.22 * L.fr;
++function dmHorn(g, bx, by, len, w, lean) { // a short curved horn: rises from the brow, its point turning back and in
++  g.beginPath(); g.moveTo(bx - w, by + 0.06);
++  g.bezierCurveTo(bx - w * 0.3 + lean * len * 0.5, by - len * 0.3, bx + lean * len * 0.75, by - len * 0.62, bx + lean * len * 0.42, by - len);
++  g.bezierCurveTo(bx + lean * len * 1.3 + w * 0.5, by - len * 0.66, bx + w * 1.5 + lean * len * 0.45, by - len * 0.22, bx + w, by + 0.1);
++  g.closePath(); g.fill();
++}
++function dmMaskInk(g, Hd, L) { // the black shape of the mask, part of his silhouette
++  const K_ = Hd.K, z = dmSize(L);
++  g.save(); dmIn(g, Hd, z); g.fillStyle = '#080204';
++  const br = 0.45 * L.s + 0.55 * L.bl, jw = 0.75 * L.bl + 0.25 * L.fr, ux = K_.fw, uy = -K_.up;
++  const h1 = (0.55 * L.s + 0.45 * L.bl) * (1 + 0.28 * L.fr) * K_.hl, h2 = L.bl * (1 + 0.28 * L.fr) * K_.hl;
++  if (h2 > 0.02) dmHorn(g, -0.06 + ux * 0.6, -0.72 + uy, 0.98 * h2, 0.31, -0.34); // the far horn
++  if (h1 > 0.02) dmHorn(g, 0.66 + ux, -0.62 + uy, 1.02 * h1, 0.28, 0.3); // the near horn
++  if (br > 0.02) { // the heavy brow ridge
++    g.beginPath(); g.moveTo(-0.2, -0.75); g.quadraticCurveTo(0.6, -0.98, lerp(0.8, 1.42, br), -0.52); g.lineTo(lerp(0.8, 1.16, br), -0.24); g.quadraticCurveTo(0.6, -0.34, 0.1, -0.22); g.closePath(); g.fill();
++  }
++  if (jw > 0.02) { // nose, wide jaw and chin
++    g.beginPath(); g.moveTo(0.3, -0.3); g.lineTo(0.95, -0.14); g.quadraticCurveTo(lerp(0.9, 1.36, jw), 0.02, lerp(0.85, 1.22, jw), 0.28); g.lineTo(lerp(0.8, 1.0, jw), 0.38);
++    g.quadraticCurveTo(lerp(0.85, 1.34, jw), 0.48, lerp(0.8, 1.42, jw), 0.72); g.quadraticCurveTo(lerp(0.8, 1.28, jw), lerp(0.85, 1.18, jw), 0.75, lerp(0.9, 1.3, jw)); g.quadraticCurveTo(0.25, lerp(0.9, 1.22, jw), 0.0, 0.75); g.lineTo(0.05, -0.2); g.closePath(); g.fill();
++  }
++  g.restore();
++}
++function dmMaskFace(Hd, L) { // the lines that say it is worn: its edge, the brow, the cord behind; then tusks
++  if (L.bl <= 0 && L.s <= 0) return;
++  const z = dmSize(L), px = (n) => n / (Hd.r * z), ux = Hd.K.fw, uy = -Hd.K.up;
++  cx.save(); dmIn(cx, Hd, z); cx.lineCap = 'round'; cx.lineJoin = 'round';
++  cx.globalAlpha = 0.55 * L.s + 0.3 * L.bl; cx.strokeStyle = '#c9b6a4'; cx.lineWidth = px(0.8);
++  cx.beginPath(); cx.moveTo(0.14, -0.52); cx.quadraticCurveTo(0.7, -0.74, lerp(0.9, 1.3, L.bl), -0.46); cx.stroke();
++  if (L.bl > 0) {
++    cx.globalAlpha = 0.72 * L.bl;
++    cx.beginPath(); cx.moveTo(0.14, -0.52); cx.bezierCurveTo(-0.14, -0.05, -0.04, 0.55, 0.3, 0.92); cx.quadraticCurveTo(0.5, 1.1, 0.85, 1.12); cx.stroke(); // the mask's edge on his head
++    cx.globalAlpha = 0.38 * L.bl; cx.beginPath(); cx.moveTo(-0.04, -0.1); cx.quadraticCurveTo(-0.5, -0.24, -0.92, -0.08); cx.quadraticCurveTo(-0.96, 0.22, -1.14, 0.44); cx.moveTo(-0.92, -0.08); cx.quadraticCurveTo(-1.16, 0.06, -1.2, 0.26); cx.stroke(); cx.globalAlpha = 0.72 * L.bl; // its cord, knotted behind
++    cx.beginPath(); cx.moveTo(1.02, -0.06); cx.quadraticCurveTo(1.22, 0.08, 1.02, 0.2); cx.stroke(); // nostril
++    cx.globalAlpha = 0.8 * L.bl; cx.strokeStyle = '#8e1a1c'; cx.lineWidth = px(1.2); cx.beginPath(); cx.moveTo(0.36, 0.5); cx.quadraticCurveTo(0.8, 0.72, 1.24, 0.56); cx.stroke(); // the grin
++    cx.globalAlpha = 0.6 * L.bl; cx.strokeStyle = '#c9b6a4'; cx.lineWidth = px(0.7); // a pale line up the front of each horn
++    cx.beginPath(); cx.moveTo(0.82 + ux, -0.66 + uy); cx.quadraticCurveTo(1.12 + ux, -1.1 + uy, 0.82 + ux, -1.5 + uy); cx.stroke();
++  }
++  if (L.fr > 0) {
++    cx.globalAlpha = 0.92 * L.fr; cx.fillStyle = '#cdb697'; cx.strokeStyle = '#080204'; cx.lineWidth = px(0.7);
++    for (const [x, y, l] of [[1.06, 0.66, 0.44], [0.6, 0.64, 0.34]]) { cx.beginPath(); cx.moveTo(x - 0.11, y); cx.quadraticCurveTo(x + 0.02, y - l * 0.45, x + 0.14, y - l); cx.quadraticCurveTo(x + 0.17, y - l * 0.4, x + 0.11, y + 0.02); cx.closePath(); cx.stroke(); cx.fill(); }
++  }
++  cx.restore();
++}
++function dmEyes(Hd, L) {
++  const z = dmSize(L), r = Math.max(1.05, Hd.r * z * (0.115 + 0.035 * L.fr));
++  cx.save();
++  for (const [u, v, k] of [[0.8, -0.14, 1], [0.34, -0.17, 0.85]]) {
++    const p = dmPt(Hd, u, v, z);
++    cx.globalAlpha = L.bl * 0.85; wDot(L.fr > 0.5 ? '255,96,12,0.7' : '255,20,30,0.85', p[0], p[1], r * (2.6 + 1.2 * L.fr)); cx.globalAlpha = L.bl;
++    cx.fillStyle = L.fr > 0.5 ? '#ff6a1e' : '#ff3a34'; disc(p[0], p[1], r * k); if (L.fr > 0) { cx.globalAlpha = L.fr; cx.fillStyle = '#ffe2a0'; disc(p[0], p[1], r * k * 0.5); }
++  }
++  cx.restore();
++}
++function dmHand(o, h, H, L) { // his fist keeps its own colours, with a small pale glint on it
++  cx.save(); cx.beginPath(); cx.arc(h[0], h[1], H * 0.05, 0, 7); cx.clip(); cx.globalAlpha *= L.bl; o.paint(); cx.restore();
++  const r = Math.max(2.6, H * 0.04), x = h[0], y = h[1];
++  cx.save(); cx.globalAlpha *= 0.9 * L.bl; cx.fillStyle = '#ffeede';
++  cx.beginPath(); cx.moveTo(x, y - r); cx.quadraticCurveTo(x + r * 0.16, y - r * 0.16, x + r, y); cx.quadraticCurveTo(x + r * 0.16, y + r * 0.16, x, y + r); cx.quadraticCurveTo(x - r * 0.16, y + r * 0.16, x - r, y); cx.quadraticCurveTo(x - r * 0.16, y - r * 0.16, x, y - r); cx.fill(); cx.restore();
++}
++// o: b the man; file; paint() lays his body painting; W(q) painting point to stage; s stage units per painting pixel; eye; hands: stage points
++function dmBody(o) {
++  const L = dmLv(); if (L.x < 0.01) { o.paint(); return; }
++  const b = o.b, M = MASK[o.file], H = (M.box[3] - M.box[1]) * o.s, main = cx, mt = cx.getTransform(), Hd = dmHead(o);
++  const p0 = mt.transformPoint({ x: b.x - H * 2, y: b.y - H * 2 }), p1 = mt.transformPoint({ x: b.x + H * 2, y: b.y + H * 0.7 });
++  const rx = Math.floor(p0.x), ry = Math.floor(p0.y), rw = Math.ceil(p1.x - p0.x), rh = Math.ceil(p1.y - p0.y);
++  const lay = dmScratch('layer', rw, rh), x = lay.getContext('2d');
++  x.setTransform(mt.a, mt.b, mt.c, mt.d, mt.e - rx, mt.f - ry); cx = x; o.paint(); cx = main;
++  x.setTransform(mt.a, mt.b, mt.c, mt.d, mt.e - rx, mt.f - ry); x.globalCompositeOperation = 'source-atop';
++  const all = (col) => { x.fillStyle = col; x.fillRect(b.x - H * 3, b.y - H * 3, H * 6, H * 5); };
++  const eye = o.W(o.eye);
++  all('rgba(52,46,58,' + 0.3 * L.s + ')');
++  const g = x.createRadialGradient(eye[0], eye[1], 0, eye[0], eye[1] + H * 0.02, H * 0.17);
++  g.addColorStop(0, 'rgba(3,0,4,' + 0.97 * L.s + ')'); g.addColorStop(0.55, 'rgba(3,0,4,' + 0.85 * L.s + ')'); g.addColorStop(1, 'rgba(3,0,4,0)'); all(g);
++  if (L.bl > 0) all('rgba(14,2,7,' + 0.66 * L.bl + ')');
++  if (L.fr > 0) all('rgba(3,0,3,' + 0.86 * L.fr + ')');
++  x.globalCompositeOperation = 'source-over';
++  if (Hd) dmMaskInk(x, Hd, L);
++  const foot = mt.transformPoint({ x: b.x, y: b.y }), fx = foot.x - rx;
++  if (L.bl > 0) { // a red edge round him, still
++    const c = dmScratch('sil', rw, rh), y = c.getContext('2d'); y.drawImage(lay, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = L.fr > 0.5 ? '#c4221c' : '#7c0e18'; y.fillRect(0, 0, c.width, c.height);
++    const off = Math.max(1, 1.1 * DS * (1 + 0.5 * L.fr));
++    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha *= 0.85 * L.bl;
++    for (const [dx, dy] of [[-off, 0], [off, 0], [0, -off], [-off * 0.7, -off * 0.7], [off * 0.7, -off * 0.7]]) cx.drawImage(c, 0, 0, rw, rh, rx + dx, ry + dy, rw, rh);
++    cx.restore();
++  }
++  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0);
++  const mid = mt.transformPoint({ x: b.x, y: eye[1] + H * 0.2 }).y - ry, span = H * 0.11 * Math.abs(mt.d), step = 3;
++  for (let y = 0; y < rh; y += step) { // shoulders a little heavier, below the mask only
++    const u = (y - mid) / span, wide = 1 + (0.1 * L.bl + 0.08 * L.fr) * Math.exp(-u * u * 1.6);
++    if (wide < 1.004) cx.drawImage(lay, 0, y, rw, step, rx, ry + y, rw, step); else cx.drawImage(lay, 0, y, rw, step, rx + fx * (1 - wide), ry + y, rw * wide, step);
++  }
++  cx.restore();
++  if (b.dead) return;
++  if (Hd) { dmMaskFace(Hd, L); if (L.bl > 0) dmEyes(Hd, L); }
++  if (L.bl > 0) for (const h of o.hands) dmHand(o, h, H, L);
++}
++// every man's larger shadow, laid in one pass under all of them: one flat pale red, soft, without feet, eyes or weapon
++function dmShadows() {
++  const L = dmLv(), a = 0.36 * L.s - 0.12 * L.bl - 0.17 * L.fr; if (a <= 0.005) return;
++  const C = cx.canvas, mt = cx.getTransform(), lay = dmScratch('shade', C.width, C.height), x = lay.getContext('2d'), main = cx;
++  cx = x;
++  for (const b of S.fighters) {
++    if (b.dead || b.disarmed) continue;
++    let file, W, s, paint;
++    if (painted(b)) { const P = NP[npose(b)], pv = npiv(b, P); file = P.file; s = nsc(b); paint = () => blit(file, pv[0], pv[1], P.cx, P.cy, s, b.f, 1, '#3c0812'); }
++    else if (figP(b)) { const P = fpz(b); file = P.file; s = fsc(b); paint = () => blit(file, b.x, b.y + fdy(b), P.ox, P.by, s, b.f, 1, '#3c0812'); }
++    else continue;
++    const away = b.x < 437 ? -1 : 1;
++    cx.setTransform(mt); cx.translate(b.x + away * 16, GY); cx.transform(1.3, 0, -away * 0.2, 1.42, 0, 0); cx.translate(-b.x, -GY); paint();
++  }
++  x.setTransform(mt); x.globalCompositeOperation = 'destination-out';
++  const g = x.createLinearGradient(0, GY - 62, 0, GY - 8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
++  x.fillStyle = g; x.fillRect(VL - 200, GY - 62, VR - VL + 400, 200);
++  cx = main;
++  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha *= a; cx.filter = 'blur(' + (1.8 * DS * Math.abs(mt.a) / DS) + 'px)'; cx.drawImage(lay, 0, 0); cx.restore();
++}
++function dmRim(draw) { // a pale edge round a weapon
++  const L = dmLv(); if (L.bl <= 0) return;
++  const a0 = cx.globalAlpha; cx.globalAlpha = a0 * 0.8 * L.bl;
++  for (const [dx, dy] of [[-1.2, 0], [1.2, 0], [0, -1.2], [0, 1.2]]) { cx.save(); cx.translate(dx, dy); draw('#ffd0bc'); cx.restore(); }
++  cx.globalAlpha = a0;
++}
++function dmHaze() { // the place loses its detail into red heat and smoke; laid before anything of the fight
++  const h = clamp((blood() - 0.5) / 2.5, 0, 1); if (h <= 0) return;
++  const C = cx.canvas, w = Math.ceil(C.width / 16), hh = Math.ceil(C.height / 16), c = dmScratch('small', w, hh), y = c.getContext('2d');
++  y.drawImage(C, 0, 0, C.width, C.height, 0, 0, w, hh);
++  const mt = cx.getTransform(), gy = mt.f + mt.d * (GY - 3);
++  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.beginPath(); cx.rect(0, 0, C.width, gy); cx.clip(); cx.globalAlpha = 0.9 * h; cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
++  cx.drawImage(c, 0, 0, w, hh, 0, 0, C.width, C.height); cx.restore();
++  const g = cx.createLinearGradient(0, VT, 0, GY); g.addColorStop(0, 'rgba(40,2,4,' + 0.5 * h + ')'); g.addColorStop(0.62, 'rgba(150,24,14,' + 0.45 * h + ')'); g.addColorStop(1, 'rgba(214,74,30,' + 0.55 * h + ')');
++  cx.fillStyle = g; cx.fillRect(VL - 20, VT - 20, VR - VL + 40, GY - VT + 20);
++  const wd = VR - VL + 300;
++  for (let i = 0; i < 14; i++) { const u = (hsh(i) + now * (0.012 + 0.02 * hsh(i + 3)) * (i % 2 ? 1 : -1) + 9) % 1, x = VL - 150 + u * wd, yy = GY - 20 - hsh(i + 5) * 260 - ((now * 6 + i * 31) % 40); cx.globalAlpha = 0.42 * h; wDot(i % 3 ? '24,2,4,0.85' : '255,90,40,0.45', x, yy, 70 + hsh(i + 1) * 90, 26 + hsh(i + 2) * 34); }
++  cx.globalAlpha = 1;
++}
++function dmAir() { // red motes in the air, behind the fight
++  const L = dmLv(); if (L.bl <= 0) return; const wd = VR - VL;
++  for (let i = 0; i < 30; i++) { const u = (now * (0.04 + hsh(i) * 0.07) + hsh(i + 2)) % 1, x = VL + ((hsh(i + 4) * wd + now * 9 * (hsh(i + 6) - 0.5)) % wd + wd) % wd, y = GY + 20 - u * 320; cx.globalAlpha = L.bl * Math.sin(Math.PI * u) * 0.55; cx.fillStyle = '#c8101e'; disc(x, y, 0.6 + hsh(i + 1) * 1.1); }
++  cx.globalAlpha = 1;
++}
+ function drawTies(b, P) {
+   const k = nW(b, P, P.knot), s = b.sc / K, moving = b.state === 'run' || b.state === 'leap' || b.rush || (b.state === 'adv' && b.speed > 0), col = '#b9c4d8';
+   for (let j = 0; j < 2; j++) {
+@@ -3246,13 +3417,14 @@ function drawNinja(b) {
+   if (st === 'climb') { const c = climbAt(b); cx.beginPath(); cx.rect(b.x - 130, GY - 300, 260, 300 + c.clipB - GY); cx.clip(); }
+   gateClip(b); // v0.31
+   drawTies(b, P);
+-  const pv = npiv(b, P); blit(P.file, pv[0], pv[1], P.cx, P.cy, nsc(b), b.f);
+-  const kn = nKunai(b), ks = (T.paint.kunai * b.sc / K) / (KUNAI.tip[0] - KUNAI.grip[0]);
+-  if (kn) { cx.save(); cx.translate(kn.g[0], kn.g[1]); cx.rotate(kn.a); blit(KUNAI.file, 0, 0, KUNAI.grip[0], KUNAI.grip[1], ks, 1); cx.restore(); }
++  const pv = npiv(b, P), kn = nKunai(b), ks = (T.paint.kunai * b.sc / K) / (KUNAI.tip[0] - KUNAI.grip[0]);
++  const knd = (tint) => { cx.save(); cx.translate(kn.g[0], kn.g[1]); cx.rotate(kn.a); blit(KUNAI.file, 0, 0, KUNAI.grip[0], KUNAI.grip[1], ks, 1, 1, tint); cx.restore(); };
++  dmBody({ b, file: P.file, paint: () => blit(P.file, pv[0], pv[1], P.cx, P.cy, nsc(b), b.f), W: (q) => nW(b, P, q), s: nsc(b), eye: P.eye, hands: kn ? [kn.g] : [], weapon: kn ? () => { dmRim(knd); knd(); } : null });
++  if (kn) { dmRim(knd); knd(); }
+   const hot = tp > 0.3 || st === 'strike' || st === 'cr', e = nW(b, P, P.eye), f = b.f;
+   if (hot) glow(e[0], e[1], 9, 0.5 * Math.max(tp, 0.5)); else if (IV > 0.05) glow(e[0], e[1], 10, 0.6 * IV);
+   cx.fillStyle = '#ff3a3a'; const ew = hot || IV > 0.3 ? 1 : 0.75;
+-  cx.fillRect(f > 0 ? e[0] - 4.2 * ew : e[0], e[1] - 0.8, 4.2 * ew, 1.7); cx.fillRect(f > 0 ? e[0] - 8 * ew : e[0] + 5.6 * ew, e[1] - 0.6, 2.4 * ew, 1.3); // two slits
++  if (dmLv().x < 0.6) cx.fillRect(f > 0 ? e[0] - 4.2 * ew : e[0], e[1] - 0.8, 4.2 * ew, 1.7); if (dmLv().x < 0.6) cx.fillRect(f > 0 ? e[0] - 8 * ew : e[0] + 5.6 * ew, e[1] - 0.6, 2.4 * ew, 1.3); // two slits
+   if (kn && tp > 0) { const t = [kn.s[2], kn.s[3]]; cx.fillStyle = '#fff'; cx.globalAlpha = 0.5 + 0.5 * pu; star(t[0], t[1], 3 + 6 * tp); cx.globalAlpha = 1; }
+   if (kn && !b.dead && !S.pk && ((st === 'tell' && b.wt > 0 && b.st >= b.wt * leadOf(b)) || (st === 'strike' && !b.done))) { // the swing begins: his steel glints (the parry window)
+     const q = mix([kn.s[0], kn.s[1]], [kn.s[2], kn.s[3]], 0.6), fl = 0.6 + 0.4 * Math.sin(now * 50); glow(q[0], q[1], 17, 0.8 * fl); cx.fillStyle = '#fff'; star(q[0], q[1], 8 * fl + 2);
+@@ -3285,9 +3457,10 @@ function drawFig(b) {
+     cx.fillStyle = `rgba(255,236,228,${0.28 * k})`; poly([W0.g, a0[a0.length - 1], a1[a1.length - 1], Wp.g]);
+     line([a0[a0.length - 1], mix(a0[a0.length - 1], a1[a1.length - 1], 0.5), a1[a1.length - 1]], 1 + 2.5 * k, `rgba(255,255,255,${0.8 * k})`);
+   }
+-  if (Wp && !P.front) pieceAt(Wp);
+-  blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, s, b.f);
+-  if (Wp && P.front) pieceAt(Wp);
++  const wpn = Wp ? () => { dmRim((t) => pieceAt(Wp, t)); pieceAt(Wp); } : null;
++  if (Wp && !P.front) wpn();
++  dmBody({ b, file: P.file, paint: () => blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, s, b.f), W: (q) => fW(b, P, q), s, eye: P.eye, hands: Wp ? (P.rf ? [Wp.g, fW(b, P, P.rf)] : [Wp.g]) : [], weapon: wpn });
++  if (Wp && P.front) wpn();
+   if (P.sash) { // the sash between his chest plate and his skirt (the armoured samurai's red, the heavy's orange): where a cut goes through
+     const a = fW(b, P, P.sash[0]), c = fW(b, P, P.sash[1]), hv = b.kit === 'heavy'; line([a, c], 2 * T.paint.sashW * s, hv ? '#d9731f' : '#c41d26'); line([[a[0], a[1] - 7 * s], [c[0], c[1] - 7 * s]], 4 * s, hv ? 'rgba(255,180,110,0.55)' : 'rgba(255,120,110,0.55)');
+   }
+@@ -3298,7 +3471,7 @@ function drawFig(b) {
+   }
+   const hot = tp > 0.3 || st === 'strike', e = fW(b, P, P.eye);
+   if (hot) glow(e[0], e[1], 9, 0.5 * Math.max(tp, 0.5)); else if (IV > 0.05) glow(e[0], e[1], 10, 0.6 * IV);
+-  cx.fillStyle = '#ff3a3a'; const ew = hot || IV > 0.3 ? 1 : 0.75; cx.fillRect(b.f > 0 ? e[0] - 4.6 * ew : e[0], e[1] - 0.9, 4.6 * ew, 1.8); // one lit slit
++  cx.fillStyle = '#ff3a3a'; const ew = hot || IV > 0.3 ? 1 : 0.75; if (dmLv().x < 0.6) cx.fillRect(b.f > 0 ? e[0] - 4.6 * ew : e[0], e[1] - 0.9, 4.6 * ew, 1.8); // one lit slit
+   if (Wp && !b.dead) {
+     const sp = steelPts(Wp), tip = sp[sp.length - 1];
+     if (st === 'tell' && tp > 0) { line(sp, 3 + 10 * tp, `rgba(255,255,255,${0.26 * tp * pu})`); cx.fillStyle = '#fff'; cx.globalAlpha = 0.4 + 0.6 * tp; star(tip[0], tip[1], 2 + 5 * tp * pu); cx.globalAlpha = 1; if (b.kit === 'brute' || b.kit === 'spear') glow(tip[0], tip[1], 8 + 15 * tp, tp * (0.7 + 0.3 * pu)); }
+@@ -3963,6 +4136,7 @@ function drawScene(ctx, E, v) {
+   if (IV > 0 && IV < 1) { drawWorld(); if (NT.twist === 'shadow') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(shadeLayer(E, v), 0, 0); ctx.restore(); } } // v0.6, 影: the dark over the live world
+   drawPlace(); // v0.6: the night's lanterns, banners and wind
+   mercySky(RX + S.rn.x + S.rstep); // v0.10
++  dmHaze(); dmShadows(); dmAir();
+   for (const d of S.decals) blot(d);
+   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
+   if (!rp) { cx.fillStyle = `rgba(5,5,12,${0.42 * kneelA()})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
+@@ -6248,7 +6422,7 @@ function rimBuried(e, ms, near) { // another man on the paving stands on his spo
+ function placeRims() { // night 2 (night 3's are made with the dark's, drawShadow)
+   const R = T.place[placeOn().key].rim; let ms = S.fighters.filter(placeLit); if (!ms.length) return;
+   if (R.near) ms = ms.filter((e) => !rimBuried(e, ms, R.near)); // v0.31.1: in a backed-up column one rim stands for men stacked on one spot
+-  for (let i = 0; i < ms.length;) { const n = rimBatch(ms, i, placeRim); for (let k = i; k < i + n; k++) rimLay(ms[k], (1 - 0.5 * IV) * R.a * placeZone(ms[k])); i += n; }
++  for (let i = 0; i < ms.length;) { const n = rimBatch(ms, i, placeRim); for (let k = i; k < i + n; k++) rimLay(ms[k], (1 - 0.5 * IV) * R.a * placeZone(ms[k]) * (1 - 0.8 * dmLv().bl)); i += n; }
+ }
+ // ---------- the brush in his hands: the piece at the katana's grip and scale, its tip where the blade's was; the tassel hangs from its knot
+ // and swings as his hand moves (cosmetic: nothing reads it). Drawn in code (a dark handle, a pale tuft with a black tip) if it will not load.
