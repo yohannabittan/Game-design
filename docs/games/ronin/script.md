@@ -13,6 +13,7 @@ Draft 1 below was roasted at the designer's request and found too short per nigh
 - "We're getting better but still some of the voice is weird: 'I walk on'." No stagey closing lines; he speaks plainly.
 - **Mercy:** "'To whom? I have been gone twenty years' is weird. I prefer the 'I wish I didn't remember the sword' in the mercy side, or maybe he's grateful he can still use his skills to preserve peace."
 - **Vengeance and ego:** "it should feel good to be powerful and he should be victimizing himself, like: they came to attack me in my home, they forgot I was the first sword."
+- **Mercy is not bloodless:** "Mercy is not 'not one of them dead' by the way, it's most of them disarmed." A mercy night can hold deaths, and a vengeance night men sent home; no line may claim that nobody died, or that nobody was spared.
 - From the designer earlier: on the ego road "at the start it's not too bad and then it grows"; the plain reading stops at the hint.
 
 ## 1. The line brushed before each night
