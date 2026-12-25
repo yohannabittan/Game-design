@@ -553,5 +553,39 @@
     "weapon51-4b.png"
    ]
   }
+ },
+ "pack62": {
+  "pack": "62",
+  "note": "oni masks per fighter kind and the shogun demon form; candidates only; sheet masks/sheet-62.jpg, see handoff",
+  "assets": {
+   "mask-swordsman": [
+    "masks/mask-swordsman-A.png",
+    "masks/mask-swordsman-B.png"
+   ],
+   "mask-halberdier": [
+    "masks/mask-halberdier-A.png",
+    "masks/mask-halberdier-B.png"
+   ],
+   "mask-ninja": [
+    "masks/mask-ninja-A.png",
+    "masks/mask-ninja-B.png"
+   ],
+   "mask-brute": [
+    "masks/mask-brute-A.png",
+    "masks/mask-brute-B.png"
+   ],
+   "mask-armoured": [
+    "masks/mask-armoured-A.png",
+    "masks/mask-armoured-B.png"
+   ],
+   "mask-heavy": [
+    "masks/mask-heavy-A.png",
+    "masks/mask-heavy-B.png"
+   ],
+   "lord-oni": [
+    "masks/lord-oni-A.png",
+    "masks/lord-oni-B.png"
+   ]
+  }
  }
 }
