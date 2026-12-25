@@ -46,6 +46,8 @@ After playing all seven nights (`ronin-v71`), and a page that laid the story out
 
 **The earth ending's words, and a count of endings (the designer, 2026-12-25):** "Maybe we need something like, another great man dead, I wonder could I have done things differently? ( X endings left to discover )". So the earth ending closes on his own question, and every ending is followed by how many of the three are still to be found. Open: the designer's lines for him are in the first person ("I taught that cut", "I sacrificed my high position", "could I have done things differently?") while the game's captions today address him as "you".
 
+**His own voice (the designer, 2026-12-25):** asked whether the whole story should say "I" where the game's captions say "you": "I is better. I think we're getting somewhere really good now." Every caption is rewritten in the first person; the drafts are in `script.md`.
+
 **Still to be said by the designer:** what the plain telling (a night only survived) shows where mercy sees and vengeance breaks; what counts as "vengeance until then" when each night is judged by itself; what waits at the end of the mercy road; whether the boy is ever met.
 
 ## The whole road, two ways (a working draft, 2026-12-25)

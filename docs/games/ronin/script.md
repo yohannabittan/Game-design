@@ -1,0 +1,103 @@
+# Ronin: the script (draft 1, 2026-12-25)
+
+Every word the story speaks, in his own voice. The designer, 2026-12-25, asked whether the story should say "I" where the game's captions say "you": "I is better." So everything here is "I".
+
+**This is a draft for the designer to change.** Lines marked **(D)** are the designer's own words, or as near as a caption can carry them; every other line is the orchestrator's draft. Nothing here is in the game yet (`prd-v0.45.md`). The shape is in `story.md`, "The whole road, two ways".
+
+Three readings of everything: **plain** (earth: what happened, stopping at the hint), **mercy** (he sees; the past is a weight he carries) and **vengeance** (the ego: a grievance that starts small and grows).
+
+## 1. The line brushed before each night
+
+| Night | Plain | Mercy | Vengeance |
+| --- | --- | --- | --- |
+| 1. Hermitage 月 | AFTER ALL THESE YEARS, THEY HAVE FOUND ME. | (the same) | (the same) |
+| 2. Forest 嵐 | THE BOY WOULD BE A MAN BY NOW. | IF THE BOY SENT THEM, HE HAS THE RIGHT. | I SPARED HIM. AND HE SENDS KILLERS. |
+| 3. Pass 影 | SOMETHING IN THAT CUT FEELS FAMILIAR. (D) | I TAUGHT THAT CUT. THAT IS MY CUT. (D) | A PALE IMITATION, FROM A LESSER SWORDSMAN. (D) |
+| 4. Road down 道 | THE ROAD GOES DOWN INTO THE WORLD. | WHY WOULD THE BOY'S MEN FIGHT LIKE MY STUDENTS? | LET HIM SEND MORE. I AM COMING TO HIM. |
+| 5. City gate 門 | THE GATE I MARCHED OUT OF, TO WAR. | MY OWN STUDENTS HOLD THIS GATE. THEY CANNOT SEE YET. | I GAVE UP MY RANK, MY FAME, MY POWER. AND THIS IS HOW I AM REPAID? (D) |
+| 6. Theatre 座 | THE STAGE IS EMPTY. THE PLAY GOES ON. | THEY TELL IT THEIR WAY. LET THEM. | THEY HAVE MADE A VILLAIN OF ME. GOOD. |
+| 7. Palace 殿 | THE HALL I WAS SENT FROM. | THE MAN WHO SENT ME TO WAR SENT THEM TOO. | ONE MORE DOOR. |
+
+The gate's mercy line is for a player who has heard the confession; one who has not gets: MY OWN CITY SHUTS ITS GATE ON ME.
+
+## 2. Twenty years ago (the first dawn; thirteen pictures that exist)
+
+| Picture | Plain | Mercy | Vengeance |
+| --- | --- | --- | --- |
+| `past-master` | TWENTY YEARS AGO, I WAS THE FIRST SWORD OF A GREAT HOUSE. | THEY BOWED TO THE SWORD, NOT TO ME. | THEY BOWED. I HAD EARNED IT. |
+| `past-war` | THEN MY LORD SENT ME TO WAR. | MY LORD POINTED, AND I WENT. | THEY SENT ME BECAUSE NO ONE ELSE COULD WIN IT. |
+| `past-assault` | I CARRIED IT TO THEIR GATES. | I WENT FIRST, SO FEWER WOULD FALL. MANY FELL. | NONE STOOD BEFORE ME. |
+| `flashback-1` | A FATHER OFFERED ME HIS LIFE FOR HIS SON'S. | A FATHER, ASKING AS FATHERS DO. | A LORD KNELT TO ME. |
+| `past-notices` | THE BOY WAS WATCHING. | A CHILD, SEEING WHAT MEN ARE. | THE BOY WAS WATCHING. HE WOULD REMEMBER WHO SPARED HIM. |
+| `past-death` | HE TOOK IT HIMSELF, BY HIS OWN HAND. | HE CHOSE HIS DEATH SO THE BOY MIGHT LIVE. I DID NOT STOP HIS HAND. | THE ONLY MAN I EVER RESPECTED, DEAD BY HIS OWN HAND. (D) |
+| `past-fallen` | HE KEPT HIS WORD. | ENOUGH HAD DIED. | HE KEPT HIS WORD. |
+| `past-insignia` | I KEPT MINE. IT COST ME MY NAME. | A NAME IS LIGHTER THAN A LIFE. | I KEPT MINE. MY RANK, MY FAME, MY POWER: ALL OF IT, FOR A STRANGER'S CHILD. (D) |
+| `past-wilderness` | I WALKED UNTIL THE ROADS ENDED. | THE ROAD ASKED NOTHING OF ME. | I WALKED AWAY FROM EVERYTHING. |
+| `past-road-1` | (no words) | (no words) | (no words) |
+| `past-road-2` | (no words) | (no words) | (no words) |
+| `past-road-3` | WHERE THE WATER FALLS, I STOPPED. | THE WATER ASKED NOTHING EITHER. | I ASKED FOR NOTHING. |
+| `past-road-4` | AND LAID THE SWORD TO REST. | I GAVE THE SWORD ITS REST. I HAD NOT EARNED MINE. | TWENTY YEARS OF NOTHING. |
+
+## 3. The memory kept at each stop (one picture each, that exists)
+
+| Stop | Picture | Plain | Mercy | Vengeance |
+| --- | --- | --- | --- | --- |
+| Forest | `past-road-2` | I CAME THIS WAY ONCE. | I CAME THIS WAY CARRYING WHAT I HAD DONE. | I CAME THIS WAY WITH NOTHING. I HAD GIVEN IT ALL AWAY. |
+| Pass | `past-road-1` | THE WIND REMEMBERS ME. | I CROSSED IT ALONE. I HAD LEFT MY STUDENTS BEHIND. | THE COLD NEVER LEFT ME. |
+| Road down | `past-wilderness` | THE ROAD BACK IS THE SAME ROAD. | THE SAME ROAD. I HOPE, A DIFFERENT MAN. | EVERY ROAD LEADS BACK TO THOSE WHO OWE ME. |
+| City gate | `past-gate` | THEY LOWERED THEIR EYES AS I MARCHED OUT. | THEY LOWERED THEIR EYES. THEY KNEW WHAT I WAS BEING SENT TO DO. | THEY LOWERED THEIR EYES. THEY KNEW WHO I WAS. |
+| Theatre | `past-theatre` | THAT NIGHT NO ONE TURNED TO LOOK AT ME. | THEY WERE WATCHING A PLAY ABOUT A WAR. I WAS WALKING TO ONE. | TONIGHT THEY WILL ALL LOOK. |
+| Palace | `past-hall` | MY LORD GAVE THE ORDER FROM THAT SEAT. I BOWED, AND WENT. | HE GAVE THE ORDER. I CARRIED IT. THE HAND WAS MINE. | I WON HIS WAR. HE NEVER SAID MY NAME AGAIN. |
+
+## 4. The first student's duel
+
+**Spared: his confession** (mercy only; the four pictures that exist; the student speaks, then the ronin)
+
+| Picture | Words |
+| --- | --- |
+| `past-students` | "WE WANTED THE BOY DEAD. YOU STOOD IN OUR WAY." |
+| `past-disarm` | "YOU TOOK OUR SWORDS IN FRONT OF THE ENEMY, AND NOT ONE LIFE." |
+| `past-punished` | "THE SHOGUN MADE US PAY FOR YOUR MERCY. THEN HE GAVE US SOMEONE TO HATE." |
+| `past-vow` | "HE SENT US. I WAS BLIND WITH IT. I SEE NOW. THE OTHERS DO NOT." (D) |
+| (the dawn's own line) | IT WAS NEVER THE BOY. |
+
+**Cut down** (vengeance only; one new picture, `duel-fallen`): ONE MORE IN MY WAY.
+
+## 5. The three endings (at the palace's dawn)
+
+**Mercy: the brush** (five new pictures)
+
+| Picture | Words |
+| --- | --- |
+| `end-mercy-1` the hall, the weapons left lying, the shogun alone | HE HAD NO ONE LEFT TO SEND. |
+| `end-mercy-2` the blade turned on himself | I HAVE SEEN THIS BEFORE. |
+| `end-mercy-3` the hand on the wrist | NOT AGAIN. |
+| `end-mercy-4` the sword on the boards, the brush held out | (no words) |
+| `end-mercy-5` the two of them writing | WE WROTE UNTIL IT WAS LIGHT. |
+
+**Vengeance: the mirror** (five new pictures)
+
+| Picture | Words |
+| --- | --- |
+| `end-venge-1` the shogun fallen | IT WAS NEVER THE BOY. IT WAS HIM. SOMEONE HAD TO PAY. |
+| `end-venge-2` the empty hall, a figure in the mirror | NO ONE IS LEFT. |
+| `end-venge-3` himself in the mask | ONLY THE DEMON I HAVE BEEN CUTTING DOWN ALL ALONG. (D: "you are the demon") |
+| `end-venge-4` the blade in the mirror | (no words) |
+| `end-venge-5` the hat and the sword among the shards | Seven nights of fire. / The last face under the mask / was the one I wore. |
+
+**Earth: the question** (one new picture, three that exist)
+
+| Picture | Words |
+| --- | --- |
+| (new) the shogun's death, echoing `past-death` | HE DID NOT LOOK AT ME. I DID NOT STOP HIS HAND. |
+| `past-hall` he walks out | (no words) |
+| `past-road-3` the waterfall | ANOTHER GREAT MAN DEAD. (D) |
+| `past-road-4` the sword laid down | I WONDER: COULD I HAVE DONE THINGS DIFFERENTLY? (D) |
+
+**After any ending:** 2 ENDINGS LEFT TO DISCOVER. / 1 ENDING LEFT TO DISCOVER. / ALL THREE ENDINGS FOUND. (D)
+
+## Open
+
+- The death poems of lost nights are already "I" and stay.
+- The lesson's and the duel's instruction lines ("STRIKE HIS HAND, AND HE RUNS.") are orders to the player, not the story, and stay as they are.
+- Whether the confession is the student's voice in quotation marks, as drafted, or told by the ronin ("HE TOLD ME...").
