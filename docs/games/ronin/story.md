@@ -30,6 +30,8 @@ After playing all seven nights (`ronin-v71`), and a page that laid the story out
 
 **The mercy ending (the designer, 2026-12-25):** "On the mercy road the shogun goes to kill himself and you catch his hand, make him drop the sword and give him a brush and then you two do calligraphy together." So the last act of the mercy road is the game's first lesson, a strike on the hand, made to save the man who sent the killers; twenty years ago the lord he respected took his own life and he did not stop it. The brush is the one he held at the hermitage before the first night.
 
+**Shown, not played (the designer, 2026-12-25):** "I'm thinking the self killing in the vengeance path is an animation or panels and the same with catching the hand or disarming the shogun about to seppuku." So both endings' last acts are an animation or panels, as night 4's dawn panels are; the orchestrator's suggestions that the player's own stroke catches the hand and that the thumb brushes the last character are set aside.
+
 **Seen in the fight, not only in the panels (the designer, 2026-12-25):** "as you progress from earth to sword to blood to fire, your vision gets worse and the enemies look more monstrous and demonic." Sketched first; the orchestrator's addition, to be judged from the sketch: on the mercy side the men are seen more clearly, the crest on them.
 
 **Still to be said by the designer:** what the plain telling (a night only survived) shows where mercy sees and vengeance breaks; what counts as "vengeance until then" when each night is judged by itself; what waits at the end of the mercy road; whether the boy is ever met.
