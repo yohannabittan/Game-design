@@ -1,0 +1,20 @@
+import { boot } from '/home/user/wt-mirror/tools/checks/exact.mjs';
+import { mkdirSync, rmSync } from 'node:fs';
+const M = '/tmp/claude-0/-home-user-Game-design/c932dd82-9e8d-5f8c-a293-93f6599709c5/scratchpad/mirror';
+const times = process.argv[2] ? process.argv[2].split(',').map(Number) : null;
+const dir = `${M}/${times ? 'test' : 'frames'}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+const g = await boot({ slug: 'ronin', w: 874, h: 402 });
+await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600);
+await g.ev(() => { const E = window.__engine, P = E.game.scenes.play; E.save.set('lessonDone', true); P.geo.pickNight(6); E.setScene('play'); const S = P.state; S.waves = []; S.pending = []; S.wtimer = 1e9; });
+await g.frames(200);
+await g.ev(() => { window.__FT = 0; });
+await g.frames(2);
+await new Promise((r) => setTimeout(r, 500));
+await g.frames(10);
+const list = times || Array.from({ length: Math.round(17 * 15) }, (_, i) => i / 15);
+let n = 0;
+for (const t of list) {
+  await g.ev((t) => { window.__FT = t; }, t); await g.frames(4);
+  await g.page.screenshot({ path: `${dir}/${times ? 't' + t.toFixed(2) : String(n).padStart(5, '0')}.png` }); n++;
+}
+console.log(n, g.errors()); await g.close();

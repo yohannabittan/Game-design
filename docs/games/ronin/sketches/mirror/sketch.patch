@@ -1,0 +1,243 @@
+diff --git a/games/ronin/src/game.js b/games/ronin/src/game.js
+index 4e27c50..b317023 100644
+--- a/games/ronin/src/game.js
++++ b/games/ronin/src/game.js
+@@ -3953,6 +3953,212 @@ function fit(E) {
+   return v;
+ }
+ const toStage = (v, p) => ({ x: (p.x - v.ox) / v.s, y: (p.y - v.oy) / v.s });
++// ---------- SKETCH (throwaway): the vengeance ending, scripted on a clock of its own (window.__FT, seconds)
++const SK = { lord: null, mask: null, snap: null, out: null, R: {}, ready: false };
++const skImg = (f) => { const i = new Image(); i.src = 'assets/' + f; return i; };
++const SKT = { out: 1.2, land: 2.0, wind: 2.05, cut: 2.45, stop: 0.35, dark: 4.0, oni: 5.0, set: 6.8, c1: 7.75, c2: 9.55, kw: 10.7, kill: 11.1, brk: 11.5, shards: 12.0, fall: 12.35, out2: 16.2, end: 17 };
++function skInit() {
++  if (SK.ready) return true;
++  if (!SK.lord) { SK.lord = skImg('sk-lord.png'); SK.mask = skImg('sk-mask.png'); }
++  if (!SK.lord.complete || !SK.mask.complete || !ART.ron.ok || !ART.fall.ok || !ART.kat.ok) return false;
++  S.lv = -3; S.bal = -100;
++  for (const p of ['ready', 'windup', 'across', 'down', 'up', 'exposed', 'kneel', 'fallen']) { const F = firePose(p); while (!fireReady(F)) fireBake(F); }
++  return (SK.ready = true);
++}
++const skGeom = (p, f, x, dyn) => ronGeom(p, f, x, GY + T.paint.sink, p === 'ready' ? 1 + T.paint.bob * Math.sin(now * 2.4) : 1, dyn);
++function skShadow(x, r, a = 0.5) { cx.fillStyle = `rgba(3,2,6,${a})`; cx.beginPath(); cx.ellipse(x, GY + 3, r, 6, 0, 0, 7); cx.fill(); }
++function skRonin(G, wf, redline = 0) {
++  skShadow(G.ax, 22);
++  const R = SK.R;
++  if (wf > 0.01) fireBehind(R, G, wf);
++  if (wf < 0.99) { const a0 = cx.globalAlpha; cx.globalAlpha = a0 * (1 - wf); const o = 1.2; for (const [dx, dy] of [[o, 0], [-o, 0], [0, -o]]) blit(G.P.file, G.ax + dx, G.ay + dy, G.P.fx, G.P.by, T.paint.ronin, G.f, G.sy, '#f6cfba'); cx.globalAlpha = a0; }
++  drawRonPaint(G);
++  if (wf > 0.01) fireFront(G, wf);
++  if (G.P.eye) { const e = G.W(G.P.eye); glow(e[0], e[1], 7, 0.5); cx.fillStyle = '#fff1dc'; cx.fillRect(e[0] - 2, e[1] - 0.8, 4, 1.6); }
++}
++function skOni(G, a = 1, eyes = 1) {
++  const P = G.P, a0 = cx.globalAlpha, sc = T.paint.ronin;
++  skShadow(G.ax, 22, 0.5 * a);
++  const g = cx.createRadialGradient(G.ax, GY - 70, 5, G.ax, GY - 70, 95); g.addColorStop(0, `rgba(170,8,24,${0.34 * a})`); g.addColorStop(1, 'rgba(170,8,24,0)'); cx.fillStyle = g; cx.fillRect(G.ax - 100, GY - 170, 200, 175);
++  cx.globalAlpha = a0 * a;
++  const w = 2.2 + 0.6 * Math.sin(now * 7);
++  for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; blit(P.file, G.ax + Math.cos(an) * w, G.ay + Math.sin(an) * w, P.fx, P.by, sc, G.f, G.sy, '#d5101f'); }
++  blit(P.file, G.ax, G.ay, P.fx, P.by, sc, G.f, G.sy);
++  const { arms, fists } = armsOf(G);
++  for (const [p, q] of arms) { const m = bend(p, q, 3); line([p, m, q], 8, '#d5101f'); }
++  for (const [p, q, wd] of arms) forearm(p, q, wd);
++  for (const h of fists) fist(h);
++  const e = G.W(P.eye || [500, 170]), k = 0.58 * sc;
++  cx.save(); cx.translate(e[0], e[1] + 1); cx.rotate(P === RP.up ? -0.5 * G.f : 0); cx.scale(G.f * k, k); cx.drawImage(SK.mask, -262, -284); cx.restore();
++  const h = P.hat[0], c = G.W([h[0], h[1]]);
++  cx.save(); cx.beginPath(); cx.ellipse(c[0], c[1], h[2] * sc * 1.02, h[3] * sc * 0.8, rad(h[4]) * G.f, 0, 7); cx.clip(); blit(P.file, G.ax, G.ay, P.fx, P.by, sc, G.f, G.sy); cx.restore();
++  const hk = 0.72 * sc; cx.save(); cx.translate(c[0], c[1] - 1); cx.rotate(rad(h[4]) * G.f); cx.scale(G.f * hk, hk); cx.drawImage(SK.mask, 96, 0, 290, 175, -150, -205, 290, 175); cx.restore();
++  if (eyes) { cx.globalCompositeOperation = 'lighter'; const fl = 0.85 + 0.15 * Math.sin(now * 19);
++    for (const ox of [0, 86 * k * G.f]) { const x = e[0] + ox, y = e[1] + 1 + (ox ? 6 * k : 0); const gg = cx.createRadialGradient(x, y, 0, x, y, 9); gg.addColorStop(0, `rgba(255,120,40,${0.95 * fl})`); gg.addColorStop(0.35, 'rgba(255,30,20,0.55)'); gg.addColorStop(1, 'rgba(255,0,0,0)'); cx.fillStyle = gg; cx.fillRect(x - 9, y - 9, 18, 18); cx.fillStyle = '#ffd27a'; disc(x, y, 1.3); }
++    cx.globalCompositeOperation = 'source-over'; }
++  cx.globalAlpha = a0;
++}
++function skBlade(G, oni, a = 1) {
++  const a0 = cx.globalAlpha; cx.globalAlpha = a0 * a; drawRonKatana(G, 0);
++  if (oni) { const u = [Math.cos(G.al), Math.sin(G.al)], p = [G.H[0] + u[0] * 14, G.H[1] + u[1] * 14], q = [G.H[0] + u[0] * 82, G.H[1] + u[1] * 82]; line([p, q], 4, 'rgba(230,20,35,0.45)'); line([p, q], 1.2, '#ff5a4a'); }
++  cx.globalAlpha = a0;
++}
++// a pose for a fighter at time t: keys [time, pose]
++function skSeq(t, keys) { let k = keys[0]; for (const q of keys) if (t >= q[0]) k = q; return [k[1], t - k[0]]; }
++function skSparks(x, y, dt, n = 34, seed = 1) {
++  if (dt < 0 || dt > 0.55) return;
++  cx.save(); cx.globalCompositeOperation = 'lighter';
++  if (dt < 0.2) { const u = 1 - dt / 0.2; glow(x, y, 46, u); cx.fillStyle = `rgba(255,255,255,${u})`; star(x, y, 22 * u + 4); }
++  for (let i = 0; i < n; i++) { const an = hsh(i + seed) * 6.283, v = 90 + 260 * hsh(i + seed + 40), d = Math.max(dt, 0.03), px = x + Math.cos(an) * v * d, py = y + Math.sin(an) * v * d + 420 * d * d, al = 1 - dt / 0.55;
++    line([[px - Math.cos(an) * v * 0.03, py - Math.sin(an) * v * 0.03 - 12 * d], [px, py]], 1.8, `rgba(255,${190 + (i % 3) * 25},${110 + (i % 4) * 30},${al})`); }
++  cx.restore();
++}
++function skSlash(x0, y0, x1, y1, u, a = 1) {
++  if (u <= 0 || a <= 0) return;
++  const x = lerp(x0, x1, Math.min(1, u)), y = lerp(y0, y1, Math.min(1, u));
++  cx.save(); cx.globalAlpha = a; line([[x0, y0], [x, y]], 7, 'rgba(226,24,40,0.45)'); line([[x0, y0], [x, y]], 3, '#ff2a35'); line([[x0, y0], [x, y]], 1, '#fff'); cx.restore();
++}
++function skFlame(x, y, dt, n, spread) {
++  if (dt < 0) return;
++  for (const kind of ['rim', 'core']) for (let i = 0; i < n; i++) { const per = 0.7 + 0.5 * hsh(i + 3), u = (dt / per + hsh(i)) % 1, born = dt - u * per; if (born < 0 || born > 1.6) continue;
++    const r = (4 + 5 * hsh(i + 9)) * (1 - u * 0.8) * (kind === 'core' ? 0.72 : 1); cx.drawImage(wSprite(kind), x + (hsh(i + 5) - 0.5) * spread + Math.sin(now * 3 + i) * 5 * u - r, y - u * 46 - r, r * 2, r * 2); }
++}
++const SKL = { x: 540, k: 0.21, neck: 490 };
++function skLord(t, alpha) {
++  if (alpha <= 0.01) return;
++  const seat = T.place.palace.seat, u = clamp((t - SKT.out) / (SKT.land - SKT.out), 0, 1), e = u * u;
++  const x = lerp(seat[0], SKL.x, u), y = lerp(seat[1], GY + 4, e) - Math.sin(Math.PI * u) * 34, k = lerp(0.066, SKL.k, e);
++  const ncy = SKL.neck, im = SK.lord, hit = t - SKT.cut, after = hit - SKT.stop;
++  const slump = clamp((after - 0.05) / 0.9, 0, 1), sl = ease(slump);
++  cx.save(); cx.globalAlpha = alpha;
++  if (u >= 1) skShadow(x, 80);
++  cx.translate(x, y); cx.rotate(0.19 * sl); cx.scale(k * (1 + 0.07 * sl), k * (1 - 0.22 * sl)); cx.translate(-590, -984);
++  if (hit < 0) { cx.shadowColor = 'rgba(255,190,120,0.55)'; cx.shadowBlur = 8 * DS; cx.drawImage(im, 0, 0); cx.shadowBlur = 0; }
++  else { cx.save(); cx.beginPath(); cx.moveTo(0, ncy + 22); cx.lineTo(1024, ncy - 22); cx.lineTo(1024, 1024); cx.lineTo(0, 1024); cx.closePath(); cx.clip(); cx.shadowColor = 'rgba(255,190,120,0.45)'; cx.shadowBlur = 8 * DS; cx.drawImage(im, 0, 0); cx.restore(); }
++  cx.restore();
++  if (hit >= 0) {
++    const d = Math.max(0, after), ny = y - (984 - ncy) * k * (1 - 0.22 * sl), hx = x + 130 * Math.min(d, 0.75), hyy = -190 * Math.min(d, 0.75) + 520 * Math.min(d, 0.75) ** 2;
++    const floorDy = Math.min(hyy, (984 - ncy) * k - 78);
++    cx.save(); cx.globalAlpha = alpha; cx.translate(hx, ny + floorDy); cx.rotate(3.6 * Math.min(d, 0.75)); cx.scale(k, k); cx.translate(-590, -ncy);
++    cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(1024, 0); cx.lineTo(1024, ncy - 22); cx.lineTo(0, ncy + 22); cx.closePath(); cx.clip(); cx.shadowColor = 'rgba(255,190,120,0.55)'; cx.shadowBlur = 8 * DS; cx.drawImage(im, 0, 0); cx.restore();
++    cx.save(); cx.globalAlpha = alpha * (1 - clamp((after - 1) / 0.6, 0, 1));
++    skFlame(x + 6 * sl, ny + 8 * sl, after, 34, 46); skFlame(hx, ny + floorDy, after, 16, 30); cx.restore();
++    const fade = 1 - clamp(after / 0.3, 0, 1);
++    skSlash(x - 90, ny + 12, x + 90, ny - 10, hit / 0.07, hit < SKT.stop ? 1 : fade * alpha);
++  }
++}
++function skScene(t, gone) {
++  const E = EN, v = SK.v, ctx = cx;
++  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = BLK; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.drawImage(worldLayer(E, v, false), 0, 0); ctx.restore();
++  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
++  const landT = t - SKT.land, shake = landT > 0 && landT < 0.35 ? (1 - landT / 0.35) * 7 : (t > SKT.cut && t < SKT.cut + 0.2 ? 5 : 0);
++  if (shake) ctx.translate((hsh(Math.floor(t * 60)) - 0.5) * shake, (hsh(Math.floor(t * 60) + 9) - 0.5) * shake);
++  drawPlace();
++  const dk = ease(clamp((t - SKT.dark) / 1.1, 0, 1));
++  if (dk > 0) { cx.fillStyle = `rgba(5,2,6,${0.66 * dk})`; cx.fillRect(VL - 30, VT - 30, VR - VL + 60, VB - VT + 60);
++    const g = cx.createRadialGradient(RX, GY - 60, 30, RX, GY - 60, 520); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${0.75 * dk})`); cx.fillStyle = g; cx.fillRect(VL - 30, VT - 30, VR - VL + 60, VB - VT + 60);
++    const g2 = cx.createLinearGradient(0, GY - 4, 0, GY + 30); g2.addColorStop(0, `rgba(230,200,180,${0.2 * dk})`); g2.addColorStop(1, 'rgba(230,200,180,0)'); cx.fillStyle = g2; cx.fillRect(VL - 30, GY - 1, VR - VL + 60, 30); }
++  skLord(t, 1 - clamp((t - SKT.dark) / 0.9, 0, 1));
++  if (landT > 0 && landT < 0.6) for (let i = 0; i < 24; i++) { const s = i % 2 ? 1 : -1, d = hsh(i) * 120 * ease(landT / 0.6); cx.fillStyle = `rgba(200,170,150,${0.3 * (1 - landT / 0.6)})`; disc(SKL.x + s * (50 + d), GY - 4 - hsh(i + 4) * 26 * landT, 3 + 6 * landT); }
++  const LX = 342, OX = 532;
++  // ---- the ronin
++  let rx = RX, p = 'ready', dyn = null;
++  rx = lerp(RX, 335, ease(clamp((t - SKT.out) / 0.7, 0, 1)));
++  if (t >= SKT.wind) p = 'windup';
++  if (t >= SKT.cut) { p = 'across'; rx = lerp(335, 425, easeOut((t - SKT.cut) / 0.09)); }
++  if (t >= SKT.dark) { p = 'ready'; rx = lerp(425, LX, ease(clamp((t - SKT.dark) / 0.8, 0, 1))); }
++  const [fp, fd] = skSeq(t, [[0, null], [7.4, 'windup'], [SKT.c1, 'down'], [8.2, 'exposed'], [8.65, 'ready'], [9.2, 'windup'], [SKT.c2, 'up'], [10.05, 'exposed'], [10.4, 'ready'], [SKT.kw, 'windup'], [SKT.kill, 'across']]);
++  let push = 0;
++  if (fp && t >= 7.4) { p = fp;
++    if (fp === 'down' || fp === 'up') push = 26 * easeOut(fd / 0.08);
++    if (fp === 'exposed') push = 26 - 40 * easeOut(fd / 0.25);
++    if (fp === 'ready') push = -14 * (1 - ease(fd / 0.35));
++    if (t >= SKT.kill) push = 62 * easeOut(fd / 0.09);
++    rx = LX + push; }
++  const G = skGeom(p, 1, rx);
++  // ---- the oni
++  let og = null, oa = 0;
++  if (t >= SKT.oni && !gone) {
++    const u = clamp((t - SKT.oni) / (SKT.set - SKT.oni), 0, 1), walk = clamp((u - 0.22) / 0.78, 0, 1);
++    let ox = lerp(LX + 4, OX, ease(walk)), op = 'ready';
++    if (fp && t >= 7.4) { op = fp; ox = OX - push; }
++    if (t >= SKT.kill) ox = OX - 30 * easeOut((t - SKT.kill) / 0.09);
++    og = skGeom(op, -1, ox); oa = clamp(u / 0.25, 0, 1);
++    if (walk > 0 && walk < 1) { og.ay -= Math.abs(Math.sin(walk * Math.PI * 5)) * 4; }
++  }
++  const wf = 1 - clamp((t - 14.6) / 1.4, 0, 1);
++  const kd = t - SKT.kill;
++  const fallT = t - SKT.fall;
++  if (fallT >= 0) {
++    const D = { t: fallT, fall: { x: LX + 62, f: 1 } };
++    const FG = fallGeom(D), L = T.dawn.lost, k = 1 - clamp((fallT - L.kneel + 0.1) / 0.2, 0, 1);
++    skRonin(FG, wf, 0); drawFallSword(D);
++    if (fallT < L.sword[0]) skBlade(FG, false);
++  } else {
++    if (og && t < SKT.oni + 0.9) { skOni(og, oa * 0.9, oa > 0.6); skRonin(G, 1); }
++    else { if (og) skOni(og, oa); skRonin(G, 1); }
++    if (og) skBlade(og, true, oa);
++    skBlade(G, false);
++  }
++  if (t >= SKT.cut && t < SKT.cut + 0.3) { const a = 1 - clamp((t - SKT.cut - 0.1) / 0.2, 0, 1); cx.globalAlpha = a; fanDraw(skGeom('windup', 1, rx), G); cx.globalAlpha = 1; }
++  for (const [ct, x, y, sd] of [[SKT.c1, 437, GY - 62, 3], [SKT.c2, 437, GY - 122, 17]]) { skSparks(x, y, t - ct - 0.06, 38, sd); if (t > ct && t < ct + 0.14) { cx.save(); cx.globalAlpha = 1 - (t - ct) / 0.14; fanDraw(skGeom('windup', 1, LX), skGeom(sd === 3 ? 'down' : 'up', 1, LX + 26)); fanDraw(skGeom('windup', -1, OX), skGeom(sd === 3 ? 'down' : 'up', -1, OX - 26)); cx.restore(); } }
++  if (kd >= 0 && t < SKT.fall) {
++    const y = GY - 112;
++    if (!gone) { skSlash(455, y + 14, 575, y - 12, kd / 0.07); skSparks(512, y, kd - 0.04, 22, 31); }
++    skSlash(G.ax - 16, GY - 128, G.ax + 28, GY - 62, (kd - 0.2) / 0.1);
++  }
++  if (t >= SKT.fall) { const hx = SK.hurtX; skSlash(hx - 16, GY - 128, hx + 28, GY - 62, 1, 1 - clamp(fallT / 0.5, 0, 1)); }
++  else SK.hurtX = G.ax;
++  ctx.restore();
++  if (t < SKT.dark) { const a = 1 - clamp((t - SKT.cut) / 0.4, 0, 1); if (a > 0) { S.clock = NT.secs * 0.09 * clamp(1 - t / SKT.out, 0, 1); ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.globalAlpha = a; drawHUD(v.hud); ctx.restore(); } }
++}
++// the screen as a mirror: cracks from a point, then the pieces between them
++const skC = [516, GY - 110];
++let skWeb = null;
++function skMesh() {
++  if (skWeb) return skWeb;
++  const r = makeRng(41), v = SK.v, C = [skC[0] * v.s + v.ox, skC[1] * v.s + v.oy], N = 15, radii = [0, 34, 92, 190, 340, 1100], pts = [];
++  const ang = Array.from({ length: N }, (_, i) => (i + (r() - 0.5) * 0.7) / N * Math.PI * 2);
++  for (let i = 0; i < N; i++) pts.push(radii.map((d, j) => { if (!j) return C; const a = ang[i] + (r() - 0.5) * 0.16, q = d * (j < 5 ? 0.78 + 0.45 * r() : 1); return [C[0] + Math.cos(a) * q, C[1] + Math.sin(a) * q]; }));
++  const cells = [];
++  for (let i = 0; i < N; i++) for (let j = 0; j < 5; j++) { const a = pts[i], b = pts[(i + 1) % N], poly = j ? [a[j], a[j + 1], b[j + 1], b[j]] : [C, a[1], b[1]];
++    const m = poly.reduce((s, q) => [s[0] + q[0] / poly.length, s[1] + q[1] / poly.length], [0, 0]); cells.push({ poly, m, j, delay: 0.035 * j + r() * 0.12, vx: (m[0] - C[0]) * (0.25 + 0.3 * r()), vy: -30 + r() * 60, vr: (r() - 0.5) * 3.4 }); }
++  return (skWeb = { pts, cells, C });
++}
++function skCracks(u) {
++  const M = skMesh(), reach = u * 5;
++  cx.save(); cx.lineJoin = 'round'; cx.lineCap = 'round';
++  const seg = (p, q, k) => { const e = [lerp(p[0], q[0], k), lerp(p[1], q[1], k)]; for (const [w, c, o] of [[3.2, 'rgba(0,0,0,0.75)', 1.6], [1.4, 'rgba(255,250,240,0.95)', 0]]) { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); cx.moveTo(p[0] + o, p[1] + o); cx.lineTo(e[0] + o, e[1] + o); cx.stroke(); } };
++  M.pts.forEach((a, i) => { for (let j = 0; j < 5; j++) { const k = clamp(reach - j, 0, 1); if (k > 0) seg(a[j], a[j + 1], k); }
++    const b = M.pts[(i + 1) % M.pts.length]; for (let j = 1; j < 5; j++) { const k = clamp(reach - j - 0.4, 0, 1); if (k > 0 && (i + j) % 4 !== 0) seg(a[j], b[j], k); } });
++  cx.restore();
++}
++function finaleDraw(ctx, E, v, t) {
++  cx = ctx; DS = v.s * E.dpr; IV = 0; RIMC = '#f6cfba'; SK.v = v; EN = E;
++  if (!skInit()) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, E.w, E.h); return; }
++  S.lv = -3;
++  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
++  const d = E.dpr; ctx.setTransform(d, 0, 0, d, 0, 0);
++  const frozenAt = SKT.kill + 0.38;
++  if (t < SKT.brk) skScene(t >= SKT.cut && t < SKT.cut + SKT.stop ? SKT.cut + 0.075 : (t >= SKT.kill + 0.28 ? SKT.kill + 0.28 : t), false);
++  else if (t < SKT.shards) { skScene(SKT.kill + 0.28, false); skCracks(clamp((t - SKT.brk) / 0.28, 0, 1)); if (t < SKT.brk + 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - (t - SKT.brk) / 0.1)})`; ctx.fillRect(0, 0, E.w, E.h); } }
++  else {
++    if (!SK.snap) { skScene(SKT.kill + 0.28, false); skCracks(1); SK.snap = document.createElement('canvas'); SK.snap.width = ctx.canvas.width; SK.snap.height = ctx.canvas.height; SK.snap.getContext('2d').drawImage(ctx.canvas, 0, 0); }
++    const u = t - SKT.shards;
++    skScene(t < SKT.fall ? frozenAt : t, true);
++    for (const c of skMesh().cells) {
++      const a = Math.max(0, u - c.delay), al = 1 - clamp((a - 0.85) / 0.5, 0, 1); if (al <= 0) continue;
++      const dx = c.vx * a, dy = c.vy * a + 480 * a * a;
++      ctx.save(); ctx.globalAlpha = al; ctx.translate(c.m[0] + dx, c.m[1] + dy); ctx.rotate(c.vr * a); ctx.scale(Math.cos(c.vr * a * 0.8), 1); ctx.translate(-c.m[0], -c.m[1]);
++      ctx.beginPath(); c.poly.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath();
++      ctx.save(); ctx.clip(); ctx.drawImage(SK.snap, 0, 0, SK.snap.width / d, SK.snap.height / d); if (a > 0) { ctx.fillStyle = `rgba(235,240,255,${0.1 * Math.abs(Math.sin(a * 7 + c.m[0]))})`; ctx.fill(); } ctx.restore();
++      ctx.strokeStyle = 'rgba(255,250,240,0.85)'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.restore();
++    }
++  }
++  if (t > SKT.cut && t < SKT.cut + 0.08) { ctx.fillStyle = 'rgba(255,240,230,0.3)'; ctx.fillRect(0, 0, E.w, E.h); }
++  if (t > SKT.out2) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - SKT.out2) / 0.7, 0, 1)})`; ctx.fillRect(0, 0, E.w, E.h); }
++  ctx.restore();
++}
+ function drawScene(ctx, E, v) {
+   cx = ctx; const pk = S.pk; DS = v.s * E.dpr;
+   IV = pk ? (pk.ph === 'in' ? ease(pk.t / T.bt.ramp) : (pk.ph === 'fall' ? ease(1 - pk.t / 0.9) : 1)) : (S.duel ? duelIV() : 0); // v0.30: the duel's slowed time looks as bullet time does
+@@ -5874,7 +6080,7 @@ function palLamp(way) { // how lit the lantern on that side is: up quickly as he
+   return u;
+ }
+ function palLord(way, a) { // the lord on his seat: sitting, pointing his way, or the fan raised; the fan's tip glints as it moves
+-  if (!ART.lord.ok || a <= 0.01) return 0;
++  if (window.__FT != null || !ART.lord.ok || a <= 0.01) return 0;
+   const Pp = T.place.palace, L = Pp.lord, [x, y] = Pp.seat, f = way === 'R' ? -1 : 1, a0 = cx.globalAlpha;
+   cx.globalAlpha = a0 * a; blit(way === 'rope' ? LORD.raise : way ? LORD.point : LORD.seated, x, y, L.base[0], L.base[1], L.k, f);
+   const g = palSig(), k = g && g.way === way ? 1 - (now - g.at) / Pp.glint : 0;
+@@ -7783,7 +7989,7 @@ const play = {
+     if (S.story && STORY.lines[NT.id] && !seenList('linesSeen').includes(NT.id)) lineBegin();
+   },
+   exit() { FR = null; snd.hold(false); snd.setPlaying(false); RX = MX; },
+-  update(dt, E) { EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (portrait(E)) this.onPause(); else if (!S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } // held upright, the night waits; v0.11: paused, nothing moves
++  update(dt, E) { if (window.__FT != null) { EN = E; artTick(dt); this.view = fit(E); S.now += dt; now = S.now; return; } EN = E; artTick(dt); this.view = fit(E); if (this.space && !E.keys.has(' ') && !E.keys.has('Spacebar')) this.space = false; if (portrait(E)) this.onPause(); else if (!S.pause) { step(dt); clothStep(dt * (S.hs > 0 ? 0.2 : clothRate())); } // held upright, the night waits; v0.11: paused, nothing moves
+     frStep(); this.stripOffer(); this.stripRead(dt, E); },
+   stripOffer() { // v0.44: at a won dawn, once its buttons are up, the card may offer itself; decided once for that dawn
+     const D = S.dawn; if (!D || D.lost || D.strip != null || S.duel || S.lesson || FR || !dawnReady() || S.memNote || (D.tells && D.tells.length)) return; // a memory's notice has the same ground: after it
+@@ -7801,6 +8007,7 @@ const play = {
+   render(ctx, E) {
+     this.view = fit(E); if (portrait(E)) { turnCard(ctx, E); return; }
+     if (FR) { frDraw(ctx, E); return; } // v0.44: the card over the dawn
++    if (window.__FT != null) { finaleDraw(ctx, E, this.view, window.__FT); return; }
+     const P = S.pause, sk = S.shake; if (P) S.shake = 0; // paused: the picture holds still
+     if (T.perfLog.on && !S.over && !P) perfTick(S.fighters.length);
+     WORK.dark = WORK.runs = WORK.re = WORK.rims = WORK.md = 0;
