@@ -24,6 +24,10 @@ After playing all seven nights (`ronin-v71`), and a page that laid the story out
 - **Vengeance ends facing himself.** What mercy's last night holds has not been said.
 - **The theatre is where the game admits there is more than one telling.**
 
+**The end of the road (the designer, 2026-12-25):** "For the ending, we reach the palace so it has to connect to the shogun that originally sent you to war, not the child of the enemy shogun, the master of your students." So the palace is his own lord's: the man who sent him to strike back, and whom his students still serve. The boy is who he wrongly believes is behind it; the boy does not wait in the hall. (This sets aside the orchestrator's suggestion of the same day that the boy, grown, waits there. The palace night already has a lord who signals to the men, `lord-*` in the art: he can be this man.)
+
+**Seen in the fight, not only in the panels (the designer, 2026-12-25):** "as you progress from earth to sword to blood to fire, your vision gets worse and the enemies look more monstrous and demonic." Sketched first; the orchestrator's addition, to be judged from the sketch: on the mercy side the men are seen more clearly, the crest on them.
+
 **Still to be said by the designer:** what the plain telling (a night only survived) shows where mercy sees and vengeance breaks; what counts as "vengeance until then" when each night is judged by itself; what waits at the end of the mercy road; whether the boy is ever met.
 
 ## Who he is
