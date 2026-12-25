@@ -14,6 +14,7 @@ Draft 1 below was roasted at the designer's request and found too short per nigh
 - **Mercy:** "'To whom? I have been gone twenty years' is weird. I prefer the 'I wish I didn't remember the sword' in the mercy side, or maybe he's grateful he can still use his skills to preserve peace."
 - **Vengeance and ego:** "it should feel good to be powerful and he should be victimizing himself, like: they came to attack me in my home, they forgot I was the first sword."
 - **Mercy is not bloodless:** "Mercy is not 'not one of them dead' by the way, it's most of them disarmed." A mercy night can hold deaths, and a vengeance night men sent home; no line may claim that nobody died, or that nobody was spared.
+- **Style:** of the first two dawns rewritten for the brush and then the sword: "This is pretty good but the voice should have a bit more style, think of who this is." He is the first sword of a great house who has spent twenty years alone with a brush: he speaks as a swordsman and a calligrapher would, in few exact strokes and in images of ink, water and steel, not in a modern, chatty voice.
 - From the designer earlier: on the ego road "at the start it's not too bad and then it grows"; the plain reading stops at the hint.
 
 ## Draft 2: what he feels at each dawn
