@@ -1478,6 +1478,30 @@ Invented masks in the general manner of old folk demon masks: none copied from a
 
 Nothing may imitate a known artwork, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
+### Pack 63: Ronin, the forest's dawn told three ways: seven ink panels (added 2026-12-25; about US$1.6; candidates for the designer to judge the idea by; stop if the ledger would pass US$124)
+
+**For:** the story build, `docs/games/ronin/prd-v0.45.md`, and the script, `docs/games/ronin/script.md` (read its "The voice" and "Draft 2: what he feels at each dawn"). The story is now one road read three ways, and at each night's dawn he says what he feels: on the balanced road (earth) in one panel, on the mercy road and the vengeance road in three panels each, **each road with its own pictures**. This pack makes one stop whole, the forest, so the designer can see whether it works before the other stops are painted. Nobody is watching the session and nothing waits for a pick: make each picture once, commit after every two, finish with the sheet and a handoff. If the image service refuses a picture, note it in the handoff, make at most one further try asking plainly for the same thing, and go on.
+
+**The manner:** exactly that of the game's story panels, `docs/art/final/ronin/past-*.png`, and of Pack 61's candidates in `docs/art/candidates/ronin/story/` (grey ink wash on warm paper, soft edges fading to the paper, figures small and still, no colour, no writing); read `docs/art/HANDOFF-ronin-pack61.md` for what that session learned (use `images/edits` with the finals as references; these came out a little denser and darker than the finals: aim lighter, with more bare paper). 1536 x 1024, opaque. **Restraint:** no wound, no blood drawn, no blade entering anyone, no face in pain; a man who has fallen is a still shape at a distance or half hidden by leaves.
+
+**Who and where:** the ronin as he is now: an older man in a wide straw hat and plain dark robes with his sword (`ronin-ready.png`, `ronin-regard.png`); the men who came for him are the game's fighters seen small (`swordsman-*`, `spearman-*`, `ninja-*` finals). The place is the forest night's: tall bamboo and old trees in the last of a night of rain, first grey light (`forest-back.png`, `forest-mid.png`, `forest-ground.png`, and `past-road-2.png` for the same forest in the panels' manner).
+
+**The balanced road, one panel** (`forest-earth-1.png`): first light in the bamboo, the rain easing. He stands with his sword lowered. Near him two or three swords lie in the mud where they were dropped; further off between the trunks, small figures are going away; and to one side, a still shape lies among the leaves. Both things in one picture, neither larger than the other.
+
+**The mercy road, three panels:**
+1. `forest-mercy-1.png`: close on the ground: several swords lying in the mud among fallen bamboo leaves, rain pocking the puddles round them. No men.
+2. `forest-mercy-2.png`: between the trunks, men running away with their backs to us, empty-handed. In the foreground one who did not get up, a still shape under leaves; the ronin stands over him with his head bowed, his sword already sheathed.
+3. `forest-mercy-3.png`: the ronin alone at the forest's edge, looking out over the lowlands far below toward where the road goes, rain dripping from his hat. Seen from behind.
+
+**The vengeance road, three panels:**
+1. `forest-venge-1.png`: seen from behind him: he stands easy with his sword drawn and low, and facing him in the rain a half-circle of men among the bamboo, each leaning back a little, unsure.
+2. `forest-venge-2.png`: close: his hand on the hilt and the length of the blade held up before him, clean, rain beading and running along the steel. No face.
+3. `forest-venge-3.png`: the forest floor afterwards, seen from a little above: still shapes lying here and there among the bamboo at a distance, and him walking away through them toward the lower road, not looking down.
+
+**Where they go:** `docs/art/candidates/ronin/story/` as JPEG at quality 88 only (keep the PNGs out of the repo: the folder is already large), and **sheet `docs/art/candidates/ronin/story/sheet-63.jpg`:** three rows on a dark ground, labelled EARTH (one), MERCY (three, in order), VENGEANCE (three, in order), each picture with its file name, and `past-road-2` at the top for comparison of manner. Handoff `docs/art/HANDOFF-ronin-pack63.md`: what was made, what was refused, which pictures fail the manner or the restraint and why, and the ledger total.
+
+Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
