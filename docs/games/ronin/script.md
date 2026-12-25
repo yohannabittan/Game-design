@@ -6,6 +6,15 @@ Every word the story speaks, in his own voice. The designer, 2026-12-25, asked w
 
 Three readings of everything: **plain** (earth: what happened, stopping at the hint), **mercy** (he sees; the past is a weight he carries) and **vengeance** (the ego: a grievance that starts small and grows).
 
+## The voice (the designer's notes, 2026-12-25; draft 2 is written to these)
+
+Draft 1 below was roasted at the designer's request and found too short per night, too alike across the three readings, and telling where it should hint. The designer then asked not for more of the past but for "more rich detail for the feeling of the ronin at every stop": every night gets a few panels and a few sentences of what he feels, on the road he is on. On a first rewrite of the pass:
+
+- "We're getting better but still some of the voice is weird: 'I walk on'." No stagey closing lines; he speaks plainly.
+- **Mercy:** "'To whom? I have been gone twenty years' is weird. I prefer the 'I wish I didn't remember the sword' in the mercy side, or maybe he's grateful he can still use his skills to preserve peace."
+- **Vengeance and ego:** "it should feel good to be powerful and he should be victimizing himself, like: they came to attack me in my home, they forgot I was the first sword."
+- From the designer earlier: on the ego road "at the start it's not too bad and then it grows"; the plain reading stops at the hint.
+
 ## 1. The line brushed before each night
 
 | Night | Plain | Mercy | Vengeance |
