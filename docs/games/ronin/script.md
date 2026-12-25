@@ -16,6 +16,24 @@ Draft 1 below was roasted at the designer's request and found too short per nigh
 - **Mercy is not bloodless:** "Mercy is not 'not one of them dead' by the way, it's most of them disarmed." A mercy night can hold deaths, and a vengeance night men sent home; no line may claim that nobody died, or that nobody was spared.
 - From the designer earlier: on the ego road "at the start it's not too bad and then it grows"; the plain reading stops at the hint.
 
+## Draft 2: what he feels at each dawn (2026-12-25; written to the voice notes above)
+
+A few sentences at each night's dawn, in the reading of the road that night was won on. The pass is the one the designer worked over line by line ("This is good"), with the familiar style moved to the last sentence as they asked; the others are the orchestrator's drafts in that voice. Each road moves across the stops. **Earth:** an old man who is tired and wants it over. **Mercy:** from not wanting any of this, to counting the ones who did not get up, to knowing they are his own. **Vengeance:** it starts as a grievance one could almost share, and grows; it feels good to be powerful, and he is always the one who was wronged.
+
+| Dawn | Earth | Mercy | Vengeance |
+| --- | --- | --- | --- |
+| 1. Hermitage 月 | Twenty years of quiet, gone in one night. / Strangers know the way here now. / I am too old to start running again. | They came to kill an old man who paints. / I sent most of them back down the mountain. I did not want any of this. / Whoever sent them will send more. I should go and ask him why. | Twenty years I asked nothing of anyone. / And they climb my mountain at night with knives. / My hands remembered before I did. |
+| 2. Forest 嵐 | Rain all night, and men in it. / The boy would be a man by now. I try not to think what kind. / I am soaked through and my shoulder aches. | I let most of them run back into the rain. Not all. / If the boy sent them, I gave him the reason. / I spared his life and left him nothing else. | It has to be the boy. Who else is left? / I gave up everything for him. / And he sends men to cut me down in the mud. |
+| 3. Pass 影 | My knees hate this cold. I am too old for this pass. / Something in the way one of them cut felt familiar. / I just want to get down off this mountain. | Most of them walked home tonight. Not all. / I wish I had forgotten the sword. But it is why most of them are still alive. / That swordsman had a familiar style. | They came to my home to kill me. / A pale imitation, from a lesser swordsman. They forgot I was the first sword. (D) / I had almost forgotten it myself. It feels good to remember. |
+| 4. Road down 道 | There are lanterns down there. People asleep. / I have not walked among people in twenty years. / I am not ready for this. | Every night there are more of them, and they are better. / Someone trained these men well. / I keep counting the ones who did not get up. | Every night there are more of them. Good. / Let him spend his whole house on me. / I am coming down this road to collect. |
+| 5. City gate 門 | This was my city. I marched out of that gate a hero. / Now it is shut, and the watch-fires are lit against me. / I am tired of not understanding. | They were my students. Every night, all of them. / The ones who did not get up were mine too. / I taught them to hold a sword. I have to be the one who takes it out of their hands. | I gave up my rank, my fame, my power. And this is how I am repaid? (D) / My own city bars its gate to me. / Then I will open it. |
+| 6. Theatre 座 | I walked past this place the night I left. / There are only shadows on the screens now, and they all want me dead. / I cannot tell any more who is real. | They are telling a story in there, and I am the villain of it. / Maybe that is the story they needed. / I will not cut a shadow for being wrong about me. | They have made a play of my disgrace. / Twenty years they have laughed at the man who saved them. / Let them watch how it really ends. |
+| 7. Palace 殿 | (the earth ending) | (the mercy ending) | (the vengeance ending) |
+
+The gate's mercy lines are for a player who has heard the confession. One who has not gets the earth lines there.
+
+**The first student cut down** (vengeance, after his duel): He was better than the others. / He fought as if he hated me. / It did not help him.
+
 ## 1. The line brushed before each night
 
 | Night | Plain | Mercy | Vengeance |
