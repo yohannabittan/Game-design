@@ -16,7 +16,7 @@ Draft 1 below was roasted at the designer's request and found too short per nigh
 - **Mercy is not bloodless:** "Mercy is not 'not one of them dead' by the way, it's most of them disarmed." A mercy night can hold deaths, and a vengeance night men sent home; no line may claim that nobody died, or that nobody was spared.
 - From the designer earlier: on the ego road "at the start it's not too bad and then it grows"; the plain reading stops at the hint.
 
-## Draft 2: what he feels at each dawn (2026-12-25; written to the voice notes above)
+## Draft 2: what he feels at each dawn
 
 A few sentences at each night's dawn, in the reading of the road that night was won on. The pass is the one the designer worked over line by line ("This is good"), with the familiar style moved to the last sentence as they asked; the others are the orchestrator's drafts in that voice. Each road moves across the stops. **Earth:** an old man who is tired and wants it over. **Mercy:** from not wanting any of this, to counting the ones who did not get up, to knowing they are his own. **Vengeance:** it starts as a grievance one could almost share, and grows; it feels good to be powerful, and he is always the one who was wronged.
 
