@@ -13,8 +13,8 @@ Status: **draft, 2026-12-25. Not locked and not built.** It exists so the pictur
 **D. Three endings at the palace, shown as panels at the palace night's dawn** (as night 4's dawn shows its panels today):
 - **Vengeance:** he kills the shogun; then he is alone, drenched in blood, facing himself in the mask; the mirror breaks; he has killed himself.
 - **Mercy:** the shogun goes to take his own life; he catches his hand, makes him drop the sword, gives him a brush; the two write.
-- **Earth (if the designer confirms it):** he stands by as the shogun takes his own life, as he stood by twenty years ago, walks out of the hall and back to the waterfall. Nobody comes again, and he never learns why they came.
-Each ending is a memory kept at the palace.
+- **Earth (the designer, 2026-12-25: "another great man dead, I wonder could I have done things differently?"):** he stands by as the shogun takes his own life, as he stood by twenty years ago, walks out of the hall and back to the waterfall. Nobody comes again, and he never learns why they came.
+Each ending is a memory kept at the palace. **After any ending, a count:** how many of the three endings are still to be found (the designer: "( X endings left to discover )").
 
 ## The pictures (Art Pack 61; candidates, the designer picks)
 
