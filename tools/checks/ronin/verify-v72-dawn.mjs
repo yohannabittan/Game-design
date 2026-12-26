@@ -16,7 +16,7 @@ export default async function (t) {
     await g.frames(60); await g.tap(w - 46, 28); await g.frames(5); t.ok(`${T}: skipped, night 1 begins`, await P(g, () => E.sceneName === 'play' && !S.lesson));
     await g.frames(30); await endNight(g);
     let early = null, began = null, sc = 0; const spots = await P(g, () => { const R = geo.dawnRects(E).journey; return [[R.x + 30, R.y - 30], [R.x + 160, R.y - 30], [R.x + 200, R.y - 62]].map(([x, y], i) => [x, E.safe.top + [54, 54, 24][i]]); });
-    for (let i = 0; i < 700; i++) {
+    for (let i = 0; i < 1100; i++) {
       const s = await P(g, () => ({ sc: !!(S.dawn && S.dawn.sc && !S.dawn.sc.done), strip: !!P.stripRects(E), ready: S.over && S.now - S.overAt > 0.45, note: !!S.memNote }));
       if (s.sc) sc++; if (s.strip) { began = [i, s.note, s.ready]; break; }
       if (i % 3 === 0) { const [x, y] = spots[(i / 3) % 3]; await g.tap(x, y); } else await g.frames(4);
@@ -40,10 +40,10 @@ export default async function (t) {
     for (let k = 0; k < 2; k++) { if (k) await endNight(g); else await dawn(g, 2, false); const [x, y] = mid((await btns(g)).again); for (let n = 0; n < 2000; n++) { await g.tap(x, y); if (await strip(g)) shown++; if (await P(g, () => !S.over)) break; } }
     const c = await count(g); await endNight(g); await up(g);
     t.ok('tapping straight through two dawns does not use up both offers before the card could be read', !(c[0] === 2 && shown < 30) && !!(await strip(g)), `offers ${JSON.stringify(c)}, tap rounds with the card up ${shown}`); await g.close(); }
-  // night 4's first dawn: its four panels tapped all through where the stars will be
-  { const g = await open(t, { data: { ...SEEN, dawn4Seen: false } }); await dawn(g, 4, false, true); const B = (await btns(g)).journey; let p4 = 0, bad = null, k = 0;
-    for (; k < 900 && !(await strip(g)); k++) { if (await P(g, () => !!(S.dawn && S.dawn.p4 && S.dawn.p4.on))) p4++; await g.tap(B.x + [30, 160, 200][k % 3], B.y - [30, 30, 62][k % 3]); if (await card(g)) { bad = k; break; } await g.frames(3); }
-    t.ok('night 4\'s panels, tapped all through where the stars will be: no answer given, then the card', p4 > 3 && bad == null && !!(await strip(g)) && (await friends(g)).stars === 0, JSON.stringify({ p4, bad, k })); await g.close(); }
+  // v0.45: night 4 won on mercy: the road's panels tapped all through where the stars will be
+  { const g = await open(t); await P(g, () => { geo.pickNight(4); E.setScene('play', { story: true }); return 1; }); await g.frames(2); await P(g, () => { S.bal = 40; return 1; }); await endNight(g); const B = (await btns(g)).journey; let p4 = 0, bad = null, k = 0;
+    for (; k < 900 && !(await strip(g)); k++) { if (await P(g, () => !!(S.rd && S.rd.on))) p4++; await g.tap(B.x + [30, 160, 200][k % 3], B.y - [30, 30, 62][k % 3]); if (await card(g)) { bad = k; break; } await g.frames(3); }
+    t.ok('a dawn\'s three panels, tapped all through where the stars will be: no answer given, then the card', p4 > 3 && bad == null && !!(await strip(g)) && (await friends(g)).stars === 0, JSON.stringify({ p4, bad, k })); await g.close(); }
   // SEND IT over a dawn with no share sheet
   { const g = await open(t); await share(g, 'none'); await dawn(g, 2); await g.tapRect((await strip(g)).star4); await g.frames(2); await press(g, 'send'); await g.frames(3); const on = await scene(g); await g.frames(120); await g.tapRect(await P(g, () => E.scene.back)); await g.frames(2);
     t.eq('SEND IT at the dawn, no share sheet: the copy panel, and Back returns to question 1 over the dawn', [on, await scene(g), (await card(g)).level, (await card(g)).stars], ['__export', 'play', 'q1', 4]); await press(g, 'back'); await g.frames(2); await again(g); t.ok('and the dawn\'s AGAIN works after it', await P(g, () => !S.over)); await g.close(); }

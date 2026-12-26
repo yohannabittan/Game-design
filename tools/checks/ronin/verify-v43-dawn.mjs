@@ -25,7 +25,7 @@ async function watch(g, name, max = 3000) {
     const s = await P(g, () => {
       const D = S.dawn; if (!D) return null; const N = S.memNote, d = T.mem.note;
       return { t: D.t, sc: !!(D.sc && !D.sc.done), note: N ? `${N.head || 'A MEMORY RETURNS'}|${N.m.key}|${N.tell || ''}` : null, noteLive: N ? N.t < d[0] + d[1] + d[2] : false, gift: D.gift || null, marks: D.marks, fresh: D.markNew,
-        ready: S.over && S.now - S.overAt > T.over.wait, tells: D.tells ? D.tells.length : 0, boxes: [...(D.boxes || []), ...(D.markBoxes || [])], p4: D.p4 ? !D.p4.done : false };
+        ready: S.over && S.now - S.overAt > T.over.wait, tells: D.tells ? D.tells.length : 0, boxes: [...(D.boxes || []), ...(D.markBoxes || [])], p4: S.rd ? !S.rd.done : false };
     });
     if (s) {
       if (s.note && !seen.notes.includes(s.note)) seen.notes.push(s.note);
@@ -57,13 +57,13 @@ export default async function (t) {
       t.eq(`${w}x${h} night 1 short scene: no console errors`, g.errors(), []);
       await g.close();
     }
-    // B. night 4: light first held, the road down, the crest and his students earned (three mercy tellings), both marks first time
+    // B. night 4: light first held, the road down earned (its mercy telling), both marks first time
     {
       const g = await t.boot({ slug: 'ronin', w, h, raw: { __v: 11, data: { lessonDone: true, dawnSeen: true, roadSeen: [1, 2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: true, memGlow: [], untouchedSeen: false, bloodlessSeen: false, nights: { 1: { best: 5, seals: { earth: 'earth' } }, 2: { best: 5, seals: { earth: 'earth' } }, 3: { best: 5, seals: { earth: 'earth' } } } } } });
       await night(g, 4, 70);
       const s = await watch(g, 'n4all');
       t.eq(`${w}x${h} night 4: light's power, both marks, both first-time lines`, [s.gift, s.marks, s.fresh], ['light', ['untouched', 'bloodless'], ['untouched', 'bloodless']]);
-      t.eq(`${w}x${h} night 4: three ANOTHER TELLING OPENS notices (the road down, the crest, his students; mercy)`, s.notes.filter((n) => n.startsWith('ANOTHER')).sort(), ['ANOTHER TELLING OPENS|crest|mercy', 'ANOTHER TELLING OPENS|down|mercy', 'ANOTHER TELLING OPENS|students|mercy']);
+      t.eq(`${w}x${h} night 4: one ANOTHER TELLING OPENS notice (the road down; mercy)`, s.notes.filter((n) => n.startsWith('ANOTHER')).sort(), ['ANOTHER TELLING OPENS|down|mercy']);
       t.ok(`${w}x${h} night 4: "again" waits until every notice has shown`, s.readyAtT != null && s.tellsLeft === 0 && !s.noteAtReady, JSON.stringify(s));
       t.ok(`${w}x${h} night 4: nothing at dawn overlaps`, !s.overl, JSON.stringify(s.overl));
       t.eq(`${w}x${h} night 4: no console errors`, g.errors(), []);
@@ -73,7 +73,7 @@ export default async function (t) {
     {
       const g = await t.boot({ slug: 'ronin', w, h, raw: { __v: 11, data: { lessonDone: true, dawnSeen: false, roadSeen: [], untouchedSeen: false, bloodlessSeen: false, nights: {} } } });
       await night(g, 1, 45);
-      const s = await watch(g, 'n1first', 9000); // v0.28: the scene waits about 7 s on each panel, untouched
+      const s = await watch(g, 'n1first', 11000); // v0.28: the scene waits about 7 s on each panel, untouched
       t.eq(`${w}x${h} night 1 first dawn: light's power and untouched with its line`, [s.gift, s.marks, s.fresh], ['light', ['untouched'], ['untouched']]);
       t.ok(`${w}x${h} night 1 first dawn: A MEMORY RETURNS for TWENTY YEARS AGO is shown, and no telling notice (the memory was not yet held)`, s.notes.some((n) => n.endsWith('|twenty|') ) && !s.notes.some((n) => n.startsWith('ANOTHER')), JSON.stringify(s.notes));
       t.ok(`${w}x${h} night 1 first dawn: "again" waits until the memory's notice has shown`, s.readyAtT != null && !s.noteAtReady, JSON.stringify(s));

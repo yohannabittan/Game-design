@@ -72,8 +72,8 @@ export default async function (t) {
   t.ok('v0.12.3: the arc is gone within 0.1 s, the severed top has leapt 5 aside and 9 up at once, the follow-through is held half a second (0.5 in full, 0.5 short)', BK.flash <= 0.1 && BK.jump[0] === 5 && BK.jump[1] === 9 && BK.hold === 0.5 && BK.shortHold === 0.5 && BK.blink === undefined, JSON.stringify(BK));
   const cues = await P(g, () => geo.scene().cues), lay = await P(g, () => ({ past: geo.PAST }));
   const shipped = lay.past;
-  t.ok('it shows him kneeling, regarding the sword, the cut, the sheathe; every shipped panel of the past in the list\'s order, and the face', ['kneel', 'regard', 'down', 'sheathe'].every((p) => seen.has(p)) && JSON.stringify(cues.panels.map((p) => p.f)) === JSON.stringify(shipped) && shipped.every((_, i) => panels.has('p' + i)) && panels.has('face'), JSON.stringify({ seen: [...seen], panels: [...panels], cues: cues.panels }));
-  t.ok('the scene runs its laid-out length, all thirteen panels, about 37 seconds of its own clock (v0.28: it stops while a panel waits; 35 to 40)', Math.abs(dur - cues.end) < 0.2 && cues.panels.length === shipped.length && shipped.length === 13 && dur >= 35 && dur <= 40, JSON.stringify({ dur, end: cues.end }));
+  t.ok('it shows him kneeling, regarding the sword, the cut, the sheathe; every shipped panel of the past in the list\'s order, and the face', ['kneel', 'regard', 'down', 'sheathe'].every((p) => seen.has(p)) && JSON.stringify(cues.panels.map((p) => p.f)) === JSON.stringify([null, null, null, ...shipped]) /* v0.45: the first night's three lines before them */ && shipped.every((_, i) => panels.has('p' + (i + 3))) && panels.has('face'), JSON.stringify({ seen: [...seen], panels: [...panels], cues: cues.panels }));
+  t.ok('the scene runs its laid-out length, all thirteen panels, about 46 seconds of its own clock (v0.28: it stops while a panel waits; v0.45: six lines more; 44 to 49)', Math.abs(dur - cues.end) < 0.2 && cues.panels.length === shipped.length + 3 && shipped.length === 13 && dur >= 44 && dur <= 49, JSON.stringify({ dur, end: cues.end }));
   t.ok('once watched in full it is saved', (await g.ev(() => window.__engine.save.get('dawnSeen', false))) === true);
   await g.until(() => { const P = window.__engine.game.scenes.play; return P.state.over && P.state.dawn && P.state.dawn.t >= P.state.dawn.readyAt + 0.5; }, 900);
   const end = await P(g, () => ({ seal: S.dawn.seal, ways: S.dawn.ways, said: S.dawn.said, kat: geo.kat(), sealR: geo.sealRect(E), s: E.game.TUNING.card.dawn, v: P.view.s }));
@@ -165,7 +165,7 @@ export default async function (t) {
     g = await open(t, { w, h });
     await clear1(g);
     const c = await P(g, () => { const Pn = T.scene.panel, C = T.scene.caption, v = P.view, foot = Pn.y + Pn.h / 2, y = foot + C.below, bot = (E.h - v.oy) / v.s; return { foot, top: y - C.cap * 0.65, bot: y + C.cap * 0.65, screen: bot, caps: geo.scene().cues.panels.filter((p) => p.cap).length, words: geo.scene().cues.words }; });
-    t.ok(`${w}x${h}: a caption sits under the panel's foot and inside the screen`, c.top > c.foot && c.bot < c.screen && c.caps === 11 && c.words == null, JSON.stringify(c));
+    t.ok(`${w}x${h}: a caption sits under the panel's foot and inside the screen`, c.top > c.foot && c.bot < c.screen && c.caps === 14 && c.words == null, JSON.stringify(c));
     await g.close();
   }
   g = await open(t);

@@ -91,21 +91,21 @@ export default async function (t) {
       await g.close();
     }
     const S = res.seal, N = res.none;
-    t.eq('the road: seven stops, the sixth still the palace (night 6), the seventh the theatre at the city\'s heart (1380, 218) with its painting and line; night 7 is 座 THEATRE', S.stops, [7, [1688, 184], [1380, 218], ['past-theatre', 'THAT NIGHT NO ONE TURNED TO LOOK AT YOU.'], 7, 7, '座', 'theatre', 6]);
+    t.eq('the road: seven stops, the sixth still the palace (night 6), the seventh the theatre at the city\'s heart (1380, 218) with its painting and line; night 7 is 座 THEATRE', S.stops, [7, [1688, 184], [1380, 218], ['past-theatre', 'THAT NIGHT NO ONE TURNED TO LOOK AT ME.'], 7, 7, '座', 'theatre', 6]);
     t.eq('release, a seal on night 5: nights 1 to 7 open (the palace and the theatre both)', S.open, [true, true, true, true, true, true, true]);
     t.eq('release, no seal on night 5: nights 1 to 5 open, the palace and the theatre shut', N.open, [true, true, true, true, true, false, false]);
     t.ok('the seventh stop open shows its lit moon (pale pixels about its moon), shut a small unlit one', S.moon > 600 && N.moon < 60, JSON.stringify([S.moon, N.moon]));
     t.ok('shut: a tap on it does nothing (still the road, no walk)', N.after.scene === 'journey' && N.after.walk === null, JSON.stringify(N.after));
-    t.eq('the ronin-v69 save keeps every night\'s best, seals and marks (nights 1 to 6), the v0.44 migration adding only the empty answers (save version 14)', [S.kept.nights, S.kept.v], [[1, 2, 3, 4, 5, 6].map((id) => V69.nights[id]), 14]);
+    t.eq('the ronin-v69 save keeps every night\'s best, seals and marks (nights 1 to 6), the v0.44 migration adding the empty answers, v0.45\'s the readings (save version 15)', [S.kept.nights, S.kept.v], [[1, 2, 3, 4, 5, 6].map((id) => V69.nights[id]), 15]);
     t.eq('and his sword, his duel, its lessons and his best bullet time', [S.kept.sword, S.kept.duel, S.kept.lessons, S.kept.bt], ['e5', V69.duels, V69.duelSeen, 4]);
-    t.eq('and its eight memories, each at its stop, earned as before; the theatre\'s a ninth at stop 6, not yet earned', S.kept.mems, [['twenty', 0, true], ['forest', 1, true], ['pass', 2, true], ['down', 3, true], ['crest', 3, true], ['students', 3, true], ['gate', 4, true], ['hall', 5, true], ['theatre', 6, false]]);
-    t.eq('the title: seven scrolls, nights 1 to 6 dressed as their deepest seals, the theatre\'s blank; its count 8 (of 9)', S.title, { shown: 8, scrolls: ['light', 'blood', 'wind', 'void', 'sword', 'light', null] });
+    t.eq('and its memories, each at its stop, earned as before (v0.45: but the crest and his students; the student spared before holds his confession); the theatre\'s and the three endings not yet', S.kept.mems, [['twenty', 0, true], ['forest', 1, true], ['pass', 2, true], ['down', 3, true], ['student', 3, true], ['gate', 4, true], ['hall', 5, true], ['theatre', 6, false], ['brush', 5, false], ['mirror', 5, false], ['question', 5, false]]);
+    t.eq('the title: seven scrolls, nights 1 to 6 dressed as their deepest seals, the theatre\'s blank; its count 7 (of 11)', S.title, { shown: 7, scrolls: ['light', 'blood', 'wind', 'void', 'sword', 'light', null] });
     t.eq('open: a tap walks him to the seventh stop, its painting the theatre\'s', S.after.walk, { to: 6, past: 'past-theatre' });
     t.ok('he walks the road back from the palace (1688) to the city\'s heart (1380), never forward', S.walk.from > 1600 && S.walk.to < 1400 && S.walk.back, JSON.stringify(S.walk));
     t.eq('on arrival the painting of the theatre shows; then A MEMORY RETURNS: the theatre\'s', [S.show, S.note], [6, { key: 'theatre', i: 6 }]);
     t.eq('then the night: night 7, its line, on the stage, he at the middle', S.play, { id: 7, story: 'THE STAGE IS EMPTY. THE PLAY GOES ON.', on: true, rx: 437 });
     t.eq('saved: the theatre\'s painting seen (7), its line seen, THE THEATRE earned', [S.seen.road, S.seen.lines, S.seen.got], [[2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7], true]);
-    t.eq('the night\'s line shows once; the title then counts nine', [S.again, S.title2], [false, 9]);
+    t.eq('the night\'s line shows once; the title then counts eight (v0.45)', [S.again, S.title2], [false, 8]);
   }
   // 10. the memory's three tellings: plain always, blood with BLOOD or FIRE on night 7, mercy with LIGHT or VOID on it
   {

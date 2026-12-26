@@ -6,14 +6,16 @@ import { put, cut } from './_kit.mjs';
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const rawOf = (g, key = 'game:ronin') => g.ev((k) => JSON.parse(localStorage.getItem(k)), key);
 const pick = (d, keys) => Object.fromEntries(keys.map((k) => [k, k in d ? d[k] : '(missing)']));
-const KEYS = ['nights', 'last', 'lessonDone', 'dawnSeen', 'roadSeen', 'linesSeen', 'crestSeen', 'dawn4Seen', 'memGlow', 'bestBT', 'impact', 'untouchedSeen', 'bloodlessSeen'];
+const KEYS = ['nights', 'last', 'lessonDone', 'dawnSeen', 'roadSeen', 'linesSeen', 'memGlow', 'bestBT', 'impact', 'untouchedSeen', 'bloodlessSeen', 'readings', 'crestSeen', 'dawn4Seen'];
 
 // the designer's phone, as near as can be told: every night cleared, seals on both sides at several depths, every memory earned
 const V10 = { __v: 10, data: {
   lessonDone: true, dawnSeen: true, roadSeen: [1, 2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: true, memGlow: ['students'], last: 3, bestBT: 5, impact: true,
   nights: { 1: { best: 1240, seals: { void: 'light' } }, 2: { best: 3310, seals: { fire: 'blood', earth: 'earth', void: 'wind' } }, 3: { best: 2875, seals: { fire: 'fire', void: 'void' } }, 4: { best: 4020, seals: { fire: 'sword' } } },
 } };
-const V10_OUT = { ...V10.data, untouchedSeen: false, bloodlessSeen: false };
+const NO = '(missing)'; // v0.45: version 15 drops the crest's flag and night 4's dawn's, and the glow owed for his students; the seals open their readings
+const V10_OUT = { ...V10.data, crestSeen: NO, dawn4Seen: NO, memGlow: [], untouchedSeen: false, bloodlessSeen: false,
+  readings: { student: {}, forest: { mercy: 'seen', blood: 'seen', earth: 'seen' }, pass: { mercy: 'seen', blood: 'seen', earth: 'kept' }, down: { blood: 'seen', earth: 'kept' }, gate: {}, theatre: {} } };
 
 export default async function (t) {
   // 1. the designer-like save, loaded: kept exactly, the two first-time flags unspent, version 11
@@ -22,35 +24,35 @@ export default async function (t) {
     await g.frames(90);
     const s = await rawOf(g);
     t.eq('v10 designer save: on loading, every field kept as it was and the two marks\' flags unspent', pick(s.data, KEYS), pick(V10_OUT, KEYS));
-    t.eq('v10 designer save: stored as version 14 (v0.30), no night holds a mark', [s.__v, Object.values(s.data.nights).some((n) => 'marks' in n)], [14, false]);
+    t.eq('v10 designer save: stored as version 15 (v0.45), no night holds a mark', [s.__v, Object.values(s.data.nights).some((n) => 'marks' in n)], [15, false]);
     // the title draws his home with four scrolls dressed by the deepest seal (mercy's at equal depth)
     t.eq('v10 designer save: the title\'s scrolls are light, blood, void (fire and void at equal depth: mercy\'s), sword, and the gate\'s, the palace\'s and the theatre\'s still blank (v0.31: five nights; v0.36: six; v0.42: seven)', await P(g, () => [E.sceneName, E.game.scenes.menu.home, E.game.scenes.menu.scrolls]), ['menu', true, ['light', 'blood', 'void', 'sword', null, null, null]]);
-    t.eq('v10 designer save: the title counts six memories of six', await P(g, () => E.game.scenes.menu.shown), 6);
+    t.eq('v10 designer save: the title counts four memories: the six but the crest and his students (v0.45)', await P(g, () => E.game.scenes.menu.shown), 4);
     // to the road and back to the title: nothing about the save changes but the road's own bookkeeping
-    const before = JSON.stringify(pick((await rawOf(g)).data, ['nights', 'untouchedSeen', 'bloodlessSeen', 'dawnSeen', 'crestSeen', 'dawn4Seen', 'linesSeen']));
+    const before = JSON.stringify(pick((await rawOf(g)).data, ['nights', 'untouchedSeen', 'bloodlessSeen', 'dawnSeen', 'readings', 'linesSeen']));
     await g.tap(422, 200); await g.frames(120);
     t.eq('v10 designer save: a tap on the title opens the road', await P(g, () => E.sceneName), 'journey');
-    t.eq('v10 designer save: after the road opens, nights and story flags are unchanged', JSON.stringify(pick((await rawOf(g)).data, ['nights', 'untouchedSeen', 'bloodlessSeen', 'dawnSeen', 'crestSeen', 'dawn4Seen', 'linesSeen'])), before);
+    t.eq('v10 designer save: after the road opens, nights and story flags are unchanged', JSON.stringify(pick((await rawOf(g)).data, ['nights', 'untouchedSeen', 'bloodlessSeen', 'dawnSeen', 'readings', 'linesSeen'])), before);
     t.eq('v10 designer save: no console errors', g.errors(), []);
     await g.close();
   }
   // 2. older saves: what migrate makes of them, field by field
   const cases = [
     ['v9', { __v: 9, data: { lessonDone: true, dawnSeen: true, roadSeen: [2], linesSeen: [1], crestSeen: false, dawn4Seen: false, last: 2, bestBT: 3, nights: { 1: { best: 500, seals: { earth: 'earth' } }, 2: { best: 900, seals: { fire: 'blood' } } } } },
-      { lessonDone: true, dawnSeen: true, roadSeen: [2], linesSeen: [1], crestSeen: false, dawn4Seen: false, last: 2, bestBT: 3, nights: { 1: { best: 500, seals: { earth: 'earth' } }, 2: { best: 900, seals: { fire: 'blood' } } }, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
+      { lessonDone: true, dawnSeen: true, roadSeen: [2], linesSeen: [1], crestSeen: NO, dawn4Seen: NO, last: 2, bestBT: 3, nights: { 1: { best: 500, seals: { earth: 'earth' } }, 2: { best: 900, seals: { fire: 'blood' } } }, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
     ['v8', { __v: 8, data: { lessonDone: true, dawnSeen: true, roadSeen: [1], nights: { 3: { best: 70, seals: { void: 'void' } } } } },
-      { lessonDone: true, dawnSeen: true, roadSeen: [1], nights: { 3: { best: 70, seals: { void: 'void' } } }, linesSeen: [], crestSeen: false, dawn4Seen: false, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
+      { lessonDone: true, dawnSeen: true, roadSeen: [1], nights: { 3: { best: 70, seals: { void: 'void' } } }, linesSeen: [], crestSeen: NO, dawn4Seen: NO, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
     ['v5', { __v: 5, data: { lessonDone: true, bestBT: 4, nights: { 4: { best: 300, seals: { ronin: true, saint: true } }, 2: { best: 10, seals: { samurai: true } } } } },
-      { lessonDone: true, bestBT: 4, nights: { 4: { best: 300, seals: { earth: 'earth', void: 'wind' } }, 2: { best: 10, seals: { fire: 'sword' } } }, dawnSeen: false, roadSeen: [], linesSeen: [], crestSeen: false, dawn4Seen: false, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
+      { lessonDone: true, bestBT: 4, nights: { 4: { best: 300, seals: { earth: 'earth', void: 'wind' } }, 2: { best: 10, seals: { fire: 'sword' } } }, dawnSeen: false, roadSeen: [], linesSeen: [], crestSeen: NO, dawn4Seen: NO, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
     ['v3', { __v: 3, data: { best: 7600, bestBT: 4, seals: { ronin: true, samurai: true }, impact: false } },
-      { bestBT: 4, impact: false, nights: { 4: { best: 7600, seals: { earth: 'earth', fire: 'sword' } } }, lessonDone: true, dawnSeen: false, roadSeen: [], linesSeen: [], crestSeen: false, dawn4Seen: false, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
+      { bestBT: 4, impact: false, nights: { 4: { best: 7600, seals: { earth: 'earth', fire: 'sword' } } }, lessonDone: true, dawnSeen: false, roadSeen: [], linesSeen: [], crestSeen: NO, dawn4Seen: NO, memGlow: [], untouchedSeen: false, bloodlessSeen: false }],
   ];
   for (const [name, raw, want] of cases) {
     const g = await t.boot({ slug: 'ronin', w: 667, h: 375, raw });
     await g.frames(60); await P(g, () => { E.save.set('probe', 1); return 1; });
     const s = await rawOf(g);
     const keys = Object.keys(want);
-    t.eq(`${name} save: comes through to version 14 (v0.30) field by field`, [s.__v, pick(s.data, keys)], [14, pick(want, keys)]);
+    t.eq(`${name} save: comes through to version 15 (v0.45) field by field`, [s.__v, pick(s.data, keys)], [15, pick(want, keys)]);
     t.eq(`${name} save: the title draws without errors`, g.errors(), []);
     await g.close();
   }

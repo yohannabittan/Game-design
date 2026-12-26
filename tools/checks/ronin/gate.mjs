@@ -103,9 +103,9 @@ export default async function (t) {
     t.ok('the fifth stop open shows its lit moon (pale pixels about its moon), shut a small unlit one', res.seal.moon > 600 && res.none.moon < 60, JSON.stringify([res.seal.moon, res.none.moon]));
     t.ok('shut: a tap on it does nothing (still the road, no walk)', res.none.after.scene === 'journey' && res.none.after.walk === null, JSON.stringify(res.none.after));
     t.eq('open: a tap walks him to the fifth stop, its painting the gate\'s', res.seal.after.walk, { to: 4, past: 'past-gate' });
-    t.eq('on arrival the painting of the gate shows, with its line', [res.seal.show, res.seal.line], [4, ['past-gate', 'THEY LOWERED THEIR EYES AND LET YOU PASS.']]);
+    t.eq('on arrival the painting of the gate shows, with its line', [res.seal.show, res.seal.line], [4, ['past-gate', 'THEY LOWERED THEIR EYES AS I MARCHED OUT.']]);
     t.eq('then A MEMORY RETURNS: the gate\'s', res.seal.note, { key: 'gate', i: 4 });
-    t.eq('then the night: night 5, the night\'s line, on the gate\'s place, he stands at x 300', res.seal.play, { id: 5, story: 'THE GATE YOU WALKED OUT OF.', rx: 300, on: true });
+    t.eq('then the night: night 5, the night\'s line, on the gate\'s place, he stands at x 300', res.seal.play, { id: 5, story: 'THE GATE I MARCHED OUT OF, TO WAR.', rx: 300, on: true });
     t.eq('saved: the gate\'s painting seen (5), its line seen, THE GATE earned', res.seal.seen, { road: [2, 3, 4, 5], lines: [1, 2, 3, 4, 5], gate: true });
     t.eq('the night\'s line shows once', res.seal.again, false);
   }
@@ -203,7 +203,7 @@ export default async function (t) {
     t.eq('a dawn at -55 saves BLOOD, at +90 VOID, in night 5\'s place for its side (a LIGHT after VOID keeps VOID)', seals.map((s) => s.seal), [{ fire: 'blood' }, { fire: 'blood', void: 'void' }, { fire: 'blood', void: 'void' }]);
     t.eq('the dawn that earns BLOOD says ANOTHER TELLING OPENS for the gate\'s blood telling; VOID for its mercy', seals.slice(0, 2).map((s) => s.tells), [['gate:blood'], ['gate:mercy']]);
     t.eq('the gate\'s memory now told three ways, the blood and mercy words on its panel', await P(g, () => [geo.tells('gate'), geo.memCaps('gate', 'plain'), geo.memCaps('gate', 'blood'), geo.memCaps('gate', 'mercy')]),
-      [['plain', 'blood', 'mercy'], ['THEY LOWERED THEIR EYES AND LET YOU PASS.'], ['NO ONE DARED TO STOP YOU.'], ['THEY COULD NOT RAISE A HAND TO YOU.']]);
+      [['plain', 'blood', 'mercy'], ['THEY LOWERED THEIR EYES AS I MARCHED OUT.'], ['THEY LOWERED THEIR EYES. THEY KNEW WHO I WAS.'], ['THEY LOWERED THEIR EYES. THEY KNEW WHAT I WAS BEING SENT TO DO.']]);
     t.eq('levels and seals: no console errors', g.errors(), []);
     await g.close();
   }

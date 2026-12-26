@@ -303,9 +303,9 @@ export default async function (t) {
     const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 13, data: V13 } });
     await g.frames(3);
     const d = await P(g, () => { E.save.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin')); });
-    t.ok('a version-13 save loads as 14 with everything it had and the empty answers', d.__v === 14 && Object.entries(V13).every(([k, v]) => JSON.stringify(d.data[k]) === JSON.stringify(v)) && JSON.stringify(d.data.friends) === JSON.stringify(NEW), JSON.stringify(d));
+    t.ok('a version-13 save loads as 15 (v0.45) with everything it had and the empty answers', d.__v === 15 && Object.entries(V13).filter(([k]) => k !== 'crestSeen' && k !== 'dawn4Seen').every(([k, v]) => JSON.stringify(d.data[k]) === JSON.stringify(v)) && JSON.stringify(d.data.friends) === JSON.stringify(NEW), JSON.stringify(d));
     const rel = await P(g, () => { localStorage.setItem('game:ronin.release', JSON.stringify({ __v: 13, data: arg })); const R = new E.save.constructor('ronin', E.game.saveVersion, E.game.migrate, 'release'); R.set('probe', 1); return JSON.parse(localStorage.getItem('game:ronin.release')); }, V13);
-    t.ok("the release channel's save the same", rel.__v === 14 && Object.entries(V13).every(([k, v]) => JSON.stringify(rel.data[k]) === JSON.stringify(v)) && JSON.stringify(rel.data.friends) === JSON.stringify(NEW), JSON.stringify(rel));
+    t.ok("the release channel's save the same", rel.__v === 15 && Object.entries(V13).filter(([k]) => k !== 'crestSeen' && k !== 'dawn4Seen').every(([k, v]) => JSON.stringify(rel.data[k]) === JSON.stringify(v)) && JSON.stringify(rel.data.friends) === JSON.stringify(NEW), JSON.stringify(rel));
     await g.close();
     const f = await t.boot({ slug: 'ronin', w: 844, h: 390, save: {} });
     await f.until(() => window.__engine.game.scenes.menu.ready(window.__engine), 900);

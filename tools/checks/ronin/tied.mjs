@@ -1,12 +1,12 @@
 // v0.21.1, a tied scroll says where it waits (prd-v0.21.1.md), with real taps and real drags through the input path. The designer's save (seals
 // held on night 1, its dawn never watched to its end): a tap on the first stop's scroll shakes it and writes its line; the line goes after its
-// time; the save is untouched. Each of the six tied writes its own; an earned one writes none and plays. At both sizes, with the road dragged to
+// time; the save is untouched. Each of the four tied writes its own; an earned one writes none and plays. At both sizes, with the road dragged to
 // either end and to where each scroll first comes into view, the line's box covers no moon, name, seal, mark, other scroll or button and stays on
 // the screen. A tap on a moon while a line shows still walks; a drag, a tap elsewhere, another tied scroll and leaving the road each clear or replace it.
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, J = E.game.scenes.journey, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const AT = [[172, 321], [378, 361], [548, 302], [935, 347]];
-const KEPT = [['twenty'], ['forest'], ['pass'], ['down', 'crest', 'students']];
-const LINE = { twenty: 'IT RETURNS AT THE FIRST DAWN, WATCHED TO ITS END.', forest: 'IT WAITS ON THE WALK TO THE FOREST.', pass: 'IT WAITS ON THE WALK TO THE PASS.', down: 'IT WAITS ON THE WALK DOWN.', crest: 'IT WAITS ON A FALLEN SWORD, ON THE FOURTH NIGHT.', students: 'IT RETURNS AT THE FOURTH DAWN.' };
+const KEPT = [['twenty'], ['forest'], ['pass'], ['down']]; // v0.45: the crest and his students are gone; the student's scroll comes only once earned
+const LINE = { twenty: 'IT RETURNS AT THE FIRST DAWN, WATCHED TO ITS END.', forest: 'IT WAITS ON THE WALK TO THE FOREST.', pass: 'IT WAITS ON THE WALK TO THE PASS.', down: 'IT WAITS ON THE WALK DOWN.' };
 const scr = (i, j) => [AT[i][0] + 74 + 48 * j, AT[i][1] - 80];
 const R = (g) => P(g, () => J.road());
 const M = (g) => P(g, () => J.mems());
@@ -18,7 +18,7 @@ const ends = async (g, to) => { for (let k = 0; k < 6; k++) await drag(g, to ===
 const box = (u, off, k) => ({ x: (u.x - u.w / 2 - off) * k, y: (u.y - u.h / 2) * k, w: u.w * k, h: u.h * k });
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const SAVE_LV = { lessonDone: true, last: 2, roadSeen: [], nights: { 1: { best: 9, seals: { fire: 'sword', earth: 'earth' } }, 2: { best: 9, seals: { fire: 'blood' } }, 3: { best: 9, seals: { void: 'light' } }, 4: { best: 9, seals: { void: 'light' } } } };
-const ALL = { ...SAVE_LV, dawnSeen: true, roadSeen: [2, 3, 4], crestSeen: true, dawn4Seen: true };
+const ALL = { ...SAVE_LV, dawnSeen: true, roadSeen: [2, 3, 4] };
 
 export default async function (t) {
   // 1: the designer's save
@@ -37,17 +37,17 @@ export default async function (t) {
   t.eq('no console errors', g.errors(), []);
   await g.close();
 
-  // 2: each of the six tied writes its own line; one at a time; a tap elsewhere clears; a tap on a moon still walks; a drag clears; leaving clears
+  // 2: each of the four tied writes its own line; one at a time; a tap elsewhere clears; a tap on a moon still walks; a drag clears; leaving clears
   g = await open(t, { save: SAVE_LV });
   for (let i = 0; i < 4; i++) for (let j = 0; j < KEPT[i].length; j++) {
     const key = KEPT[i][j]; await g.ev(([x]) => { const J = window.__engine.game.scenes.journey, k = window.__engine.h / 402; J.off = Math.max(0, Math.min(J.road().max, x - window.__engine.w / k * 0.4)); }, [scr(i, j)[0]]); await g.frames(3);
     await g.tap(...(await toPx(g, scr(i, j)))); await g.frames(3); m = await M(g);
     t.eq(`${key}, tied: its own line`, m.tied && m.tied.text, LINE[key]);
   }
-  const first = scr(3, 2); await g.ev(([x]) => { const J = window.__engine.game.scenes.journey, k = window.__engine.h / 402; J.off = Math.max(0, Math.min(J.road().max, x - window.__engine.w / k * 0.4)); }, [first[0]]); await g.frames(3);
-  await g.tap(...(await toPx(g, scr(3, 1)))); await g.frames(3); t.eq('another tied scroll replaces it', (await M(g)).tied.key, 'crest');
+  await g.ev(([x]) => { const J = window.__engine.game.scenes.journey, k = window.__engine.h / 402; J.off = Math.max(0, Math.min(J.road().max, x - window.__engine.w / k * 0.4)); }, [scr(2, 0)[0] + 150]); await g.frames(3); await g.tap(...(await toPx(g, scr(2, 0)))); await g.frames(3);
+  await g.tap(...(await toPx(g, scr(3, 0)))); await g.frames(3); t.eq('another tied scroll replaces it', (await M(g)).tied.key, 'down');
   await g.tap(g.w / 2, g.h * 0.08); await g.frames(3); t.eq('a tap anywhere else clears it', (await M(g)).tied, null);
-  await g.tap(...(await toPx(g, scr(3, 1)))); await g.frames(3); t.ok('written again', !!(await M(g)).tied);
+  await g.tap(...(await toPx(g, scr(3, 0)))); await g.frames(3); t.ok('written again', !!(await M(g)).tied);
   await drag(g, g.w * 0.3); t.eq('a drag clears it', (await M(g)).tied, null);
   await g.ev(() => { window.__engine.game.scenes.journey.off = 0; }); await g.frames(3);
   await g.tap(...(await toPx(g, scr(0, 0)))); await g.frames(3); t.ok('a line shows by stop 1\'s scroll', !!(await M(g)).tied);

@@ -11,10 +11,12 @@ const KINDS = {
   'just after the lesson': { lessonDone: true, last: 1 },
   'every night sealed': { ...SEEN, nights: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [i, N(1000 * i)])), wear: { sword: 'e5' }, duels: { spear: 'mercy' }, duelSeen: ['a', 'b'], memGlow: ['crest'], best: 999, last: 7, impact: false, __muted: true, __tune: { 'theatre.cut': 1, 'exposed.katana': 0.45 }, __ledger: { entries: [{ t: 5, k: 'result', d: { night: 7, bal: 80, lv: 3, kills: 0, disarms: 31, secs: 60, score: 1 } }] } },
 };
+// v0.45, version 15: every field as it was but the crest's and night 4's flags, gone, and the glow owed for the crest
+const GONE = ['crestSeen', 'dawn4Seen'], lost = (a, b) => [...Object.keys(a).filter((k) => !GONE.includes(k) && k !== 'memGlow' && JSON.stringify(b[k]) !== JSON.stringify(a[k])), ...GONE.filter((k) => k in b), ...(b.memGlow.length ? ['memGlow'] : [])];
 export default async function (t) {
   for (const [name, data] of Object.entries(KINDS)) {
-    const g = await open(t, { data }); const s = await stored(g), bad = Object.keys(data).filter((k) => JSON.stringify(s.data[k]) !== JSON.stringify(data[k]));
-    t.eq(`version 13, ${name}: version 14, every field as it was, the empty answers`, [s.__v, bad, s.data.friends], [14, [], EMPTY]);
+    const g = await open(t, { data }); const s = await stored(g), bad = lost(data, s.data);
+    t.eq(`version 13, ${name}: version 15, every field as it was but what v0.45 took out, the empty answers`, [s.__v, bad, s.data.friends], [15, [], EMPTY]);
     await g.close();
   }
   // answers given, the page gone mid-question, and what is left
@@ -29,8 +31,8 @@ export default async function (t) {
     const rel = { __v: 13, data: KINDS['every night sealed'] }; await g.ev((r) => localStorage.setItem('game:ronin.release', JSON.stringify(r)), rel);
     await g.page.reload({ waitUntil: 'load' }); await g.page.waitForFunction(() => !!window.__engine); await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600);
     const s = await g.ev(() => { window.__engine.save.flush(); return [window.__engine.channel, JSON.parse(localStorage.getItem('game:ronin.release'))]; });
-    const bad = Object.keys(rel.data).filter((k) => JSON.stringify(s[1].data[k]) !== JSON.stringify(rel.data[k]));
-    t.eq('the release channel\'s version-13 save: version 14 under its own key, every field as it was', [s[0], s[1].__v, bad, s[1].data.friends], ['release', 14, [], EMPTY]);
+    const bad = lost(rel.data, s[1].data);
+    t.eq('the release channel\'s version-13 save: version 15 under its own key, every field as it was', [s[0], s[1].__v, bad, s[1].data.friends], ['release', 15, [], EMPTY]);
     await share(g); await about(g); await press(g, 'tell'); await press(g, 'star4'); await g.frames(25); await press(g, 'send'); await g.frames(2); const m = await sent(g);
     t.eq('its message names the release', m[0] && m[0].text.split('\n').slice(0, 2), ['Ronin 2026.12.22 (release), 874x402', 'stars: 4 of 5']); if (process.env.OUT) await g.page.screenshot({ path: `${process.env.OUT}/release.png` }); await g.close(); }
   // from the home screen

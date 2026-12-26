@@ -56,8 +56,8 @@ export default async function (t) {
     t.ok(`${tag}: the second replay in a row plays the present whole, to the sheathe and its end`, ['kneel', 'regard', 'sheathe'].every((p) => seen.has(p)) && last && last.done, JSON.stringify({ seen: [...seen], last }));
     t.eq(`${tag}: the save byte-identical after every replay`, await saved(g), before);
     t.eq(`${tag}: the road's picked night unchanged by the replays`, await P(g, () => geo.pickNight()), nt0);
-    // the other five scrolls: each plays and ends on its own, no present part
-    for (const [stop, j, key] of [[1, 0, 'forest'], [2, 0, 'pass'], [3, 0, 'down'], [3, 1, 'crest'], [3, 2, 'students']]) {
+    // the other three scrolls: each plays and ends on its own, no present part
+    for (const [stop, j, key] of [[1, 0, 'forest'], [2, 0, 'pass'], [3, 0, 'down']]) {
       const [x, y] = await scrollAt(g, stop, j); await g.tap(x, y); await g.frames(10); m = await M(g);
       t.eq(`${tag}: the ${key} scroll plays`, m && m.key, key);
       let pr = false; const ended = await (async () => { for (let i = 0; i < 300; i++) { const q = await M(g); if (!q) return true; if (q.pr) pr = true; if (q.wait && q.u > 2) await g.tap(w * 0.6, h * 0.45); await g.frames(6); } return false; })();

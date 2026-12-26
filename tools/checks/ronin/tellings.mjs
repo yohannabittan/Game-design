@@ -1,6 +1,6 @@
 // v0.21, a memory told three ways (prd-v0.21.md, acceptance 2 to 5), with real taps through the input path. No blood or light seal: every
 // memory replays as today (plain words, no small seals, no dots). Blood held on night 2: Twenty years ago and the forest offer earth and
-// blood; a tap on blood starts it again in the blood words; back leaves. Light on night 4: stop 4's three offer mercy. The small seals are
+// blood; a tap on blood starts it again in the blood words; back leaves. Light on night 4: the road down offers mercy. The small seals are
 // clear of the back button and the caption at 667x375 and never start a night or slide the road. The dawn where blood is first earned on
 // night 2: ANOTHER TELLING OPENS for each earned memory there, once; not again after a reload; a memory earned later opens with no notice.
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, J = E.game.scenes.journey, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
@@ -22,16 +22,17 @@ async function at(g, p) {
   return [(p[0] - (await R(g)).off) * g.h / 402, p[1] * g.h / 402];
 }
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
-const ALL = { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], crestSeen: true, dawn4Seen: true, last: 2 };
-const PLAIN = ['TWENTY YEARS AGO. THE FIRST SWORD OF A GREAT HOUSE.', 'THEN WAR.', 'YOU CARRIED IT TO THEIR GATES.', "A FATHER PROMISED HIS LIFE IN EXCHANGE FOR HIS SON'S.", 'THE BOY WAS WATCHING.', 'HE TOOK IT HIMSELF, BY HIS OWN HAND.', 'HE KEPT HIS WORD.', 'YOU KEPT YOURS. IT COST YOU YOUR NAME.', 'YOU WALKED UNTIL THE ROADS ENDED.', null, null, 'WHERE THE WATER FALLS, YOU STOPPED.', 'AND LAID THE SWORD TO REST.', null];
-const BLOOD = ['THEY BOWED. YOU HAD EARNED IT IN BLOOD.', 'WAR ASKED, AND YOU ANSWERED.', 'NONE STOOD BEFORE YOU.', 'AN OLD MAN BEGGED.', 'A WITNESS. A LOOSE END.', 'HE SPARED YOU THE WORK.', 'ONE DEATH, WHERE YOU WERE OWED TWO.', "EVERYTHING, FOR A STRANGER'S CHILD.", 'NO ONE FOLLOWED. NOT YET.', null, null, 'YOU HID.', 'THE SWORD WAITED. IT KNEW.', null];
+const ALL = { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], last: 2 };
+import { PAST, FIRST, ARRIVE } from './_story45-words.mjs'; // v0.45's words
+const PLAIN = [...FIRST, ...PAST.map((p) => p[1]), null];
+const BLOOD = [...PAST.map((p) => p[3]), null];
 
 export default async function (t) {
   // 2: no blood or light anywhere (sword, earth, wind held): as today
   let g = await open(t, { save: { ...ALL, nights: { 1: { best: 9, seals: { fire: 'sword', void: 'wind' } }, 2: { best: 9, seals: { fire: 'sword', earth: 'earth', void: 'wind' } }, 3: { best: 9, seals: { void: 'wind' } }, 4: { best: 9, seals: { fire: 'sword' } } } } });
   await title(g);
   let m = await M(g);
-  t.ok('no blood or light: every memory has only its plain telling (no dots)', Object.entries(m.tells).every(([q, k]) => k.join() === 'plain' || ((q === 'gate' || q === 'hall' || q === 'theatre') && !k.length)) /* v0.31: the gate's not earned in this save; v0.36: nor the hall's; v0.42: nor the theatre's */, JSON.stringify(m.tells));
+  t.ok('no blood or light: every memory has only its plain telling (no dots)', Object.entries(m.tells).every(([q, k]) => k.join() === 'plain' || (['gate', 'hall', 'theatre', 'student', 'brush', 'mirror', 'question'].includes(q) && !k.length)) /* those not earned in this save */, JSON.stringify(m.tells));
   let [x, y] = await at(g, scr(0, 0)); await g.tap(x, y); await g.frames(5);
   m = await M(g);
   t.ok('no blood or light: Twenty years ago replays in today\'s words, no small seals', m.play && m.play.tell === 'plain' && JSON.stringify(m.play.caps) === JSON.stringify(PLAIN) && !m.play.seals.length, JSON.stringify(m.play));
@@ -39,7 +40,7 @@ export default async function (t) {
   t.eq('no blood or light: a tap at the screen\'s foot moves it on, as today', (await M(g)).play?.i, 1);
   await g.tap(41, 34); await g.frames(2);
   [x, y] = await at(g, scr(1, 0)); await g.tap(x, y); await g.frames(2);
-  t.ok('no blood or light: the forest in its plain words', JSON.stringify((await M(g)).play?.caps) === '["YOU CAME THIS WAY ONCE."]', JSON.stringify((await M(g)).play));
+  t.ok('no blood or light: the forest in its plain words', JSON.stringify((await M(g)).play?.caps) === '["I CAME THIS WAY ONCE."]', JSON.stringify((await M(g)).play));
   t.eq('no blood or light: no console errors', g.errors(), []);
   await g.close();
 
@@ -49,8 +50,8 @@ export default async function (t) {
     const tag = `${w}x${h}`;
     g = await open(t, { w, h, save: BL }); await title(g);
     m = await M(g);
-    t.ok(`${tag}: blood on night 2 opens the blood telling of Twenty years ago and the forest; light on night 4 the mercy telling of stop 4's three; the pass none`,
-      JSON.stringify(m.tells) === '{"twenty":["plain","blood"],"forest":["plain","blood"],"pass":["plain"],"down":["plain","mercy"],"crest":["plain","mercy"],"students":["plain","mercy"],"gate":[],"hall":[],"theatre":[]}', JSON.stringify(m.tells));
+    t.ok(`${tag}: blood on night 2 opens the blood telling of Twenty years ago and the forest; light on night 4 the mercy telling of the road down; the pass none`,
+      JSON.stringify(m.tells) === '{"twenty":["plain","blood"],"forest":["plain","blood"],"pass":["plain"],"down":["plain","mercy"],"student":[],"gate":[],"hall":[],"theatre":[],"brush":[],"mirror":[],"question":[]}', JSON.stringify(m.tells));
     const r0 = await R(g);
     [x, y] = await at(g, scr(0, 0)); await g.tap(x, y); await g.frames(5);
     m = await M(g);
@@ -73,16 +74,11 @@ export default async function (t) {
     t.ok(`${tag}: back leaves the replay at once`, !(await M(g)).play && (await sc(g)) === 'journey');
     [x, y] = await at(g, scr(1, 0)); await g.tap(x, y); await g.frames(2);
     m = await M(g); await g.tap(...mid(m.play.seals[1])); await g.frames(2);
-    t.ok(`${tag}: the forest in blood`, JSON.stringify((await M(g)).play?.caps) === '["YOU RAN THIS WAY ONCE."]', JSON.stringify((await M(g)).play));
+    t.ok(`${tag}: the forest in blood`, JSON.stringify((await M(g)).play?.caps) === '["I CAME THIS WAY WITH NOTHING. I HAD GIVEN IT ALL AWAY."]', JSON.stringify((await M(g)).play));
     await g.tap(41, 34); await g.frames(2);
-    [x, y] = await at(g, scr(3, 2)); await g.tap(x, y); await g.frames(2);
-    m = await M(g);
-    t.ok(`${tag}: his students offer earth and light`, m.play?.tells.join() === 'plain,mercy' && m.play.seals.length === 2, JSON.stringify(m.play));
-    await g.tap(...mid(m.play.seals[1])); await g.frames(2);
-    t.ok(`${tag}: his students in mercy`, JSON.stringify((await M(g)).play?.caps) === '["THEY WERE YOUNG, AND AFRAID OF WHAT MERCY COSTS.","YOU TOOK ONLY WHAT COULD BE GIVEN BACK.","THE DEBT IS YOURS, NOT THEIRS.","THEY COME AS STUDENTS STILL."]', JSON.stringify((await M(g)).play));
-    await g.tap(41, 34); await g.frames(2);
-    [x, y] = await at(g, scr(3, 1)); await g.tap(x, y); await g.frames(2); m = await M(g); await g.tap(...mid(m.play.seals[1])); await g.frames(2);
-    t.ok(`${tag}: the crest in mercy (past-crest, with its mercy caption)`, JSON.stringify((await M(g)).play?.caps) === '["THEY ARE YOURS. THEY ALWAYS WERE."]', JSON.stringify((await M(g)).play));
+    [x, y] = await at(g, scr(3, 0)); await g.tap(x, y); await g.frames(2); m = await M(g);
+    t.ok(`${tag}: the road down offers earth and light`, m.play?.tells.join() === 'plain,mercy' && m.play.seals.length === 2, JSON.stringify(m.play));
+    await g.tap(...mid(m.play.seals[1])); await g.frames(2); t.eq(`${tag}: the road down in mercy`, (await M(g)).play?.caps, [ARRIVE.down[2]]);
     await g.tap(41, 34); await g.frames(2);
     t.eq(`${tag}: no console errors`, g.errors(), []);
     await g.close();
@@ -103,7 +99,7 @@ export default async function (t) {
   d = await dawn();
   t.ok('blood earned again on night 2: no notice', d.seal === 'blood' && !d.seen.length, JSON.stringify(d));
   const kept = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
-  t.eq('the save is not changed in shape by the tellings (version 14, v0.44)', kept.__v, 14);
+  t.eq('the save is not changed in shape by the tellings (version 15, v0.45)', kept.__v, 15);
   await g.close();
   g = await open(t, { raw: kept }); await title(g); await g.frames(30);
   t.ok('after a reload: no notice on the road', !(await M(g)).note, JSON.stringify(await M(g)));

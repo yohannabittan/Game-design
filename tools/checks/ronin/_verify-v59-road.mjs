@@ -35,7 +35,7 @@ export default async function (t) {
     for (let i = 0; i < 1400 && (await g.ev(() => window.__engine.sceneName)) === 'journey'; i += 10) { await g.frames(10); const s = await J(g); const k = `${s.walk ? 'walk' : ''}|${s.show || ''}|${s.note || ''}`; if (seen[seen.length - 1] !== k) seen.push(k); }
     t.ok(`the arrival runs walk, painting, notice, then the night: ${JSON.stringify(seen)}`, seen.some((k) => k.includes('|') && k.split('|')[1]) && seen.some((k) => k.split('|')[2]), '');
     const p = await g.ev(() => { const P = window.__engine.game.scenes.play, st = P.geo.story(); return { scene: window.__engine.sceneName, night: P.state && P.state.night.id, line: st && st.line && st.line.str, rx: P.geo.gate().rx, on: P.geo.gate().on }; });
-    t.eq('then night 5 on the gate, with its line, at 300', p, { scene: 'play', night: 5, line: 'THE GATE YOU WALKED OUT OF.', rx: 300, on: true });
+    t.eq('then night 5 on the gate, with its line, at 300', p, { scene: 'play', night: 5, line: 'THE GATE I MARCHED OUT OF, TO WAR.', rx: 300, on: true });
     const saved = await g.ev(() => ({ roadSeen: window.__engine.save.get('roadSeen', []), linesSeen: window.__engine.save.get('linesSeen', []) }));
     t.ok(`roadSeen and linesSeen now hold the gate (${JSON.stringify(saved)})`, saved.roadSeen.includes(5) && saved.linesSeen.includes(5), '');
     await g.close();

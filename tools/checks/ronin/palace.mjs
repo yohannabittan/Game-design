@@ -99,9 +99,9 @@ export default async function (t) {
     t.ok('shut, a tap on the city\'s heart does nothing', [res.seal, res.none].every((r) => r.heartTap.scene === 'journey' && !r.heartTap.walk), JSON.stringify([res.seal.heartTap, res.none.heartTap]));
     t.ok('shut: a tap on the sixth does nothing (still the road, no walk)', res.none.after.scene === 'journey' && res.none.after.walk === null, JSON.stringify(res.none.after));
     t.eq('open: a tap walks him to the sixth stop, its painting the hall\'s, past the city\'s heart', [res.seal.after.walk, res.seal.past], [{ to: 5, past: 'past-hall' }, true]);
-    t.eq('on arrival the painting of the hall shows, with its line', [res.seal.show, res.seal.line], [5, ['past-hall', 'NO ONE WAS LEFT TO WATCH YOU GO.']]);
+    t.eq('on arrival the painting of the hall shows, with its line', [res.seal.show, res.seal.line], [5, ['past-hall', 'MY LORD GAVE THE ORDER FROM THAT SEAT. I BOWED, AND WENT.']]);
     t.eq('then A MEMORY RETURNS: the hall\'s', res.seal.note, { key: 'hall', i: 5 });
-    t.eq('then the night: night 6, its line, in the hall, he at the middle', res.seal.play, { id: 6, story: 'THE HALL YOU WALKED OUT OF.', on: true, rx: 437 });
+    t.eq('then the night: night 6, its line, in the hall, he at the middle', res.seal.play, { id: 6, story: 'THE HALL I WAS SENT FROM.', on: true, rx: 437 });
     t.eq('saved: the hall\'s painting seen (6), its line seen, THE HALL earned', res.seal.seen, { road: [2, 3, 4, 5, 6], lines: [1, 2, 3, 4, 5, 6], hall: true });
     t.eq('the night\'s line shows once', res.seal.again, false);
   }
@@ -242,7 +242,7 @@ export default async function (t) {
     t.eq('a dawn at -55 saves BLOOD, at +90 VOID, in night 6\'s place for its side (a LIGHT after VOID keeps VOID)', seals.map((s) => s.seal), [{ fire: 'blood' }, { fire: 'blood', void: 'void' }, { fire: 'blood', void: 'void' }]);
     t.eq('the dawn that earns BLOOD says ANOTHER TELLING OPENS for the hall\'s blood telling; VOID for its mercy', seals.slice(0, 2).map((s) => s.tells), [['hall:blood'], ['hall:mercy']]);
     t.eq('the hall\'s memory told three ways, the blood and mercy words on its panel', await P(g, () => [geo.tells('hall'), geo.memCaps('hall', 'plain'), geo.memCaps('hall', 'blood'), geo.memCaps('hall', 'mercy')]),
-      [['plain', 'blood', 'mercy'], ['NO ONE WAS LEFT TO WATCH YOU GO.'], ['YOU LEFT IT EMPTY.'], ['YOU LEFT THEM THEIR LIVES.']]);
+      [['plain', 'blood', 'mercy'], ['MY LORD GAVE THE ORDER FROM THAT SEAT. I BOWED, AND WENT.'], ['I WON HIS WAR. HE NEVER SAID MY NAME AGAIN.'], ['HE GAVE THE ORDER. I CARRIED IT. THE HAND WAS MINE.']]);
     t.eq('levels and seals: no console errors', g.errors(), []);
     await g.close();
   }

@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v73';
+const CACHE_VERSION = 'ronin-v74';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -101,11 +101,58 @@ const ASSETS = [
   './assets/past-road-4.webp',
   './assets/face-young.webp',
   './assets/face-old.webp',
-  // v0.15: night 4's dawn, what was held back (past-crest joins once it is painted)
+  // v0.15: his students; v0.45: the first student's confession
   './assets/past-students.webp',
   './assets/past-disarm.webp',
   './assets/past-punished.webp',
   './assets/past-vow.webp',
+  // v0.45: what he feels at each dawn, by road; the student cut down; the three endings
+  './assets/forest-earth-1.webp',
+  './assets/forest-mercy-1.webp',
+  './assets/forest-mercy-2.webp',
+  './assets/forest-mercy-3.webp',
+  './assets/forest-venge-1.webp',
+  './assets/forest-venge-2.webp',
+  './assets/forest-venge-3.webp',
+  './assets/pass-earth-1.webp',
+  './assets/pass-mercy-1.webp',
+  './assets/pass-mercy-2.webp',
+  './assets/pass-mercy-3.webp',
+  './assets/pass-venge-1.webp',
+  './assets/pass-venge-2.webp',
+  './assets/pass-venge-3.webp',
+  './assets/down-earth-1.webp',
+  './assets/down-mercy-1.webp',
+  './assets/down-mercy-2.webp',
+  './assets/down-mercy-3.webp',
+  './assets/down-venge-1.webp',
+  './assets/down-venge-2.webp',
+  './assets/down-venge-3.webp',
+  './assets/gate-earth-1.webp',
+  './assets/gate-mercy-1.webp',
+  './assets/gate-mercy-2.webp',
+  './assets/gate-mercy-3.webp',
+  './assets/gate-venge-1.webp',
+  './assets/gate-venge-2.webp',
+  './assets/gate-venge-3.webp',
+  './assets/theatre-earth-1.webp',
+  './assets/theatre-mercy-1.webp',
+  './assets/theatre-mercy-2.webp',
+  './assets/theatre-mercy-3.webp',
+  './assets/theatre-venge-1.webp',
+  './assets/theatre-venge-2.webp',
+  './assets/theatre-venge-3.webp',
+  './assets/duel-fallen.webp',
+  './assets/end-mercy-1.webp',
+  './assets/end-mercy-2.webp',
+  './assets/end-mercy-3.webp',
+  './assets/end-mercy-4.webp',
+  './assets/end-mercy-5.webp',
+  './assets/end-venge-1.webp',
+  './assets/end-venge-3.webp',
+  './assets/end-venge-4.webp',
+  './assets/end-venge-5.webp',
+  './assets/end-earth-1.webp',
   // v0.13: the road, the journey screen
   './assets/road-scroll.webp',
   './assets/memory-scroll.webp',

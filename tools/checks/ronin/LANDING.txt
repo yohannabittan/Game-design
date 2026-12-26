@@ -58,3 +58,6 @@ turncard
 # the friends' kit (v0.44): the feedback card under real taps; old saves into version 14
 verify-v72-card
 verify-v72-save
+
+# the story by road (v0.45): version-14 saves of five shapes into version 15, under real taps
+verify-v74-save

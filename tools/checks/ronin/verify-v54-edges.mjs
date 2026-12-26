@@ -35,7 +35,7 @@ export default async function (t) {
     t.eq('932x430: no console errors', r.errors(), []);
     await r.close();
   }
-  // B. night 4's first won dawn with everything else at once: light's power, both marks first time, three tellings opening; the panels
+  // B. night 4's first won dawn with everything else at once: light's power, both marks first time, a telling opening; the mercy road's panels (v0.45)
   // tapped as fast as they will turn. Every notice must still show, "again" must wait for them, nothing drawn may overlap.
   for (const pace of ['fast', 'alone']) {
     const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 11, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: false, memGlow: [], untouchedSeen: false, bloodlessSeen: false,
@@ -44,7 +44,7 @@ export default async function (t) {
     const seen = { notes: [], p4: 0, readyAt: null, noteAtReady: null, tellsLeft: null, overl: null, noteInPanels: null };
     for (let f = 0; f < 9000; f += 4) {
       const s = await P(g, () => { const D = S.dawn; if (!D) return null; const N = S.memNote, d = T.mem.note, st = geo.story();
-        return { t: D.t, p4: st.p4 ? { on: st.p4.on, done: st.p4.done, wait: st.p4.wait } : null, note: N ? `${N.head || 'A MEMORY RETURNS'}|${N.m.key}|${N.tell || ''}` : null, noteLive: N ? N.t < d[0] + d[1] + d[2] : false,
+        return { t: D.t, p4: st.rd ? { on: st.rd.on, done: st.rd.done, wait: st.rd.wait } : null, note: N ? `${N.head || 'A MEMORY RETURNS'}|${N.m.key}|${N.tell || ''}` : null, noteLive: N ? N.t < d[0] + d[1] + d[2] : false,
           ready: S.over && S.now - S.overAt > T.over.wait, tells: D.tells ? D.tells.length : 0, boxes: [...(D.boxes || []), ...(D.markBoxes || [])] }; });
       if (!s) { await g.frames(4); continue; }
       if (s.p4 && s.p4.on && s.note && s.noteLive && !seen.noteInPanels) seen.noteInPanels = s.note;
@@ -56,12 +56,12 @@ export default async function (t) {
       if (pace === 'fast' && s.p4 && s.p4.on) { await g.tap(500, 200); await g.frames(1); } else await g.frames(4);
     }
     t.ok(`night 4 (${pace}): the panels waited`, seen.p4 > 0, String(seen.p4));
-    t.eq(`night 4 (${pace}): HIS STUDENTS returns and two tellings open (the road down, the crest; mercy: his students was not yet held when the seal fell)`, seen.notes.slice().sort(), ['A MEMORY RETURNS|students|', 'ANOTHER TELLING OPENS|crest|mercy', 'ANOTHER TELLING OPENS|down|mercy']);
+    t.eq(`night 4 (${pace}): one telling opens, the road down's (v0.45: the mercy road's panels are no memory of their own)`, seen.notes.slice().sort(), ['ANOTHER TELLING OPENS|down|mercy']);
     t.ok(`night 4 (${pace}): no notice shows over the panels`, !seen.noteInPanels, String(seen.noteInPanels));
     // FAILS on v54 (and v53's p4Step is the same): the panels' A MEMORY RETURNS holds the telling notices back, and readyAt does not count it
     t.ok(`night 4 (${pace}): "again" waits until every notice has shown`, seen.readyAt != null && seen.tellsLeft === 0 && !seen.noteAtReady, JSON.stringify(seen));
     t.ok(`night 4 (${pace}): nothing at dawn overlaps`, !seen.overl, JSON.stringify(seen.overl));
-    t.eq(`night 4 (${pace}): saved: dawn4Seen, both marks' lines, light`, await P(g, () => [E.save.get('dawn4Seen'), E.save.get('untouchedSeen'), E.save.get('bloodlessSeen'), E.save.get('nights')[4].seals.void]), [true, true, true, 'light']);
+    t.eq(`night 4 (${pace}): saved: the mercy reading, both marks' lines, light`, await P(g, () => [E.save.get('readings').down.mercy === 'seen', E.save.get('untouchedSeen'), E.save.get('bloodlessSeen'), E.save.get('nights')[4].seals.void]), [true, true, true, 'light']);
     t.eq(`night 4 (${pace}): no console errors`, g.errors(), []);
     await g.close();
   }

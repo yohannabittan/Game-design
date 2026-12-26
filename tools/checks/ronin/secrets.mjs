@@ -86,7 +86,7 @@ export default async function (t) {
     await g.close();
     // 3: the tied scrolls' lines stay clear of the wreaths (stops 3 and 4 wreathed, every memory tied)
     g = await t.boot({ slug: 'ronin', w, h, raw: { __v: 11, data: { lessonDone: true, last: 4, nights: nights({ 3: UB, 4: UB }) } } });
-    for (const [i, keys] of [[2, ['pass']], [3, ['down', 'crest', 'students']]]) for (let j = 0; j < keys.length; j++) {
+    for (const [i, keys] of [[2, ['pass']], [3, ['down']]]) for (let j = 0; j < keys.length; j++) {
       const sx = AT[i][0] + 74 + 48 * j, sy = AT[i][1] - 80, o = await road(g, sx - w / k * 0.4), q = 31 * 1.07 * (1 + 0.17 / 0.85);
       await g.tap((sx - o) * k, sy * k); await g.frames(3);
       const u = await P(g, () => J.mems().tied); if (!u) { t.ok(`${w}x${h}: ${keys[j]}'s line`, false); continue; }

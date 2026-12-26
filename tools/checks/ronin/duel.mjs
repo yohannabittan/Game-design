@@ -18,7 +18,7 @@ const OLD = ['parry', 'white', 'plate', 'body', 'tap', 'sweep', 'thrust', 'feint
 export const ALL = [...OLD, 'knifecut', 'guard']; // and the new rule's line already shown
 const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
-async function line(g, a, b, frames = 4, hold = 0) { // a thumb from stage point a to b over frames, lifted (after hold frames resting)
+export async function line(g, a, b, frames = 4, hold = 0) { // a thumb from stage point a to b over frames, lifted (after hold frames resting)
   const [A, B] = await P(g, () => [geo.toScreen(arg[0][0], arg[0][1]), geo.toScreen(arg[1][0], arg[1][1])], [a, b]);
   const keys = [[0, 0, 0], [frames, B.x - A.x, B.y - A.y]]; if (hold) keys.push([frames + hold, B.x - A.x, B.y - A.y]);
   await g.stroke(A.x, A.y, keys);
@@ -26,17 +26,17 @@ async function line(g, a, b, frames = 4, hold = 0) { // a thumb from stage point
 export async function duelFrom(g) { await P(g, () => { E.setScene('play', { duel: true }); return 1; }); await g.until(() => window.__engine.game.scenes.play.geo.art().five.spear.ok, 600); await g.frames(2); }
 const waitWin = (g, max = 900) => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && !d.open && d.ph === 'swing' && d.toBlow > 0.12; }, max);
 const waitIdle = (g) => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'idle' && !d.open; }, 900);
-async function parry(g) { // in the window, a stroke across his weapon, half way from his fist to the tip
+export async function parry(g) { // in the window, a stroke across his weapon, half way from his fist to the tip
   if (!await waitWin(g)) return false;
   const d = await D(g), m = mix(d.grip, d.tip, 0.55), u = unit(d.grip, d.tip), n = [-u[1], u[0]];
   await line(g, [m[0] - n[0] * 45, m[1] - n[1] * 45], [m[0] + n[0] * 45, m[1] + n[1] * 45], 3);
   return true;
 }
-async function strikeHand(g) { const d = await D(g); await line(g, [d.hand[0] - d.s * 50, d.hand[1] + 40], d.hand, 3); } // from in front and below: under his raised pole
+export async function strikeHand(g) { const d = await D(g); await line(g, [d.hand[0] - d.s * 50, d.hand[1] + 40], d.hand, 3); } // from in front and below: under his raised pole
 async function strikePole(g) { const d = await D(g), m = mix([d.pole[0], d.pole[1]], [d.pole[2], d.pole[3]], 0.95), u = unit([d.pole[0], d.pole[1]], [d.pole[2], d.pole[3]]), n = [-u[1], u[0]]; await line(g, [m[0] + n[0] * 30, m[1] + n[1] * 30], [m[0] - n[0] * 30, m[1] - n[1] * 30], 3); }
 async function strikePlate(g, z) { // the shoulder from above, the chest from behind, the thigh from behind and below: clear of his weapon
   const d = await D(g), c = d.plateAt[z].s, m = mix([c[0], c[1]], [c[2], c[3]], 0.5), from = z === 0 ? [m[0], m[1] - 70] : z === 1 ? [m[0] + d.s * 75, m[1] - 10] : [m[0] + d.s * 55, m[1] + 45]; await line(g, from, m, 3); }
-async function strikeAt(g, p, above) { const d = await D(g); await line(g, above ? [p[0], p[1] - 70] : [p[0] + d.s * 80, p[1] - 40], p, 3); }
+export async function strikeAt(g, p, above) { const d = await D(g); await line(g, above ? [p[0], p[1] - 70] : [p[0] + d.s * 80, p[1] - 40], p, 3); }
 
 // The careful player (v0.35): parries every blow at the middle of its window with a short stroke across the far part of his pole; in a
 // break, a stroke every `react` seconds (a human's pace), at his hand (mercy) or a plate and then the body where one is gone (blood), at most
@@ -118,7 +118,7 @@ export default async function (t) {
   // open; there every stroke counts as in the fight and the line names it (MERCY, ARMOUR FIRST, THE END); then the fight; a second try: none
   {
     const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v12() }); await duelFrom(g);
-    t.eq('a v12 save loads as the newest version (14) with duels {} and duelSeen [] and nothing lost', await stored(g).then((s) => [s.__v, s.data.duelSeen, s.data.duels['4'].tries, s.data.wear, s.data.nights['3'].seals]), [14, [], 1, { sword: 'e1' }, { void: 'wind' }]);
+    t.eq('a v12 save loads as the newest version (15) with duels {} and duelSeen [] and nothing lost', await stored(g).then((s) => [s.__v, s.data.duelSeen, s.data.duels['4'].tries, s.data.wear, s.data.nights['3'].seals]), [15, [], 1, { sword: 'e1' }, { void: 'wind' }]);
     let d = await D(g); t.eq('his guard in the lessons: two marks', [d.guard, d.gmax], [2, 2]);
     await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'rush' && d.t > 0.05; }, 400); d = await D(g);
     t.eq('the first blow is the lesson\'s, a rush slowed, and it says WAIT', [d.tk, d.line && d.line[0]], ['lesson', 'WAIT']);
