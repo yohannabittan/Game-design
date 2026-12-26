@@ -1584,6 +1584,21 @@ Nothing may imitate a known artwork, a real place, a real person, a real crest o
 
 Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
+### Pack 67: Ronin, the shogun's demon form in his other two poses, and two masks again: six pictures (added 2026-12-26; about US$0.9; for a build, not for a pick; stop if this pack's own spend would pass US$1.30)
+
+**For:** `docs/games/ronin/prd-v0.46.md` (read it), and `docs/art/HANDOFF-ronin-pack62.md` with its sheet `docs/art/candidates/ronin/masks/sheet-62.jpg` and `masks/game-size-1.4x.png`. The designer, of Pack 62: "I think the masks look great and we can use a mix of masks." Check out the working branch before the first commit (the container starts on a detached HEAD). Nobody is watching the session: commit after every two pictures and finish with the sheet and a handoff. If the image service refuses a picture, note it, make at most one further try asking plainly for the same thing, and go on.
+
+**1. The shogun's demon form A in his other two poses (two pictures, high).** Pack 62 made `masks/lord-oni-A.png` from `lord-seated.png`: the flame crown, bull horns and wild mane. On the palace night he also raises his fan and points with it (`docs/art/final/ronin/lord-raise.png`, `lord-point.png`). Make `masks/lord-oni-raise.png` and `masks/lord-oni-point.png`: **the same demon as `lord-oni-A`** (same crown, horns, mane, robes) in those two poses, from `lord-raise.png` and `lord-point.png` with `images/edits` and `lord-oni-A.png` as a reference, each scaled in code as Pack 62 did so the seat has the same width, centre and bottom row as the pose it replaces, on transparency (flat green keyed in code, as Pack 62). The fan must stay as clear as in the plain pose: the raise and the point are signals the player reads.
+
+**2. The halberdier's and the heavy's masks again (four pictures, medium).** At game size neither of Pack 62's masks for these two reads: the wide straw hat and the mane swallow the horns. Two new candidates each, 512 x 512, the mask alone on transparency, in the same manner as Pack 62's (near-black, pale carved lines, a red edge, empty eye holes):
+- **the halberdier** (`spearman-*`, a wide straw hat): what shows **below** the brim, not above it: a long jaw, a beard or tusks reaching well down past the chin, so the outline of the head changes under the hat;
+- **the heavy** (`heavy-*`, a mane and hood): horns long enough to **clear the mane** forward and up, and long tusks, drawn bold and simple.
+Files `masks/mask-halberdier-C.png`, `-D.png`, `masks/mask-heavy-C.png`, `-D.png`.
+
+**Sheet `docs/art/candidates/ronin/masks/sheet-67.jpg`:** the two shogun poses large and at game size beside the plain poses and `lord-oni-A`; the four masks large and each on its kind's walk painting at game size on the game's red ground, drawn 1.4 times Pack 62's seating, beside Pack 62's A and B at the same size. Handoff `docs/art/HANDOFF-ronin-pack67.md`: what was made, which of the four masks read at game size, the seating numbers for each new mask in the same table as Pack 62's (side, corner, eye, mask eye on the 1024 walk painting), and the ledger total.
+
+Nothing may imitate a known artwork, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
