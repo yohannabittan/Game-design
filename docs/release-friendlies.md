@@ -57,3 +57,21 @@ Known flaws shipped: Arena's Arms slot reads "no use" (fixed in v67 as the reinf
 The blockers 3 and 4 above (Gravity Golf's "Read it" holes, the feedback build) were not settled; v1.6 shipped without them.
 
 **The gate for the next cut** (at least every two weeks, from the last build the designer played): `tools/release.sh <version>` in a worktree at that build; `npm run smoke`; for each game, open the old release copy with `tools/drive.mjs` (`open(slug, { release: true })`), play to a save, then load that save in the new copy; a fresh first run of each game; and one session from someone new, filed under `docs/playtests-external/`.
+
+## v1.7 shipped (2026-12-26)
+
+The designer's word, 2026-12-26: "Add the oni masks and do the friends release". Seven games: Ronin is in the release for the first time (`ronin-v75`), Arena goes from `arena-v66` to `arena-v99`, and Gravity Golf, Ink, Recoil, Launch and Checkpoint are rebuilt from current sources.
+
+**Cut from builds the designer had not played:** Ronin's story told by road (v74) and the oni masks (v75) landed the same night. This breaks the rule above ("from the last build the designer played"); the designer asked for it, and was told.
+
+What the gate showed:
+- **Ronin:** the whole suite on v75 (7,598 checks; its four failures were two older check files still expecting night 1's first dawn as it was before v74, corrected); an independent verifier on v74 (real taps, five older save shapes, every panel at three screen sizes) found no fault in the code. The release copy opens fresh at 874x402 with EXPORT and ABOUT on the title, no TUNE or ART, and only the first night open on the road.
+- **The other six:** a v1.6 save made by playing loads in each v1.7 copy with nothing lost (Arena's save goes from version 18 to 21 and resumes its run); fresh first runs are clean; `npm run smoke` passes.
+
+Known flaws shipped:
+- Ronin: a bloodless mercy night is still told at dawn that some men fell; the three sword lines read weakly over the bright moon; the pause button shows for a moment between the last panel and the buttons.
+- Arena: the run-end card cuts the next sword's description; the roll card clips the Freedom reason (known from v1.6); the first story card's arms float; "+1 knife" covers the hearts on the draft screen; the Ludus "From Sparta" picture is tiny. No popup explains fame turning into rank for a returning player.
+
+Not verified: updating in place on a real phone (the headless rig hung on a second reload for both the old and the new copy, so likely the rig); richer Arena saves (cleared arenas, champions, rivals); real devices and sound; a Japanese reader for Ronin's night names; one session from someone new.
+
+For the next gate: copy `release/` aside before running `tools/release.sh`, so the old copies are still there to make saves with.
