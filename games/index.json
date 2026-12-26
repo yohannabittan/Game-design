@@ -41,8 +41,8 @@
   {
     "slug": "ronin",
     "title": "Ronin",
-    "status": "v0.2: the rooftop duel, a lone ronin in silhouette; cut, parry on the glint, steel bites back, bank bullet time",
-    "release": false,
+    "status": "v0.46: seven nights on the road from his hermitage to the palace; cut, parry on the glint, disarm at the hand; the number, seven seals and their powers; a story told three ways by the road you walk, with three endings",
+    "release": true,
     "orientation": "landscape"
   }
 ]

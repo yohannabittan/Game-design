@@ -1,11 +1,12 @@
 {
-  "version": "v1.6",
+  "version": "v1.7",
   "games": [
     "gravity-golf",
     "ink",
     "recoil",
     "launch",
     "checkpoint",
-    "arena"
+    "arena",
+    "ronin"
   ]
 }
