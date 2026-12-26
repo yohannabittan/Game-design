@@ -93,6 +93,30 @@ const TUNING = {
       blood: { wet: { from: 0.15, secs: 1.9, amp: [9, 6], soft: 3 }, sheen: { off: 2.4, a: 0.9 }, glint: { from: 1.2, secs: 2.2, a: 0.95 },
         runs: { minW: 3, low: 46, apart: 34, above: 110, x: [-54, 105], lag: 0.35, step: 0.2, grow: [1, 0.35], len: [15, 6], wide: 1.6, splash: 0.6 } } } },
   ways: { samurai: 7500 }, // the score that brushes the whole character (v0.6: night 4's; each night has its own, NIGHTS)
+  // v0.46 (prd-v0.46), the oni masks. on: the whole look (the TUNE panel's switch); size: a mask against its handoff side; keep: how many worn masks are kept
+  // prepared; every: one made ahead every so many drawn frames; inset: how far inside his outline (painting pixels) the red edge is left out; hold: kept clear of
+  // it: round his fist, and along his weapon (radius, half-width, length); brow: SWORD's
+  // trace [reach, how far above the eye, strength, and past his own head] in mask sides; jaw: how dark BLOOD leaves the jaw; eye: tilt (degrees), half-width r (ninja: his share),
+  // glow [the halo, the wind-up's], swell in the wind-up; dark: how much of a mask the pass's dark leaves lit; wet: how much of it is laid over his melted
+  // helmet's red; hand: the fist's ring; shadow: strength at SWORD and BLOOD, size, steps away from the ronin, how low it
+  // reaches before it fades (shares of his height), px: its picture's pixels per painting pixel; haze: strength by level, at: each place's share, px: the melted
+  // place's grain (screen px); n: its drifts of smoke; trunks: how far the forest's swaying
+  // trunks fade with it; out: how long it takes to thin away at the night's end (s); mask: per kind A and B: [side, eye x, eye y] (512 px file); seat: per painting where that eye sits [x, y, tilt in degrees, scale]; fan: the demon's fan tip; lord: his lit edge [width, strength, colour]
+  demon: { on: 1, size: 1.4, keep: 180, every: 2, inset: 4, hold: [52, 16, 420], brow: [0.42, 0.12, 0.85, 0.22], jaw: 0.72,
+    eye: { tilt: 14, r: 3, ninja: 0.8, glow: [5, 10], swell: 0.5, col: ['#ff3a34', '#ff7a22'], core: '#ffe9a8', halo: ['255,20,30,0.6', '255,96,12,0.6'] },
+    dark: 0.7, wet: 0.75, hand: { r: [3.4, 4.4], w: 1.2, col: '#f3dcb4' },
+    shadow: { a: [0.34, 0.2], size: 1.4, off: 18, in: 0.5, feet: [0.6, 0.95], px: 0.07, col: '#3c0812' },
+    haze: { a: [0.22, 0.6, 0.88], at: { pass: 0.6, palace: 0.6, theatre: 0.6 }, px: 7.4, smoke: 0.8, n: 26, trunks: 1, out: 0.9, col: [[0, 'rgba(40,2,4,0.5)'], [0.62, 'rgba(150,24,14,0.45)'], [1, 'rgba(214,74,30,0.5)']] },
+    fan: { point: [47, 523], raise: [155, 167] }, lord: [0.8, 0.8, '#e0663c'],
+    mask: { swordsman: [[201, 262, 288], [196, 282, 256]], spearman: [[210, 157, 191], [208, 152, 181]], ninja: [[143, 352, 282], [143, 262, 212]], brute: [[203, 294, 230], [204, 282, 218]], armoured: [[201, 275, 256], [212, 307, 243]], heavy: [[220, 213, 299], [230, 190, 249]] },
+    seat: {
+      'ninja-run-1': [680, 303, 0], 'ninja-run-2': [676, 292, 0], 'ninja-tell': [581, 251, -6], 'ninja-strike': [760, 305, 2], 'ninja-reel': [293, 295, -41],
+      'swordsman-guard': [534, 163, -2], 'swordsman-walk': [538, 162, 0], 'swordsman-tell': [518, 155, -6], 'swordsman-strike': [852, 384, 6], 'swordsman-reel': [303, 169, -54],
+      'spearman-guard': [607, 245, 0], 'spearman-walk': [482, 270, 0], 'spearman-tell': [462, 235, 0], 'spearman-strike': [686, 395, 30], 'spearman-reel': [361, 212, -25],
+      'brute-guard': [611, 167, -2], 'brute-walk': [563, 158, 0], 'brute-tell': [482, 171, -10], 'brute-strike': [769, 396, 8], 'brute-reel': [668, 196, 24],
+      'armoured-guard': [609, 218, 0], 'armoured-walk': [590, 200, 0], 'armoured-tell': [550, 184, -2], 'armoured-strike': [688, 200, 14], 'armoured-reel': [305, 180, -46],
+      'heavy-guard': [569, 141, 0], 'heavy-walk': [578, 120, 0], 'heavy-tell': [616, 122, -2], 'heavy-strike': [604, 208, 18], 'heavy-reel': [285, 141, -28],
+    } },
   moon: { endTint: 0.45, disc: 0.992, keep: 6, depth: 1, seas: 0.07 },
   // v0.10, the balance: one number a night, up toward void, down toward fire. acts: what each act on a man moves it by (sent home +2; a parry +1,
   // once for each man; v0.11: CUT down -1, BEHEADED -2, BUTCHERED -3; a kunai cut from the air nothing); v0.14.3: every CUT counts, at any depth
@@ -770,6 +794,7 @@ const CROP = {
   'plate-shoulder': [126, 81, 0.25], 'plate-chest': [171, 59, 0.25], 'plate-thigh': [144, 57, 0.25],
   'swordsman-katana': [64, 187, 0.34], 'armoured-katana': [27, 163, 0.34], 'brute-club': [64, 152, 0.34], 'heavy-nodachi': [2, 147, 0.26], 'spearman-halberd': [48, 172, 0.36],
   'lord-seated': [40, 160, 0.3], 'lord-point': [40, 160, 0.3], 'lord-raise': [40, 160, 0.3], // v0.36: the lord, his three paintings cut to one box
+  'lord-oni-seated': [40, 100, 0.3], 'lord-oni-point': [40, 100, 0.3], 'lord-oni-raise': [40, 100, 0.3], // v0.46: his demon form, on the same seat, its box taller for the horns
   'ninja-run-1': [80, 236, 0.5], 'ninja-run-2': [130, 212, 0.5], 'ninja-reel': [174, 158, 0.5], 'ninja-tell': [124, 120, 0.5], 'ninja-strike': [94, 240, 0.5], 'ninja-kunai': [84, 160, 0.25],
   katana: [64, 184, 0.5], 'ronin-kneel': [100, 176, 0.75], 'ronin-fallen': [118, 183, 0.75],
   brush: [30, 185, 0.5], // v0.12: the brush, cropped like the katana (the place's three layers and the tassel are shipped whole)
@@ -1066,6 +1091,7 @@ const TH_SCREEN = 'theatre-screen'; // v0.42: the paper screen laid over each of
 // Loading: each figure is painted only once all its poses are in; one that fails, or isn't in after TUNING.paint.wait s, keeps v0.2's drawing
 // and hit test for the session. The menu waits for both, so a figure never shows drawn and then painted.
 const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { ok: false, bad: false }, nin: { ok: false, bad: false }, shu: { ok: false, bad: false }, kat: { ok: false, bad: false }, fall: { ok: false, bad: false }, herm: { ok: false, bad: false }, paint: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false }, lord: { ok: false, bad: false }, theatre: { ok: false, bad: false }, screen: { ok: false, bad: false }, tops: { herm: { ok: false, bad: false }, forest: { ok: false, bad: false }, pass: { ok: false, bad: false }, down: { ok: false, bad: false }, gate: { ok: false, bad: false }, palace: { ok: false, bad: false }, theatre: { ok: false, bad: false } }, brush: { ok: false, bad: false }, seals: { ok: false, bad: false }, scene: { ok: false, bad: false }, road: { ok: false, bad: false }, scroll: { ok: false, bad: false }, mark: { ok: false, bad: false }, past: {}, tale: {}, // v0.12 B: past: each panel and the face on its own; v0.45: tale: the dawns' panels (taleLoad)
+  oni: {}, oniLord: { ok: false, bad: false }, // v0.46: each kind's two masks; the shogun's demon form (demonLoad)
   eat: { ok: false, bad: false }, // v0.38: his taking the heart to his mouth (Art Pack 58)
   five: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.8: each of the five loads, or falls back, on his own
   steps: { slash: { ok: false, bad: false }, spear: { ok: false, bad: false }, brute: { ok: false, bad: false }, armor: { ok: false, bad: false }, heavy: { ok: false, bad: false } }, // v0.39: each man's walk2 and walk3, or his one walking painting
@@ -1075,7 +1101,7 @@ const ART = { on: false, t: 0, im: {}, moon: { ok: false, bad: false }, ron: { o
 const SHU = { file: 'shuriken', c: [128, 128], r: 124.5, tip: -3, lean: -14 };
 const MASK = {};
 function artLoad() {
-  artAdopt(); if (ART.on) return; ART.on = true;
+  artAdopt(); if (ART.on) return; ART.on = true; demonLoad();
   const sets = { moon: ['moon'], ron: [...new Set(Object.values(RP).map((p) => p.file))], nin: [...new Set(Object.values(NP).map((p) => p.file)), KUNAI.file], shu: [SHU.file], kat: [KAT.file], fall: [...new Set(Object.values(FP).map((p) => p.file))], herm: HERM.files, paint: HERM.paint, forest: PLC[2].files, pass: PLC[3].files, down: PLC[4].files, gate: PLC[5].files, palace: PLC[6].files, lord: Object.values(LORD), theatre: PLC[7].files, screen: [TH_SCREEN], brush: [BRUSH.file, BRUSH.tas], seals: Object.keys(SEAL_COL).map((k) => `seal-${k}`), scene: SCN, road: ['road-scroll'] };
   for (const f of [...PAST.map((p) => p[0]), T.road.stops[4].past[0], T.road.stops[5].past[0], T.road.stops[6].past[0]].concat(FACE.join('|'))) { ART.past[f] = { ok: false, bad: false }; sets[f] = f.split('|'); } // the face's two go together // v0.31: and the gate's painting
   for (const k in TOPS) sets['top-' + k] = TOPS[k]; // v0.33: each place's top piece, or that place keeps its repeated row
@@ -1180,6 +1206,7 @@ function newRun(fight) {
   S.pw = powersNew(); // v0.18
   S.p2 = p2New(); // v0.38
   S.th = NT.theatre ? thNew() : null; // v0.42
+  demonDeal(S.waves, NT.seed); // v0.46
   return S;
 }
 
@@ -1414,6 +1441,7 @@ function spawn(it, vl, vr) {
   const b = { id: S.idc++, kit: it.kit, atk: F.atk, s, f: -s, x: 0, y: GY, gy: GY, vx: 0, vy: 0, state: 'adv', st: 0, wt: 0, ph: r() * 6,
     speed: F.speed + it.j * T.fighters.jitter, gt: it.kit === 'throw' ? 99 : 0.15 + it.j * 0.3, sc: K * F.size * (1 + T.fighters.vary * Math.round((2 * r() - 1) * 2) / 2),
     hopping: false, done: false, parry: -1, r };
+  b.oni = DEMON.of.get(it) ?? b.id % 2; // v0.46: his mask
   if (it.kit === 'armor') b.pl = { helm: 1, padF: 1, padR: 1, chest: 1 };
   if (it.kit === 'heavy') b.pl = { mask: 1, padF: 1, padR: 1, chest: 1 };
   if (NT.palace) palaceArrive(b, it, vl, vr); // v0.36: down the stairs or the ropes, as the lord signalled
@@ -3376,18 +3404,149 @@ function drawNinja(b) {
   if (st === 'climb') { const c = climbAt(b); cx.beginPath(); cx.rect(b.x - 130, GY - 300, 260, 300 + c.clipB - GY); cx.clip(); }
   gateClip(b); // v0.31
   drawTies(b, P);
-  const pv = npiv(b, P); blit(P.file, pv[0], pv[1], P.cx, P.cy, nsc(b), b.f);
+  const pv = npiv(b, P), dl = demonOf(b); blit(P.file, pv[0], pv[1], P.cx, P.cy, nsc(b), b.f); demonWear(b, P, pv[0], pv[1], P.cx, P.cy, nsc(b), dl);
   const kn = nKunai(b), ks = (T.paint.kunai * b.sc / K) / (KUNAI.tip[0] - KUNAI.grip[0]);
   if (kn) { cx.save(); cx.translate(kn.g[0], kn.g[1]); cx.rotate(kn.a); blit(KUNAI.file, 0, 0, KUNAI.grip[0], KUNAI.grip[1], ks, 1); cx.restore(); }
   const hot = tp > 0.3 || st === 'strike' || st === 'cr', e = nW(b, P, P.eye), f = b.f;
-  if (hot) glow(e[0], e[1], 9, 0.5 * Math.max(tp, 0.5)); else if (IV > 0.05) glow(e[0], e[1], 10, 0.6 * IV);
-  cx.fillStyle = '#ff3a3a'; const ew = hot || IV > 0.3 ? 1 : 0.75;
-  cx.fillRect(f > 0 ? e[0] - 4.2 * ew : e[0], e[1] - 0.8, 4.2 * ew, 1.7); cx.fillRect(f > 0 ? e[0] - 8 * ew : e[0] + 5.6 * ew, e[1] - 0.6, 2.4 * ew, 1.3); // two slits
+  if (dl > 0) { demonHand(b, kn && kn.g, dl); demonEyes(b, dl, tp, hot); } else {
+    if (hot) glow(e[0], e[1], 9, 0.5 * Math.max(tp, 0.5)); else if (IV > 0.05) glow(e[0], e[1], 10, 0.6 * IV);
+    cx.fillStyle = '#ff3a3a'; const ew = hot || IV > 0.3 ? 1 : 0.75;
+    cx.fillRect(f > 0 ? e[0] - 4.2 * ew : e[0], e[1] - 0.8, 4.2 * ew, 1.7); cx.fillRect(f > 0 ? e[0] - 8 * ew : e[0] + 5.6 * ew, e[1] - 0.6, 2.4 * ew, 1.3); // two slits
+  }
   if (kn && tp > 0) { const t = [kn.s[2], kn.s[3]]; cx.fillStyle = '#fff'; cx.globalAlpha = 0.5 + 0.5 * pu; star(t[0], t[1], 3 + 6 * tp); cx.globalAlpha = 1; }
   if (kn && !b.dead && !S.pk && ((st === 'tell' && b.wt > 0 && b.st >= b.wt * leadOf(b)) || (st === 'strike' && !b.done))) { // the swing begins: his steel glints (the parry window)
     const q = mix([kn.s[0], kn.s[1]], [kn.s[2], kn.s[3]], 0.6), fl = 0.6 + 0.4 * Math.sin(now * 50); glow(q[0], q[1], 17, 0.8 * fl); cx.fillStyle = '#fff'; star(q[0], q[1], 8 * fl + 2);
   }
   cx.restore();
+}
+// =====================================================================================================================================
+// v0.46 (prd-v0.46.md): the men seen through vengeance. As the night's number goes down the red road (S.lv, eased) each man comes to wear an
+// oni mask, painted for his kind (Art Packs 62, 67): at SWORD his eyes go out and a trace of it shows at the brow; at BLOOD it is on; at FIRE
+// whole, its eyes like coals. A larger faint shadow of him stands behind him (gone at FIRE), and the place melts into red haze behind them all.
+// The shogun becomes a demon from BLOOD (palLord). Looks only: nothing here is read by judging, and at EARTH, on the mercy road, in the
+// lesson and in the duel nothing of it is drawn. A mask as worn on one painting at one level is one small picture (demonPic), made once from
+// the mask and the painting and kept, the last demon.keep of them; a frame only places them.
+// =====================================================================================================================================
+const ONI_KIND = { throw: 'ninja', slash: 'swordsman', spear: 'spearman', brute: 'brute', armor: 'armoured', heavy: 'heavy' };
+const LORD_ONI = { seated: 'lord-oni-seated', point: 'lord-oni-point', raise: 'lord-oni-raise' };
+const DEMON = { of: new WeakMap(), pics: new Map(), shade: {}, made: 0, sh: 0, hz: null, hzKey: '', wKey: '', wC: null, sc: [], todo: null, todoKey: '', tick: 0, DS: 0 };
+const demonLv = () => { // 0 at EARTH (his number only leaning red too), 1 SWORD, 2 BLOOD, 3 FIRE, eased between
+  if (!T.demon.on || !S || S.lesson || S.duel || inkNight()) return 0;
+  const x = blood(), a = T.balance.lead; return x < 1 ? Math.max(0, (x - a) / (1 - a)) : Math.min(3, x);
+};
+const demonOf = (b) => { const k = ONI_KIND[b.kit]; return ART.oni[k] && ART.oni[k].ok ? demonLv() : 0; }; // his mask not loaded: he is the man he was
+function demonLoad() { // never waited for (not in artSets): only a red night shows them
+  const get = (F, files) => { let n = files.length; for (const f of files) { const im = new Image(), c = CROP[f] || [0, 0, 1]; im.onload = () => { ART.im[f] = { im, x0: c[0], y0: c[1], k: c[2] }; if (--n === 0) F.ok = true; }; im.onerror = () => { F.bad = true; }; im.src = `assets/${f}.webp`; } };
+  for (const k of Object.values(ONI_KIND)) get(ART.oni[k] = { ok: false, bad: false }, ['a', 'b'].map((m) => `oni-${k}-${m}`));
+  get(ART.oniLord, Object.values(LORD_ONI));
+}
+function demonDeal(waves, seed) { // which of his kind's two masks each man of the night wears: settled as the night is made, in pairs, so any three of a kind show both
+  const n = {}, kinds = Object.keys(ONI_KIND);
+  for (const w of waves) for (const it of w.items) if (it.kit) { const c = n[it.kit] = (n[it.kit] ?? -1) + 1, flip = hsh(seed % 997 + kinds.indexOf(it.kit) * 31 + (c >> 1) * 7) < 0.5; DEMON.of.set(it, (c & 1) ^ (flip ? 1 : 0)); }
+}
+const demonPose = (file) => file.replace(/walk[23]$/, 'walk'); // the other two walking paintings are the first above the belt
+function demonScratch(i, w, h) { const c = DEMON.sc[i] || (DEMON.sc[i] = document.createElement('canvas')); if (c.width < w) c.width = w; if (c.height < h) c.height = h; return [c, fresh(c)]; }
+function demonPic(kit, file0, m, lv) { // the mask m as worn on this painting at level lv: { c, x0, y0, d }, x0, y0 its corner in the painting's pixels, d device pixels per painting pixel
+  const D = T.demon, file = demonPose(file0), key = `${file}|${m}|${lv}`;
+  if (DEMON.DS !== DS) { DEMON.DS = DS; DEMON.pics.clear(); DEMON.shade = {}; }
+  let p = DEMON.pics.get(key); if (p) { DEMON.pics.delete(key); DEMON.pics.set(key, p); return p; }
+  const k = ONI_KIND[kit], A = ART.im[file], M = ART.im[`oni-${k}-${'ab'[m]}`].im, [side, ex, ey] = D.mask[k][m], [qx, qy, deg, big = 1] = D.seat[file];
+  const s = side * D.size * big / 512, a = rad(deg), ca = Math.cos(a), sa = Math.sin(a), sc = kit === 'throw' ? T.paint.ninja : T.paint.five[kit] / FPOSE[kit].h, d = sc * (1 + T.fighters.vary) * DS;
+  const X = [], Y = []; for (const [i, j] of [[0, 0], [512, 0], [0, 512], [512, 512]]) { const u = (i - ex) * s, v = (j - ey) * s; X.push(qx + u * ca - v * sa); Y.push(qy + u * sa + v * ca); }
+  const x0 = Math.min(...X) - 4, y0 = Math.min(...Y) - 4, w = Math.ceil((Math.max(...X) + 4 - x0) * d), h = Math.ceil((Math.max(...Y) + 4 - y0) * d);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  const lay = (g, half) => { g.setTransform(d, 0, 0, d, -x0 * d, -y0 * d); g.translate(qx, qy); g.rotate(a); g.scale(s, s); g.drawImage(M, half * 256, 0, 256, 256, -ex, -ey, 512, 512); g.setTransform(1, 0, 0, 1, 0, 0); };
+  if (lv === 1) x.globalAlpha = D.brow[3]; lay(x, 0); x.globalAlpha = 1; // SWORD's trace is fainter past his own head
+  const [bc, bx] = demonScratch(0, w, h), [wc, wx] = demonScratch(1, w, h), e = D.inset * d; // worn, not stuck on: over his own body (shrunk by inset) the mask without its red edge
+  bx.drawImage(A.im, (A.x0 - x0) * d, (A.y0 - y0) * d, A.im.width / A.k * d, A.im.height / A.k * d);
+  lay(wx, 1); wx.globalCompositeOperation = 'destination-in'; for (const [i, j] of [[-e, 0], [e, 0], [0, -e], [0, e]]) wx.drawImage(bc, i, j);
+  x.drawImage(wc, 0, 0, w, h, 0, 0, w, h);
+  const at = [(qx - x0) * d, (qy - y0) * d], R = side * D.size * big * d, dim = (g0, g1, stops, op) => { const g = x.createLinearGradient(at[0] - sa * g0 * R, at[1] + ca * g0 * R, at[0] - sa * g1 * R, at[1] + ca * g1 * R); for (const [o, col] of stops) g.addColorStop(o, col); x.globalCompositeOperation = op; x.fillStyle = g; x.fillRect(0, 0, w, h); };
+  if (lv === 1) { // a trace, at the brow
+    const [r, up, al] = D.brow, q = [at[0] + sa * up * R, at[1] - ca * up * R], g = x.createRadialGradient(q[0], q[1], 0, q[0], q[1], r * R); g.addColorStop(0, `rgba(0,0,0,${al})`); g.addColorStop(0.5, `rgba(0,0,0,${al * 0.8})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, w, h);
+  } else if (lv === 2) dim(0.02, 0.2, [[0, 'rgba(8,3,6,0)'], [1, `rgba(8,3,6,${D.jaw})`]], 'source-atop'); // the jaw and the tusks still in the dark
+  const F = kit === 'throw' ? Object.values(NP).find((q) => q.file === file) : FPOSE[kit].p[file.split('-')[1]], [hr, hw, hl] = D.hold, u = rad(F.ka); // his fist and his weapon stay in front of it
+  x.globalCompositeOperation = 'destination-out'; x.setTransform(d, 0, 0, d, -x0 * d, -y0 * d); x.beginPath(); x.arc(F.kn[0], F.kn[1], hr, 0, 7); x.fill(); x.lineWidth = 2 * hw; x.beginPath(); x.moveTo(F.kn[0], F.kn[1]); x.lineTo(F.kn[0] + Math.cos(u) * hl, F.kn[1] + Math.sin(u) * hl); x.stroke();
+  p = { c, x0, y0, d }; DEMON.pics.set(key, p); DEMON.made++;
+  if (DEMON.pics.size > D.keep) DEMON.pics.delete(DEMON.pics.keys().next().value);
+  return p;
+}
+function demonWear(b, P, x, y, ax, ay, sc, lv) { // his mask over his painting, whose point (ax, ay) is at (x, y); between two levels the deeper comes in over the other
+  if (lv <= 0) return;
+  const i = Math.floor(lv), u = lv - i, a0 = cx.globalAlpha, m = b.oni ?? b.id % 2;
+  cx.save(); cx.translate(x, y); cx.scale(b.f * sc, sc);
+  for (const [l, a] of [[i, 1], [i + 1, u]]) if (l > 0 && a > 0.004) { const p = demonPic(b.kit, P.file, m, l); cx.globalAlpha = a0 * a; cx.drawImage(p.c, p.x0 - ax, p.y0 - ay, p.c.width / p.d, p.c.height / p.d); }
+  cx.restore();
+}
+const demonOn = (b, lv) => { if (painted(b)) { const P = NP[npose(b)], v = npiv(b, P); demonWear(b, P, v[0], v[1], P.cx, P.cy, nsc(b), lv); } else { const P = fpz(b); demonWear(b, P, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), lv); } };
+const demonLit = (b, lv, a) => { const bob = figP(b) ? wBob(b) : 0; cx.globalAlpha = a * T.demon.dark; if (bob) cx.translate(0, -bob); demonOn(b, lv); if (bob) cx.translate(0, bob); cx.globalAlpha = a; }; // in the pass's dark his mask still shows
+const demonEyeAt = (b) => { if (painted(b)) { const P = NP[npose(b)]; return nW(b, P, T.demon.seat[P.file]); } const P = fpz(b); return fW(b, P, T.demon.seat[demonPose(P.file)]); };
+// his eyes: at SWORD out, but for his wind-up, when they light as they always have; from BLOOD lit red in the mask's eye, at FIRE coals. The
+// wind-up's own signal, now they are always lit: they swell and go white. Out when he is dead
+function demonEyes(b, lv, tp, hot, a = 1) {
+  if (b.dead) return;
+  const Q = T.demon.eye, e = demonEyeAt(b), k = b.sc / K * (b.kit === 'throw' ? Q.ninja : 1), a0 = cx.globalAlpha, bl = clamp(lv - 1, 0, 1), fr = clamp(lv - 2, 0, 1), sl = clamp(1 - lv, 0, 1);
+  const s = b.kit === 'throw' ? 1 : b.sc / (K * T.fighters[b.kit].size), w = hot ? Math.max(tp, 0.5) : 0, t = rad((T.demon.seat[demonPose((painted(b) ? NP[npose(b)] : fpz(b)).file)][2] + Q.tilt)) * b.f;
+  const lit = Math.max(sl, w, bl); if (lit <= 0.01) return;
+  if (hot) glow(e[0], e[1], Q.glow[1], 0.5 * w * a); else if (IV > 0.05) glow(e[0], e[1], Q.glow[1], 0.6 * IV * a);
+  if (bl > 0) { cx.globalAlpha = a0 * a * bl; wDot(fr > 0.5 ? Q.halo[1] : Q.halo[0], e[0], e[1], Q.glow[0] * (1 + 0.5 * w)); }
+  const r = Q.r * (b.kit === 'throw' ? Q.ninja : 1) * s * (1 + Q.swell * w * bl);
+  cx.globalAlpha = a0 * a * lit; cx.fillStyle = lc(hexLerp(Q.col[0], Q.col[1], fr), '#ffffff', 0.85 * w * bl); cx.beginPath(); cx.ellipse(e[0], e[1], r, r * lerp(0.42, 0.62, w * bl), t, 0, 7); cx.fill();
+  if (fr > 0 && w < 0.5) { cx.globalAlpha = a0 * a * fr; cx.fillStyle = Q.core; cx.beginPath(); cx.ellipse(e[0], e[1], r * 0.5, r * 0.22, t, 0, 7); cx.fill(); }
+  cx.globalAlpha = a0;
+}
+function demonHand(b, h, lv, a = 1) { // from BLOOD, the fist that holds his weapon keeps a mark of its own: a small still ring of bone (the glints are white four-pointed stars)
+  const Q = T.demon.hand, k = clamp(lv - 1, 0, 1) * (1 - IV) * a; if (k <= 0.01 || !h || b.dead) return;
+  const r = b.kit === 'throw' ? Q.r[0] : Q.r[1], a0 = cx.globalAlpha; cx.globalAlpha = a0 * k; cx.beginPath(); cx.arc(h[0], h[1], r, 0, 7); cx.strokeStyle = 'rgba(10,4,6,0.9)'; cx.lineWidth = Q.w * 2.2; cx.stroke(); cx.strokeStyle = Q.col; cx.lineWidth = Q.w; cx.stroke(); cx.globalAlpha = a0;
+}
+function demonShade(file, by) { // a painting as a soft flat shape without its feet, very small: laid large it is soft
+  let c = DEMON.shade[file]; if (c) return c;
+  const Q = T.demon.shadow, A = ART.im[file], w = Math.ceil(A.im.width / A.k * Q.px) + 4, h = Math.ceil(A.im.height / A.k * Q.px) + 4; c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(A.im, 2, 2, w - 4, h - 4); x.globalCompositeOperation = 'source-in'; x.fillStyle = Q.col; x.fillRect(0, 0, w, h);
+  const y1 = (by - A.y0) * Q.px + 2, g = x.createLinearGradient(0, y1 * Q.feet[0], 0, y1 * Q.feet[1]); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(0, 0, w, h);
+  DEMON.sh++; return (DEMON.shade[file] = c);
+}
+function demonShadows(f = 1) { // each man's larger shadow, all of them laid before any man: strongest at SWORD, gone at FIRE; only of a man standing whole on the ground
+  const lv = demonLv(); DEMON.shades = 0; if (lv <= 0 || lv >= 3) return;
+  if (DEMON.DS !== DS) { DEMON.DS = DS; DEMON.pics.clear(); DEMON.shade = {}; }
+  const Q = T.demon.shadow, al = (lv < 1 ? Q.a[0] * lv : stepsAt([0, ...Q.a, 0], lv)) * (1 - IV) * f; if (al <= 0.005) return;
+  cx.save();
+  for (const b of S.fighters) {
+    const nin = painted(b), ok = (nin || figP(b)) && !b.dead && !b.disarmed && b.y >= GY - 1 && !hid(b) && demonOf(b) > 0 && b.state !== 'climb' && b.state !== 'door' && b.state !== 'leap';
+    if (!ok) { b.oniT = null; continue; } if (b.oniT == null) b.oniT = now;
+    const P = nin ? NP[npose(b)] : fpz(b), A = ART.im[P.file], sc = (nin ? nsc(b) : fsc(b)) * Q.size, c = demonShade(P.file, P.by), away = Math.sign(b.x - RX) || 1;
+    cx.globalAlpha = al * clamp((now - b.oniT) / Q.in, 0, 1);
+    cx.save(); cx.translate(b.x + away * Q.off, GY); cx.scale(b.f * sc, sc); cx.drawImage(c, A.x0 - (nin ? P.cx : P.ox) - 2 / Q.px, A.y0 - P.by - 2 / Q.px, c.width / Q.px, c.height / Q.px); cx.restore(); DEMON.shades++;
+  }
+  cx.restore();
+}
+const demonHazeK = (f = 1) => { const lv = demonLv(); if (lv <= 0) return 0; const P = placeOn(); return stepsAt([0, ...T.demon.haze.a], lv) * ((P && T.demon.haze.at[P.key]) ?? 1) * (1 - IV) * f; }; // how thick it is now
+function demonHaze(E, v, h, to = cx) { // the place melts into red heat: its own picture very small, under the red and the smoke, laid large over it, down to the ground's line. Before the lanterns, the shogun and every man
+  if (h <= 0.005 || !worldCache.night) return;
+  const Q = T.demon.haze, W_ = E.canvas.width, gy = Math.round((v.oy + (GY - 2) * v.s) * E.dpr), w = Math.ceil(E.w / Q.px), hh = Math.ceil(gy / E.dpr / Q.px), key = `${worldCache.key}|${WORK.re}|${W_}|${gy}`;
+  if (DEMON.hzKey !== key) { // again only when the place's picture is (the moon reddening, a lantern out)
+    DEMON.hzKey = key; const c = DEMON.hz || (DEMON.hz = document.createElement('canvas')); if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
+    const x = fresh(c), keep = cx; x.imageSmoothingQuality = 'high'; x.drawImage(worldCache.night, 0, 0, W_, gy, 0, 0, w, hh);
+    const g = x.createLinearGradient(0, 0, 0, hh); for (const [o, col] of Q.col) g.addColorStop(o, col); x.fillStyle = g; x.fillRect(0, 0, w, hh);
+    cx = x; x.globalAlpha = Q.smoke; for (let i = 0; i < Q.n; i++) wDot(i % 3 ? '30,3,6,0.6' : '255,96,44,0.4', hsh(i) * w, (0.35 + 0.6 * hsh(i + 5)) * hh, w * (0.1 + 0.14 * hsh(i + 1)), hh * (0.06 + 0.1 * hsh(i + 2))); cx = keep; // soft dark and red drifts
+  }
+  to.save(); to.setTransform(1, 0, 0, 1, 0, 0); to.globalAlpha = h; to.imageSmoothingQuality = 'high'; to.drawImage(DEMON.hz, 0, 0, w, hh, 0, 0, W_, gy); to.restore();
+}
+function demonWorld(E, v, night) { // the place with the haze already on it, once a level has settled: one picture, so the haze costs a frame nothing. null: draw them apart
+  const lv = demonLv(), h = demonHazeK(); if (h <= 0.005 || lv % 1 || IV > 0) return null;
+  const key = `${worldCache.key}|${WORK.re}|${h.toFixed(4)}|${v.oy}|${v.s}`, c = canvasFor('world-haze', E);
+  if (DEMON.wKey !== key || DEMON.wC !== c) { DEMON.wKey = key; DEMON.wC = c; const x = fresh(c); x.drawImage(night, 0, 0); demonHaze(E, v, h, x); }
+  return c;
+}
+function demonAhead() { // the masks the night's men will wear, made ahead of need: one every demon.every-th drawn frame while the number is on the red side, none in bullet time or under a stroke
+  if (!T.demon.on || S.lesson || S.duel || inkNight() || S.over || S.pk || S.down || S.bal >= 0 || ++DEMON.tick % T.demon.every) return;
+  const top = Math.min(3, Math.floor(blood()) + 1), key = `${NT.id}|${DS}|${top}`;
+  if (DEMON.todoKey !== key) {
+    DEMON.todoKey = key; DEMON.todo = []; const kits = [...new Set(S.waves.flatMap((w) => w.items.map((it) => it.kit)).filter(Boolean))];
+    for (const l of top > 1 ? [top - 1, top] : [top]) for (const k of kits) for (const f of k === 'throw' ? Object.values(NP).map((p) => p.file) : ['walk', 'guard', 'tell', 'strike', 'reel'].map((p) => `${ONI_KIND[k]}-${p}`)) for (const m of [0, 1]) DEMON.todo.push([k, f, m, l]);
+  }
+  while (DEMON.todo.length) { const [k, f, m, l] = DEMON.todo.shift(); if (ART.oni[ONI_KIND[k]].ok && ART.im[f] && !(DEMON.DS === DS && DEMON.pics.has(`${f}|${m}|${l}`))) { demonPic(k, f, m, l); return; } }
 }
 // ---------- v0.8: a painted man of the other five, whole: his weapon behind his fist (or over him where the pose holds it in front), his
 // painting, the armoured samurai's red sash and cracks, his eye, and the lights that tell: the blade lit through his wind-up, the glint of the
@@ -3417,6 +3576,7 @@ function drawFig(b) {
   }
   if (Wp && !P.front) pieceAt(Wp);
   blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, s, b.f);
+  const dl = demonOf(b); demonWear(b, P, b.x, b.y + fdy(b), P.ox, P.by, s, dl);
   if (Wp && P.front) pieceAt(Wp);
   if (P.sash) { // the sash between his chest plate and his skirt (the armoured samurai's red, the heavy's orange): where a cut goes through
     const a = fW(b, P, P.sash[0]), c = fW(b, P, P.sash[1]), hv = b.kit === 'heavy'; line([a, c], 2 * T.paint.sashW * s, hv ? '#d9731f' : '#c41d26'); line([[a[0], a[1] - 7 * s], [c[0], c[1] - 7 * s]], 4 * s, hv ? 'rgba(255,180,110,0.55)' : 'rgba(255,120,110,0.55)');
@@ -3427,8 +3587,10 @@ function drawFig(b) {
     line([[m[0] - r * 0.1, m[1] - r * 0.15], [m[0] + r * (0.4 + 0.05 * j), m[1] - r * 0.3]], 0.8, 'rgba(255,246,236,0.7)');
   }
   const hot = tp > 0.3 || st === 'strike', e = fW(b, P, P.eye);
-  if (hot) glow(e[0], e[1], 9, 0.5 * Math.max(tp, 0.5)); else if (IV > 0.05) glow(e[0], e[1], 10, 0.6 * IV);
-  cx.fillStyle = '#ff3a3a'; const ew = hot || IV > 0.3 ? 1 : 0.75; cx.fillRect(b.f > 0 ? e[0] - 4.6 * ew : e[0], e[1] - 0.9, 4.6 * ew, 1.8); // one lit slit
+  if (dl > 0) { demonHand(b, Wp && Wp.g, dl); demonEyes(b, dl, tp, hot); } else {
+    if (hot) glow(e[0], e[1], 9, 0.5 * Math.max(tp, 0.5)); else if (IV > 0.05) glow(e[0], e[1], 10, 0.6 * IV);
+    cx.fillStyle = '#ff3a3a'; const ew = hot || IV > 0.3 ? 1 : 0.75; cx.fillRect(b.f > 0 ? e[0] - 4.6 * ew : e[0], e[1] - 0.9, 4.6 * ew, 1.8); // one lit slit
+  }
   if (Wp && !b.dead) {
     const sp = steelPts(Wp), tip = sp[sp.length - 1];
     if (st === 'tell' && tp > 0) { line(sp, 3 + 10 * tp, `rgba(255,255,255,${0.26 * tp * pu})`); cx.fillStyle = '#fff'; cx.globalAlpha = 0.4 + 0.6 * tp; star(tip[0], tip[1], 2 + 5 * tp * pu); cx.globalAlpha = 1; if (b.kit === 'brute' || b.kit === 'spear') glow(tip[0], tip[1], 8 + 15 * tp, tp * (0.7 + 0.3 * pu)); }
@@ -4090,11 +4252,14 @@ function drawScene(ctx, E, v) {
   IV = pk ? (pk.ph === 'in' ? ease(pk.t / T.bt.ramp) : (pk.ph === 'fall' ? ease(1 - pk.t / 0.9) : 1)) : (S.duel ? duelIV() : 0); // v0.30: the duel's slowed time looks as bullet time does
   RIMC = IV > 0.01 ? lc('#f6cfba', BTL.rim, IV) : '#f6cfba';
   const sk = S.shake > 0.3 ? [(Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake] : [0, 0];
-  if (IV <= 0 || IV >= 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, sk[0] * v.s * E.dpr, sk[1] * v.s * E.dpr); ctx.drawImage(worldLayer(E, v, IV >= 1), 0, 0); ctx.restore(); }
+  let hazed = null; // v0.46: the place with its haze on it
+  if (IV <= 0 || IV >= 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, sk[0] * v.s * E.dpr, sk[1] * v.s * E.dpr); const wl = worldLayer(E, v, IV >= 1); hazed = demonWorld(E, v, wl); ctx.drawImage(hazed || wl, 0, 0); ctx.restore(); }
   ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s); ctx.translate(sk[0], sk[1]);
   if (IV > 0 && IV < 1) { drawWorld(); if (NT.twist === 'shadow') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(shadeLayer(E, v), 0, 0); ctx.restore(); } } // v0.6, 影: the dark over the live world
+  if (!hazed) demonHaze(E, v, demonHazeK()); // v0.46: over the place, under all that moves in it
   drawPlace(); // v0.6: the night's lanterns, banners and wind
   mercySky(RX + S.rn.x + S.rstep); // v0.10
+  demonShadows(); demonAhead(); // v0.46
   for (const d of S.decals) blot(d);
   const rp = ronPos(), hurtOn = S.hurtT > 0 && Math.floor(now * 20) % 2 === 0, rx = RX + S.rn.x + S.rstep, o = S.rn.o;
   if (!rp) { cx.fillStyle = `rgba(5,5,12,${0.42 * kneelA()})`; cx.beginPath(); cx.ellipse(rx, GY + 3, 17 * K, 4.5 * K, 0, 0, Math.PI * 2); cx.fill(); }
@@ -4603,6 +4768,7 @@ function drawEnd(ctx, E, v) {
   if (hermOn()) hermTop(hermCanvas(false), VT - 10 - fy, VT); // v0.12: the cliff and the falls run on up as the view rises
   else if (placeOn()) hermTop(placeCanvas(placeOn(), false), VT - 10 - fy, VT); // v0.14
   if (placeOn() && placeOn().key === 'forest') swayStrips(0, fy); // v0.14.3: the far trunks stand at dawn too (they were cut from the layer and never laid back)
+  if (D.t < T.demon.haze.out) { const u = 1 - ease(D.t / T.demon.haze.out); demonHaze(E, v, demonHazeK(u)); demonShadows(u); } // v0.46: the haze thins away as the night ends, before the view moves
   const L = A.lost, F = D.fall; // v0.5: a lost night's fall
   if (NT.place === 'wind' && !placeOn()) for (const [x, f, k] of BANNERS) banner(x, f, k, 0); // v0.6: the night's banners, hanging in the still air
   const LS = placeLanterns(); // v0.6: the night's lanterns, as many as are still lit, going out one after the other in a fall
@@ -6066,9 +6232,13 @@ function palLamp(way) { // how lit the lantern on that side is: up quickly as he
 function palLord(way, a) { // the lord on his seat: sitting, pointing his way, or the fan raised; the fan's tip glints as it moves
   if (!ART.lord.ok || a <= 0.01) return 0;
   const Pp = T.place.palace, L = Pp.lord, [x, y] = Pp.seat, f = way === 'R' ? -1 : 1, a0 = cx.globalAlpha;
-  cx.globalAlpha = a0 * a; blit(way === 'rope' ? LORD.raise : way ? LORD.point : LORD.seated, x, y, L.base[0], L.base[1], L.k, f);
+  cx.globalAlpha = a0 * a; const pz = way === 'rope' ? 'raise' : way ? 'point' : 'seated', dm = ART.oniLord.ok ? clamp(demonLv() - 1, 0, 1) : 0; // v0.46: from BLOOD the demon sits in his place
+  DEMON.lord = (dm > 0.5 ? LORD_ONI : LORD)[pz];
+  if (dm < 1) { cx.globalAlpha = a0 * a * (1 - dm); blit(LORD[pz], x, y, L.base[0], L.base[1], L.k, f); }
+  if (dm > 0) { const [w, wa, col] = T.demon.lord; cx.globalAlpha = a0 * a * dm * wa; for (const [i, j] of [[-w, 0], [w, 0], [0, -w]]) blit(LORD_ONI[pz], x + i, y + j, L.base[0], L.base[1], L.k, f, 1, col); cx.globalAlpha = a0 * a * dm; blit(LORD_ONI[pz], x, y, L.base[0], L.base[1], L.k, f); } // a lit edge, so his horns and his fan stand off the beam
+  cx.globalAlpha = a0 * a;
   const g = palSig(), k = g && g.way === way ? 1 - (now - g.at) / Pp.glint : 0;
-  if (k > 0) { const q = way === 'rope' ? L.raise : L.point, gx = x + f * (q[0] - L.base[0]) * L.k, gy = y + (q[1] - L.base[1]) * L.k; glow(gx, gy, 10, 0.9 * k); cx.fillStyle = '#fff'; star(gx, gy, 3 + 4 * k); }
+  if (k > 0) { const q = (dm > 0.5 ? T.demon.fan : L)[way === 'rope' ? 'raise' : 'point'], gx = x + f * (q[0] - L.base[0]) * L.k, gy = y + (q[1] - L.base[1]) * L.k; glow(gx, gy, 10, 0.9 * k); cx.fillStyle = '#fff'; star(gx, gy, 3 + 4 * k); }
   cx.globalAlpha = a0; return 1;
 }
 function palFlare() { // the lantern on the side he points to flares, warm, as long as his arm is out
@@ -6345,13 +6515,13 @@ function villageLights(lit) { // the far village's windows, lit as much as lit(i
 }
 const villageFlick = (i) => 1 - T.place.down.flick * (0.5 + 0.5 * Math.sin(now * (1.3 + 0.37 * (i % 5)) + i * 2.1) * Math.sin(now * (0.7 + 0.21 * (i % 3)) + i)); // a lamp behind paper, wavering
 function swayStrips(g, lift) { // the forest's far trunks, swaying a little, out of step, leaning with the gust (lift: at dawn, how far the view has risen, and they stand upright); returns the draws made
-  const P = placeOn(), Sw = T.place.forest.sway, C = PCV.forest, y0 = hermY0(), top = VT - 10 - (lift || 0); let n = 0;
+  const P = placeOn(), Sw = T.place.forest.sway, C = PCV.forest, y0 = hermY0(), top = VT - 10 - (lift || 0), a0 = cx.globalAlpha; let n = 0; // a0: v0.46, they fade as the haze comes
   if (!P || !C || !C.strips) return 0;
   C.strips.forEach((q, i) => {
     const lean = lift != null ? 0 : Sw.amp * Math.sin(now * Sw.rate[i] + i * 2.3) + Sw.gust * g * (0.85 + 0.15 * Math.sin(now * 2.6 + i)), yb = y0 + q.h;
     for (const [c, a] of [[q.c, IV < 1 ? 1 : 0], [q.b, IV]]) {
       if (a <= 0) continue;
-      cx.save(); cx.globalAlpha = a; cx.translate(q.x, yb); cx.transform(1, 0, -lean / q.h, 1, 0, 0); cx.drawImage(c, 0, -q.h, q.w, q.h); n++;
+      cx.save(); cx.globalAlpha = a * a0; cx.translate(q.x, yb); cx.transform(1, 0, -lean / q.h, 1, 0, 0); cx.drawImage(c, 0, -q.h, q.w, q.h); n++;
       if (top < y0 && ART.tops.forest.ok) { // v0.33: its top piece sways on above it
         const th = TOP_N * T.herm.k, tc = topStrip(q, i, c === q.b); cx.drawImage(tc, 0, -q.h - th, q.w, th); n++;
         if (top < y0 - th) { cx.drawImage(tc, 0, 0, tc.width, 1, 0, top - yb, q.w, y0 - th - top + 0.5); n++; }
@@ -6377,7 +6547,7 @@ function placeFx() {
   cx.save();
   if (P.key === 'forest') {
     const g = gustNow(), L = Pp.leaves;
-    n += swayStrips(g);
+    const hz = demonHazeK(); if (hz > 0) cx.globalAlpha = 1 - T.demon.haze.trunks * hz; n += swayStrips(g); cx.globalAlpha = 1; // v0.46: the far trunks melt with the rest
     if (!PFX.ps) PFX.ps = Array.from({ length: L.n }, (_, i) => ({ x: lerp(VL, VR, hsh(i + 1)), y: lerp(L.y[0], L.y[1], hsh(i + 7)), a: hsh(i + 3) * 6, v: L.drift }));
     const sp = leafSprite(L.size), lw = sp.width / DS, lh = sp.height / DS;
     PFX.ps.forEach((p, i) => { // loose leaves: drifting in still air, flung across by a gust (which way the storm blows)
@@ -6602,12 +6772,13 @@ function rimLay(e, a = 1 - nightDim(e)) { // his rim, from the layer, at his lit
   const q = RIMAT.get(e); if (!q) return; const [px, py, r] = q;
   cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = a; cx.drawImage(canvasFor('rim', EN), px, py, r[2], r[3], r[0], r[1], r[2], r[3]); cx.restore();
 }
+const demonCut = (b, tint) => { if (tint === BLK || tint === '#000000') demonOn(b, demonOf(b)); }; // v0.46: where a rim is cut to his shape, to his mask's too, so no line crosses it
 function silOf(b, kn = false) { // his shape, as sil(dx, dy, tint): moved by (dx, dy) and filled with tint (kn: a painted thrower's kunai in his fist too)
   if (painted(b)) {
     const P = NP[npose(b)], pv = npiv(b, P), k = kn && nKunai(b), ks = (T.paint.kunai * b.sc / K) / (KUNAI.tip[0] - KUNAI.grip[0]);
-    return (dx, dy, tint) => { blit(P.file, pv[0] + dx, pv[1] + dy, P.cx, P.cy, nsc(b), b.f, 1, tint); if (k) { cx.save(); cx.translate(k.g[0] + dx, k.g[1] + dy); cx.rotate(k.a); blit(KUNAI.file, 0, 0, KUNAI.grip[0], KUNAI.grip[1], ks, 1, 1, tint); cx.restore(); } };
+    return (dx, dy, tint) => { blit(P.file, pv[0] + dx, pv[1] + dy, P.cx, P.cy, nsc(b), b.f, 1, tint); demonCut(b, tint); if (k) { cx.save(); cx.translate(k.g[0] + dx, k.g[1] + dy); cx.rotate(k.a); blit(KUNAI.file, 0, 0, KUNAI.grip[0], KUNAI.grip[1], ks, 1, 1, tint); cx.restore(); } };
   }
-  if (figP(b)) { const P = fpz(b), Wp = fWeapon(b), bob = wBob(b); return (dx, dy, tint) => { cx.save(); cx.translate(dx, dy - bob); if (Wp) pieceAt(Wp, tint); blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), b.f, 1, tint); cx.restore(); }; } // v0.8 joined: a painted man's rim
+  if (figP(b)) { const P = fpz(b), Wp = fWeapon(b), bob = wBob(b); return (dx, dy, tint) => { cx.save(); cx.translate(dx, dy - bob); if (Wp) pieceAt(Wp, tint); blit(P.file, b.x, b.y + fdy(b), P.ox, P.by, fsc(b), b.f, 1, tint); demonCut(b, tint); cx.restore(); }; } // v0.8 joined: a painted man's rim
   const P = pose(b); return (dx, dy, tint) => { cx.save(); cx.translate(b.x + dx, b.y + dy); cx.scale(b.f * b.sc, b.sc); GC = tint; fighterShapes(b, P); cx.restore(); };
 }
 const swingGlint = (e) => !e.dead && !S.pk && ((e.state === 'tell' && e.wt > 0 && e.st >= e.wt * leadOf(e)) || (e.state === 'strike' && !e.done));
@@ -6616,9 +6787,11 @@ function nightLights(b, a) { // what else the dark leaves of him (his rim is lai
   cx.save(); cx.globalAlpha = a;
   if (painted(b)) {
     const P = NP[npose(b)];
-    const e = nW(b, P, P.eye), hot = tp > 0.3; if (hot) glow(e[0], e[1], 9, 0.5 * tp);
-    cx.fillStyle = '#ff3a3a'; cx.fillRect(b.f > 0 ? e[0] - 4.2 : e[0], e[1] - 0.8, 4.2, 1.7); cx.fillRect(b.f > 0 ? e[0] - 8 : e[0] + 5.6, e[1] - 0.6, 2.4, 1.3);
-    const kn = nKunai(b);
+    const e = nW(b, P, P.eye), hot = tp > 0.3, kn = nKunai(b), dl = demonOf(b);
+    if (dl > 0) { demonLit(b, dl, a); demonHand(b, kn && kn.g, dl); demonEyes(b, dl, tp, hot); } else {
+      if (hot) glow(e[0], e[1], 9, 0.5 * tp);
+      cx.fillStyle = '#ff3a3a'; cx.fillRect(b.f > 0 ? e[0] - 4.2 : e[0], e[1] - 0.8, 4.2, 1.7); cx.fillRect(b.f > 0 ? e[0] - 8 : e[0] + 5.6, e[1] - 0.6, 2.4, 1.3);
+    }
     if (kn) {
       const q = mix([kn.s[0], kn.s[1]], [kn.s[2], kn.s[3]], 0.5 + 0.4 * Math.sin(now * 2.3 + b.id)); line([[kn.s[0], kn.s[1]], [kn.s[2], kn.s[3]]], 1, 'rgba(255,240,230,0.55)'); cx.fillStyle = '#fff'; star(q[0], q[1], 2.2);
       if (b.kit === 'throw' && tp > 0) { cx.globalAlpha = a * (0.5 + 0.5 * fl); star(kn.s[2], kn.s[3], 3 + 6 * tp); cx.globalAlpha = a; }
@@ -6626,8 +6799,11 @@ function nightLights(b, a) { // what else the dark leaves of him (his rim is lai
     }
   } else if (figP(b)) { // v0.8 joined: a painted man's lit slit and the glint running down his steel
     const P = fpz(b), Wp = fWeapon(b), e = fW(b, P, P.eye);
-    if (tp > 0.3) glow(e[0], e[1], 9, 0.5 * tp);
-    cx.fillStyle = '#ff3a3a'; const big = tp > 0.3 ? 1.3 : 1; cx.fillRect(b.f > 0 ? e[0] - 4.6 * big : e[0], e[1] - 0.9, 4.6 * big, 1.8);
+    const dl = demonOf(b);
+    if (dl > 0) { demonLit(b, dl, a); demonHand(b, Wp && Wp.g, dl); demonEyes(b, dl, tp, tp > 0.3); } else {
+      if (tp > 0.3) glow(e[0], e[1], 9, 0.5 * tp);
+      cx.fillStyle = '#ff3a3a'; const big = tp > 0.3 ? 1.3 : 1; cx.fillRect(b.f > 0 ? e[0] - 4.6 * big : e[0], e[1] - 0.9, 4.6 * big, 1.8);
+    }
     if (Wp) {
       const sp = steelPts(Wp), t0 = sp[0], t1 = sp[sp.length - 1], q = mix(t0, t1, 0.55 + 0.4 * Math.sin(now * 2.3 + b.id));
       line(sp, 1.2, 'rgba(255,240,230,0.55)'); cx.fillStyle = '#fff'; star(q[0], q[1], 2.4);
@@ -7005,7 +7181,7 @@ function p2Front() { // after the men: the armour running off them, a pale still
   }
 }
 function heldLayer(e) { // drawn once into his own small canvas (he does not move while it holds him), at most 1.5 px a unit: the rim, his shape cut out of it, the frost
-  const k = Math.min(DS, 1.5), key = k.toFixed(3) + e.state; if (e.stzL && e.stzL.key === key) return e.stzL;
+  const k = Math.min(DS, 1.5), key = k.toFixed(3) + e.state + (demonOf(e) > 0 ? '|' + Math.ceil(demonOf(e)) : ''); if (e.stzL && e.stzL.key === key) return e.stzL;
   const x0 = e.x - 150, y0 = e.y - 320, w = 300, h = 340, c = document.createElement('canvas'), keep = cx, sil = silOf(e, true), o = 2.2;
   c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); cx = c.getContext('2d'); cx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
   for (const [dx, dy] of [[o, 0], [-o, 0], [0, o], [0, -o]]) sil(dx, dy, '#d4ecff');
@@ -7035,6 +7211,8 @@ function corrDraw(e, cs, u) { // where his plates were, his own painting runs we
     const P = fpz(e), A = ART.im[P.file], d = fsc(e) * DS, put = (c, dy, a) => { cx.save(); cx.globalAlpha = a; cx.translate(e.x, e.y + fdy(e) + dy); cx.scale(e.f / DS, 1 / DS); cx.drawImage(c.c, (A.x0 - P.ox) * d + c.bx, (A.y0 - P.by) * d + c.by); cx.restore(); };
     put(corrCanvas(A, P, e.corrIds, CORR[1], d), 0, 0.85 * u);
     if (u < 1) { const hot = corrCanvas(A, P, e.corrIds, CORR[0], d); put(hot, 0, 0.85 * (1 - u)); put(hot, 4 + 8 * ease(u), 0.6 * (1 - u)); } // the plate's last of it sagging off
+    const dl = demonOf(e), st = e.state, tp = st === 'tell' ? clamp(e.st / e.wt, 0, 1) : st === 'strike' ? 1 : 0; // v0.46: the red shows through his mask, never over it
+    if (dl > 0) { cx.save(); cx.translate(0, -wBob(e)); cx.globalAlpha = T.demon.wet; demonOn(e, dl); cx.globalAlpha = 1; demonEyes(e, dl, tp, tp > 0.3); cx.restore(); }
   } else { // the code-drawn fallback: his shape, clipped to where the plates were
     cx.save(); cx.beginPath();
     for (const c of cs) { const [x1, y1, x2, y2] = c.s, t = Math.atan2(y2 - y1, x2 - x1), r = c.r + 1; cx.moveTo(x2 + Math.cos(t + Math.PI / 2) * r, y2 + Math.sin(t + Math.PI / 2) * r); cx.arc(x2, y2, r, t + Math.PI / 2, t - Math.PI / 2, true); cx.arc(x1, y1, r, t - Math.PI / 2, t + Math.PI / 2, true); cx.closePath(); }
@@ -9238,6 +9416,9 @@ Object.assign(play.geo, { // v0.31, for the checks and the stills: where he stan
 Object.assign(play.geo, { // v0.38, for the checks and the stills: the second button, its fillings and powers, a man's stasis and corrosion, the eaten heart
   p2: () => { const Q = S && S.p2; if (!Q) return null; return { show: Q.show, shown: p2Shown(), full: p2Full(), mercy: Q.mercy && Q.mercy.f, blood: Q.blood && Q.blood.f, stz: Q.stz, cor: Q.cor, n: { ...Q.n }, taught: p2Taught }; },
   p2Rect: () => p2Rect(EN, play.view), shub2: () => SHUB2.slice(),
+  demon: () => ({ lv: demonLv(), kept: DEMON.pics.size, keep: T.demon.keep, made: DEMON.made, shadesMade: DEMON.sh, shades: DEMON.shades || 0, px: [...DEMON.pics.values()].reduce((a, p) => a + p.c.width * p.c.height, 0), ok: Object.fromEntries(Object.entries(ART.oni).map(([k, F]) => [k, F.ok])), lord: ART.oniLord.ok, lordFile: DEMON.lord, keys: [...DEMON.pics.keys()], left: DEMON.todo ? DEMON.todo.length : null }), // v0.46
+  demonMan: (e) => ({ m: e.oni, lv: demonOf(e), eye: demonEyeAt(e) }), demonPics: () => DEMON.pics, // read by checks
+  demonDealt: () => S.waves.map((w) => w.items.filter((it) => it.kit).map((it) => [it.kit, DEMON.of.get(it)])),
   p2Man: (e) => ({ stz: !!e.stz, held: stzHeld(e), corr: e.corr != null, plates: e.pl ? Object.keys(e.pl).length : 0, cracked: !!e.cracked }),
   eatArt: () => ART.eat, eat: () => { const P = S && S.pw; return P && P.eat ? { t: P.eat.t, fed: P.eat.fed, on: eatOn(), art: ART.eat.ok } : null; }, grace: () => graceOn(),
 });
@@ -9287,9 +9468,9 @@ export const game = {
   OPENING,
   experiments: [
     { key: 'theatre.cut', label: 'SHADOWS CAN BE CUT (night 7; 1 on, 0 off)', min: 0, max: 1, step: 1 }, // v0.42: the one open rule, the designer's to pick by play
+    { key: 'demon.on', label: 'DEMON LOOK (1 on, 0 off)', min: 0, max: 1, step: 1 }, // v0.46: off, the men as in v0.45
     { key: 'parryLead', label: 'Parry window starts (share of wind-up)', min: 0.3, max: 0.9, step: 0.05 },
     { key: 'bt.secs', label: 'Bullet time (s)', min: 3, max: 8, step: 0.5 },
-    { key: 'bt.speed', label: 'Bullet-time speed', min: 0.1, max: 0.4, step: 0.02 },
     { key: 'exposed.katana', label: 'Exposed after a katana (s)', min: 0.2, max: 1, step: 0.05 },
   ],
   start: 'menu',

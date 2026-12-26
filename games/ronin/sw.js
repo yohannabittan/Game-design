@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v74';
+const CACHE_VERSION = 'ronin-v75';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -47,6 +47,21 @@ const ASSETS = [
   './assets/paint-scroll-pine-heron.webp',
   './assets/paint-scroll-back.webp',
   './assets/paint-line.webp',
+  './assets/oni-ninja-a.webp', // v0.46: each kind's two oni masks, the shogun's demon form
+  './assets/oni-ninja-b.webp',
+  './assets/oni-swordsman-a.webp',
+  './assets/oni-swordsman-b.webp',
+  './assets/oni-spearman-a.webp',
+  './assets/oni-spearman-b.webp',
+  './assets/oni-brute-a.webp',
+  './assets/oni-brute-b.webp',
+  './assets/oni-armoured-a.webp',
+  './assets/oni-armoured-b.webp',
+  './assets/oni-heavy-a.webp',
+  './assets/oni-heavy-b.webp',
+  './assets/lord-oni-seated.webp',
+  './assets/lord-oni-raise.webp',
+  './assets/lord-oni-point.webp',
   './assets/forest-back.webp', // v0.14: night 2's forest and night 3's pass, three layers each
   './assets/forest-mid.webp',
   './assets/forest-ground.webp',

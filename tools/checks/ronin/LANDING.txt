@@ -61,3 +61,6 @@ verify-v72-save
 
 # the story by road (v0.45): version-14 saves of five shapes into version 15, under real taps
 verify-v74-save
+
+# the red road's look (v0.46): masks placed whole, the same events with the look on and off
+demon46

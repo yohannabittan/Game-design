@@ -24,12 +24,13 @@ export default async function (t) {
 
   // frantic: a tap every 4 frames, thumbs 9 and 11 taking turns, from the dawn's first frame
   await g.until(() => !!window.__engine.game.scenes.play.geo.scene(), 300);
-  const want = await P(g, () => geo.scene().cues.panels.filter((p) => p.wait).map((p) => p.f));
-  t.eq('the first dawn told in full: eleven captioned panels', want.length, 11);
+  // v0.45: three spoken panels with no picture come first and three lines wait at the sword; each is known by its picture, or else by its place among the scene's reads
+  const want = await P(g, () => geo.scene().cues.reads.map((p, i) => p.wait ? p.f || 'say' + i : null).filter(Boolean));
+  t.eq('the first dawn told in full: three spoken panels, eleven captioned ones, three lines at the sword', want.length, 17);
   const waits = [], log = []; let frames = 0, sawFace = false, sawDraw = false, endedAt = null, noteLiveWhenReady = null, k = 0;
   for (let i = 0; i < 4000; i++) {
     const s = await P(g, () => { const sc = geo.scene(), D = S.dawn, N = S.memNote, d = T.mem.note;
-      return { sc: sc && { t: sc.t, done: sc.done, wait: sc.wait && sc.wait.f, face: sc.cues.face, draw: sc.cues.draw, kat: sc.kat }, live: S.over && S.now - S.overAt > T.over.wait, note: N ? `${N.head || 'A MEMORY RETURNS'}|${N.m.key}` : null, noteLive: N ? N.t < d[0] + d[1] + d[2] : false, skip: D && !!D.skip };
+      return { sc: sc && { t: sc.t, done: sc.done, wait: sc.wait && (sc.wait.f || 'say' + (sc.cues.reads.filter((p) => p.at + p.hold < sc.t - 1e-3).length)), face: sc.cues.face, draw: sc.cues.draw, kat: sc.kat }, live: S.over && S.now - S.overAt > T.over.wait, note: N ? `${N.head || 'A MEMORY RETURNS'}|${N.m.key}` : null, noteLive: N ? N.t < d[0] + d[1] + d[2] : false, skip: D && !!D.skip };
     });
     if (s.sc && !s.sc.done) {
       if (s.sc.wait && waits.at(-1) !== s.sc.wait) waits.push(s.sc.wait);

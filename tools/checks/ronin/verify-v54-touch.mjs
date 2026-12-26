@@ -5,13 +5,14 @@
 // moment (the sheathe, untouchable) and lifted just after it ends must not skip the dawn that follows (the seal, its name).
 // Reloaded mid-scene, the next won night 1 tells the whole scene again (dawnSeen unwritten) with the seal kept.
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
-const sc = (g) => P(g, () => { const s = geo.scene(); return s && { t: s.t, done: s.done, wait: s.wait, cues: { panels: s.cues.panels && s.cues.panels.map((p) => p.f), sheathe: s.cues.sheathe, end: s.cues.end } }; });
+// v0.45: three spoken panels with no picture come first, so a waiting panel is known by its picture, or else by its place among the scene's reads.
+const sc = (g) => P(g, () => { const s = geo.scene(); return s && { t: s.t, done: s.done, wait: s.wait && { ...s.wait, f: s.wait.f || 'say' + (s.cues.reads.filter((p) => p.at + p.hold < s.t - 1e-3).length) }, cues: { panels: s.cues.panels && s.cues.panels.map((p) => p.f), sheathe: s.cues.sheathe, end: s.cues.end } }; });
 async function win1(g) {
   await P(g, () => { geo.pickNight(1); E.setScene('play', { story: true }); return 1; }); await g.frames(4);
   await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.clock = 0.01; S.line = null; return 1; });
   return g.until(() => { const s = window.__engine.game.scenes.play.geo.scene(); return s && s.wait; }, 900);
 }
-const nextWait = async (g, f) => g.until((f) => { const w = window.__engine.game.scenes.play.geo.scene().wait; return w && w.f !== f; }, 900, f);
+const nextWait = async (g, f) => g.until((f) => { const s = window.__engine.game.scenes.play.geo.scene(), w = s.wait; return w && (w.f || 'say' + (s.cues.reads.filter((p) => p.at + p.hold < s.t - 1e-3).length)) !== f; }, 900, f);
 
 export default async function (t) {
   const SAVE = { __v: 11, data: { lessonDone: true, linesSeen: [1, 2, 3, 4] } };
