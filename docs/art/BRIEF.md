@@ -1599,9 +1599,9 @@ Files `masks/mask-halberdier-C.png`, `-D.png`, `masks/mask-heavy-C.png`, `-D.png
 
 Nothing may imitate a known artwork, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
-### Pack 68: Ronin, the balanced road's dawn in three panels: ten ink panels (added 2026-12-26; about US$2.2; candidates; stop if this pack's own spend would pass US$2.60)
+### Pack 68: Ronin, the balanced road's dawn in three panels: eight ink panels (added 2026-12-26; about US$1.8; candidates; stop if this pack's own spend would pass US$2.20)
 
-**For:** the script, `docs/games/ronin/script.md` ("Draft 2: what he feels at each dawn", the Earth column: three sentences at each stop). Today all three sentences sit on one picture, and the designer, reading them in the game: "given we still have 3 lines even in the earth reading maybe we need more panels for earth or people won't read". So each sentence gets its own picture: the one that exists stays on the sentence it fits, and this pack makes the other two at each of five stops.
+**For:** the script, `docs/games/ronin/script.md` ("Draft 2: what he feels at each dawn", the Earth column: three sentences at each stop). Today all three sentences sit on one picture, and the designer, reading them in the game: "given we still have 3 lines even in the earth reading maybe we need more panels for earth or people won't read". So each sentence gets its own picture: the one that exists stays on the sentence it fits, and this pack makes the other two at each of four stops (the road down's are in Pack 69).
 
 **The manner and the rules** are Pack 63's, as Packs 64 and 65 made them: **look at `docs/art/candidates/ronin/story/sheet-63.jpg`, `sheet-64.jpg` and `sheet-65.jpg` and read `docs/art/HANDOFF-ronin-pack65.md` first, and make these exactly as those sessions made theirs** (their references, their wording for the manner). Grey ink wash on warm paper, soft edges fading to the paper, light and airy, at least half bare paper, never a filled rectangle, no engraving-like hatching, figures small and still, no colour, no writing; 1536 x 1024, opaque. **Restraint:** no wound, no blood drawn, no blade entering anyone, no face in pain; a man who has fallen is a still shape at a distance. The ronin as he is now: an older man in a wide straw hat and plain dark robes, **one sword in one scabbard**, its blade with a katana's gentle curve. Avoid close-ups of a hand on a hilt. Nobody is watching the session and nothing waits for a pick: make each picture once, and again only where one plainly fails the manner or the restraint (at most two again in the whole pack).
 
@@ -1615,9 +1615,7 @@ Nothing may imitate a known artwork, a real person, a real crest or any show's, 
 - `pass-earth-2`, the first panel, over "They put the lanterns out. A man fights by what he hears, then.": the mountain path in snow and dark, the stone lanterns along it unlit; he stands still with his head tilted, listening; the shapes of men are barely there in the blowing snow.
 - `pass-earth-3`, the second panel, over "One of them cut the way I once did. Something in it was familiar.": two small figures face each other across the snow path in the same low stance, each with his sword carried back over the shoulder at the same angle, like a man and his reflection: the ronin in his wide hat, and a swordsman.
 
-**The road down** (the existing `down-earth-1` becomes the first panel):
-- `down-earth-2`, the second panel, over "The brush by day, the sword by night. I had not thought to be both men again.": he sits on a rock beside the mountain path with a sheet of paper on his knee and a brush in his hand; the sheathed sword lies on the rock beside him.
-- `down-earth-3`, the last panel, over "Perhaps I always was.": seen from behind and small, he walks down the winding path toward the lit village in the valley, the sword at his belt and a brush case slung at his back.
+**The road down is not in this pack:** its whole dawn is painted again in the village, Pack 69 below.
 
 **The city gate** (the existing `gate-earth-1` becomes the last panel):
 - `gate-earth-2`, the first panel, over "I marched out through this gate under banners. The same watch-fires burn against me now.": the road up to the gate lined with tall bare banner poles, no banners on them; he walks it alone toward the gate, watch-fires burning along the top of the wall.
@@ -1628,6 +1626,33 @@ Nothing may imitate a known artwork, a real person, a real crest or any show's, 
 - `theatre-earth-3`, the second panel, over "A shadow is a brushstroke someone else has made.": he stands before one lit screen with his sword sheathed, looking at a single man's shadow on the paper as one looks at a painting; his own shadow falls on the paper beside it.
 
 **Where they go:** `docs/art/candidates/ronin/story/` as JPEG at quality 88 only (no PNGs in the repo). **Sheet `docs/art/candidates/ronin/story/sheet-68.jpg`:** one row a stop on a dark ground, its three earth panels in their panel order (the existing one in its place), each with its file name. Handoff `docs/art/HANDOFF-ronin-pack68.md`, as Pack 65's: what was made, what was refused, which pictures fail the manner or the restraint and why, and what you spent. If the image service refuses a picture, note it, try at most once more asking plainly for the same thing, and go on.
+
+Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
+### Pack 69: Ronin, the fourth dawn told again in the first village: nine ink panels (added 2026-12-26; about US$2.0; candidates; stop if this pack's own spend would pass US$2.40)
+
+**For:** the script, `docs/games/ronin/script.md` ("Draft 2: what he feels at each dawn", row 4), and the designer's note on the panels Pack 64 made for this stop (`down-*.jpg`, seven pictures of him on the mountain): "the way is too much like the lanterns still coming down the mountain and it should be him going through the first village before the gate leads to the inner city". So the fourth night's dawn is painted again, all nine panels, **in the village at the foot of the mountain**: the night was fought on the road above it; at dawn he comes down into it, passes through it, and leaves it on the road to the walled city. Look at Pack 64's seven first so that none of these repeats them: **no mountain path, no cliff, no pine on a crag in the foreground.** The mountain he came down may stand pale and far behind the roofs.
+
+**The place:** a small mountain village of one street: low thatched and shingled houses with closed shutters, a paper lantern at each door, a stone well, a water trough, a notice board, a little roadside shrine at the far end, rice-drying racks. Nobody is in the street: the village is awake behind its shutters and does not come out. Beyond the last house the road runs on across a plain toward a walled city, small and far. `docs/art/final/ronin/road-back.png` shows this village from above as the game paints it; `past-gate.png` shows the city's gate in the panels' manner.
+
+**The manner and the rules** are Pack 63's, as Packs 64 and 65 made them: **look at `docs/art/candidates/ronin/story/sheet-64.jpg` and `sheet-65.jpg` and read `docs/art/HANDOFF-ronin-pack65.md` first.** Grey ink wash on warm paper, soft edges fading to the paper, light and airy, at least half bare paper, never a filled rectangle, no engraving-like hatching, figures small and still, no colour, no writing (the notice board is blank strokes); 1536 x 1024, opaque. **Restraint:** no wound, no blood drawn, no blade entering anyone, no face in pain; a man who has fallen is a still shape at a distance, or a shape under a straw mat. The ronin as he is now: an older man in a wide straw hat and plain dark robes, **one sword in one scabbard**. Avoid close-ups of a hand on a hilt. Make each picture once, and again only where one plainly fails the manner, the restraint or the place (at most two again in the whole pack). The three rows must read as three different men at a glance.
+
+**The balanced road (earth):**
+- `village-earth-1`, over "A village sleeps with its lanterns lit. Twenty years since I stood among people.": he stands at the head of the village street, just come down, looking along it: the lanterns lit at every door, every shutter closed.
+- `village-earth-2`, over "The brush by day, the sword by night. I had not thought to be both men again.": he sits on the edge of the stone well with a sheet of paper on his knee and a brush in his hand; the sheathed sword leans against the well beside him.
+- `village-earth-3`, over "Perhaps I always was.": seen from behind, he walks out past the last house and the little shrine; the road runs on across the plain to the walled city, small and far.
+
+**The mercy road:**
+- `village-mercy-1`, over "Someone schooled these men with care, and then sent them out to die on me. That is not a teacher.": against the notice board and the wall beside it, weapons of several kinds stacked neatly where disarmed men left them, all alike in their fittings; a few of those men sit by the water trough with their heads down and their hands empty. He is not in the picture, or is small at the far end of the street.
+- `village-mercy-2`, over "Most of them I sent back down the road. I count the ones who did not rise, and I will not round the number down.": at the edge of the village, three still shapes laid side by side under straw mats beside the road; he stands before them with his hat in his hand and his head bowed.
+- `village-mercy-3`, over "I am going on to find the man who spends them like this.": he walks out of the village on the road to the city; one disarmed man, at a distance behind him, bows.
+
+**The vengeance road:**
+- `village-venge-1`, over "He keeps sending them, and it is never enough. He is spending a fortune to learn what I am.": he stands in the middle of the street; along it, still shapes and dropped weapons lie from one end to the other; every door shut.
+- `village-venge-2`, over "My wrist does not tire now. It did, the first night.": he stands at the well and wipes the length of his bare sword with a cloth, unhurried, seen small and whole; strength at rest.
+- `village-venge-3`, over "I am done waiting on a mountain to be attacked. I am coming to be paid.": he strides out of the far end of the village toward the city with his sword in his hand; behind him the door lanterns have gone dark.
+
+**Where they go:** `docs/art/candidates/ronin/story/` as JPEG at quality 88 only (no PNGs in the repo). **Sheet `docs/art/candidates/ronin/story/sheet-69.jpg`:** three labelled rows on a dark ground, EARTH, MERCY, VENGEANCE, three pictures each in order, each with its file name; and under them, small, Pack 64's seven for comparison. Handoff `docs/art/HANDOFF-ronin-pack69.md`, as Pack 65's. If the image service refuses a picture, note it, try at most once more asking plainly for the same thing, and go on.
 
 Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
