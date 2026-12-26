@@ -1599,6 +1599,38 @@ Files `masks/mask-halberdier-C.png`, `-D.png`, `masks/mask-heavy-C.png`, `-D.png
 
 Nothing may imitate a known artwork, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
+### Pack 68: Ronin, the balanced road's dawn in three panels: ten ink panels (added 2026-12-26; about US$2.2; candidates; stop if this pack's own spend would pass US$2.60)
+
+**For:** the script, `docs/games/ronin/script.md` ("Draft 2: what he feels at each dawn", the Earth column: three sentences at each stop). Today all three sentences sit on one picture, and the designer, reading them in the game: "given we still have 3 lines even in the earth reading maybe we need more panels for earth or people won't read". So each sentence gets its own picture: the one that exists stays on the sentence it fits, and this pack makes the other two at each of five stops.
+
+**The manner and the rules** are Pack 63's, as Packs 64 and 65 made them: **look at `docs/art/candidates/ronin/story/sheet-63.jpg`, `sheet-64.jpg` and `sheet-65.jpg` and read `docs/art/HANDOFF-ronin-pack65.md` first, and make these exactly as those sessions made theirs** (their references, their wording for the manner). Grey ink wash on warm paper, soft edges fading to the paper, light and airy, at least half bare paper, never a filled rectangle, no engraving-like hatching, figures small and still, no colour, no writing; 1536 x 1024, opaque. **Restraint:** no wound, no blood drawn, no blade entering anyone, no face in pain; a man who has fallen is a still shape at a distance. The ronin as he is now: an older man in a wide straw hat and plain dark robes, **one sword in one scabbard**, its blade with a katana's gentle curve. Avoid close-ups of a hand on a hilt. Nobody is watching the session and nothing waits for a pick: make each picture once, and again only where one plainly fails the manner or the restraint (at most two again in the whole pack).
+
+**The balanced road is neither proud nor ashamed:** a painter who is also a swordsman, calm, a little surprised at himself. These pictures are quieter than the mercy and vengeance rows, and each must differ at a glance from the pictures its stop already has (`forest-*.jpg`, `pass-*.jpg`, `down-*.jpg`, `gate-*.jpg`, `theatre-*.jpg` in the same folder).
+
+**The forest** (the existing `forest-earth-1` becomes the second panel):
+- `forest-earth-2`, the first panel, over "Twenty years of silence, and the sword answered before I did.": among the bamboo in the rain, he stands alone looking down at the bare sword held low in his hand, as a man looks at something he did not expect to find there; a strip of cloth wrapping lies at his feet.
+- `forest-earth-3`, the last panel, over "It was good to hold it again, and terrible to use it. Both are true.": he sits on a fallen trunk, the sheathed sword across his knees and both hands resting on it, his head bowed; the first light comes through the bamboo.
+
+**The pass** (the existing `pass-earth-1` becomes the last panel):
+- `pass-earth-2`, the first panel, over "They put the lanterns out. A man fights by what he hears, then.": the mountain path in snow and dark, the stone lanterns along it unlit; he stands still with his head tilted, listening; the shapes of men are barely there in the blowing snow.
+- `pass-earth-3`, the second panel, over "One of them cut the way I once did. Something in it was familiar.": two small figures face each other across the snow path in the same low stance, each with his sword carried back over the shoulder at the same angle, like a man and his reflection: the ronin in his wide hat, and a swordsman.
+
+**The road down** (the existing `down-earth-1` becomes the first panel):
+- `down-earth-2`, the second panel, over "The brush by day, the sword by night. I had not thought to be both men again.": he sits on a rock beside the mountain path with a sheet of paper on his knee and a brush in his hand; the sheathed sword lies on the rock beside him.
+- `down-earth-3`, the last panel, over "Perhaps I always was.": seen from behind and small, he walks down the winding path toward the lit village in the valley, the sword at his belt and a brush case slung at his back.
+
+**The city gate** (the existing `gate-earth-1` becomes the last panel):
+- `gate-earth-2`, the first panel, over "I marched out through this gate under banners. The same watch-fires burn against me now.": the road up to the gate lined with tall bare banner poles, no banners on them; he walks it alone toward the gate, watch-fires burning along the top of the wall.
+- `gate-earth-3`, the second panel, over "They held it in a column, shoulder to shoulder. Whoever drilled them knew his work.": the gateway filled by a column of spearmen standing shoulder to shoulder, their spears level in one neat line; he faces them, small, his sword still sheathed.
+
+**The theatre** (the existing `theatre-earth-1` becomes the last panel):
+- `theatre-earth-2`, the first panel, over "A playhouse. They came at me from behind lit paper, and I knew each one by his shadow first.": he stands on the stage facing the wall of lit paper screens; on the paper, the shadows of several armed men wait behind it.
+- `theatre-earth-3`, the second panel, over "A shadow is a brushstroke someone else has made.": he stands before one lit screen with his sword sheathed, looking at a single man's shadow on the paper as one looks at a painting; his own shadow falls on the paper beside it.
+
+**Where they go:** `docs/art/candidates/ronin/story/` as JPEG at quality 88 only (no PNGs in the repo). **Sheet `docs/art/candidates/ronin/story/sheet-68.jpg`:** one row a stop on a dark ground, its three earth panels in their panel order (the existing one in its place), each with its file name. Handoff `docs/art/HANDOFF-ronin-pack68.md`, as Pack 65's: what was made, what was refused, which pictures fail the manner or the restraint and why, and what you spent. If the image service refuses a picture, note it, try at most once more asking plainly for the same thing, and go on.
+
+Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
