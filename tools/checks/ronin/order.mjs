@@ -63,7 +63,7 @@ const install = (g, exact) => g.ev((exact) => {
 }, exact);
 
 export async function open(t, { exact = true, seed = 1, w = 844, h = 390 } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, raw: SAVE, seed, root: ROOT }); await install(g, exact); await g.frames(20); return g;
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw: SAVE, seed, root: ROOT }); await install(g, exact); await g.frames(20); return g;
 }
 export const arm = (g, script, bot) => g.ev(([script, bot]) => Object.assign(window.__ord, { on: true, f: 0, script, log: [], ev: {}, st: null, tap: null, bot, k: 0, n: { bt: 0, p2: 0 } }), [script, bot]).then(() => null);
 export const reap = (g) => g.ev(() => { const O = window.__ord, E = window.__engine, S = E.game.scenes.play.state; O.on = false;

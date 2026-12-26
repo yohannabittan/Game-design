@@ -5,7 +5,7 @@ export const OPEN = { lessonDone: true, dawnSeen: true, linesSeen: [1, 2, 3, 4, 
   friends: { stars: 0, enjoy: [], spoil: [], again: '', offers: 2, refused: 0, answered: false, seen: true } };
 export const SIZES = [['874', 874, 402, { top: 0, left: 62, right: 62, bottom: 20 }], ['844', 844, 390, null], ['667', 667, 375, null]];
 export async function sized(t, w, h, safe, data = OPEN, v = 15) {
-  const g = await t.boot({ slug: 'ronin', w, h, raw: { __v: v, data } });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw: { __v: v, data } });
   if (safe) await P(g, () => { E._safe = arg; return 1; }, safe);
   await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600); await g.frames(5); return g;
 }

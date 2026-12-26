@@ -34,7 +34,7 @@ export default async function (t) {
     const rows = (await P(g, () => S.dawn.boxes.slice(-2))), GYc = await P(g, () => T.stage.ground), name = (await P(g, () => S.dawn.boxes))[3];
     t.ok('void\'s line (two rows at this width) stands between its name and the roofline, clear of both', rows.length === 2 && rows[0][1] > name[3] && rows.every((r) => r[3] < GYc - 3) && rows[1][3] < GYc - 3, JSON.stringify({ rows, GYc, name }));
     t.eq('the four lines', await P(g, () => geo.POWER_LINE), { blood: 'THE BLADE DRINKS.', light: 'THE LIGHT GOES BEFORE YOU.', fire: 'IT IS NEVER FULL.', void: 'NOTHING STANDS AGAINST NOTHING.' });
-    const o = await t.boot({ slug: 'ronin', raw: { __v: 9, data: { lessonDone: true, impact: true, nights: { 3: { best: 900, seals: { fire: 'fire', void: 'wind' } } } } } });
+    const o = await t.boot({ lean: true, slug: 'ronin', raw: { __v: 9, data: { lessonDone: true, impact: true, nights: { 3: { best: 900, seals: { fire: 'fire', void: 'wind' } } } } } });
     await o.ev(() => { window.__engine.setScene('play'); }); await o.frames(2);
     t.eq('a save from before (v0.27): its fire seal opens nothing; no power is on when a night starts', await P(o, () => geo.power().on), { blood: false, fire: false, light: false, void: false });
   }
@@ -44,7 +44,7 @@ export default async function (t) {
   const blow = (g, dx) => P(g, () => { S.inv = 0; const b = geo.spawn({ kit: 'slash', s: arg < 0 ? -1 : 1 }); b.x = 437 + arg; b.speed = 0; b.gt = 99; b.state = 'tell'; b.wt = T.attacks[b.atk].wind; b.st = b.wt - 0.2; return b.id; }, dx);
   for (const [w, h] of [[844, 390], [667, 375]]) {
     for (const had of [1, 2]) {
-      const g = await duel(t, { w, h }); await quiet(g);
+      const g = await duel(t, { lean: true, w, h }); await quiet(g);
       await P(g, () => { S.lives = arg; return 1; }, had);
       t.ok(`${w}x${h}: ${had} heart(s): a real cut reaches BLOOD`, await toBlood(g));
       const k = await P(g, () => ({ lives: S.lives, fly: geo.power().fly, given: geo.power().given, over: S.over }));

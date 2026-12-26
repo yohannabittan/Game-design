@@ -7,7 +7,7 @@ const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.s
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const tapR = (g, r) => g.tap(...mid(r));
 const night = async (t, w, h, waves = true) => {
-  const g = await t.boot({ slug: 'ronin', w, h });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h });
   await g.ev((waves) => { const E = window.__engine; E.save.set('lessonDone', true); E.setScene('play'); const S = E.game.scenes.play.state; S.inv = 1e9; if (!waves) { S.waves = []; S.pending = []; } }, waves);
   await g.frames(2);
   return g;

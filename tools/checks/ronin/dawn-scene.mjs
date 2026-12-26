@@ -9,7 +9,7 @@ const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.s
 const PRESENT = ['katana-wrapped', 'katana-sheathed', 'ronin-regard'];
 
 async function open(t, { w = 844, h = 390, save, raw, block } = {}) { // block: paintings refused
-  const g = await t.boot({ slug: 'ronin', w, h, save, raw });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, save, raw });
   if (block) { await g.page.route(`**/assets/{${block.join(',')}}.webp`, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
   await g.frames(10);
@@ -175,7 +175,7 @@ export default async function (t) {
   t.ok('captions off: none, and TWENTY YEARS AGO alone before the first panel', off.words != null && off.words < off.panels[0].at && off.panels.every((p) => !p.cap), JSON.stringify(off));
   // 8: the title shows RONIN and "tap to begin" and no number, on a save that holds a best bullet time
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    g = await t.boot({ slug: 'ronin', w, h, save: { bestBT: 7, lessonDone: true } });
+    g = await t.boot({ lean: true, slug: 'ronin', w, h, save: { bestBT: 7, lessonDone: true } });
     await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
     await g.frames(5);
     const said = await g.ev(() => {
@@ -189,7 +189,7 @@ export default async function (t) {
   // rise (92 units: the painting's top stands 26 below the screen's top, so 118 px down at the settled dawn). The top rows hold painting or sky, not a
   // black bar; and no row in the band the painting's top crosses differs from the one above it in the way a layer's edge does.
   for (const n of [2, 3]) {
-    const g = await t.boot({ slug: 'ronin', w: 874, h: 402, save: { lessonDone: true } });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 874, h: 402, save: { lessonDone: true } });
     await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
     await g.ev((n) => { const E = window.__engine, P = E.game.scenes.play; P.geo.pickNight(n); E.setScene('play'); const S = P.state; S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; }, n);
     await g.frames(20);
@@ -208,4 +208,40 @@ export default async function (t) {
     t.ok(`night ${n} at 874x402, settled dawn: no layer edge across the rows the painting's top crosses (largest row-to-row step ${m.step.toFixed(1)} at y ${Math.round(m.at)})`, m.step < (n === 2 ? 12 : 2), JSON.stringify(m)); // v0.33: the forest's top piece paints bamboo leaves through the sampled fog (step 11.0 at y 108, ten rows above the edge, no edge: tops.mjs measures the join), so night 2's limit is 12
     await g.close();
   }
+
+  // a waiting panel under a held finger and a drag; a reload mid-scene; a tap begun in the sheathe; taps kept up after a later dawn
+  g = await open(t);
+  await clear1(g);
+  const waiting = () => g.until(() => { const q = window.__engine.game.scenes.play.geo.scene(); return q && q.wait && q.wait.u > 0.05; }, 900);
+  t.ok('a first panel waits', await waiting());
+  const first = (await sc(g)).wait.i;
+  await g.down(420, 200); await g.frames(90); await g.up(420, 200); await g.frames(2);
+  await g.stroke(200, 200, [[0, 0, 0], [8, 300, 20]]); await g.frames(2);
+  s = await sc(g);
+  t.ok('a finger held 1.5 s and lifted, and a drag, turn no panel', !!s.wait && s.wait.i === first, JSON.stringify(s.wait));
+  const mid = await g.ev(() => JSON.parse(JSON.stringify(window.__engine.save.data)));
+  for (let i = 0; i < 3000; i++) { s = await sc(g); if (s.t > s.cues.face) break; if (s.wait && s.wait.u > 0.2) await g.tap(420, 200); else await g.frames(4); }
+  await g.until(() => { const q = window.__engine.game.scenes.play.geo.scene(); return q.t > q.cues.end - 0.3; }, 3000);
+  await g.down(420, 200); await g.until(() => window.__engine.game.scenes.play.geo.scene().done, 120); await g.frames(4); await g.up(420, 200); await g.frames(2);
+  t.ok('a tap begun in the untouchable sheathe and lifted just after the scene does not skip the dawn after it', !(await P(g, () => !!S.dawn.skip)));
+  t.eq('no console errors (held, dragged, sheathe)', g.errors(), []);
+  await g.close();
+  g = await open(t, { raw: { __v: 999, data: mid } });
+  await clear1(g);
+  t.ok('reloaded mid-scene, the next won night 1 tells the whole scene again, from its first panel', (await waiting()) && !(await sc(g)).short && (await sc(g)).wait.i === first);
+  await g.close();
+  // v0.28.1: "again" wakes no later with a thumb tapping on than with none
+  g = await open(t);
+  const wakeAfter = async (keep) => {
+    await P(g, () => { E.save.set('lessonDone', true); geo.pickNight(2); E.setScene('play'); return 1; }); await g.frames(3);
+    await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = []; S.shots = []; S.clock = 0.01; S.line = null; return 1; });
+    await g.until(() => { const S = window.__engine.game.scenes.play.state; return S.dawn && S.dawn.t > window.__engine.game.TUNING.dawn.lock + 0.2; }, 600);
+    await g.tap(g.w * 0.5, g.h * 0.5); let n = 0;
+    for (; n < 240; n += 4) { if (await P(g, () => S.over && S.now - S.overAt > T.over.wait)) break; if (keep) await g.tap(g.w * (n % 8 ? 0.3 : 0.65), g.h * 0.5); else await g.frames(3); await g.frames(1); }
+    return { n, skip: await P(g, () => !!S.dawn.skip) };
+  };
+  const calm = await wakeAfter(false), busy = await wakeAfter(true);
+  t.ok('taps kept up after a dawn: "again" wakes no later than with no taps', calm.skip && busy.skip && calm.n < 240 && busy.n <= calm.n + 4, JSON.stringify({ calm, busy }));
+  t.eq('no console errors (taps kept up)', g.errors(), []);
+  await g.close();
 }

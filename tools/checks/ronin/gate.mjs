@@ -22,7 +22,7 @@ async function night(g, n, waves = false) {
   await g.frames(2);
 }
 async function open(t, { w = 844, h = 390, raw, block = false } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, raw });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw });
   if (block) { await g.page.route('**/assets/gate-{back,mid,ground}.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   await ready(g); return g;
 }
@@ -52,6 +52,7 @@ export async function botNight(g, n) {
   await night(g, n, true);
   return g.ev(() => {
     const E = window.__engine, P = E.game.scenes.play, R = window.__replay, G = P.geo; let st = null;
+    window.__noDraw = true; // a lean boot paints none of these frames
     for (let i = 0; i < 7000; i++) {
       const S = P.state; if (S.dawn) break;
       if (st) { st.k++; R.fire('move', st.x, Math.round(st.y + st.k * 22 * P.view.s), 7); if (st.k === 5) { R.fire('up', st.x, Math.round(st.y + 110 * P.view.s), 7); st = null; } }
@@ -61,13 +62,11 @@ export async function botNight(g, n) {
       }
       R.frame([]);
     }
+    window.__noDraw = false; R.frame([]);
     const S = P.state; return { n: S.night.id, bal: S.bal, kills: S.kills, home: S.disarms, lives: S.lives, dawn: !!S.dawn };
   });
 }
-// measured on ronin-v57 (git HEAD before this build) with botNight, 844x390
-// v0.43 retook nights 2 to 4 once, with the night's time counted in ticks of 1/3600 s (they now agree with palace.mjs's); before: 2: bal -52, kills 58, home 3; 3: -56, 66, 5; 4: -71, 76, 3 (all lives 3)
-const V57 = { 1: { n: 1, bal: 10, kills: 46, home: 5, lives: 3, dawn: true }, 2: { n: 2, bal: -53, kills: 59, home: 3, lives: 3, dawn: true }, // v0.38 moved night 2 on purpose (once SWORD gives the second button, a thrower on the bough under it cannot be struck): was bal -55, kills 59, home 2, lives 3 // v0.32 moved nights 1, 3 and 4 on purpose (arrivals outside reach, the breath after bullet time, one more thrower a wave): these are v0.32's own results, a pin against later change
-  3: { n: 3, bal: -58, kills: 68, home: 5, lives: 3, dawn: true }, 4: { n: 4, bal: -65, kills: 74, home: 5, lives: 3, dawn: true } }; // v0.39 moved night 4 on purpose (a walking man is judged on the walking painting drawn, walk2 and walk3 among them, never his guard): was bal -65, kills 74, home 5. // v0.37 moved nights 3 and 4 on purpose (a stroke through a thrower's kunai in his fist disarms him instead of bouncing; a man up high under the shuriken's button cannot be struck): were 3: bal -62, kills 68, home 3, lives 3; 4: bal -75, kills 77, home 2, lives 2. // v0.32.1 moved night 4 on purpose (the heavy's and armoured samurai's guard is hand, a stroke into their body waits for it): was bal -80, kills 79, home 0
+// (nights 1 to 5 played by botNight are pinned in palace.mjs)
 
 export default async function (t) {
   // 1. the road: the fifth stop open after a seal on night 4, with 門 and GATE; without one a small unlit moon a tap leaves alone; nights 1 to 4
@@ -231,14 +230,6 @@ export default async function (t) {
     }
     t.ok(`${w}x${h}: rimmed before the left wall, the footing and on the bank; black on the doorway's light, unrimmed; unrimmed in the middle`,
       r.wall.zone === 1 && r.wall.pale > 40 && r.footing.zone === 1 && r.footing.pale > 40 && r.bank.zone === 1 && r.bank.pale > 15 && r.doorway.zone === 0 && r.doorway.black > 1500 && r.middle.zone === 0, JSON.stringify(r));
-    await g.close();
-  }
-
-  // 8. nights 1 to 4, each played by the same strokes (botNight), end as they did on ronin-v57
-  {
-    const g = await open(t, { raw: SAVE(true) }), got = {};
-    for (const n of [1, 2, 3, 4]) got[n] = await botNight(g, n);
-    t.eq('nights 1 to 4 played by the same strokes end with the same number, kills, sent home and hearts as pinned (v57 until v0.32 moved them on purpose)', got, V57);
     await g.close();
   }
 }

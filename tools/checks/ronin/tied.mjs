@@ -11,7 +11,7 @@ const scr = (i, j) => [AT[i][0] + 74 + 48 * j, AT[i][1] - 80];
 const R = (g) => P(g, () => J.road());
 const M = (g) => P(g, () => J.mems());
 const ready = (g) => g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
-async function open(t, { w = 844, h = 390, save }) { const g = await t.boot({ slug: 'ronin', w, h, save }); await ready(g); await g.frames(10); await g.tap(w / 2, h / 2); await g.frames(40); return g; }
+async function open(t, { w = 844, h = 390, save }) { const g = await t.boot({ lean: true, slug: 'ronin', w, h, save }); await ready(g); await g.frames(10); await g.tap(w / 2, h / 2); await g.frames(40); return g; }
 const toPx = async (g, p) => [(p[0] - (await R(g)).off) * g.h / 402, p[1] * g.h / 402];
 const drag = async (g, dx) => { await g.stroke(g.w / 2, g.h * 0.15, [[0, 0, 0], [20, dx, 0], [32, dx, 0]]); await g.frames(70); };
 const ends = async (g, to) => { for (let k = 0; k < 6; k++) await drag(g, to === 'left' ? g.w * 0.8 : -g.w * 0.8); };

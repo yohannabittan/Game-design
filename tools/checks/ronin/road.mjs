@@ -13,7 +13,7 @@ const k = (h) => h / 402;
 const moon = async (g, i) => { const r = await R(g); return [(AT[i][0] - r.off) * k(g.h), (AT[i][1] - 98) * k(g.h)]; };
 const ready = (g) => g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
 const V7 = { __v: 7, data: { lessonDone: true, dawnSeen: true, last: 1, nights: { 1: { best: 1200, seals: { fire: 'sword', void: 'wind' } }, 3: { best: 0, seals: { earth: 'earth' } } } } };
-async function open(t, w, h, raw = V7) { const g = await t.boot({ slug: 'ronin', w, h, raw }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30); return g; }
+async function open(t, w, h, raw = V7) { const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30); return g; }
 // the night ends: lost (his last heart to a thrower's kunai) or won (the samurai's score); then the dawn's "journey" button
 async function endNight(g, won) {
   await P(g, () => { S.waves = []; S.pending = []; S.fighters = []; S.shots = []; if (arg) { S.score = S.night.samurai; S.clock = 0.02; } else { S.lives = 1; S.inv = 0; } return 1; }, won);
@@ -32,6 +32,8 @@ export default async function (t) {
     let r = await R(g);
     t.ok(`${tag}: the journey is the road, and he stands at night 1's stop`, r.on && !r.bad && r.last === 1 && !r.walk && r.tiles >= 2, JSON.stringify(r));
     t.eq(`${tag}: a version-7 save loads with its nights kept and no painting seen`, await P(g, () => [E.save.get('nights')[1].best, E.save.get('nights')[1].seals.void, E.save.get('roadSeen')]), [1200, 'wind', []]);
+    const stops = await g.ev(() => { const E = window.__engine; return [0, 1, 2, 3, 4, 5, 6].map((i) => E.game.scenes.journey.stopRect(i, E)); });
+    t.ok(`${tag}: every stop's target is 44 px or more each way, none over another`, stops.every((a, i) => a.w >= 44 && a.h >= 44 && stops.every((b, j) => i === j || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h))), JSON.stringify(stops));
     // night 2: one tap, the walk on the road, the scroll keeping him in view, the forest's painting, then the night
     let [x, y] = await moon(g, 1); await g.tap(x, y); await g.frames(1);
     r = await R(g);
@@ -85,7 +87,7 @@ export default async function (t) {
     const stored = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     await g.close();
     // 5: after a reload the paintings seen stay seen; walking back to the forest shows nothing; so does the pass (v0.16.1: its painting was seen when the walk was skipped)
-    g = await t.boot({ slug: 'ronin', w, h, raw: stored }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
+    g = await t.boot({ lean: true, slug: 'ronin', w, h, raw: stored }); await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
     r = await R(g);
     t.ok(`${tag}: after a reload: saved as version 14 (v0.16; v0.19: 11, the marks; v0.29: 12, the smith; v0.30: 13, the duel; v0.44: 14, the friends\' answers), the paintings of the forest, the pass and the road down seen, he stands at night 4`, stored.__v === 15 && JSON.stringify(r.seen) === '[2,3,4]' && r.last === 4, JSON.stringify({ v: stored.__v, r }));
     await drag(g, w * 0.3, h * 0.25, w * 0.6, 16, 10); await g.frames(30); // the forest into view
@@ -192,7 +194,7 @@ export default async function (t) {
 
   // 2: release, a fresh save: night 1 only; the locked stops do nothing to taps
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 8, data: { lessonDone: true } } });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: { __v: 8, data: { lessonDone: true } } });
     await ready(g); await g.ev(() => { window.__engine.channel = 'release'; }); await g.tap(422, 195); await g.frames(30);
     const r = await R(g);
     for (const i of [1, 2]) { const [x, y] = await moon(g, i); await g.tap(x, y); await g.tap(x, y + 60); await g.frames(5); }
@@ -280,7 +282,7 @@ export default async function (t) {
 
   // 7: the scroll's image blocked: the four rooftops, working as before; nothing errors but the blocked request
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const g = await t.boot({ slug: 'ronin', w, h, raw: V7 });
+    const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw: V7 });
     await g.page.route('**/assets/road-scroll.webp', (q) => q.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine);
     await ready(g); await g.tap(w / 2, h / 2); await g.frames(30);
     const r = await R(g);

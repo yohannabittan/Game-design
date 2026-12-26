@@ -10,7 +10,7 @@ import { put, cut, into } from './_kit.mjs';
 const geo = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const ROAD = '**/assets/road-{back,mid,ground}.webp';
 async function open(t, { w = 844, h = 390, n = 4, waves = false, block = false } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h });
   if (block) { await g.page.route(ROAD, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   for (let i = 0; i < 300 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) await g.frames(1);
   if (n) await night(g, n, waves);
@@ -53,7 +53,7 @@ async function arrive(g, arr, s, j) { // spawns one, follows him to his wind-up;
   await geo(g, () => { S.fighters = []; S.shots = []; window.__b = geo.spawn({ kit: 'throw', s: arg[1], arr: arg[0], j: arg[2] }); return 1; }, [arr, s, j]);
   let r = null, perch = null;
   for (let i = 0; i < 900; i++) {
-    await g.frames(1); r = await geo(g, () => { const b = window.__b; return { st: b.state, x: Math.round(b.x), y: Math.round(b.y), hid: geo.hid(b), zone: geo.place().on ? +geo.place().zoneOf(b).toFixed(2) : null }; });
+    await g.frames(1, { quiet: true }); r = await geo(g, () => { const b = window.__b; return { st: b.state, x: Math.round(b.x), y: Math.round(b.y), hid: geo.hid(b), zone: geo.place().on ? +geo.place().zoneOf(b).toFixed(2) : null }; });
     if (r.st === 'cr' && !perch) perch = r;
     if (r.st === 'tell') break;
   }
@@ -104,7 +104,7 @@ export default async function (t) {
           if (!['walkh', 'run', 'cr', 'leap', 'climb'].includes(q.st)) break;
           if (q.st === 'cr' && !perch) { perch = q; const B = await drawnBox(g); if (B) edge = Math.min(B[0], w - B[2], B[1]); }
           if (i % (kit === 'throw' ? 3 : 8) === 0) { const B = await drawnBox(g); if (B) { n++; top = Math.min(top, B[1]); } }
-          await g.frames(1);
+          await g.frames(1, { quiet: true }); // drawnBox renders for itself
         }
         if (kit === 'throw') { res.push({ w, arr, s, top: Math.round(top), edge: Math.round(edge), n, perch: perch && [Math.round(perch.x), Math.round(perch.y)], sts: [...sts] }); if (perch && w === 844) stand.push({ x: perch.x, y: perch.y, surf: await surface(g, perch.x) }); }
         else five.push({ w, kit, arr, s, top: Math.round(top), n, sts: [...sts] });

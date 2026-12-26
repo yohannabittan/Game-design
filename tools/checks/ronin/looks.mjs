@@ -2,11 +2,11 @@
 // each look is worn. Every comparison renders the same instant twice in the page (E._render: nothing steps between) with the looks on and with
 // TUNING.wild.on = 0, so nothing but the looks can differ. Set up directly (and said here): a fresh save, the night picked, the number, the
 // men placed and held, his invulnerability, the screen shake off; every cut is a real stroke. The cost is in the build's report (tools/perf.mjs
-// cannot hold a level), and a stroke's result with the looks on and off is verify-v43-rules.mjs's.
+// cannot hold a level), and a stroke's result with the looks on and off is marks-play.mjs's.
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const LEN = 900; // TUNING.wild.void.beam.len, pinned: how far a beam's light reaches
 async function night(t, bal, o = {}) {
-  const g = await t.boot({ slug: 'ronin', w: o.w || 844, h: o.h || 390 });
+  const g = await t.boot({ lean: true, slug: 'ronin', w: o.w || 844, h: o.h || 390 });
   await g.ev(([id]) => { const E = window.__engine; E.save.set('lessonDone', true); E.game.scenes.play.geo.pickNight(id); E.setScene('play'); }, [o.id || 4]);
   await g.frames(2); await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = arg; return 1; }, bal);
   await g.frames(o.wait || 240); // eased three levels, and FIRE's poses baked (one frame a frame)
@@ -101,7 +101,7 @@ export default async function (t) {
     t.ok('night 1 at -90: no FIRE, no BLOOD, nothing baked', L.wf === 0 && L.wb === 0 && L.rb === 0 && !Object.keys(L.baked).length, JSON.stringify(L));
     await g.close();
     for (const bal of [-90, 110]) {
-      const o = await t.boot({ slug: 'ronin', w: 844, h: 390 });
+      const o = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390 });
       await o.ev(() => { const E = window.__engine; E.save.set('lessonDone', true); E.game.TUNING.wild.on = 0; E.game.scenes.play.geo.pickNight(4); E.setScene('play'); });
       await o.frames(2); await P(o, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = arg; return 1; }, bal); await o.frames(200); await stroke(o, [600, 140], [700, 300]); await o.frames(4);
       const z = await P(o, () => geo.looks());

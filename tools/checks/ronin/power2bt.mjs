@@ -1,7 +1,7 @@
 // v0.41 (prd-v0.41 item 6, acceptance 5 to 8): the second button in bullet time. Real taps (a thumb down and up on the button), real strokes,
 // the real E key. Set up directly (and said here): the save, the night picked, the waves off where men are placed, a side's path his and its
 // filling full, the shuriken full, men placed, the invulnerability. Stage units unless said.
-import { night, p2, tapP2, tapShu, key, fill, man, marks, flick, line, put, rect2 } from './_verify-v67-kit.mjs';
+import { night, p2, tapP2, tapShu, key, fill, man, marks, flick, line, put, rect2 } from './_p2-kit.mjs';
 
 const open = async (g) => { await g.S(() => { S.focus = 1; return 1; }); await g.frames(2); await tapShu(g); await g.until(() => { const p = window.__engine.game.scenes.play.state.pk; return p && p.ph === 'draw'; }, 120); };
 const pk = (g) => g.S(() => ({ ph: S.pk && S.pk.ph, t: S.pk && S.pk.t, marks: S.pk ? S.pk.marks.length : -1, ts: S.ts, limit: S.pk && S.pk.limit }));

@@ -12,7 +12,7 @@ const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.s
 const space = async (g) => { await g.page.keyboard.down(' '); await g.frames(1); await g.page.keyboard.up(' '); await g.frames(1); };
 const drawing = () => { const p = window.__engine.game.scenes.play.state.pk; return !!p && p.ph === 'draw'; };
 async function open(t, { w = 844, h = 390, n = 4, waves = false, sword = null } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h });
   for (let i = 0; i < 300 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) await g.frames(1);
   await g.ev(([n, waves, sword]) => { const E = window.__engine, P = E.game.scenes.play; E.save.set('lessonDone', true); E.save.set('linesSeen', [1, 2, 3, 4]); E.save.set('crestSeen', true); E.save.set('untouchedSeen', true); E.save.set('bloodlessSeen', true);
     if (sword) { E.save.set('nights', { 3: { seals: { void: 'wind' } } }); E.save.set('wear', { sword }); } // the save that opens the practice sword (WIND on one night) and wears it, set directly
@@ -285,7 +285,7 @@ export default async function (t) {
   {
     const ALL = ['parry', 'white', 'plate', 'body', 'tap', 'sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap'];
     const raw = { __v: 13, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: true, memGlow: [], untouchedSeen: true, bloodlessSeen: true, wear: { sword: 'w0' }, nights: { 3: { best: 5, seals: { void: 'wind' } } }, last: 4, duels: {}, duelSeen: ALL } };
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw });
     const D = () => P(g, () => { const d = geo.duel(); if (d) delete d.log; return d; });
     const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
     const waitWin = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && !d.open && d.ph === 'swing' && d.toBlow > 0.12; }, 900);
@@ -398,7 +398,7 @@ export default async function (t) {
   // directly (w0 open by WIND on night 3 and worn, no duel seen), the duel entered with setScene('play', { duel: true }) as its stop does.
   for (const [w, h] of [[874, 402], [844, 390], [667, 375]]) {
     const raw = { __v: 13, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3, 4], linesSeen: [1, 2, 3, 4], crestSeen: true, dawn4Seen: true, memGlow: [], untouchedSeen: true, bloodlessSeen: true, wear: { sword: 'w0' }, nights: { 3: { best: 5, seals: { void: 'wind' } } }, last: 4, duels: {}, duelSeen: [] } };
-    const g = await t.boot({ slug: 'ronin', w, h, raw });
+    const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw });
     const D = () => P(g, () => { const d = geo.duel(); if (d) delete d.log; return d; });
     const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
     const waitWin = () => g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.win && !d.open && d.ph === 'swing' && d.toBlow > 0.12; }, 1500);

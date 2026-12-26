@@ -17,7 +17,7 @@ const saved = (g) => g.ev(() => JSON.stringify(window.__engine.save.data));
 const over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 async function open(t, { w = 844, h = 390, save = { lessonDone: true }, road = true } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, save });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, save });
   await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400); await g.frames(10);
   if (road) { await g.tap(w / 2, h / 2); await g.frames(30); }
   return g;

@@ -23,7 +23,7 @@ const look = (g) => g.ev(() => {
 const at = async (g, tm) => { const t0 = await g.ev(() => window.__engine.time), cur = t0 % 6.2; await g.frames(Math.max(1, Math.round(((tm - cur + 6.2) % 6.2) * 60))); };
 
 async function scene(t, w, h, kind) {
-  const g = await t.boot({ slug: 'ronin', w: 844, h: 390, save: { lessonDone: true, dawnSeen: true } });
+  const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, save: { lessonDone: true, dawnSeen: true } });
   await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600);
   if (kind !== 'title') {
     await g.ev(() => { const E = window.__engine; E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; }); await g.frames(3);

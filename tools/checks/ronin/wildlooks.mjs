@@ -12,7 +12,7 @@ const LOOK = { blood: [{}, -50, -30], fire: [{}, -90, -50], light: [{}, 70, 40],
 const T_FAINT = 0.35; // TUNING.wild.faint, pinned
 const hash = async (g) => createHash('sha1').update(await g.page.screenshot()).digest('hex').slice(0, 12);
 async function night(t, nights, bal, o = {}) {
-  const g = await t.boot({ slug: 'ronin', w: o.w || 844, h: o.h || 390 });
+  const g = await t.boot({ lean: true, slug: 'ronin', w: o.w || 844, h: o.h || 390 });
   await g.ev(([nights, id, on, still]) => { const E = window.__engine, T = E.game.TUNING; E.save.set('lessonDone', true); E.save.set('nights', nights); T.wild.on = on; if (still) for (const k in T.balance.acts) T.balance.acts[k] = 0; E.game.scenes.play.geo.pickNight(id); E.setScene('play'); }, [nights, o.id || 4, o.on ?? 1, !!o.still]);
   await g.frames(2); await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = arg; return 1; }, bal);
   await g.frames(240); // the look eases a level each half second: fire and void are three away; v0.34: and FIRE's poses bake, one frame a frame

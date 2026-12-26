@@ -96,7 +96,7 @@ export function watcher() {
 export default async function (t) {
   // 1: the road at three sizes: the student at the fourth stop, 44 px, clear of its moon, seals and scrolls; a tap reaches the duel; the stop's moon still begins the night
   for (const [w, h] of [[874, 402], [844, 390], [667, 375]]) {
-    const tag = `${w}x${h}`, g = await t.boot({ slug: 'ronin', w, h, raw: v12() });
+    const tag = `${w}x${h}`, g = await t.boot({ lean: true, slug: 'ronin', w, h, raw: v12() });
     await P(g, () => { E.setScene('journey'); return 1; }); await g.until(() => window.__engine.game.scenes.journey.road().on, 600); await g.frames(10);
     const r = await P(g, () => J.duelRect(E)), stop = await P(g, () => J.stopRect(3, E)), seals = await P(g, () => J.sealsRect(3, E));
     const clear = (a, b) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
@@ -117,7 +117,7 @@ export default async function (t) {
   // slowing does nothing; a parry with a mark left throws him back and says AGAIN; the second takes his guard (two in the lessons) and holds him
   // open; there every stroke counts as in the fight and the line names it (MERCY, ARMOUR FIRST, THE END); then the fight; a second try: none
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v12() }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v12() }); await duelFrom(g);
     t.eq('a v12 save loads as the newest version (15) with duels {} and duelSeen [] and nothing lost', await stored(g).then((s) => [s.__v, s.data.duelSeen, s.data.duels['4'].tries, s.data.wear, s.data.nights['3'].seals]), [15, [], 1, { sword: 'e1' }, { void: 'wind' }]);
     let d = await D(g); t.eq('his guard in the lessons: two marks', [d.guard, d.gmax], [2, 2]);
     await g.until(() => { const d = window.__engine.game.scenes.play.geo.duel(); return d.ph === 'rush' && d.t > 0.05; }, 400); d = await D(g);
@@ -164,7 +164,7 @@ export default async function (t) {
 
   // 2b (acceptance 8): a save that passed the lessons under the old rule gets one line at its first try, then never again, and no lessons
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v13(OLD) }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v13(OLD) }); await duelFrom(g);
     let d = await D(g);
     t.ok('the old lessons passed: KNOCK HIS BLADE BACK UNTIL HE BREAKS, at once, and no lesson (his guard 3)', d.word === 'KNOCK HIS BLADE BACK UNTIL HE BREAKS' && d.gmax === 3 && d.seen.guard, JSON.stringify([d.word, d.gmax]));
     t.ok('the line is saved as shown', (await stored(g)).data.duelSeen.includes('guard'));
@@ -178,7 +178,7 @@ export default async function (t) {
   // 3 (acceptance 1): through real strokes: a parry throws him back at least duel.throw and opens nothing while a mark is left; the parry that
   // takes the last breaks him; three strokes in the break each count; a fourth does nothing; then his guard is whole and he crosses
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
     await P(g, () => { window.__vib = []; navigator.vibrate = (ms) => { window.__vib.push(ms); return true; }; return geo.duelSet({ plan: ['chop', 'chop', 'chop', 'chop'], inv: 99, guard: 3 }); }); // three marks left (set directly); the phone's buzz recorded
     const Q = (await D(g)).Q, throws = [];
     for (let k = 0; k < 2; k++) {
@@ -211,7 +211,7 @@ export default async function (t) {
 
   // 4: the fight's other rules (lessons passed): a stroke at his body while he is not open; the plates in a break; armour first; the feint; knives
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
     await P(g, () => geo.duelSet({ plan: [], inv: 99 }));
     await g.until(() => window.__engine.game.scenes.play.geo.duel().ph === 'idle', 200);
     let d = await D(g); const b = mix([d.body[0], d.body[1]], [d.body[2], d.body[3]], 0.6);
@@ -255,7 +255,7 @@ export default async function (t) {
 
   // 5: the shuriken breaks his guard at once; a blow landed gives no mark back (v0.35.1); the stages and the second stage's first new move shown alone
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v13(['parry', 'white', 'plate', 'body', 'tap', 'sweep', 'guard']) }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v13(['parry', 'white', 'plate', 'body', 'tap', 'sweep', 'guard']) }); await duelFrom(g);
     await P(g, () => geo.duelSet({ plan: ['chop', 'chop', 'chop'] }));
     await parry(g); let d = await D(g); const g1 = d.guard;
     await g.until(() => window.__engine.game.scenes.play.geo.duel().ph === 'back', 300); d = await D(g);
@@ -279,7 +279,7 @@ export default async function (t) {
 
   // 6: the ends: spared, he falls, lost; the road's marks; the export's breaks; AGAIN at once; a finished duel takes no pause
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
     await P(g, () => { S.duel.white = 34; return 1; }); await P(g, () => geo.duelSet({ guard: 1 })); // white near full, one mark left, directly
     await parry(g); await g.frames(3); await strikeHand(g); let d = await D(g);
     t.eq('white full: he is spared', [d.white, d.over], [36, 'spared']);
@@ -316,7 +316,7 @@ export default async function (t) {
   // shorter than minWind, each begun inside the view; after every break he comes from the other side with the ronin facing him; and a player
   // who never parries loses in under 20 s
   for (const policy of ['white', 'red', 'never']) {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v13(ALL) }); await duelFrom(g);
     const w = watcher(), r = await careful(g, policy, { never: policy === 'never', onFrame: (d) => w.on(d) });
     const sum = JSON.stringify({ end: r.end, secs: r.secs, breaks: r.breaks, hearts: r.hearts, maxStill: w.maxStill, minTell: w.minTell, off: w.off, sides: w.sides.length });
     if (policy === 'never') { t.ok('a player who never parries loses in under 20 s', r.end === 'lost' && r.secs < 20, sum);
@@ -330,7 +330,7 @@ export default async function (t) {
 
   // 8: a night played before and after the duel is judged the same: the same seeded night 4, the same strokes at the same frames, the same result
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: v13(ALL) });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: v13(ALL) });
     const night = async () => {
       await P(g, () => { E.setScene('play'); return 1; }); await g.until(() => window.__engine.game.scenes.play.geo.art().five.spear.ok, 600); await g.frames(2);
       for (let i = 0; i < 24; i++) { await g.frames(25); const y = 200 + (i % 3) * 40, x = i % 2 ? 560 : 314; await line(g, [x - 60, y - 30], [x + 60, y + 30], 4); }
@@ -346,7 +346,7 @@ export default async function (t) {
   // 9 (acceptance 9): at three sizes, a fight played across both sides: his guard's marks, his weapon (his tell) and his fist never under the
   // pause button, the shuriken or the hearts; both men inside the view; the bars at the foot clear of both thumbs' corners
   for (const [w, h] of [[874, 402], [844, 390], [667, 375]]) {
-    const g = await t.boot({ slug: 'ronin', w, h, raw: v13(ALL) }); await duelFrom(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw: v13(ALL) }); await duelFrom(g);
     const L = await P(g, () => { const v = P.view, sc = (x, y) => ({ x: x * v.s + v.ox, y: y * v.s + v.oy }), M = T.duel.bar, n = Math.ceil(T.duel.need / M.per), l = sc(437 - M.mid - (n + 1) * M.gap, M.y), r = sc(437 + M.mid + (n + 1) * M.gap, M.y); return { l, r }; });
     t.ok(`${w}x${h}: the bars at the foot, inside the screen, clear of both thumbs' corners (120 px)`, L.l.x >= 120 && L.r.x <= w - 120 && L.l.y <= h - 14, JSON.stringify(L));
     // every blow kind of every stage it appears in (the first stage that has it, and the last), from both sides, each played out by itself with

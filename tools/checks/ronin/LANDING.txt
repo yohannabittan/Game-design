@@ -1,3 +1,5 @@
+# A check file guards a rule in docs/games/ronin/RULES.md today that no cheaper check guards, and is named for its topic.
+# It is cut when its rule goes or another file holds its case; a verifier's one-off file is folded in or deleted at landing.
 # Ronin's landing set: the check files tools/land.mjs runs at every landing (tools/checks/README.md, "The landing set").
 # One file's name a line, without .mjs; a # starts a comment. Every other file in this folder still runs in the whole
 # suite (land.mjs --full, before a release). Adding a line here is the orchestrator's call: a builder proposes it.
@@ -17,7 +19,7 @@ onethrow
 bullet
 join
 pause
-verify-v67-taps
+p2-taps
 power2
 power2bt
 
@@ -38,8 +40,8 @@ smith
 title
 
 # save and release
-verify-v56-save
-verify-v43-save   # the old-save round trip: a version-10 save and older shapes through every migrate
+save-sword
+save-v10   # the old-save round trip: a version-10 save and older shapes through every migrate
 release
 
 # the newest rules (v0.41) and the newest night
@@ -49,18 +51,18 @@ palace            # whole-night, kept because it guards night 6
 order             # nights in both orders and after other screens, frame for frame against a fresh page
 
 # a night is the same frame for frame whatever came before (v0.43), on nights no other file pins
-verify-v71-order
+order-nights17
 
 # the v0.43 fixes: bullet time's opening, the slow link, the pause upright, the second finger; the scroll card
 fixes43
 turncard
 
 # the friends' kit (v0.44): the feedback card under real taps; old saves into version 14
-verify-v72-card
-verify-v72-save
+card-taps
+save-v13
 
 # the story by road (v0.45): version-14 saves of five shapes into version 15, under real taps
-verify-v74-save
+save-v14
 
 # the red road's look (v0.46): masks placed whole, the same events with the look on and off
 demon46

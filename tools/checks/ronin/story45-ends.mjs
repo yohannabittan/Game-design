@@ -4,6 +4,7 @@
 import { P, OPEN, SIZES, sized, winOn, endOn, rd, toRun, waits, ready, turnAll, duelWin, scene, sceneWaits, mems } from './_story45-kit.mjs';
 import { CONFESSION, FALLEN, ENDS, FIRST, UNWRAP, PAST } from './_story45-words.mjs';
 import * as blows from './duel.mjs';
+import { turn, hide } from './_friends-kit.mjs';
 const rows = (R) => R && R.Q.map((f, i) => [f, R.caps[i]]);
 const again = async (g) => { await g.tapRect(await P(g, () => P.againRect(E))); await g.frames(3); };
 const inside = (g, b) => P(g, () => { const v = P.view, s = E.safe; return arg.filter((q) => v.ox + q[0] * v.s < s.left || v.ox + q[2] * v.s > E.w - s.right || v.oy + q[1] * v.s < s.top || v.oy + q[3] * v.s > E.h - s.bottom); }, b);
@@ -36,6 +37,16 @@ export default async function (t) {
     await g.tapRect(await P(g, () => P.menuRect(E))); await g.frames(10); const M = await mems(g); t.eq(`${how}: his scroll is on the road`, M.list.filter((m) => m.key === 'student').map((m) => [m.got, m.stop]), [[true, 3]]); t.eq('its one reading', M.tells.student, [road]);
     t.eq('no console errors', g.errors(), []); await g.close(); }
   { const g = await sized(t, 844, 390, null, { ...OPEN, last: 4 }); await g.tap(422, 195); await g.frames(30); t.eq('neither yet: the road has no such scroll', (await mems(g)).list.filter((m) => m.out).map((m) => m.key), ['twenty', 'forest', 'pass', 'down', 'gate', 'hall', 'theatre']); await g.close(); }
+
+  // the gate on mercy keeps to the earth panel until the confession is heard, then has its own three
+  { const g = await sized(t, 844, 390, null, { ...OPEN, last: 4 }); await winOn(g, 5, 32); await toRun(g); t.eq('the gate on mercy, no confession: the earth panel', (await rd(g)).Q, ['gate-earth-1']); await turnAll(g, 1); await ready(g);
+    t.eq('his confession heard after', await duelWin(g, 'spared', blows.ALL, blows), 'spared');
+    // held upright on his card, hidden and a second finger on a panel: every panel still turns, one at a time
+    await turn(g, 390, 844); await g.frames(120); await turn(g, 844, 390); t.ok('upright on his card, back: the confession comes', await toRun(g));
+    const i = () => P(g, () => { const R = geo.story().rd; return R.wait ? R.wait.i : -1; }); await turnAll(g, 2); await waits(g); await hide(g, true); await g.frames(3); await hide(g, false); await g.frames(3); t.eq('hidden on the third: no pause, still there', [await P(g, () => !!S.pause), await i()], [false, 2]);
+    await turn(g, 390, 844); await g.tap(195, 400); await g.frames(200); await turn(g, 844, 390); t.eq('upright on the third: still there', await i(), 2);
+    await g.down(300, 200, 1); await g.down(500, 200, 2); await g.frames(2); await g.up(500, 200, 2); await g.up(300, 200, 1); await g.frames(3); await waits(g); t.eq('two fingers: one panel', await i(), 3); await turnAll(g, 4); t.ok('the buttons wake', await ready(g));
+    await winOn(g, 5, 32); await toRun(g); t.eq('the confession heard, on mercy again: its three', (await rd(g)).Q, ['gate-mercy-1', 'gate-mercy-2', 'gate-mercy-3']); t.eq('no console errors', g.errors(), []); await g.close(); }
 
   // 7: the endings, one after another on one save, each at its own size
   { const COUNT = ['2 ENDINGS LEFT TO DISCOVER.', '1 ENDING LEFT TO DISCOVER.', 'ALL THREE ENDINGS FOUND.'], NAME = { mercy: 'THE BRUSH', blood: 'THE MIRROR', earth: 'THE QUESTION' }; let k = 0, data = { ...OPEN, last: 6 };

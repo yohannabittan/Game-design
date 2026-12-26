@@ -39,7 +39,7 @@ const overlap = (b) => { for (let i = 0; i < b.length; i++) for (let j = i + 1; 
 export default async function (t) {
   // 1: night 2, three hearts never lost, one man sent home, nobody fallen: both marks, the first-time lines, nothing overlapping at dawn
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const g = await t.boot({ slug: 'ronin', w, h });
+    const g = await t.boot({ lean: true, slug: 'ronin', w, h });
     await night(g, 2); await home(g);
     const d = await dawn(g); await shot(g, 'both');
     t.ok(`${w}x${h}: night 2, untouched and one sent home by a real stroke: both marks, both first-time lines, saved on night 2`, !d.lost && d.home === 1 && d.kills === 0 && JSON.stringify(d.marks) === '["untouched","bloodless"]' && JSON.stringify(d.fresh) === '["untouched","bloodless"]' && d.saved && d.saved.untouched && d.saved.bloodless, JSON.stringify(d));
@@ -52,7 +52,7 @@ export default async function (t) {
     t.ok(`${w}x${h}: night 2 again with a man cut and a heart lost: no mark this run, both still kept, no first-time line`, !e.lost && e.kills >= 1 && e.lives === 2 && e.marks.length === 0 && e.fresh.length === 0 && e.saved.untouched && e.saved.bloodless, JSON.stringify(e));
     // kept across a reload; a tap on night 2's seals opens the card of the seven (v0.26: no marks' places, no rows)
     const keep = await g.ev(() => localStorage.getItem('game:ronin'));
-    const g2 = await t.boot({ slug: 'ronin', w, h, raw: JSON.parse(keep) });
+    const g2 = await t.boot({ lean: true, slug: 'ronin', w, h, raw: JSON.parse(keep) });
     t.ok(`${w}x${h}: after a reload night 2 keeps both marks; stored as version 15 (v0.45; v0.29: the smith; v0.30: the duel)`, await P(g2, () => { const n = E.save.get('nights', {})[2]; return !!(n && n.marks && n.marks.untouched && n.marks.bloodless); }) && JSON.parse(keep).__v === 15);
     await P(g2, () => { E.save.set('last', 2); E.setScene('journey'); return 1; }); await g2.frames(30);
     const r = await P(g2, () => J.sealsRect(1, E));
@@ -68,7 +68,7 @@ export default async function (t) {
   }
   // 2: night 4, a man cut by a real stroke, no heart lost: untouched only (one CUT and bloodless is gone)
   {
-    const g = await t.boot({ slug: 'ronin' });
+    const g = await t.boot({ lean: true, slug: 'ronin' });
     await night(g, 4); await fell(g); await home(g, -120);
     const d = await dawn(g); await shot(g, 'untouched');
     t.ok('night 4, a man cut and one sent home, no heart lost: untouched only, its line', !d.lost && d.kills >= 1 && JSON.stringify(d.marks) === '["untouched"]' && JSON.stringify(d.fresh) === '["untouched"]', JSON.stringify(d));
@@ -77,7 +77,7 @@ export default async function (t) {
   }
   // night 3, a heart lost to a real blow, one sent home, nobody fallen: bloodless only
   {
-    const g = await t.boot({ slug: 'ronin' });
+    const g = await t.boot({ lean: true, slug: 'ronin' });
     await night(g, 3); const hl = await struck(g); await home(g);
     const d = await dawn(g); await shot(g, 'bloodless');
     t.ok('night 3, a heart lost, one sent home and nobody fallen: bloodless only, its line', hl[1] === 2 && !d.lost && d.struck && JSON.stringify(d.marks) === '["bloodless"]' && JSON.stringify(d.fresh) === '["bloodless"]', JSON.stringify({ hl, d }));
@@ -86,7 +86,7 @@ export default async function (t) {
   }
   // the blood power (v0.27: BLOOD reached by a real butchery from -32 on night 2, its 35): a heart lost, given back, three at the end: not untouched
   {
-    const g = await t.boot({ slug: 'ronin' });
+    const g = await t.boot({ lean: true, slug: 'ronin' });
     await night(g, 2, {}); await P(g, () => { S.bal = -32; return 1; }); await g.frames(70);
     const hl = await struck(g);
     const id = await put(g, { kit: 'throw', dx: 150, tell: 0.05 }), m = await P(g, () => geo.marks(S.fighters.find((e) => e.id === arg)).chest, id);
@@ -100,7 +100,7 @@ export default async function (t) {
   }
   // night 1 never earns bloodless, and the road there has one place; a lost night earns neither
   {
-    const g = await t.boot({ slug: 'ronin' });
+    const g = await t.boot({ lean: true, slug: 'ronin' });
     await night(g, 1); await home(g);
     const d = await dawn(g);
     t.ok('night 1 cleared with no heart lost: untouched, never bloodless', !d.lost && JSON.stringify(d.marks) === '["untouched"]', JSON.stringify(d));
@@ -114,7 +114,7 @@ export default async function (t) {
   // 4: a version-10 save loads with everything kept and no marks; the road and the card draw with none held
   {
     const V10 = { __v: 10, data: { lessonDone: true, dawnSeen: true, roadSeen: [2, 3], memGlow: [], last: 2, nights: { 1: { best: 5, seals: { fire: 'sword' } }, 2: { best: 900, seals: { void: 'light', earth: 'earth' } } } } };
-    const g = await t.boot({ slug: 'ronin', w: 667, h: 375, raw: V10 });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 667, h: 375, raw: V10 });
     await P(g, () => { E.save.set('probe', 1); return 1; });
     const s = await g.ev(() => JSON.parse(localStorage.getItem('game:ronin')));
     t.ok('a version-10 save: nights and seals kept, no marks, no first-time line seen, stored as version 15 (v0.45; v0.29; v0.30)', s.__v === 15 && JSON.stringify(s.data.nights) === JSON.stringify(V10.data.nights) && s.data.untouchedSeen === false && s.data.bloodlessSeen === false && s.data.dawnSeen === true, JSON.stringify(s));

@@ -23,7 +23,7 @@ const WANT = {
 const ready = (g) => g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600);
 
 async function open(t, n, { w = 844, h = 390, block = [], root } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, dpr: 1, root });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, dpr: 1, root });
   if (block.length) { await g.page.route(`**/assets/{${block.join(',')}}.webp`, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   await ready(g);
   await g.ev((n) => { const E = window.__engine; E.save.set('lessonDone', true); E.game.scenes.play.geo.pickNight(n); E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; S.wtimer = 1e9; S.kneel = null; S.inv = 99; }, n);

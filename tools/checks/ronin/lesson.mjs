@@ -7,7 +7,7 @@ import { L, scene, menuReady, toNight1, waitStep, man, cutBody, cutKunai, cutSte
 
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const run = (g) => P(g, () => ({ lives: S.lives, score: S.score, clock: S.clock, focus: S.focus, results: E.ledger.entries.filter((e) => e.k === 'result').length, bestBT: E.save.get('bestBT', 0) }));
-const fresh = async (t, w = 844, h = 390, o = {}) => { const g = await t.boot({ slug: 'ronin', w, h, ...o }); return g; };
+const fresh = async (t, w = 844, h = 390, o = {}) => { const g = await t.boot({ lean: true, slug: 'ronin', w, h, ...o }); return g; };
 
 export default async function (t) {
   // 1: who meets it, the button, skip

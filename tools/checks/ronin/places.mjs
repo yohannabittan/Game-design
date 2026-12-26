@@ -9,7 +9,7 @@ import { put, cut, into } from './_kit.mjs';
 
 const geo = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 async function open(t, { w = 844, h = 390, n = 2, waves = false, block = null, raw } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, raw });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw });
   if (block) { await g.page.route(`**/assets/${block}-*.webp`, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   for (let i = 0; i < 300 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) await g.frames(1);
   if (n) await night(g, n, waves);

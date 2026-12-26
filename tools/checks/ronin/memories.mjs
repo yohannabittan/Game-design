@@ -17,7 +17,7 @@ const M = (g) => P(g, () => J.mems());
 const got = async (g) => (await M(g)).list.filter((m) => m.got).map((m) => m.key);
 const ready = (g) => g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
 async function open(t, { w = 844, h = 390, save = { lessonDone: true }, raw, block } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, save: raw ? undefined : save, raw });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, save: raw ? undefined : save, raw });
   if (block) { await g.page.route(`**/assets/{${block.join(',')}}.webp`, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   await ready(g); await g.frames(10);
   return g;

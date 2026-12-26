@@ -9,7 +9,7 @@ import { put, shape, mid, cut, into, tapStage, tapShu, S } from './_kit.mjs';
 const SIZES = [[874, 402], [844, 390], [667, 375]];
 const SAVE = { lessonDone: true, dawnSeen: true, linesSeen: [1, 2, 3, 4, 5, 6], crestSeen: true, dawn4Seen: true, roadSeen: [2, 3, 4, 5, 6] };
 async function night(t, n, { w = 844, h = 390, waves = false, inv = 99 } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, save: SAVE });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, save: SAVE });
   await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600);
   await g.ev(([n, waves, inv]) => { const E = window.__engine, P = E.game.scenes.play; P.geo.pickNight(n); E.setScene('play'); const S = P.state; if (!waves) { S.waves = []; S.pending = []; S.wtimer = 1e9; } S.kneel = null; S.inv = inv; }, [n, waves, inv]);
   await g.frames(2);
@@ -218,7 +218,7 @@ export default async function (t) {
 
   // 10a. the duel: with the shuriken full a tap in the field starts nothing; a tap on the shuriken slows time and breaks his guard
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw: { __v: 13, data: { ...SAVE, nights: { 3: { best: 5, seals: { void: 'wind' } } }, last: 4, duels: {}, duelSeen: ['parry', 'white', 'plate', 'body', 'tap', 'sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap', 'knifecut', 'guard'] } } });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw: { __v: 13, data: { ...SAVE, nights: { 3: { best: 5, seals: { void: 'wind' } } }, last: 4, duels: {}, duelSeen: ['parry', 'white', 'plate', 'body', 'tap', 'sweep', 'thrust', 'feint', 'knife', 'knife2', 'cross', 'leap', 'knifecut', 'guard'] } } });
     await g.ev(() => { window.__engine.setScene('play', { duel: true }); }); await g.until(() => window.__engine.game.scenes.play.geo.art().five.spear.ok, 600); await g.frames(2);
     await g.ev(() => window.__engine.game.scenes.play.geo.duelSet({ focus: 1, inv: 99, plan: ['chop', 'chop', 'chop'] }));
     await g.until(() => window.__engine.game.scenes.play.geo.duel().ph === 'idle', 300);

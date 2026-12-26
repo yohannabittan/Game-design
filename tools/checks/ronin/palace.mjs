@@ -22,7 +22,7 @@ async function night(g, n, waves = false) {
   await g.frames(2);
 }
 async function open(t, { w = 844, h = 390, raw, block = false } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, raw });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw });
   if (block) { await g.page.route('**/assets/palace-{back,mid,ground}.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   await ready(g); return g;
 }

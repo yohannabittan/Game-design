@@ -2,7 +2,7 @@
 // for T.kill.window after the cut before; the second cut shows an empty third place under his call-out. v0.24.1: a later leg of the same touch
 // must come back within T.kill.near of where he was cut, is given T.kill.windowSame, and cuts no falling body once it has struck a living man.
 import { duel, tapShu } from './_kit.mjs';
-import * as V from './_verify-v46-kit.mjs';
+import * as V from './_scribble-kit.mjs';
 
 const P = (g, fn, arg) => g.ev(`(() => { const P = window.__engine.game.scenes.play, S = P.state, geo = P.geo, T = window.__engine.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const scr = (g, p) => P(g, () => geo.toScreen(arg[0], arg[1]), p);
@@ -14,13 +14,13 @@ async function touch(g, pts, { perFrame = 1, px = 9, keep = false, id = 7 } = {}
     for (let k = 1; k <= n; k++) moves.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
   }
   await g.down(pts[0][0], pts[0][1], id);
-  for (let i = 0; i < moves.length; i++) { if (i % perFrame === 0) await g.frames(1); await g.move(moves[i][0], moves[i][1], id); }
+  for (let i = 0; i < moves.length; i++) { if (i % perFrame === 0) await g.frames(1, { quiet: true }); await g.move(moves[i][0], moves[i][1], id); }
   await g.frames(1);
   if (!keep) { const l = moves.at(-1) || pts[0]; await g.up(l[0], l[1], id); await g.frames(1); }
 }
 // a quiet night (waves off) with one ninja held in his wind-up at dx; the number and calls cleared
 async function one(t, { w = 844, h = 390, night = 4, dx = 150, kit = 'throw', save } = {}) {
-  const g = await duel(t, { w, h, save });
+  const g = await duel(t, { w, h, save, lean: true });
   await P(g, () => { window.__engine.save.set('lessonDone', true); geo.pickNight(arg); window.__engine.setScene('play'); return 1; }, night); await g.frames(2);
   await P(g, () => { S.waves = []; S.pending = []; S.wtimer = 1e9; S.inv = 99; S.bal = 0; S.calls = []; return 1; });
   const id = await P(g, () => { const b = geo.spawn({ kit: arg.kit, s: arg.dx < 0 ? -1 : 1 }); b.x = T.stage.ronin + arg.dx; b.speed = 0; b.gt = 99; b.held = true; b.state = 'tell'; b.wt = 100; b.st = 5; return b.id; }, { kit, dx });
@@ -33,7 +33,7 @@ const state = (g) => P(g, () => ({ bal: S.bal, score: S.score, kills: S.kills, c
 export default async function (t) {
   // literals from ronin-v43: zig-zag touches over night 4's first waves, across the living men on each side (turns, never back over a falling body)
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390 });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390 });
     await g.ev(() => { const E = window.__engine; E.save.set('lessonDone', true); E.game.scenes.play.geo.pickNight(4); E.setScene('play'); }); await g.frames(2);
     await P(g, () => { S.inv = 1e9; return 1; }); // he cannot be hurt, so every touch is made
     const seen = [];
@@ -242,7 +242,7 @@ export default async function (t) {
 
   // bullet time: a zig-zag inside one line is one mark; three lines across one man still butcher
   {
-    const g = await duel(t, {});
+    const g = await duel(t, { lean: true });
     const ids = [], ms = [];
     for (const dx of [-170, 170]) { const id = await P(g, () => { const b = geo.spawn({ kit: 'throw', s: arg < 0 ? -1 : 1 }); b.x = T.stage.ronin + arg; b.speed = 0; b.gt = 99; b.held = true; b.state = 'tell'; b.wt = 100; b.st = 5; return b.id; }, dx); ids.push(id); }
     await g.frames(2);

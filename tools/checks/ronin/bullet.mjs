@@ -8,7 +8,7 @@ const reach = (ph) => `() => { const p = window.__engine.game.scenes.play.state.
 
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const g = await duel(t, { w, h });
+    const g = await duel(t, { lean: true, w, h });
     for (let i = 0; i < 6; i++) {
       const id = await put(g, { kit: 'throw', dx: i % 2 ? -150 : 150 });
       await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90);
@@ -52,7 +52,7 @@ export default async function (t) {
 
   // the replay: three caught mid-stride, one stroke through all three bodies (below their hands); nothing resolves until the time ends; then the
   // full-speed replay, the sheathe and click, the fall
-  const g = await duel(t, {});
+  const g = await duel(t, { lean: true });
   const ids = [await put(g, { kit: 'throw', dx: -130 }), await put(g, { kit: 'throw', dx: 110 }), await put(g, { kit: 'throw', dx: 220 })];
   await S(g, (S) => { S.focus = 1; return true; });
   await tapShu(g); // v0.37: the shuriken is the button

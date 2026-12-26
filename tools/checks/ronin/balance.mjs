@@ -17,7 +17,7 @@ const toDawn = async (g) => { await P(g, () => { S.fighters = []; S.clock = 0.01
 export default async function (t) {
   // 1: real strokes: a man cut through moves the number down by his cut's kind, in red with its ticks; a man sent home +2, pale, two ticks
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const g = await duel(t, { w, h });
+    const g = await duel(t, { lean: true, w, h });
     const id = await put(g, { kit: 'slash', dx: 110 });
     await cut(g, mid(await shape(g, id, 'body')), Math.PI / 2, 90); await g.frames(4);
     const k = await P(g, () => ({ bal: S.bal, calls: geo.calls(), acts: T.balance.acts, kills: S.kills }));
@@ -32,7 +32,7 @@ export default async function (t) {
   }
   // 2: the table, the nights' numbers, a parry once a man, a CUT counting at any depth
   {
-    const g = await duel(t, {}); await noLesson(g);
+    const g = await duel(t, { lean: true }); await noLesson(g);
     t.eq('the acts (v0.11; v0.12: MARKED nothing): sent home +2, parry +1, CUT -1, BEHEADED -2, BUTCHERED -3, a kunai cut nothing', await P(g, () => T.balance.acts), { disarm: 2, parry: 1, mark: 0, cut: -1, behead: -2, butcher: -3, deflect: 0 });
     t.eq('each night\'s three numbers, each side its own (v0.27; was one set for both)', await P(g, () => geo.NIGHTS.map((n) => n.lv)), [{ fire: null, void: [15, 40, 80] }, { fire: [15, 35, 65], void: [20, 45, 85] }, { fire: [15, 35, 70], void: [20, 50, 90] }, { fire: [20, 45, 80], void: [30, 65, 105] }, { fire: [25, 55, 95], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }, { fire: [25, 55, 100], void: [25, 55, 90] }]); // v0.31: the fifth night's; v0.42: the seventh's, as the sixth's
     await quiet(g, 2, OPEN); // v0.27: night 2 (night 1 has no red side now)
@@ -54,13 +54,13 @@ export default async function (t) {
   }
   // 3: the level against each night's three numbers, exactly (one below a number is the level beneath)
   {
-    const g = await duel(t, {});
+    const g = await duel(t, { lean: true });
     const r = await P(g, () => geo.NIGHTS.map((N) => [...N.lv.void.flatMap((n) => [n - 1, n].map((b) => geo.levelOf(b, N.id))), ...(N.lv.fire || []).flatMap((n) => [-(n - 1), -n].map((b) => geo.levelOf(b, N.id)))]));
     t.eq('levels at each number and one below, each side on its own numbers, on the seven nights (night 1: no red side; v0.31: the gate\'s; v0.36: the palace\'s; v0.42: the theatre\'s)', r, [[0, 1, 1, 2, 2, 3], ...[2, 3, 4, 5, 6, 7].map(() => [0, 1, 1, 2, 2, 3, 0, -1, -1, -2, -2, -3])]);
   }
   // 4: v0.27, nothing locked (v0.10 to v0.26 opened the deeper levels by seals held: changed to the new truth): fresh, one seal or three, every level opens
   {
-    const g = await duel(t, {}); await noLesson(g);
+    const g = await duel(t, { lean: true }); await noLesson(g);
     const at = async (nights, b) => { await quiet(g, 4, nights); await P(g, () => { S.bal = arg; return 1; }, b); await g.frames(110); return P(g, () => ({ level: geo.balance().level, lv: +S.lv.toFixed(2) })); };
     const one = { 2: { seals: { fire: 'sword' } } }, three = { 1: { seals: { fire: 'sword', void: 'wind' } }, 2: { seals: { fire: 'blood' } }, 3: { seals: { fire: 'sword' } } };
     const r = [await at({}, -90), await at({}, 110), await at(one, -90), await at(one, 110), await at(three, -90), await at(three, 110)];
@@ -71,7 +71,7 @@ export default async function (t) {
   }
   // 5: his look eases, is under way before the first number, and a night that reaches blood and turns ends white with no red on him
   {
-    const g = await duel(t, {}); await noLesson(g); await quiet(g, 4, OPEN);
+    const g = await duel(t, { lean: true }); await noLesson(g); await quiet(g, 4, OPEN);
     await P(g, () => { S.bal = -10; return 1; }); await g.frames(90);
     const pre = await P(g, () => geo.balance());
     t.ok('at -10 on night 4 (first number 20) his look is already part way toward fire, and no level is named', pre.level === 0 && pre.lv < -0.15 && pre.lv > -0.5 && pre.name === null, JSON.stringify(pre));
@@ -92,7 +92,7 @@ export default async function (t) {
   }
   // 6: a deeper seal replaces a shallower, never the reverse; a cleared night brushed whole at score 0; a lost night none, and part brushed
   {
-    const g = await duel(t, {}); await noLesson(g);
+    const g = await duel(t, { lean: true }); await noLesson(g);
     await quiet(g, 3, { 1: { seals: { fire: 'sword' } }, 3: { seals: { void: 'light', fire: 'sword' } } });
     await P(g, () => { S.bal = -40; S.score = 0; return 1; }); await toDawn(g);
     const a = await P(g, () => ({ seals: E.save.get('nights', {})[3].seals, strokes: S.dawn.strokes, n: S.dawn.n }));
@@ -107,7 +107,7 @@ export default async function (t) {
   }
   // 8: the lesson keeps no balance and shows no change
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390 });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390 });
     const { toNight1, waitStep, man, cutBody } = await import('./_lesson-kit.mjs');
     await toNight1(g); await waitStep(g, 0);
     await cutBody(g, await man(g)); await g.frames(40);
@@ -120,7 +120,7 @@ export default async function (t) {
   // 9: a v5 save: ronin earth, saint wind, samurai without saint sword, each in its way's place; bests kept; nights open
   {
     const raw = { __v: 5, data: { lessonDone: true, impact: true, nights: { 1: { best: 3000, seals: { ronin: true, samurai: true, saint: true } }, 2: { best: 4600, seals: { ronin: true, samurai: true } }, 3: { best: 900, seals: { ronin: true } }, 4: { best: 0, seals: {} } } } };
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, raw });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, raw });
     const n = await g.ev(() => ({ nights: window.__engine.save.get('nights', {}) }));
     t.eq('a v5 save\'s seals in their places', [1, 2, 3, 4].map((i) => n.nights[i].seals), [{ earth: 'earth', void: 'wind' }, { earth: 'earth', fire: 'sword' }, { earth: 'earth' }, {}]);
     t.eq('and its bests are kept', [1, 2, 3, 4].map((i) => n.nights[i].best), [3000, 4600, 900, 0]);
@@ -129,7 +129,7 @@ export default async function (t) {
   }
   // 10: night 2 is storm, 嵐, twelve strokes, checked
   {
-    const g = await duel(t, {});
+    const g = await duel(t, { lean: true });
     t.eq('night 2: 嵐, storm, twelve strokes, checked', await P(g, () => { const N = geo.NIGHTS[1]; return [N.ch, N.word, geo.GLYPHS[N.glyph].length, geo.GLYPH_OK[N.glyph], geo.glyphOf(N) === geo.GLYPHS.storm]; }), ['嵐', 'storm', 12, true, true]);
   }
 }

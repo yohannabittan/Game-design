@@ -3,7 +3,7 @@
 // from the game's own numbers: the transform in force as each piece's drawing ends (the last restore of its save) must put the piece's pivot where
 // its fall says and turn it by its angle, and (below FIRE, painted or ink) his figure's pixels no longer mostly lie where he stood.
 // Set up by hand (said): the lessons done, an empty roof, one thrower placed and held, FIRE given by S.bal and S.pw.at. The stroke is a real one.
-import { open, putThrower, line, scr } from './_verify-v65-kit.mjs';
+import { open, putThrower, line, scr } from './_tap-kit.mjs';
 
 const snap = (g, name, b) => g.ev(([name, b]) => { const c = document.querySelector('canvas'), k = c.width / window.innerWidth; (window.__snaps || (window.__snaps = {}))[name] = c.getContext('2d').getImageData(Math.max(0, Math.round(b[0] * k)), Math.max(0, Math.round(b[1] * k)), Math.round(b[2] * k), Math.round(b[3] * k)).data; return 1; }, [name, b]);
 // how much of what stood (differs from the bare scene) in `stood` still differs from it in `now`

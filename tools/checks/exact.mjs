@@ -7,30 +7,70 @@
 //   await g.down(x, y, id) / move / up    a pointer event, sent before the next frame
 //   await g.tap(x, y)                down, two frames, up, one frame
 //   await g.stroke(x0, y0, keys, id) a thumb path: keys [frame, dx, dy] from (x0, y0), a move each frame, then lifted
+//   boot({ lean: true })             several times quicker: the screen is painted only on the last frame of each call (all the game's code
+//                                    still runs; offscreen canvases are painted as ever). Reading a frame that was not painted throws.
+//                                    A loop run in the page does the same by setting window.__noDraw around all but its last frame.
 import { launch } from '../replay.mjs';
 import { ROOT } from './arena.mjs';
 
-export async function boot({ slug = 'arena', w = 844, h = 390, save, raw, seed = 1, root = ROOT, dpr = 1, share = false } = {}) {
+// In the page: while __noDraw, nothing is painted on the screen's canvas. A read of pixels left unpainted that way throws, so a check can't
+// pass on a stale frame.
+function leanDraw() {
+  const main = document.querySelector('canvas'), P = CanvasRenderingContext2D.prototype;
+  let stale = false;
+  const check = () => { if (stale) throw new Error('lean: the screen was read, and its last frame was not painted'); };
+  for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'putImageData']) {
+    const f = P[k];
+    P[k] = function (...a) {
+      if (this.canvas === main) { if (window.__noDraw) { stale = true; return undefined; } stale = false; }
+      else if (k === 'drawImage' && a[0] === main) check();
+      return f.apply(this, a);
+    };
+  }
+  const read = P.getImageData;
+  P.getImageData = function (...a) { if (this.canvas === main) check(); return read.apply(this, a); };
+  // the next __quiet frames are stepped unpainted: a count the page keeps, so a call costs one trip to the page more, or none
+  const frame = window.__replay.frame;
+  window.__replay.frame = (events) => {
+    if (!(window.__quiet > 0)) return frame(events);
+    window.__quiet--; const was = window.__noDraw; window.__noDraw = true;
+    try { return frame(events); } finally { window.__noDraw = was; }
+  };
+}
+
+export async function boot({ slug = 'arena', w = 844, h = 390, save, raw, seed = 1, root = ROOT, dpr = 1, share = false, lean = false } = {}) {
   const hh = await launch({ slug, w, h, dpr, seed, save: raw ? undefined : save, rawSave: raw, start: { scene: 'menu' } }, { root, share });
   const page = hh.page;
-  const fire = (type, x, y, id) => page.evaluate(([t, x, y, id]) => window.__replay.fire(t, x, y, id), [type, Math.round(x), Math.round(y), id]);
+  // quiet: how many of the frames stepped next are left unpainted (lean boots only)
+  const fire = (type, x, y, id, quiet = 0) => page.evaluate(([t, x, y, id, q]) => { if (q) window.__quiet = q; window.__replay.fire(t, x, y, id); }, [type, Math.round(x), Math.round(y), id, lean ? quiet : 0]);
+  if (lean) await page.evaluate(leanDraw);
+  // n frames, the last one painted; with nothing to follow (quiet), none
+  const adv = async (n, quiet = false) => {
+    const q = lean ? (quiet ? n : n - 1) : 0;
+    if (q > 0) await page.evaluate((q) => { window.__quiet = q; }, q);
+    await hh.step(n);
+  };
   const g = {
     w, h, page, errors: hh.errors, close: hh.close,
     ev: (fn, arg) => page.evaluate(fn, arg),
-    frames: (n) => hh.step(n),
+    frames: (n, o) => adv(n, o && o.quiet), // quiet (lean boots): paint none of them, for a loop that reads only the game's state
     // frames in the page until the predicate holds; a frame that starts an image load stops the batch so the load can settle first
     async until(pred, max = 600, arg) {
       let left = max;
       while (left > 0) {
-        const r = await page.evaluate(([src, n, arg]) => {
+        const r = await page.evaluate(([src, n, arg, lean]) => {
           const f = new Function('arg', `return (${src})(arg);`);
-          for (let i = 0; i < n; i++) {
-            if (f(arg)) return { ok: true, ran: i };
-            const before = window.__imgPending; window.__replay.frame([]);
-            if (window.__imgPending > before) return { ok: false, ran: i + 1 };
-          }
-          return { ok: !!f(arg), ran: n };
-        }, [pred.toString(), Math.min(left, 240), arg]);
+          // a predicate that looks at the screen needs every frame painted
+          window.__noDraw = lean && !/getImageData|canvas/.test(src);
+          try {
+            for (let i = 0; i < n; i++) {
+              if (f(arg)) return { ok: true, ran: i };
+              const before = window.__imgPending; window.__replay.frame([]);
+              if (window.__imgPending > before) return { ok: false, ran: i + 1 };
+            }
+            return { ok: !!f(arg), ran: n };
+          } finally { window.__noDraw = false; }
+        }, [pred.toString(), Math.min(left, 240), arg, lean]);
         if (r.ok) return true;
         left -= r.ran;
         await hh.settle(100);
@@ -40,14 +80,14 @@ export async function boot({ slug = 'arena', w = 844, h = 390, save, raw, seed =
     down: (x, y, id = 7) => fire('down', x, y, id),
     move: (x, y, id = 7) => fire('move', x, y, id),
     up: (x, y, id = 7) => fire('up', x, y, id),
-    async tap(x, y, id = 9) { await fire('down', x, y, id); await hh.step(2); await fire('up', x, y, id); await hh.step(1); },
+    async tap(x, y, id = 9) { await fire('down', x, y, id, 2); await hh.step(2); await fire('up', x, y, id); await hh.step(1); },
     async tapRect(r, id = 9) { await g.tap(r.x + r.w / 2, r.y + r.h / 2, id); },
     // keys: [frame, dx, dy], the first at frame 0; one move per frame between keys, the lift a frame after the last
     async stroke(x0, y0, keys, id = 7) {
-      await fire('down', x0 + keys[0][1], y0 + keys[0][2], id);
+      await fire('down', x0 + keys[0][1], y0 + keys[0][2], id, 1);
       for (let i = 1; i < keys.length; i++) {
         const [a, ax, ay] = keys[i - 1], [b, bx, by] = keys[i];
-        for (let t = a + 1; t <= b; t++) { await hh.step(1); const u = (t - a) / (b - a); await fire('move', x0 + ax + (bx - ax) * u, y0 + ay + (by - ay) * u, id); }
+        for (let t = a + 1; t <= b; t++) { await hh.step(1); const u = (t - a) / (b - a); await fire('move', x0 + ax + (bx - ax) * u, y0 + ay + (by - ay) * u, id, 1); }
       }
       await hh.step(1);
       const [, lx, ly] = keys[keys.length - 1];

@@ -4,7 +4,7 @@
 // Set up directly (and said here): the save, the night picked, the waves off, the night's number set to a level, the clock run down, the
 // invulnerability. The dawn itself is the game's, stepped by frames; pixels are read from the rendered canvas; the page's draw data (the runs)
 // is read where a count is the thing (how many runs, where). Nothing here reads the game's judging.
-import { night } from './_verify-v67-kit.mjs';
+import { night } from './_p2-kit.mjs';
 
 const TH = { 2: [15, 35, 65], 3: [15, 35, 70], 4: [20, 45, 80], 5: [25, 55, 95], 6: [25, 55, 100] };
 const LV = { earth: (n) => 0, blood: (n) => -(TH[n][1] + 4), fire: (n) => -(TH[n][2] + 5) };
@@ -32,14 +32,14 @@ const share = (pts, f) => (pts.length ? pts.filter(f).length / pts.length : 0);
 export default async function (t) {
   // the numbers the PRD names for a phone: a crack's glow at least 1.5 stage px wide, a spark at least 2 (its core's radius)
   {
-    const g = await night(t, 3, { w: 874, h: 402 });
+    const g = await night(t, 3, { lean: true, w: 874, h: 402 });
     const c = await g.S(() => ({ line: T.ending.char.fire.line, r: T.ending.char.fire.sparks.r, fall: T.wild.blood.fall }));
     t.ok('a crack glows at least 1.5 stage px wide, a spark is at least 2', c.line[1] >= 1.5 && c.r[0] >= 2, JSON.stringify(c)); await g.close();
   }
   // FIRE and BLOOD at 874x402, nights 2, 3 and 6: the brush, the change, the settled look
   for (const n of [2, 3, 6]) {
     {
-      const g = await night(t, n, { w: 874, h: 402 }); const I = await toDawn(g, n, 'fire');
+      const g = await night(t, n, { lean: true, w: 874, h: 402 }); const I = await toDawn(g, n, 'fire');
       t.ok(`night ${n} FIRE: the dawn changes the ink`, I.top === 'samurai' && I.lv === -3, JSON.stringify(I));
       await runTo(g, I.changeAt - 0.2); const L0 = await look(g);
       await runTo(g, I.changeAt + 0.5); const L1 = await look(g);
@@ -58,7 +58,7 @@ export default async function (t) {
       t.eq(`night ${n} FIRE: no console errors`, g.errors(), []); await g.close();
     }
     {
-      const g = await night(t, n, { w: 874, h: 402 }); const I = await toDawn(g, n, 'blood');
+      const g = await night(t, n, { lean: true, w: 874, h: 402 }); const I = await toDawn(g, n, 'blood');
       t.ok(`night ${n} BLOOD: the dawn changes the ink`, I.top === 'samurai' && I.lv === -2, JSON.stringify(I));
       await runTo(g, I.changeAt - 0.2); const L0 = await look(g);
       await runTo(g, I.changeAt + 0.9); const L1 = await look(g);
@@ -74,7 +74,7 @@ export default async function (t) {
   // the title's scrolls: night 2's scroll with EARTH, then BLOOD, then FIRE held (the save set between, a real redraw each time): the same
   // paper and sky, so what differs is the character: BLOOD adds wet red and no lit crack, FIRE adds lit cracks (a still of each: _film-dress41)
   for (const [w, h] of [[874, 402], [667, 375]]) {
-    const g = await t.boot({ slug: 'ronin', w, h, save: { lessonDone: true, dawnSeen: true, last: 2, nights: { 1: { best: 9, seals: { earth: 'earth' } }, 2: { best: 9, seals: { fire: 'earth' } } } } });
+    const g = await t.boot({ lean: true, slug: 'ronin', w, h, save: { lessonDone: true, dawnSeen: true, last: 2, nights: { 1: { best: 9, seals: { earth: 'earth' } }, 2: { best: 9, seals: { fire: 'earth' } } } } });
     await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400); await g.frames(20);
     for (const k of ['sword', 'blood', 'fire']) {
       await g.ev((k) => { const E = window.__engine; E.save.set('nights', { 1: { best: 9, seals: { earth: 'earth' } }, 2: { best: 9, seals: { fire: k } } }); }, k); await g.frames(8);
@@ -89,7 +89,7 @@ export default async function (t) {
   // the whole character is seen: nothing of the place is drawn over its ink (BLOOD's dark red cannot be mistaken for the place's black), at every
   // night's dawn, at three sizes
   for (const [w, h] of [[874, 402], [844, 390], [667, 375]]) for (const n of (w === 874 ? [2, 3, 4, 5, 6] : [5, 6])) {
-    const g = await night(t, n, { w, h }); const I = await toDawn(g, n, 'blood');
+    const g = await night(t, n, { lean: true, w, h }); const I = await toDawn(g, n, 'blood');
     await runTo(g, I.changeAt + 8); const L = await look(g), red = (q) => q[0] > 40 && q[0] > 2 * q[1];
     t.ok(`night ${n} dawn at ${w}x${h}: every sampled point of the character's ink shows its ink (${L.pts.length} points over ${L.per.length} strokes)`, L.pts.length > 40 && share(L.pts, red) >= 0.97, JSON.stringify({ share: share(L.pts, red), n: L.pts.length, bad: L.pts.filter((q) => !red(q)).slice(0, 4) }));
     await g.close();

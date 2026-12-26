@@ -1,6 +1,6 @@
 // The thumb as it really plays: a fast flick still shows the ronin's swing on the kill; a cancelled touch (iPhone Safari) is not a release;
 // the end card retries only on a fresh tap, never on a stroke; held upright, the night waits behind a "turn your phone" card.
-import { run, RX } from './_verify-kit.mjs';
+import { run, RX } from './_stroke-kit.mjs';
 
 // the ronin's pose every frame, logged from the page's own frame loop
 const watch = (g) => g.ev(() => {

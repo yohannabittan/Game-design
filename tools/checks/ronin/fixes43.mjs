@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.scenes.play, S = P.state, geo = P.geo, T = E.game.TUNING, arg = ${JSON.stringify(arg ?? null)}; return (${fn})(); })()`);
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const turn = async (g, w, h) => { await g.page.setViewportSize({ width: w, height: h }); await g.ev(() => window.__engine.resize()); await g.frames(3); };
-async function open(t, w = 844, h = 390, save = { lessonDone: true }) { const g = await t.boot({ slug: 'ronin', w, h, save }); await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600); return g; }
+async function open(t, w = 844, h = 390, save = { lessonDone: true }) { const g = await t.boot({ lean: true, slug: 'ronin', w, h, save }); await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600); return g; }
 async function night(g, o) { await g.ev((o) => { const E = window.__engine; E.setScene('play', o || undefined); const S = E.game.scenes.play.state; if (!o) { S.waves = []; S.pending = []; } }, o || null); await g.frames(3); }
 
 // 1. a stroke begun as bullet time opens is judged as drawn
@@ -50,7 +50,7 @@ export default async function (t) {
 
   // ---- 2. a slow first visit
   for (const mode of ['slow', 'fail']) {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390, save: { lessonDone: true } });
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390, save: { lessonDone: true } });
     const held = [];
     await g.page.route('**/assets/*.webp', (r) => (mode === 'slow' ? held.push(r) : r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })));
     await g.page.reload({ waitUntil: 'commit' }); await new Promise((r) => setTimeout(r, 1500)); await g.page.waitForFunction(() => !!window.__engine && !!window.__replay, null, { polling: 100 });
@@ -104,6 +104,12 @@ export default async function (t) {
     await turn(g, 390, 844); const a = await P(g, () => ({ paused: !!S.pause, lesson: !!S.lesson }));
     t.ok('3. in the lesson (it has no pause button): upright does not pause it, as before', !a.paused && a.lesson, JSON.stringify(a)); await g.close(); }
 
+  for (const when of [3, 40]) { const g = await open(t, 874, 402); await night(g); await put(g, { kit: 'slash', dx: 170, tell: 0.3 }); await P(g, () => { S.focus = 1; return 1; }); await tapShu(g); await g.frames(when);
+    await turn(g, 402, 874); const b0 = await P(g, () => S.pk && +S.pk.t.toFixed(5)); await g.frames(30); await turn(g, 874, 402); await g.frames(30);
+    const b1 = await P(g, () => ({ t: S.pk && +S.pk.t.toFixed(5), paused: !!S.pause }));
+    t.ok(`3. upright in bullet time (${when} frames in): paused, its clock still`, b1.paused && b0 != null && b1.t === b0, JSON.stringify({ b0, b1 }));
+    await g.tapRect(await P(g, () => { const r = geo.pauseRows(E).find((q) => q.k === 'resume'); return r.r || r; })); await g.frames(5);
+    t.ok('3. and RESUME lets bullet time run on', await P(g, () => !S.pause && (!S.pk || S.pk.t > arg), b0)); await g.close(); }
   // ---- 4. audio resumes whenever not running
   { const sk = readFileSync(new URL('../../../skeleton/src/engine.js', import.meta.url), 'utf8'), ro = readFileSync(new URL('../../../games/ronin/src/engine.js', import.meta.url), 'utf8');
     t.ok("4. the skeleton's engine and Ronin's carry the same audio resume line", sk.includes("this.ctx.state !== 'running'") && ro.includes("this.ctx.state !== 'running'"));

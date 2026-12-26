@@ -5,7 +5,7 @@
 //    and once it has stopped one, a strike on his hand passes as a cut round it does.
 // 5. The shuriken step: after lesson.hint[0] s, or lesson.hint[1] taps elsewhere, the line names the shuriken; the tap on it still begins bullet time.
 // Set up by hand (said): a fresh save, night 1 picked and the lesson entered as the road's first tap does, each step reached by geo.lessonGo(i).
-import { tap, line, scr } from './_verify-v65-kit.mjs';
+import { tap, line, scr } from './_tap-kit.mjs';
 import { tapShu } from './_kit.mjs';
 
 async function at(t, i, w = 874, h = 402) {

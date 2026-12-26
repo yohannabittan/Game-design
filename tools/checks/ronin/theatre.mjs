@@ -22,7 +22,7 @@ const PLAIN = { lessonDone: true, dawnSeen: true, linesSeen: [1, 2, 3, 4, 5, 6, 
 const ready = (g) => g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600);
 const scene = (g) => g.ev(() => window.__engine.sceneName);
 async function open(t, { w = 844, h = 390, raw, save = PLAIN, block = null } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, raw, save: raw ? undefined : save });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw, save: raw ? undefined : save });
   if (block) { await g.page.route(block, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })); await g.page.reload(); await g.page.waitForFunction(() => !!window.__engine); }
   await ready(g); return g;
 }

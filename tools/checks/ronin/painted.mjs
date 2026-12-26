@@ -20,7 +20,7 @@ const clear = (g) => geo(g, () => { S.fighters = []; S.shots = []; S.halves = []
 
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const g = await duel(t, { w, h });
+    const g = await duel(t, { lean: true, w, h });
     // 1. painted from the first frame of a night
     const id0 = await pin(g, { dx: 150 });
     const first = await geo(g, () => ({ art: geo.art(), ron: geo.ron() && geo.ron().p, ninja: geo.painted(S.fighters[0]) }));
@@ -37,7 +37,7 @@ export default async function (t) {
     }
   }
 
-  const g = await duel(t, {});
+  const g = await duel(t, { lean: true });
   // 3. forearms meet the sleeves in every held pose: no longer than his forearm and fist at the painting's scale (34 stage units)
   const held = await geo(g, () => {
     const R = S.rn, out = {}, save = { exp: R.exp, stag: R.stag };
@@ -116,7 +116,7 @@ export default async function (t) {
   t.ok('the sash tails never pass through the roof', low <= 327 + 0.01, `lowest y ${low}`);
   t.ok('the sash tails do not jitter while he stands', jit < 2, `largest move in a frame ${jit.toFixed(2)}`);
   const night = async (cloth) => {
-    const n = await duel(t, { waves: true });
+    const n = await duel(t, { lean: true, waves: true });
     await n.ev((c) => { window.__engine.game.TUNING.paint.cloth = c; }, cloth);
     const keys = [[0, -120, -80], [4, 120, 60]];
     for (let i = 0; i < 16; i++) { await n.frames(28); const v = await n.ev(() => ({ x: window.__engine.w / 2, y: window.__engine.h / 2 })); await n.stroke(v.x + (i % 2 ? 90 : -90), v.y - 40, keys); }
@@ -126,7 +126,7 @@ export default async function (t) {
   t.ok('the same strokes give the same night with the sash on or off', on === off && (JSON.parse(on).kills > 0 || JSON.parse(on).lives < 3), `${on} / ${off}`); // v0.25: throwers leave after one throw, so these fixed strokes may meet nobody; a night in which he was hit is still a night
 
   // 9. a painting that will not load: that figure is v0.2's drawing for the session, and the game plays
-  const gb = await duel(t, {});
+  const gb = await duel(t, { lean: true });
   await gb.page.route('**/assets/ninja-tell.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
   await gb.page.reload(); await gb.page.waitForFunction(() => !!window.__engine); for (let i = 0; i < 100 && await gb.ev(() => window.__imgPending > 0 || !window.__engine.game.scenes.play.geo.art().nin.bad); i++) await new Promise((r) => setTimeout(r, 30));
   await gb.frames(2); await gb.ev(() => { const E = window.__engine; E.setScene('play'); const S = E.game.scenes.play.state; S.waves = []; S.pending = []; }); await gb.frames(2);

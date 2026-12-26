@@ -10,7 +10,7 @@
 // amendment: nothing of the body/fist/pole strokes above (they pass through the same code); the untouched night's literals are unchanged.
 // The other half: the night with nobody touched, waves on, hearts kept: every man's arrival, first wind-up, first blow and every kunai's
 // frame, as measured on ronin-v68 before item 7 was made (BASE below, the frame counted from the night's start, 2400 frames).
-import { night, p2, fill } from './_verify-v67-kit.mjs';
+import { night, p2, fill } from './_p2-kit.mjs';
 
 const SIZES = [[874, 402], [844, 390], [667, 375]];
 // v0.43 retook BASE once (the night's time in ticks of 1/3600 s: the arrivals and blows sit 1 to 2 frames earlier than on ronin-v68, e.g. the first man at 99, not 100)
@@ -42,7 +42,7 @@ async function strike(g, p, dirs, bt, len = 70) {
 
 export default async function (t) {
   for (const [w, h] of SIZES) {
-    const g = await night(t, 6, { w, h });
+    const g = await night(t, 6, { lean: true, w, h });
     await fill(g, 'blood', 0.5); // the second button shows
     const tag = `${w}x${h}`; let underBtn = 0, total = 0; const bad = [];
     for (const side of [-1, 1]) for (const kit of ['spear', 'slash']) for (const u of [0, 0.25, 0.5, 0.75, 1]) {
@@ -67,7 +67,7 @@ export default async function (t) {
   }
   // amended item 7: his steel is not judged on the stair
   for (const [w, h] of [[874, 402], [667, 375]]) {
-    const g = await night(t, 6, { w, h }); const tag = `${w}x${h}`, bad = [];
+    const g = await night(t, 6, { lean: true, w, h }); const tag = `${w}x${h}`, bad = [];
     for (const side of [-1, 1]) for (const kit of ['spear', 'slash']) for (const u of [0, 0.5, 0.999]) {
       const id = await put(g, { kit, side, u }); await g.frames(1); const f0 = await blade(g, id); const lab = `${kit} ${side} ${u}`;
       if (!f0.sw) { bad.push(`${lab}: no blade`); continue; }
@@ -91,7 +91,7 @@ export default async function (t) {
     const open = await g.S(() => ({ pk: !!S.pk, ph: S.pk && S.pk.ph, caps: geo.weaponCaps(S.fighters[0]).length }));
     t.ok(`${tag}: bullet time: a line over a stair man's blade does not end it, and he has no lit steel`, open.pk && open.ph === 'draw' && open.caps === 0, JSON.stringify(open));
     await g.close();
-    const g2 = await night(t, 6, { w, h }); const id2 = await put(g2, { kit: 'slash', side: -1, u: 0.999 }); await g2.frames(1); await g2.S(() => { const e = S.fighters[0]; e.state = 'adv'; e.touchAt = -9; return 1; });
+    const g2 = await night(t, 6, { lean: true, w, h }); const id2 = await put(g2, { kit: 'slash', side: -1, u: 0.999 }); await g2.frames(1); await g2.S(() => { const e = S.fighters[0]; e.state = 'adv'; e.touchAt = -9; return 1; });
     const e0 = await blade(g2, id2), q = [(e0.sw[0] + e0.sw[2]) / 2, (e0.sw[1] + e0.sw[3]) / 2], L2 = Math.hypot(e0.sw[2] - e0.sw[0], e0.sw[3] - e0.sw[1]) || 1, n2 = [-(e0.sw[3] - e0.sw[1]) / L2, (e0.sw[2] - e0.sw[0]) / L2];
     await seg(g2, [q[0] - n2[0] * 9, q[1] - n2[1] * 9], [q[0] + n2[0] * 9, q[1] + n2[1] * 9]);
     const e1 = await blade(g2, id2);
@@ -100,7 +100,7 @@ export default async function (t) {
   }
   // item 12: nothing touched, night 6, hearts kept: every arrival, wind-up, blow and kunai on the frame it had on ronin-v68
   {
-    const g = await night(t, 6, { w: 874, h: 402, waves: true, inv: 99 });
+    const g = await night(t, 6, { lean: true, w: 874, h: 402, waves: true, inv: 99 });
     await g.ev(() => { const E = window.__engine, S = E.game.scenes.play.state; window.__ev = []; let fn = 0; const seen = new Map(), shots = new Set();
       window.__tick = () => { fn++; for (const e of S.fighters) { const r = seen.get(e.id) || {}; seen.set(e.id, r); if (r.sp == null) { r.sp = fn; window.__ev.push(['sp', e.id, e.kit, fn]); } for (const s of ['tell', 'strike']) if (e.state === s && r[s] == null) { r[s] = fn; window.__ev.push([s, e.id, e.kit, fn]); } } for (const k of S.shots) if (!shots.has(k)) { shots.add(k); window.__ev.push(['kunai', k.by && k.by.id, fn]); } }; });
     for (let i = 0; i < 2400; i++) { await g.frames(1); await g.ev(() => window.__tick()); }

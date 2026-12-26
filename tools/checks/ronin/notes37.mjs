@@ -11,7 +11,7 @@ import { put, fighter, shape, mid, cut, into, tapStage, tapShu, S } from './_kit
 const SIZES = [[874, 402], [844, 390], [667, 375]];
 const SAVE = { lessonDone: true, dawnSeen: true, linesSeen: [1, 2, 3, 4, 5], crestSeen: true, dawn4Seen: true, roadSeen: [2, 3, 4, 5] };
 async function night(t, n, { w = 844, h = 390, waves = false } = {}) {
-  const g = await t.boot({ slug: 'ronin', w, h, save: SAVE });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, save: SAVE });
   await g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 600);
   await g.ev(([n, waves]) => { const E = window.__engine, P = E.game.scenes.play; P.geo.pickNight(n); E.setScene('play'); const S = P.state; if (!waves) { S.waves = []; S.pending = []; S.wtimer = 1e9; } S.kneel = null; }, [n, waves]);
   await g.frames(2);
@@ -110,6 +110,7 @@ export default async function (t) {
         const E = window.__engine, P = E.game.scenes.play, R = window.__replay, G = P.geo, rec = new Map(); let under = 0;
         const r = G.shu(), v = P.view, box = [(r.x - v.ox) / v.s, (r.y - v.oy) / v.s, (r.x + r.w - v.ox) / v.s, (r.y + r.h - v.oy) / v.s], inB = (p) => p[0] >= box[0] && p[0] <= box[2] && p[1] >= box[1] && p[1] <= box[3];
         const VL = -v.ox / v.s, VR = (E.w - v.ox) / v.s;
+        window.__noDraw = true;
         for (let f = 0; f < 1500; f++) {
           const S = P.state; S.inv = 9;
           for (const e of S.fighters) {
@@ -121,6 +122,7 @@ export default async function (t) {
           for (const k of S.shots) if (inB([k.x, k.y])) under++;
           R.frame([]);
         }
+        window.__noDraw = false; R.frame([]);
         const ts = [...rec.values()].filter((q) => q.h != null && q.rel != null).map((q) => (q.rel - q.h) / 60);
         return { n: ts.length, min: +Math.min(...ts).toFixed(3), under };
       });
@@ -141,6 +143,7 @@ export default async function (t) {
       const E = window.__engine, P = E.game.scenes.play, R = window.__replay, G = P.geo, rec = new Map(); let under = 0, shots = 0, acts = 0, longest = 0, f = 0;
       const r = G.shu(), v = P.view, box = [(r.x - v.ox) / v.s, (r.y - v.oy) / v.s, (r.x + r.w - v.ox) / v.s, (r.y + r.h - v.oy) / v.s], inB = (p) => p[0] >= box[0] && p[0] <= box[2] && p[1] >= box[1] && p[1] <= box[3];
       const VL = -v.ox / v.s, VR = (E.w - v.ox) / v.s;
+      window.__noDraw = true;
       for (; f < 9000; f++) {
         const S = P.state; S.inv = 9; if (S.clock <= 0) break;
         for (const e of S.fighters) {
@@ -158,6 +161,7 @@ export default async function (t) {
         for (const k of S.shots) if (inB([k.x, k.y])) shots++;
         R.frame([]);
       }
+      window.__noDraw = false; R.frame([]);
       const S = P.state, ts = [...rec.values()].filter((z) => z.kit === 'throw' && z.h != null && z.rel != null).map((z) => (z.rel - z.h) / 60);
       return { frames: f, lives: S.lives, men: rec.size, throwers: ts.length, min: ts.length ? +Math.min(...ts).toFixed(3) : null, under, shots, acts, longest: +(longest / 60).toFixed(2) };
     });

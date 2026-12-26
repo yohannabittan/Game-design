@@ -10,7 +10,7 @@ const P = (g, fn, arg) => g.ev(`(() => { const E = window.__engine, P = E.game.s
 const menuReady = async (g) => { for (let i = 0; i < 100 && !(await g.ev(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine))); i++) { await new Promise((r) => setTimeout(r, 30)); await g.frames(1); } };
 const roofAt = (g, i) => moonAt(g, i); // v0.13: a night's stop on the road (its moon)
 async function play(t, n, { w = 844, h = 390, raw, rel } = {}) { // boot, the title, the journey, the night's rooftop
-  const g = await t.boot({ slug: 'ronin', w, h, raw });
+  const g = await t.boot({ lean: true, slug: 'ronin', w, h, raw });
   await menuReady(g); await noLesson(g); // v0.7: the lesson has its own checks (lesson.mjs)
   if (rel) await g.ev(() => { window.__engine.channel = 'release'; });
   await g.tap(w / 2, h / 2); await g.frames(12);

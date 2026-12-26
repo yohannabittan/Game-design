@@ -217,10 +217,10 @@ export default async function (t) {
     const whole = await redAt(false), cracked = await redAt(true);
     t.ok(`a whole chest plate shows no red chest mark (${whole} red px), a cracked one does (${cracked})`, whole === 0 && cracked > 10, JSON.stringify({ whole, cracked }));
   }
-  // v0.25.1 (1): what is lit is what ends it, short version (the long one: _verify-v47-lit.mjs). One man of each armed kind, plates whole and cracked,
+  // v0.25.1 (1): what is lit is what ends it, short version. One man of each armed kind, plates whole and cracked,
   // night 4, 844x390, held in his guard: a stroke through a lit pixel ends it; a stroke across him clear of every lit pixel does not
   {
-    const g = await t.boot({ slug: 'ronin', w: 844, h: 390 }); await noLesson(g);
+    const g = await t.boot({ lean: true, slug: 'ronin', w: 844, h: 390 }); await noLesson(g);
     await g.ev(() => {
       const E = window.__engine, P = E.game.scenes.play; E.save.set('nights', { 1: { seals: { fire: 'fire', void: 'void' } } }); E.save.set('linesSeen', [1, 2, 3, 4]); E.save.set('crestSeen', true);
       P.geo.pickNight(4); E.setScene('play'); const S = P.state; S.waves = []; S.pending = []; S.wtimer = 1e9; S.fighters = [];

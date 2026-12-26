@@ -205,7 +205,7 @@ export default async function (t) {
   }
   // 8: an old save: its seals, bests and secrets kept; nothing in a fight reads them (no power on at the start, every level open)
   {
-    const o = await t.boot({ slug: 'ronin', raw: { __v: 9, data: { lessonDone: true, impact: true, bestBT: 4, nights: { 3: { best: 900, seals: { fire: 'fire', void: 'wind' }, marks: { untouched: true } } } } } });
+    const o = await t.boot({ lean: true, slug: 'ronin', raw: { __v: 9, data: { lessonDone: true, impact: true, bestBT: 4, nights: { 3: { best: 900, seals: { fire: 'fire', void: 'wind' }, marks: { untouched: true } } } } } });
     await o.ev(() => { window.__engine.game.scenes.play.geo.pickNight(2); window.__engine.setScene('play'); }); await o.frames(2);
     const a = await P(o, () => ({ on: geo.power().on, n: E.save.get('nights')[3], bt: E.save.get('bestBT') }));
     t.ok('an old save: seals, best and marks kept; no power is on when a night starts, whatever the seals', JSON.stringify(a.on) === '{"blood":false,"fire":false,"light":false,"void":false}' && a.n.best === 900 && a.n.seals.fire === 'fire' && a.n.marks.untouched && a.bt === 4, JSON.stringify(a));

@@ -1,7 +1,7 @@
 // v0.4 A and B joined: B reads A's counts (a night of disarms with nobody dead, at the saint's score, earns the sword saint's way by play and keeps a pale moon);
 // impact frames fire on kills and on a bullet time's resolution with dead, never on a disarm; the multiplier is hidden at x1.0, shows from the
 // second clean action, and sits under the incense stick; a tap ends bullet time once something is marked, and does nothing before.
-import { run, RX } from './_verify-kit.mjs';
+import { run, RX } from './_stroke-kit.mjs';
 
 const hand = (g, id) => g.S(() => geo.handW(S.fighters.find((e) => e.id === arg)), id);
 const down = (p) => [[p[0], p[1] - 25], [p[0], p[1] + 25]];

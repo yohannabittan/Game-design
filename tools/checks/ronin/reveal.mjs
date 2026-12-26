@@ -13,7 +13,7 @@ async function lose(g, score) { // the last heart taken by a swordsman's blow, w
 }
 export default async function (t) {
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const tag = `${w}x${h}`, g = await duel(t, { w, h });
+    const tag = `${w}x${h}`, g = await duel(t, { lean: true, w, h });
     t.ok(`${tag}: the last blow ends the night`, await lose(g, 5200), '');
     const L = await P(g, () => T.dawn.lost), seen = [];
     let hurtAfter = false, prev = null;
@@ -34,7 +34,7 @@ export default async function (t) {
   }
   // the fall's paintings did not load: he holds the reel, then fades out; nothing breaks
   {
-    const g = await duel(t, {}); await P(g, () => { const F = geo.art().fall; F.ok = false; F.bad = true; return 1; });
+    const g = await duel(t, { lean: true }); await P(g, () => { const F = geo.art().fall; F.ok = false; F.bad = true; return 1; });
     await lose(g, 1000); const L = await P(g, () => T.dawn.lost);
     await at(g, L.fall + L.fade + 0.1); const f = await P(g, () => geo.fall());
     t.ok('without the fall paintings he holds the reel to the end', f.p === 'exposed', JSON.stringify(f.p));
@@ -42,7 +42,7 @@ export default async function (t) {
   }
   // taps in a lost night: nothing for 1.5 s (a tap or a stroke), then one skips to the finished ending and does not start a night
   {
-    const g = await duel(t, {}); await lose(g, 3000);
+    const g = await duel(t, { lean: true }); await lose(g, 3000);
     await at(g, 1.2); await g.tap(422, 200); await g.stroke(300, 150, [[0, 0, 0], [3, 200, 20]]); await g.frames(2);
     const a = await P(g, () => ({ skip: !!S.dawn.skip, t: S.dawn.t, over: S.over }));
     t.ok('a lost night: a tap and a stroke before 1.5 s do nothing', !a.skip && a.over, JSON.stringify(a));
@@ -52,7 +52,7 @@ export default async function (t) {
   }
   // the reveal's order, for each way and a lost night
   for (const [what, o] of [['the samurai', { score: 8200, kills: 14, dis: 3, bal: -50 }], ['the sword saint', { score: 8400, kills: 3, dis: 11, bal: 50 }], ['the ronin', { score: 3750, kills: 6, dis: 1, bal: 0 }], ['a lost night', { score: 7000, kills: 9, lost: true }]]) {
-    const g = await duel(t, {});
+    const g = await duel(t, { lean: true });
     if (o.lost) await lose(g, o.score);
     else { await P(g, () => { S.score = arg.score; S.kills = arg.kills; S.disarms = arg.dis; S.bal = arg.bal; S.deep = { fire: 3, void: 3 }; S.clock = 0.01; return 1; }, o); await g.until(() => window.__engine.game.scenes.play.state.dawn, 60); }
     const D = await P(g, () => { const D = S.dawn; return { top: D.top, n: D.strokeAt.length, strokes: D.strokes, brushAt: D.brushAt, first: D.strokeAt[0][0], inkEnd: D.strokeAt.at(-1)[0] + D.strokeAt.at(-1)[1], changeAt: D.changeAt, nameAt: D.nameAt, textAt: D.textAt, sealAt: D.sealAt, readyAt: D.readyAt }; });

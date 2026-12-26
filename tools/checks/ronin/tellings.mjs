@@ -11,7 +11,7 @@ const sc = (g) => g.ev(() => window.__engine.sceneName);
 const R = (g) => P(g, () => J.road());
 const M = (g) => P(g, () => J.mems());
 const ready = (g) => g.until(() => window.__engine.game.scenes.play.geo.menuReady(window.__engine), 400);
-async function open(t, { w = 844, h = 390, save, raw } = {}) { const g = await t.boot({ slug: 'ronin', w, h, save: raw ? undefined : save, raw }); await ready(g); await g.frames(10); return g; }
+async function open(t, { w = 844, h = 390, save, raw } = {}) { const g = await t.boot({ lean: true, slug: 'ronin', w, h, save: raw ? undefined : save, raw }); await ready(g); await g.frames(10); return g; }
 const title = async (g) => { await g.tap(g.w / 2, g.h / 2); await g.frames(30); };
 async function at(g, p) {
   for (let k = 0; k < 6; k++) {
