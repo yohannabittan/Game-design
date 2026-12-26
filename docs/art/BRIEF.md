@@ -1656,6 +1656,18 @@ Nothing may imitate a known artwork, a real place, a real person, a real crest o
 
 Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
+### Pack 70: Ronin, the village's last vengeance panel again: one ink panel (added 2026-12-26; about US$0.25; candidate; stop if this pack's own spend would pass US$0.70)
+
+**For:** Pack 69's `village-venge-3`, which shows him striding toward us with the city behind him, so he reads as walking away from it. The designer: "for vengeance 3 make him go towards the city and maybe leave some flames and some burning behind him". The sentence it sits over: "They came to kill me in my own home, and the city that sent them will pay me with twenty years of interest."
+
+**Read "### Pack 69" above first and look at `docs/art/candidates/ronin/story/sheet-69.jpg` and `docs/art/HANDOFF-ronin-pack69.md`:** the same village, the same manner, the same rules and restraint, made the way that session made its nine (its references and wording).
+
+**`village-venge-3` again, saved as `village-venge-3b.jpg`** (keep Pack 69's file): seen **from behind**, he walks away from us out of the far end of the village street, on the road across the plain **toward the walled city**, small and far ahead of him, his sword in his hand. **Behind him, nearer to us, the village burns:** the rice-drying racks and one thatched roof alight, flames drawn as pale licking shapes in the wash, dark smoke rolling up and across the sky above the roofs; the door lanterns dark. He does not look back. Nobody else is in the picture; no still shapes are needed. Grey ink wash on warm paper only: the fire is told by shape, pale flame and dark smoke, not by colour. Still light and airy at the edges, fading to the paper; never a filled rectangle. Make it once, and once more only if he is not plainly walking toward the city or the fire does not read.
+
+**Where it goes:** `docs/art/candidates/ronin/story/village-venge-3b.jpg`, JPEG quality 88 (no PNG in the repo). **Sheet `docs/art/candidates/ronin/story/sheet-70.jpg`:** the vengeance row as it would now run (`village-venge-1`, `village-venge-2`, the new one), with Pack 69's `village-venge-3` small beside it. A short handoff `docs/art/HANDOFF-ronin-pack70.md` and the ledger rows. If the image service refuses the picture, note it, try at most once more asking plainly for the same thing, and stop.
+
+Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
