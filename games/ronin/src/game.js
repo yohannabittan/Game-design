@@ -869,7 +869,9 @@ const STORY = {
 const READ = {
   forest: {
     earth: [
-      ['forest-earth-1', ['Twenty years of silence, and the sword answered before I did.', 'Some of them fell. Some ran home without their swords. I did not choose which. The moment did.', 'It was good to hold it again, and terrible to use it. Both are true.']],
+      ['forest-earth-2', 'Twenty years of silence, and the sword answered before I did.'],
+      ['forest-earth-1', 'Some of them fell. Some ran home without their swords. I did not choose which. The moment did.'],
+      ['forest-earth-3', 'It was good to hold it again, and terrible to use it. Both are true.'],
     ],
     mercy: [
       ['forest-mercy-1', "Any butcher can open a throat. To take the sword from a man's hand at full speed: that is why I was first."],
@@ -884,7 +886,9 @@ const READ = {
   },
   pass: {
     earth: [
-      ['pass-earth-1', ['They put the lanterns out. A man fights by what he hears, then.', 'One of them cut the way I once did. Something in it was familiar.', 'I killed where I had to and spared where I could. I am proud of neither.']],
+      ['pass-earth-2', 'They put the lanterns out. A man fights by what he hears, then.'],
+      ['pass-earth-3', 'One of them cut the way I once did. Something in it was familiar.'],
+      ['pass-earth-1', 'I killed where I had to and spared where I could. I am proud of neither.'],
     ],
     mercy: [
       ['pass-mercy-1', 'They put the lanterns out, and still most of them walked home tonight. Not all.'],
@@ -899,22 +903,26 @@ const READ = {
   },
   down: {
     earth: [
-      ['down-earth-1', ['Below me a village sleeps with its lanterns lit. Twenty years since I stood among people.', 'The brush by day, the sword by night. I had not thought to be both men again.', 'Perhaps I always was.']],
+      ['village-earth-1', "Twenty years I watched this village's lanterns from my mountain, and never once came down."],
+      ['village-earth-2', "Rice on the racks, a child's sandal by the well: I had forgotten that people live like this."],
+      ['village-earth-3', 'They have barred every door against what came down the mountain, and by light I will be gone to the city.'],
     ],
     mercy: [
-      ['down-mercy-1', 'Someone schooled these men with care, and then sent them out to die on me. That is not a teacher.'],
-      ['down-mercy-2', 'Most of them I sent back down the road. I count the ones who did not rise, and I will not round the number down.'],
-      ['down-mercy-3', 'I am going down to find the man who spends them like this.'],
+      ['village-mercy-1', 'Their swords are stacked in the village street, and the men who carried them will see their homes again.'],
+      ['village-mercy-2', 'For the ones under the straw I took off my hat: their deaths are mine to carry.'],
+      ['village-mercy-3', 'Hate sent these men up my mountain, and I am going to the city to end this vicious cycle.'],
     ],
     blood: [
-      ['down-venge-1', 'He keeps sending them, and it is never enough. He is spending a fortune to learn what I am.'],
-      ['down-venge-2', 'My wrist does not tire now. It did, the first night.'],
-      ['down-venge-3', 'I am done waiting on this mountain to be attacked. I am coming down to be paid.'],
+      ['village-venge-1', 'Twenty years I kept the wolves off the village below my mountain by my name alone, and not one of them ever climbed up with a bowl of rice.'],
+      ['village-venge-2', 'Let them watch through their shutters while I clean my sword at their well; they will tell their grandchildren they saw me.'],
+      ['village-venge-3b', 'They came to kill me in my own home, and the city that sent them will pay me with twenty years of interest.'],
     ],
   },
   gate: {
     earth: [
-      ['gate-earth-1', ['I marched out through this gate under banners. The same watch-fires burn against me now.', 'They held it in a column, shoulder to shoulder. Whoever drilled them knew his work.', 'They have their duty tonight and I have mine. I bear them no grudge for it.']],
+      ['gate-earth-2', 'I marched out through this gate under banners. The same watch-fires burn against me now.'],
+      ['gate-earth-3', 'They held it in a column, shoulder to shoulder. Whoever drilled them knew his work.'],
+      ['gate-earth-1', 'They have their duty tonight and I have mine. I bear them no grudge for it.'],
     ],
     mercy: [
       ['gate-mercy-1', 'They were my students. Every night, every one. I should have known their feet.'],
@@ -929,7 +937,9 @@ const READ = {
   },
   theatre: {
     earth: [
-      ['theatre-earth-1', ['A playhouse. They came at me from behind lit paper, and I knew each one by his shadow first.', 'A shadow is a brushstroke someone else has made.', 'Some of the men behind them went home. Some did not. I gave the night what it asked, and kept nothing for myself.']],
+      ['theatre-earth-2', 'A playhouse. They came at me from behind lit paper, and I knew each one by his shadow first.'],
+      ['theatre-earth-3', 'A shadow is a brushstroke someone else has made.'],
+      ['theatre-earth-1', 'Some of the men behind them went home. Some did not. I gave the night what it asked, and kept nothing for myself.'],
     ],
     mercy: [
       ['theatre-mercy-1', 'They play my story here, and in it I am the traitor.'],
@@ -6839,7 +6849,7 @@ const LW = { // the lesson's words: one line on screen at a time, at most about 
 [['B', 0.8, 'M0,1 L0,0 L.55,0 L.75,.15 L.75,.35 L.55,.5 L0,.5 M.55,.5 L.8,.65 L.8,.85 L.6,1 L0,1'], ['G', 0.8, 'M.8,.2 L.62,0 L.2,0 L0,.2 L0,.8 L.2,1 L.62,1 L.8,.8 L.8,.55 L.45,.55'],
   ['O', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z'], ['U', 0.8, 'M0,0 L0,.8 L.2,1 L.6,1 L.8,.8 L.8,0'], ['W', 1.05, 'M0,0 L.26,1 L.525,.35 L.79,1 L1.05,0'],
   ['X', 0.8, 'M0,0 L.8,1 M.8,0 L0,1'], ['Q', 0.8, 'M.2,0 L.6,0 L.8,.2 L.8,.8 L.6,1 L.2,1 L0,.8 L0,.2 Z M.5,.7 L.85,1.12'], [',', 0.16, 'M.12,.84 L.02,1.12'], ["'", 0.12, 'M.08,0 L.03,.3'], // v0.12 B: the apostrophe, for a caption
-  ['"', 0.34, 'M.1,0 L.05,.3 M.3,0 L.25,.3'], [':', 0.2, 'M.1,.3 L.1,.42 M.1,.86 L.1,.98'], ['?', 0.66, 'M0,.16 L.16,0 L.5,0 L.66,.16 L.66,.34 L.34,.54 L.34,.68 M.34,.9 L.34,1.01'], ['-', 0.42, 'M0,.55 L.42,.55'], ['Z', 0.76, 'M0,0 L.76,0 L0,1 L.76,1']].forEach((g) => defG(...g)); // v0.45: for the story's words
+  ['"', 0.34, 'M.1,0 L.05,.3 M.3,0 L.25,.3'], [':', 0.2, 'M.1,.3 L.1,.42 M.1,.86 L.1,.98'], ['?', 0.66, 'M0,.16 L.16,0 L.5,0 L.66,.16 L.66,.34 L.34,.54 L.34,.68 M.34,.9 L.34,1.01'], ['-', 0.42, 'M0,.55 L.42,.55'], [';', 0.2, 'M.1,.3 L.1,.42 M.12,.84 L.02,1.12'], ['Z', 0.76, 'M0,0 L.76,0 L0,1 L.76,1']].forEach((g) => defG(...g)); // v0.45: for the story's words
 CAP.lesson = T.lesson.cap;
 const lessonDone = () => !!EN.save.get('lessonDone', false);
 const lessonSkip = (E) => ({ x: E.w - 82 - E.safe.right, y: E.safe.top + 6, w: 72, h: 44 }); // top right: the lesson shows no score there
@@ -9406,7 +9416,7 @@ Object.assign(play.geo, { // v0.11, for the checks and the stills: the pause and
   // v0.15: the story as it stands: the night's line, the dawn's (or the duel's) panels (v0.45), the weapons at rest; and the words
   story: () => { if (!S) return null; const R = S.rd; return { story: !!S.story, line: S.line ? { t: S.line.t, held: S.line.held, str: S.line.str } : null, ts: S.ts, inv: S.inv,
     note: S.memNote ? { key: S.memNote.m.key, t: S.memNote.t, where: S.memNote.where, tell: S.memNote.tell || null } : null, tells: S.dawn && S.dawn.tells ? S.dawn.tells.map((q) => q.m.key + ':' + q.k) : [], // v0.16; v0.21
-    rd: R ? { key: R.key, road: R.road, at: R.at, t: R.t, on: R.on, done: R.done, Q: R.Q.map((q) => q.f), caps: R.Q.map((q) => q.cap || (q.poem ? q.poem.join('\n') : null)), counts: R.Q.map((q) => q.count || null), boxes: R.Q.map((q) => q.box || null), pics: R.Q.map((q) => q.pic ?? null), long: R.Q.map((q) => q.long), panels: Object.keys(PANELS), words: Object.keys(TALKS), end: R.end, wait: R.w ? { i: R.Q.indexOf(R.w.p), f: R.w.p.f, u: R.w.u, mark: R.w.u >= T.scene.read.mark.at } : null } : null, wpn: S.parts.filter((p) => p.k === 'wpn').map((p) => ({ w: p.w, stuck: p.stuck, fell: !!p.fell, rot: p.rot })) }; }, STORY, READ, rdHas,
+    rd: R ? { key: R.key, road: R.road, at: R.at, t: R.t, on: R.on, done: R.done, Q: R.Q.map((q) => q.f), caps: R.Q.map((q) => q.cap || (q.poem ? q.poem.join('\n') : null)), counts: R.Q.map((q) => q.count || null), boxes: R.Q.map((q) => q.box || null), pics: R.Q.map((q) => q.pic ?? null), long: R.Q.map((q) => q.long), panels: Object.keys(PANELS), words: Object.keys(TALKS), end: R.end, wait: R.w ? { i: R.Q.indexOf(R.w.p), f: R.w.p.f, u: R.w.u, mark: R.w.u >= T.scene.read.mark.at } : null } : null, wpn: S.parts.filter((p) => p.k === 'wpn').map((p) => ({ w: p.w, stuck: p.stuck, fell: !!p.fell, rot: p.rot })) }; }, STORY, READ, GL, rdHas,
   sealDraw: (ctx, kind, x, y, s) => { cx = ctx; seal(kind, x, y, s, 1, 0); }, sealName: (k) => { const col = SEAL_COL[k][3]; return inkWord('seal', k.toUpperCase(), [hexLerp(col, BLK, 0.25), col]); }, LADDER,
 });
 Object.assign(play.geo, { // v0.31, for the checks and the stills: where he stands, the gate's numbers, a memory's captions in a telling

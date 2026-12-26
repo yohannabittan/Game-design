@@ -25,7 +25,7 @@ export default async function (t) {
     const B = await P(g, () => geo.dawnRects(E)); await g.down(B.again.x + 40, B.again.y + 20, 3); await g.frames(3); await g.up(B.again.x + 40, B.again.y + 20, 3); t.ok('the last turned over AGAIN\'s place: the night does not begin again', await ready(g) && await P(g, () => S.over));
     await g.tapRect(B.journey); await g.frames(3); t.eq('JOURNEY goes to the road', await P(g, () => E.sceneName), 'journey'); t.eq('no console errors', g.errors(), []); await g.close(); }
   // left alone, a long panel stays longer than a short one, and turns by itself; the friends' card comes after them
-  { const g = await sized(t, 844, 390, null, { ...OPEN, friends: { ...OPEN.friends, offers: 0 } }); await winOn(g, 7, 0); await toRun(g); const l = (await rd(g)).long[0]; t.ok('255 letters stay 20 s or more', l > 20 && l < 25, l);
+  { const g = await sized(t, 844, 390, null, { ...OPEN, friends: { ...OPEN.friends, offers: 0 } }); await winOn(g, 7, 0); await toRun(g); const l = (await rd(g)).long; t.ok('105 letters stay longer than 46', l[2] > l[1] + 3 && l[2] > 10 && l[2] < 11, JSON.stringify(l));
     let strip = false; for (let k = 0; k < 40 && (await P(g, () => !S.rd.done)); k++) { await g.frames(60); strip = strip || !!(await P(g, () => !S.rd.done && P.stripRects(E))); } t.ok('it turns by itself; no friends\' card before', await P(g, () => S.rd.done) && !strip);
     t.ok('then the friends\' card', await g.until(() => !!window.__engine.game.scenes.play.stripRects(window.__engine), 400)); await g.close(); }
   // a picture that does not come: its words alone

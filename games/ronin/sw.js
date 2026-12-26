@@ -1,6 +1,6 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION on every deploy so phones pick up the new build.
-const CACHE_VERSION = 'ronin-v75';
+const CACHE_VERSION = 'ronin-v76';
 // Only this game's own dev caches are cleaned up; other games and the release channel share the origin.
 const CACHE_PREFIX = 'ronin-v';
 const ASSETS = [
@@ -108,7 +108,6 @@ const ASSETS = [
   './assets/past-death.webp',
   './assets/past-fallen.webp',
   './assets/past-insignia.webp',
-  './assets/past-crest.webp',
   './assets/past-wilderness.webp',
   './assets/past-road-1.webp',
   './assets/past-road-2.webp',
@@ -123,6 +122,8 @@ const ASSETS = [
   './assets/past-vow.webp',
   // v0.45: what he feels at each dawn, by road; the student cut down; the three endings
   './assets/forest-earth-1.webp',
+  './assets/forest-earth-2.webp',
+  './assets/forest-earth-3.webp',
   './assets/forest-mercy-1.webp',
   './assets/forest-mercy-2.webp',
   './assets/forest-mercy-3.webp',
@@ -130,20 +131,26 @@ const ASSETS = [
   './assets/forest-venge-2.webp',
   './assets/forest-venge-3.webp',
   './assets/pass-earth-1.webp',
+  './assets/pass-earth-2.webp',
+  './assets/pass-earth-3.webp',
   './assets/pass-mercy-1.webp',
   './assets/pass-mercy-2.webp',
   './assets/pass-mercy-3.webp',
   './assets/pass-venge-1.webp',
   './assets/pass-venge-2.webp',
   './assets/pass-venge-3.webp',
-  './assets/down-earth-1.webp',
-  './assets/down-mercy-1.webp',
-  './assets/down-mercy-2.webp',
-  './assets/down-mercy-3.webp',
-  './assets/down-venge-1.webp',
-  './assets/down-venge-2.webp',
-  './assets/down-venge-3.webp',
+  './assets/village-earth-1.webp',
+  './assets/village-earth-2.webp',
+  './assets/village-earth-3.webp',
+  './assets/village-mercy-1.webp',
+  './assets/village-mercy-2.webp',
+  './assets/village-mercy-3.webp',
+  './assets/village-venge-1.webp',
+  './assets/village-venge-2.webp',
+  './assets/village-venge-3b.webp',
   './assets/gate-earth-1.webp',
+  './assets/gate-earth-2.webp',
+  './assets/gate-earth-3.webp',
   './assets/gate-mercy-1.webp',
   './assets/gate-mercy-2.webp',
   './assets/gate-mercy-3.webp',
@@ -151,6 +158,8 @@ const ASSETS = [
   './assets/gate-venge-2.webp',
   './assets/gate-venge-3.webp',
   './assets/theatre-earth-1.webp',
+  './assets/theatre-earth-2.webp',
+  './assets/theatre-earth-3.webp',
   './assets/theatre-mercy-1.webp',
   './assets/theatre-mercy-2.webp',
   './assets/theatre-mercy-3.webp',

@@ -38,8 +38,8 @@ export default async function (t) {
     t.eq('no console errors', g.errors(), []); await g.close(); }
   { const g = await sized(t, 844, 390, null, { ...OPEN, last: 4 }); await g.tap(422, 195); await g.frames(30); t.eq('neither yet: the road has no such scroll', (await mems(g)).list.filter((m) => m.out).map((m) => m.key), ['twenty', 'forest', 'pass', 'down', 'gate', 'hall', 'theatre']); await g.close(); }
 
-  // the gate on mercy keeps to the earth panel until the confession is heard, then has its own three
-  { const g = await sized(t, 844, 390, null, { ...OPEN, last: 4 }); await winOn(g, 5, 32); await toRun(g); t.eq('the gate on mercy, no confession: the earth panel', (await rd(g)).Q, ['gate-earth-1']); await turnAll(g, 1); await ready(g);
+  // the gate on mercy keeps to the earth panels until the confession is heard, then has its own three
+  { const g = await sized(t, 844, 390, null, { ...OPEN, last: 4 }); await winOn(g, 5, 32); await toRun(g); t.eq('the gate on mercy, no confession: the earth panels', (await rd(g)).Q, ['gate-earth-2', 'gate-earth-3', 'gate-earth-1']); await turnAll(g, 3); await ready(g);
     t.eq('his confession heard after', await duelWin(g, 'spared', blows.ALL, blows), 'spared');
     // held upright on his card, hidden and a second finger on a panel: every panel still turns, one at a time
     await turn(g, 390, 844); await g.frames(120); await turn(g, 844, 390); t.ok('upright on his card, back: the confession comes', await toRun(g));

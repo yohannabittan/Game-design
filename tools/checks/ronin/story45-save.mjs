@@ -38,10 +38,10 @@ export default async function (t) {
     const open = async (p) => { const [x, y] = await onRoad(g, p); await g.tap(x, y); await g.frames(3); }, back = async () => { await g.tap(36, 28); await g.frames(3); };
     await open([1009, 267]); let M = await play(g); const D = DAWNS.down;
     t.eq('the road down: the arrival and its line, then every reading', M.L.map((f, i) => [f, M.caps[i]]), [[ARRIVE.down[0], ARRIVE.down[1]], ...D.earth, ...D.mercy, ...D.blood]); t.eq('its three seals', M.tells, ['plain', 'blood', 'mercy']);
-    const lit = []; for (let i = 0; i < 8; i++) { await g.frames(20); M = await play(g); lit.push(M.tell); if (i < 7) { await g.tap(333, 120); await g.frames(2); } } t.eq('taps turn it; the lit seal follows the road', lit, ['plain', 'plain', 'mercy', 'mercy', 'mercy', 'blood', 'blood', 'blood']);
-    await g.frames(120); M = await play(g); const v = { s: 667 / 874, oy: (375 - 402 * 667 / 874) / 2 }; t.ok('its words end above the seals', M.boxes[7].lines.length > 0 && M.boxes[7].lines.every((q) => v.oy + q[3] * v.s <= M.seals[0].y + 1), JSON.stringify(M.boxes[7]));
+    const lit = []; for (let i = 0; i < 10; i++) { await g.frames(20); M = await play(g); lit.push(M.tell); if (i < 9) { await g.tap(333, 120); await g.frames(2); } } t.eq('taps turn it; the lit seal follows the road', lit, ['plain', 'plain', 'plain', 'plain', 'mercy', 'mercy', 'mercy', 'blood', 'blood', 'blood']);
+    await g.frames(120); M = await play(g); const v = { s: 667 / 874, oy: (375 - 402 * 667 / 874) / 2 }; t.ok('its words end above the seals', M.boxes[9].lines.length > 0 && M.boxes[9].lines.every((q) => v.oy + q[3] * v.s <= M.seals[0].y + 1), JSON.stringify(M.boxes[9]));
     await g.tapRect(M.seals[2]); await g.frames(3); M = await play(g); t.eq('the mercy seal: the arrival in that voice, then mercy alone', [M.tell, M.i, M.L.map((f, i) => [f, M.caps[i]])], ['mercy', 0, [[ARRIVE.down[0], ARRIVE.down[2]], ...D.mercy]]);
-    await g.tapRect(M.seals[0]); await g.frames(3); M = await play(g); t.eq('the earth seal: the plain arrival and the earth panel', [M.tell, M.L], ['plain', [ARRIVE.down[0], 'down-earth-1']]); await back(); t.eq('BACK leaves it', await play(g), null);
+    await g.tapRect(M.seals[0]); await g.frames(3); M = await play(g); t.eq('the earth seal: the plain arrival and the earth panels', [M.tell, M.L], ['plain', [ARRIVE.down[0], ...D.earth.map((q) => q[0])]]); await back(); t.eq('BACK leaves it', await play(g), null);
     await open([1057, 267]); M = await play(g); t.eq('the first student: the confession, then the fall', M.L.map((f, i) => [f === 'words' ? null : f, M.caps[i]]), [...CONFESSION, ...FALLEN]); t.eq('two seals', M.tells, ['mercy', 'blood']); await g.tapRect(M.seals[1]); await g.frames(3); t.eq('the red one: the fall alone', (await play(g)).L, ['duel-fallen']); await back();
     for (const [i, road] of [[0, 'mercy'], [1, 'blood'], [2, 'earth']]) { await open([1736 + 48 * i, 242]); M = await play(g); t.eq(`the ${road} ending's scroll`, M && M.L.map((f, j) => [f, M.caps[j]]), ENDS[road]); await back(); }
     t.eq('no console errors', g.errors(), []); await g.close(); }
@@ -50,4 +50,13 @@ export default async function (t) {
     t.ok('back on the road the pass\'s scroll glows once', (await mems(g)).list.find((m) => m.key === 'pass').glow != null); await g.frames(20); const S1 = async (p) => { const [x, y] = await onRoad(g, p); await g.tap(x, y); await g.frames(3); const M = await play(g); await g.tap(36, 28); await g.frames(3); return [M.L, M.tells]; };
     t.eq('the pass: its arrival, then mercy', await S1([622, 222]), [['past-road-1', 'pass-mercy-1', 'pass-mercy-2', 'pass-mercy-3'], ['plain', 'mercy']]); t.eq('the forest: its arrival alone', await S1([452, 281]), [['past-road-2'], ['plain']]);
     const [x, y] = await onRoad(g, [246, 241]); await g.tap(x, y); await g.frames(3); const M = await play(g); t.eq('Twenty years ago begins with the first night\'s lines', M.caps.slice(0, 3), FIRST); await g.close(); }
+  // v0.47 (prd-v0.47.md, acceptance 2, 5, 6): a version-15 save from ronin-v75 with the forest's and the road down's earth readings held keeps
+  // both, plays neither again, and each scroll shows three panels; no picture of the old road down is asked for
+  { const held = { forest: { earth: 'seen' }, down: { earth: 'seen' } }, g = await sized(t, 844, 390, null, { ...OPEN, last: 3, nights: { 2: { best: 9, seals: { earth: 'earth' } }, 4: { best: 9, seals: { earth: 'earth' } } }, readings: held }), asked = [];
+    g.page.on('request', (r) => asked.push(r.url().split('/').pop()));
+    for (const n of [2, 4]) { await winOn(g, n, 0); await g.frames(5); t.eq(`v0.47: night ${n}, its earth reading held: none plays by itself`, await rd(g), null); }
+    t.eq('both still held', await P(g, () => E.save.get('readings')), held); await ready(g); await g.tapRect(await P(g, () => P.menuRect(E))); await g.frames(30);
+    for (const [key, at] of [['forest', [452, 281]], ['down', [1009, 267]]]) { const [x, y] = await onRoad(g, at); await g.tap(x, y); await g.frames(3); const M = await play(g);
+      t.eq(`v0.47: ${key}'s scroll: the arrival, then three earth panels, each its picture and words`, M.L.slice(1).map((f, i) => [f, M.caps[i + 1]]), DAWNS[key].earth); await g.tap(36, 28); await g.frames(3); }
+    t.eq('the village is asked for, the old pictures never', [asked.some((f) => f.startsWith('village-')), asked.filter((f) => /^(down-|past-crest)/.test(f))], [true, []]); t.eq('no console errors', g.errors(), []); await g.close(); }
 }

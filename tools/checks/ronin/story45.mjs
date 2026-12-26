@@ -11,12 +11,13 @@ export default async function (t) {
     t.eq('the first night\'s three, then the thirteen captions, plain', W.past.plain.slice(3, 16), PAST.map((p) => p[1]));
     t.eq('the thirteen, mercy', W.past.mercy.slice(0, 13), PAST.map((p) => p[2])); t.eq('the thirteen, vengeance', W.past.blood.slice(0, 13), PAST.map((p) => p[3]));
     t.eq('the six arrival lines', W.stops, Object.fromEntries(Object.entries(ARRIVE).map(([k, a]) => [k, a[1]])));
+    t.eq('every letter and mark of every dawn\'s words has a brushed glyph (none shows as a gap)', await P(g, () => [...new Set(Object.values(geo.READ).flatMap((r) => Object.values(r).flat()).flatMap(([, say]) => [...[say || ''].flat().join('').toUpperCase()]))].filter((c) => !geo.GL[c])), []);
     t.eq('none of them says YOU or YOUR', JSON.stringify(W).match(/\bYOUR?S?\b/g), null);
     t.eq('no console errors', g.errors(), []); await g.close(); }
 
   await dawnRoads(t, ['forest', 'gate']);
-  // 3: the gate on mercy before the confession: the earth panel, once; after hearing it, the mercy panels
-  { const g = await sized(t, 844, 390, null); await winOn(g, 5, 32); await toRun(g); t.eq('the gate on mercy, no confession: the earth panel', rows(await rd(g)), DAWNS.gate.earth); await turnAll(g, 1); await ready(g);
+  // 3: the gate on mercy before the confession: the three earth panels, once; after hearing it, the mercy panels
+  { const g = await sized(t, 844, 390, null); await winOn(g, 5, 32); await toRun(g); t.eq('the gate on mercy, no confession: the earth panels', rows(await rd(g)), DAWNS.gate.earth); await turnAll(g, 3); await ready(g);
     await again(g); await endOn(g, 32); await g.frames(4); t.eq('again: none', await rd(g), null);
     await P(g, () => { E.save.set('readings', { ...E.save.get('readings'), student: { mercy: 'seen' } }); return 1; }); await ready(g); await again(g); await endOn(g, 32); await toRun(g); t.eq('the confession heard: the mercy panels', rows(await rd(g)), DAWNS.gate.mercy); await g.close(); }
 }
