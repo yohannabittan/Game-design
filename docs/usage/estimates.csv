@@ -292,3 +292,4 @@ day,agent,kind,model,estimate_min,done,live_est_min,live_actual_min,note
 2026-12-26,Ronin v0.45 verifier: the story by road; the save to version 15; the first run,verify,claude-opus-5-5,60,yes,,,the save and the first run change; real taps and literals
 2026-12-26,Release v1.7 gate: the six other games: save chain from the v1.6 copies and first runs,helper,claude-sonnet-5-5,60,yes,,,the designer: do the friends release; Arena goes from v66 to v99 in this cut
 2026-12-26,Ronin v0.46: the men seen through vengeance: oni masks; shadows; haze; the shogun's demon form,build,claude-opus-5-5,180,yes,,144,the designer: Add the oni masks; looks only; the same events with the look on and off
+2026-12-26,Ronin suite prune: a table of all 152 check files: keep, delete or merge,helper,claude-sonnet-5-5,40,,,,the designer: why 7600 checks seems like we need to prune
