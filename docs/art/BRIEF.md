@@ -1502,6 +1502,72 @@ Nothing may imitate a known artwork, a real person, a real crest or any show's, 
 
 Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
 
+### Pack 64: Ronin, the dawns of the pass and the road down told three ways, and one forest panel again: fifteen ink panels (added 2026-12-26; about US$3.3; candidates; stop if this pack's own spend would pass US$3.70)
+
+**For:** the story build, `docs/games/ronin/prd-v0.45.md`, and the script, `docs/games/ronin/script.md` (read "The voice" and "Draft 2: what he feels at each dawn": the sentence each picture sits over is there). Pack 63 painted the forest's dawn three ways and the designer approved it: "Yes this all looks good". **Look at `docs/art/candidates/ronin/story/sheet-63.jpg` and read `docs/art/HANDOFF-ronin-pack63.md` first, and make these exactly as that session made those** (its references, its wording for the manner: light and airy, at least half bare paper, never a filled rectangle, no engraving-like hatching). Nobody is watching the session and nothing waits for a pick: make each picture once, commit after every two, finish with the sheet and a handoff. Another art session is painting the other stops at the same time and writes to the same ledger: pull before every push and keep both sessions' ledger lines. If the image service refuses a picture, note it in the handoff, make at most one further try asking plainly for the same thing, and go on.
+
+**The manner and the rules** are Pack 63's: the game's story panels (`docs/art/final/ronin/past-*.png`): grey ink wash on warm paper, soft edges fading to the paper, figures small and still, no colour, no writing; 1536 x 1024, opaque. **Restraint:** no wound, no blood drawn, no blade entering anyone, no face in pain; a man who has fallen is a still shape at a distance, face down or half covered. The ronin as he is now: an older man in a wide straw hat and plain dark robes, **one sword in one scabbard** (Pack 63 sometimes gave him spare sheaths: he carries one), its blade with a katana's gentle curve. The men who came for him are the game's fighters seen small. Avoid close-ups of a hand on a hilt (Pack 63's was the one picture the designer asked to redo).
+
+At every stop: **one panel for the balanced road (earth)**, which holds both things in one picture, men who went home and men who did not, neither larger than the other; **three for the mercy road**; **three for the vengeance road**. The three rows must read as three different men at a glance.
+
+**The pass** (the place: a high mountain pass under snow, four wooden lantern posts along it, all gone out; `pass-*.png` layers and `past-road-1.png` for the same pass in the panels' manner):
+- `pass-earth-1`: dawn on the pass. He stands in the snow between the dark lantern posts. Footprints lead away down the pass, and to one side one or two still shapes lie in the snow; a dropped sword stands upright in a drift.
+- `pass-mercy-1`: a file of footprints in the snow leading away down the pass past the dead lanterns, small figures far below going home; near at hand, one low mound the snow is already covering.
+- `pass-mercy-2`: he sits on a rock in the snow with his sheathed sword laid across his knees, looking down at it, his breath showing in the cold.
+- `pass-mercy-3`: he stands studying one of the wooden lantern posts, which has been cut through cleanly on a slant: the mark of a cut he knows.
+- `pass-venge-1`: the pass before dawn, the darkest picture of the set (deep wash, still ink on paper): dead lanterns, and he a darker shape standing among shapes that lie in the snow, barely seen.
+- `pass-venge-2`: seen from below: he stands on the crest of the pass against the paling sky, his drawn sword held low out to one side, the wind in his robes.
+- `pass-venge-3`: from behind: he draws a cloth along his blade, shoulders loose, snow falling: a man at ease.
+
+**The road down** (the place: a mountain road coming down toward a village whose lanterns show below; `road-*.png` layers and `past-wilderness.png` for the same road in the panels' manner):
+- `down-earth-1`: he stands on the road above the sleeping village at first light, his sword at his side and a brush case at his belt; behind him on the road a few dropped weapons and one still shape, and small figures going away downhill.
+- `down-mercy-1`: on the road, weapons of several kinds laid where they were dropped: a halberd, two swords, throwing knives, all well kept and alike in their fittings: the gear of men from one school. No men.
+- `down-mercy-2`: he kneels at the roadside setting one stone on another: a short row of small cairns beside him; far down the road, men walking away.
+- `down-mercy-3`: from behind, small: he walks on down the road toward the village and, far beyond it, a walled city.
+- `down-venge-1`: he stands at the top of the road; below him it runs down toward the village strewn with still shapes and dropped weapons into the distance.
+- `down-venge-2`: he sits on a milestone rolling one shoulder, his sheathed sword across his back, unhurried: strength at rest.
+- `down-venge-3`: he strides down the road toward us with his sword in his hand, the mountains behind him.
+
+**One forest panel again,** `forest-venge-2` (replacing Pack 63's, which showed a hand on a hilt and an awkward straight blade; the designer: "the steel looks a bit awkward"): in the bamboo in the rain, seen from his waist down: his drawn sword held low at his side, its curve true, rain running along the steel and dripping from its point onto the leaves. The sentence it sits over: "I had forgotten the sound a blade makes when it is used well. I have missed it more than any voice."
+
+**Sheet `docs/art/candidates/ronin/story/sheet-64.jpg`**, handoff `docs/art/HANDOFF-ronin-pack64.md`.
+
+**Where they go:** `docs/art/candidates/ronin/story/` as JPEG at quality 88 only (no PNGs in the repo), and the sheet named below: for each stop, three labelled rows on a dark ground, EARTH (one), MERCY (three, in order), VENGEANCE (three, in order), each picture with its file name. A handoff as Pack 63's: what was made, what was refused, which pictures fail the manner or the restraint and why, and what you spent.
+
+Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
+### Pack 65: Ronin, the dawns of the city gate and the theatre told three ways: fourteen ink panels (added 2026-12-26; about US$3.1; candidates; stop if this pack's own spend would pass US$3.50)
+
+**For:** the story build, `docs/games/ronin/prd-v0.45.md`, and the script, `docs/games/ronin/script.md` (read "The voice" and "Draft 2: what he feels at each dawn": the sentence each picture sits over is there). Pack 63 painted the forest's dawn three ways and the designer approved it: "Yes this all looks good". **Look at `docs/art/candidates/ronin/story/sheet-63.jpg` and read `docs/art/HANDOFF-ronin-pack63.md` first, and make these exactly as that session made those** (its references, its wording for the manner: light and airy, at least half bare paper, never a filled rectangle, no engraving-like hatching). Nobody is watching the session and nothing waits for a pick: make each picture once, commit after every two, finish with the sheet and a handoff. Another art session is painting the other stops at the same time and writes to the same ledger: pull before every push and keep both sessions' ledger lines. If the image service refuses a picture, note it in the handoff, make at most one further try asking plainly for the same thing, and go on.
+
+**The manner and the rules** are Pack 63's: the game's story panels (`docs/art/final/ronin/past-*.png`): grey ink wash on warm paper, soft edges fading to the paper, figures small and still, no colour, no writing; 1536 x 1024, opaque. **Restraint:** no wound, no blood drawn, no blade entering anyone, no face in pain; a man who has fallen is a still shape at a distance, face down or half covered. The ronin as he is now: an older man in a wide straw hat and plain dark robes, **one sword in one scabbard** (Pack 63 sometimes gave him spare sheaths: he carries one), its blade with a katana's gentle curve. The men who came for him are the game's fighters seen small. Avoid close-ups of a hand on a hilt (Pack 63's was the one picture the designer asked to redo).
+
+At every stop: **one panel for the balanced road (earth)**, which holds both things in one picture, men who went home and men who did not, neither larger than the other; **three for the mercy road**; **three for the vengeance road**. The three rows must read as three different men at a glance.
+
+**The city gate** (the place: the great gate in a city wall, watch-fires burning along the top; `gate-*.png` layers and `past-gate.png` for the same gate in the panels' manner):
+- `gate-earth-1`: the gate at dawn, the watch-fires burning low. He stands before the open gate; guards are withdrawing through it; on the ground a few dropped weapons and one still shape.
+- `gate-mercy-1`: seen low along the foot of the wall: a row of disarmed men sitting against it with their heads down and their hands empty; their sandalled feet in a drilled line.
+- `gate-mercy-2`: over his shoulder, small: he looks down at his own two open hands; the gate beyond.
+- `gate-mercy-3`: he walks in through the gate into the city; by the gatepost a pile of weapons has been left.
+- `gate-venge-1`: he stands small before the towering shut gate, watch-fires above and the shapes of men on the wall.
+- `gate-venge-2`: at the foot of the great doors, barred with a beam: he stands with one hand flat against the wood.
+- `gate-venge-3`: the gate broken open, one door hanging and the beam splintered; he walks through, and still shapes lie at the threshold.
+
+**The theatre** (the place: the stage of a town playhouse, a wall of tall doorways closed with lit paper screens at its back; `theatre-*.png` layers and `past-theatre.png` for the same playhouse in the panels' manner):
+- `theatre-earth-1`: the stage at dawn seen from the pit, the lamps gone out. He stands at the middle of the stage; some screens are torn; a few dropped weapons lie on the boards, and behind one torn screen a still shape.
+- `theatre-mercy-1`: a shadow play on a lit paper screen: the shadow of a swordsman in a wide hat standing over kneeling shadows; he, small in the dark pit, watches it.
+- `theatre-mercy-2`: he sits alone among the empty cushions of the pit, his sheathed sword laid on the floor beside him, watching the lit stage.
+- `theatre-mercy-3`: he walks out through the playhouse's street door into the dawn; behind him the screens are whole and still lit.
+- `theatre-venge-1`: behind a lit screen, the shadow of an actor in a wide hat striking a grand false pose with a prop sword; rows of empty cushions; he stands in the aisle looking up at it.
+- `theatre-venge-2`: he stands on the stage; the paper screens behind him hang slashed in great slanting cuts, lamplight spilling through.
+- `theatre-venge-3`: he leaves through the torn back of the stage toward a palace on its hill beyond; still shapes lie on the boards behind him.
+
+**Sheet `docs/art/candidates/ronin/story/sheet-65.jpg`**, handoff `docs/art/HANDOFF-ronin-pack65.md`.
+
+**Where they go:** `docs/art/candidates/ronin/story/` as JPEG at quality 88 only (no PNGs in the repo), and the sheet named below: for each stop, three labelled rows on a dark ground, EARTH (one), MERCY (three, in order), VENGEANCE (three, in order), each picture with its file name. A handoff as Pack 63's: what was made, what was refused, which pictures fail the manner or the restraint and why, and what you spent.
+
+Nothing may imitate a known artwork, a real place, a real person, a real crest or any show's, film's or game's design. No writing anywhere.
+
 ### Pack 16: Ink, Ines, Arlo and Rita's finale (added 2026-10-12)
 
 Anchor: `docs/games/ink/style.md`; cast: `docs/games/ink/world.md`; spec: `docs/games/ink/prd-v0.8.md` C and D. The same rules as Pack 11: a **clear, bare, evenly lit patch of skin facing the viewer, about a third of the image wide**, on the client's body part, with no tattoo, jewellery, hair or clothing over it. Use a Pack 11 final (for example `docs/art/final/ink/client-june-happy.png`) as the style reference so the new clients match the six.
