@@ -14,6 +14,7 @@
 //   - a tool in tools/ that neither CLAUDE.md, docs/process.md nor its own header comment explains
 //   - a process document nobody has touched for 30 days while the games kept changing
 //   - docs/team.md's "Reviewed on" date is more than 30 days old
+//   - a game's check suite grown past its budget: more than 100 files that run, or more than 15 one-off verifier files (verify-…)
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -99,6 +100,14 @@ const gamesAge = age('games');
 for (const p of ['docs/process.md', 'docs/HANDOFF-orchestrator.md', 'docs/art/BRIEF.md', 'prompts', 'skeleton/README.md']) {
   const a = age(p);
   if (a != null && gamesAge != null && a > 30 && gamesAge < 7) WARN(`${p} was last changed ${Math.round(a)} days ago; check it still describes how the work is done`);
+}
+
+// 7. A game's check suite past its budget. Every build adds check files and nothing removes them, so the count is watched here:
+// a one-off verifier file (verify-…) is cut, or its one case carried into a permanent file, once its build is behind us.
+for (const slug of readdirSync(join(ROOT, 'tools/checks'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+  const run = readdirSync(join(ROOT, 'tools/checks', slug)).filter((f) => f.endsWith('.mjs') && !f.startsWith('_'));
+  const once = run.filter((f) => f.startsWith('verify-'));
+  if (run.length > 100 || once.length > 15) WARN(`tools/checks/${slug} has ${run.length} check files that run, ${once.length} of them one-off verifier files (budget 100 and 15); prune it`);
 }
 
 console.log(out.length ? out.join('\n') : 'ok   docs-check: the documents and tools still describe the repo');
